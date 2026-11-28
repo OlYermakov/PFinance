@@ -161,7 +161,7 @@ class AccountsPage extends StatelessWidget {
                       children: [
                         for (final (i, a) in e.value.indexed) ...[
                           if (i > 0) Divider(height: 1, indent: 16, color: hairline(context, 0.06)),
-                          _AccountRow(account: a),
+                          _AccountRow(account: a, assets: nw.assets, liabilities: nw.liabilities),
                         ],
                       ],
                     ),
@@ -193,9 +193,21 @@ class AccountsPage extends StatelessWidget {
 
 void _push(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AuroraBackground(child: page)));
 
+/// Share of an account in the totals, e.g. «12,3 %». Asset accounts are a
+/// share of «Активи», accounts in debt a share of «Пасиви»; null when the
+/// account is outside the totals or empty.
+String? accountShare(int balanceBase, int assets, int liabilities) {
+  final whole = balanceBase >= 0 ? assets : liabilities;
+  if (balanceBase == 0 || whole == 0) return null;
+  final pct = balanceBase / whole * 100;
+  if (pct < 0.05) return '<0,1 %';
+  return '${pct.toStringAsFixed(1).replaceAll('.', ',')} %';
+}
+
 class _AccountRow extends StatelessWidget {
-  const _AccountRow({required this.account});
+  const _AccountRow({required this.account, required this.assets, required this.liabilities});
   final Account account;
+  final int assets, liabilities;
 
   @override
   Widget build(BuildContext context) {
@@ -208,6 +220,7 @@ class _AccountRow extends StatelessWidget {
         : balance < 0
         ? AppPalette.of(context).expense
         : incomeColor(context, store);
+    final share = account.includeInTotal ? accountShare(store.toBase(balance, account.currency), assets, liabilities) : null;
     return InkWell(
       onTap: () => _push(context, AccountPage(account: account)),
       onLongPress: () => editAccount(context, existing: account),
@@ -237,6 +250,7 @@ class _AccountRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (share != null) ...[Text(share, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)), const SizedBox(width: 10)],
             AnimatedMoney(
               balance,
               account.currency,
