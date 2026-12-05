@@ -801,6 +801,26 @@ class _BudgetView extends StatelessWidget {
         : now.difference(r.start).inMinutes / r.end.difference(r.start).inMinutes;
     final kind = tr('Місяць');
     String nameOf(String id) => id.startsWith('grp:') ? id.substring(4) : store.category(id)?.name ?? '—';
+    // MM: categories without a budget follow the budgets, with their amount.
+    final budgeted = {for (final b in rows) b.categoryId};
+    final rest = [
+      for (final c in store.categoriesOf(type))
+        if (!budgeted.contains(c.id) && spentFor(c.id) > 0) c,
+    ];
+    Widget plainRow(Category c) => InkWell(
+      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => budgetCategoryPage(c.id, c.name))),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)),
+            ),
+            Text(formatPlainMoney(spentFor(c.id), currency), style: const TextStyle(fontSize: 15)),
+          ],
+        ),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -814,10 +834,7 @@ class _BudgetView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      type == TxType.expense ? tr('Залишилось ({0})', [kind]) : tr('Ще очікується'),
-                      style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
-                    ),
+                    Text(tr('Залишилось ({0})', [kind]), style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
                     const SizedBox(height: 6),
                     AnimatedMoney(limitTotal - spentTotal, currency, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
                   ],
@@ -865,11 +882,11 @@ class _BudgetView extends StatelessWidget {
               currency: currency,
               showToday: true,
               index: 0,
-              overIsBad: type == TxType.expense,
+              income: type == TxType.income,
             ),
           ),
           const SizedBox(height: 12),
-          if (rows.isNotEmpty)
+          if (rows.isNotEmpty || rest.isNotEmpty)
             GlassCard(
               padding: EdgeInsets.zero,
               child: Column(
@@ -894,10 +911,11 @@ class _BudgetView extends StatelessWidget {
                         currency: currency,
                         showToday: false,
                         index: i + 1,
-                        overIsBad: type == TxType.expense,
+                        income: type == TxType.income,
                       ),
                     ),
                   ],
+                  for (final (i, c) in rest.indexed) ...[if (rows.isNotEmpty || i > 0) Divider(height: 1, color: hairline(context, 0.07)), plainRow(c)],
                 ],
               ),
             ),
@@ -1008,7 +1026,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
                           currency: widget.currency,
                           showToday: true,
                           index: 0,
-                          overIsBad: bad,
+                          income: !bad,
                         ),
                       ),
                     for (final (i, b) in subs.indexed) ...[
@@ -1023,7 +1041,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
                           currency: widget.currency,
                           showToday: own == null && i == 0,
                           index: i + 1,
-                          overIsBad: bad,
+                          income: !bad,
                         ),
                       ),
                     ],
@@ -1204,9 +1222,11 @@ class BudgetRow extends StatelessWidget {
     required this.currency,
     required this.showToday,
     required this.index,
-    this.overIsBad = true,
+    this.income = false,
   });
-  final bool overIsBad; // income above its budget is good news
+
+  /// MM: income above its budget shows the excess as «+562,58».
+  final bool income;
   final String title;
   final int limit;
   final int spent;
@@ -1223,7 +1243,7 @@ class BudgetRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final over = spent > limit;
     final ratio = limit == 0 ? (spent > 0 ? 1.0 : 0.0) : spent / limit;
-    final barColor = over && overIsBad ? _over : _blue;
+    final barColor = over ? _over : _blue;
     final panel = panelColor(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(16, showToday ? 30 : 10, 16, 10),
@@ -1311,7 +1331,10 @@ class BudgetRow extends StatelessWidget {
                     Expanded(
                       child: Text(formatPlainMoney(spent, currency), style: TextStyle(color: barColor, fontSize: 15)),
                     ),
-                    Text(formatPlainMoney(limit - spent, currency), style: const TextStyle(fontSize: 15)),
+                    Text(
+                      income && over ? '+${formatPlainMoney(spent - limit, currency)}' : formatPlainMoney(limit - spent, currency),
+                      style: const TextStyle(fontSize: 15),
+                    ),
                   ],
                 ),
               ],
