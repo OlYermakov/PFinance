@@ -106,7 +106,7 @@ class _TxnSettingsPage extends StatelessWidget {
               _Item(
                 null,
                 tr('Колір доходів і витрат'),
-                value: {'green': tr('Дохід зелений'), 'blue': tr('Дохід синій'), 'accent': tr('Дохід за акцентом')}[pr.incomeColor] ?? tr('Дохід зелений'),
+                value: {'green': tr('Дохід зелений'), 'blue': tr('Дохід синій'), 'accent': tr('Дохід за акцентом')}[pr.incomeColor] ?? tr('Дохід за акцентом'),
                 onTap: () => pick<String>(
                   tr('Колір доходів'),
                   {
