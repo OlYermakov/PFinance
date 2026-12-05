@@ -215,134 +215,143 @@ class _StatsPageState extends State<StatsPage> {
     };
 
     // MM: tabs, period and income/expense stay put; only the content scrolls.
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _PillTabs<StatsTab>(
-                        value: _tab,
-                        items: {StatsTab.stats: tr('Статистика'), StatsTab.budget: tr('Бюджет'), StatsTab.notes: tr('Нотатки')},
-                        onChanged: (t) => setState(() => _tab = t),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    if (_tab != StatsTab.budget)
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(56, 36),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          shape: const StadiumBorder(),
-                        ),
-                        onPressed: _pickMode,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(statsModeLabels[_mode]!.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
-                            const Icon(Icons.expand_more_rounded, size: 18),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    if (_mode != StatsMode.custom || _tab == StatsTab.budget)
-                      IconButton(tooltip: tr('Попередній'), icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _step(-1))
-                    else
-                      const SizedBox(width: 48),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: _mode == StatsMode.custom && _tab != StatsTab.budget ? _pickMode : null,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          child: Text(
-                            _tab == StatsTab.budget
-                                ? (store.prefs.monthStartDay == 1
-                                      ? monthTitle(store.periodOf(_anchor))
-                                      : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}')
-                                : _label(store),
-                            key: ValueKey('${_label(store)}$_tab'),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (_mode != StatsMode.custom || _tab == StatsTab.budget)
-                      IconButton(tooltip: tr('Наступний'), icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _step(1))
-                    else
-                      const SizedBox(width: 48),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    for (final (t, label, v, col) in [
-                      (TxType.income, tr('Доходи'), totals.income, incColor),
-                      (TxType.expense, tr('Витрати'), totals.expense, p.expense),
-                    ])
+    // Swipe left / right switches between «Доходи» and «Витрати».
+    return GestureDetector(
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() < 300) return;
+        final t = v < 0 ? TxType.expense : TxType.income;
+        if (t != _type) setState(() => _type = t);
+      },
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
                       Expanded(
-                        child: InkWell(
-                          onTap: () => setState(() => _type = t),
-                          child: AnimatedContainer(
+                        child: _PillTabs<StatsTab>(
+                          value: _tab,
+                          items: {StatsTab.stats: tr('Статистика'), StatsTab.budget: tr('Бюджет'), StatsTab.notes: tr('Нотатки')},
+                          onChanged: (t) => setState(() => _tab = t),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      if (_tab != StatsTab.budget)
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(56, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: _pickMode,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(statsModeLabels[_mode]!.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              const Icon(Icons.expand_more_rounded, size: 18),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      if (_mode != StatsMode.custom || _tab == StatsTab.budget)
+                        IconButton(tooltip: tr('Попередній'), icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _step(-1))
+                      else
+                        const SizedBox(width: 48),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: _mode == StatsMode.custom && _tab != StatsTab.budget ? _pickMode : null,
+                          child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 220),
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(color: _type == t ? col : hairline(context, 0.10), width: _type == t ? 3 : 1),
-                              ),
-                            ),
-                            // MM: "Дохід € 1 790,32" in one line
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: '$label  ',
-                                      style: const TextStyle(fontWeight: FontWeight.w500),
-                                    ),
-                                    TextSpan(
-                                      text: money(v, cur),
-                                      style: const TextStyle(fontWeight: FontWeight.w600),
-                                    ),
-                                  ],
-                                ),
-                                maxLines: 1,
-                                style: TextStyle(fontSize: 14, color: _type == t ? null : scheme.onSurfaceVariant),
-                              ),
+                            child: Text(
+                              _tab == StatsTab.budget
+                                  ? (store.prefs.monthStartDay == 1
+                                        ? monthTitle(store.periodOf(_anchor))
+                                        : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}')
+                                  : _label(store),
+                              key: ValueKey('${_label(store)}$_tab'),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
                             ),
                           ),
                         ),
                       ),
-                  ],
-                ),
-                if (missingRates.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Text(
-                      tr('Немає курсу для {0}: ці записи не враховано. Задай курс у «Більше → Додаткові валюти».', [missingRates.join(', ')]),
-                      style: TextStyle(color: p.expense, fontSize: 12),
-                    ),
+                      if (_mode != StatsMode.custom || _tab == StatsTab.budget)
+                        IconButton(tooltip: tr('Наступний'), icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _step(1))
+                      else
+                        const SizedBox(width: 48),
+                    ],
                   ),
-              ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      for (final (t, label, v, col) in [
+                        (TxType.income, tr('Доходи'), totals.income, incColor),
+                        (TxType.expense, tr('Витрати'), totals.expense, p.expense),
+                      ])
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => setState(() => _type = t),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(color: _type == t ? col : hairline(context, 0.10), width: _type == t ? 3 : 1),
+                                ),
+                              ),
+                              // MM: "Дохід € 1 790,32" in one line
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: '$label  ',
+                                        style: const TextStyle(fontWeight: FontWeight.w500),
+                                      ),
+                                      TextSpan(
+                                        text: money(v, cur),
+                                        style: const TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 14, color: _type == t ? null : scheme.onSurfaceVariant),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (missingRates.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        tr('Немає курсу для {0}: ці записи не враховано. Задай курс у «Більше → Додаткові валюти».', [missingRates.join(', ')]),
+                        style: TextStyle(color: p.expense, fontSize: 12),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-              children: [KeyedSubtree(key: ValueKey('$_tab$_mode'), child: body)],
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                children: [KeyedSubtree(key: ValueKey('$_tab$_mode'), child: body)],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -812,7 +821,10 @@ class _BudgetView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(type == TxType.expense ? tr('Залишилось ({0})', [kind]) : tr('Ще очікується'), style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+                    Text(
+                      type == TxType.expense ? tr('Залишилось ({0})', [kind]) : tr('Ще очікується'),
+                      style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+                    ),
                     const SizedBox(height: 6),
                     AnimatedMoney(limitTotal - spentTotal, currency, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
                   ],
@@ -843,7 +855,9 @@ class _BudgetView extends StatelessWidget {
           GlassCard(
             padding: const EdgeInsets.all(18),
             child: Text(
-              tr('Бюджетів ще немає. Задай місячний ліміт для категорій у «Налашт. бюджету». Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день.'),
+              tr(
+                'Бюджетів ще немає. Задай місячний ліміт для категорій у «Налашт. бюджету». Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день.',
+              ),
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
           )
@@ -1217,7 +1231,9 @@ class CategoryRow extends StatelessWidget {
         title: Row(
           children: [
             if (c != null && c.parentId == null && hasIcon(c.emoji)) ...[Text(c.emoji), const SizedBox(width: 6)],
-            Expanded(child: Text(c?.name ?? fallbackName ?? tr('Без категорії'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14))),
+            Expanded(
+              child: Text(c?.name ?? fallbackName ?? tr('Без категорії'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
+            ),
             Text(money(slice.amount, currency), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           ],
         ),
