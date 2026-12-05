@@ -7,7 +7,7 @@ import '../state/app_store.dart';
 import 'edit_transaction.dart' show openTxnEditor;
 import 'format.dart';
 import 'more_page.dart' show currencySymbol;
-import 'stats_page.dart' show slicesFor, CategoryRow;
+import 'stats_page.dart' show slicesFor, CategoryRow, Slice;
 import 'theme.dart';
 import 'widgets.dart';
 import '../l10n/l10n.dart';
@@ -245,7 +245,10 @@ class _AccountRow extends StatelessWidget {
                       tr('До сплати {0} · до {1}.{2}', [money(-cycle.payable, account.currency), cycle.due.day, cycle.due.month.toString().padLeft(2, '0')]),
                       style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
                     ),
-                    Text(tr('Поточний цикл {0}', [money(cycle.outstanding, account.currency)]), style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+                    Text(
+                      tr('Поточний цикл {0}', [money(cycle.outstanding, account.currency)]),
+                      style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                    ),
                   ],
                 ],
               ),
@@ -684,9 +687,52 @@ class _AccountChartPage extends StatefulWidget {
   State<_AccountChartPage> createState() => _AccountChartPageState();
 }
 
+enum _ChartPeriod { week, month, year }
+
 class _AccountChartPageState extends State<_AccountChartPage> {
-  bool _years = true;
+  _ChartPeriod _period = _ChartPeriod.month;
   late DateTime _anchor = DateTime.now();
+  ScrollController? _scroll;
+  String? _scrollKey;
+
+  @override
+  void dispose() {
+    _scroll?.dispose();
+    super.dispose();
+  }
+
+  /// The period [i] steps away from the one holding [_anchor].
+  ({String label, DateTime start, DateTime end}) _pointAt(AppStore store, int i) {
+    switch (_period) {
+      case _ChartPeriod.week:
+        final w = store.weekOf(_anchor);
+        final s = DateTime(w.year, w.month, w.day + 7 * i);
+        return (label: '${s.day}.${s.month.toString().padLeft(2, '0')}', start: s, end: DateTime(s.year, s.month, s.day + 7));
+      case _ChartPeriod.month:
+        final m = DateTime(_anchor.year, _anchor.month + i);
+        final r = store.periodRange(m);
+        return (label: monthTitle(m).substring(0, 3), start: r.start, end: r.end);
+      case _ChartPeriod.year:
+        return (label: '${_anchor.year + i}', start: DateTime(_anchor.year + i), end: DateTime(_anchor.year + i + 1));
+    }
+  }
+
+  void _step(int d) => setState(() {
+    _anchor = switch (_period) {
+      _ChartPeriod.week => DateTime(_anchor.year, _anchor.month, _anchor.day + 7 * d),
+      _ChartPeriod.month => DateTime(_anchor.year, _anchor.month + d),
+      _ChartPeriod.year => DateTime(_anchor.year + d, _anchor.month),
+    };
+  });
+
+  Future<void> _pickPeriod() async {
+    final v = await chooseOption(context, tr('Період'), {
+      _ChartPeriod.week: tr('Тижні'),
+      _ChartPeriod.month: tr('Місяці'),
+      _ChartPeriod.year: tr('Раз в рік'),
+    }, _period);
+    if (v != null && mounted) setState(() => _period = v);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -697,24 +743,44 @@ class _AccountChartPageState extends State<_AccountChartPage> {
     final all = store.txns.where((t) => t.accountId == a.id || t.toAccountId == a.id).toList();
     int balanceAt(DateTime end) => a.initialBalance + all.where((t) => t.date.isBefore(end)).fold(0, (s, t) => s + accountDelta(t, a.id));
 
-    // Points: the selected period in the middle-right, like Money Manager.
-    final points = <({String label, DateTime start, DateTime end})>[
-      for (var i = -4; i <= 2; i++)
-        _years
-            ? (label: '${_anchor.year + i}', start: DateTime(_anchor.year + i), end: DateTime(_anchor.year + i + 1))
-            : () {
-                final m = DateTime(_anchor.year, _anchor.month + i);
-                final r = store.periodRange(m);
-                return (label: monthTitle(m).substring(0, 3), start: r.start, end: r.end);
-              }(),
-    ];
+    // MM: the whole history scrolls sideways; the selected period sits
+    // right of the middle with two periods after it.
+    final first = all.isEmpty ? _anchor : all.map((t) => t.date).reduce((x, y) => x.isBefore(y) ? x : y);
+    var back = 4;
+    while (back < 120 && _pointAt(store, -back).start.isAfter(first)) {
+      back++;
+    }
+    final points = [for (var i = -back; i <= 2; i++) _pointAt(store, i)];
     final values = [for (final pt in points) balanceAt(pt.end)];
-    final sel = points[4];
-    final inPeriod = all.where((t) => !t.date.isBefore(sel.start) && t.date.isBefore(sel.end));
+    final sel = points[back];
+    final inPeriod = all.where((t) => !t.date.isBefore(sel.start) && t.date.isBefore(sel.end)).toList();
     final inc = slicesFor(store, inPeriod.where((t) => t.type == TxType.income && t.accountId == a.id));
     final exp = slicesFor(store, inPeriod.where((t) => t.type == TxType.expense && t.accountId == a.id));
-    final incTotal = inc.fold<int>(0, (s, x) => s + x.amount), expTotal = exp.fold<int>(0, (s, x) => s + x.amount);
+    // Transfers grouped by the other account, as in MM.
+    (List<Slice>, List<String>) transfers(bool out) {
+      final by = <String, int>{};
+      for (final t in inPeriod.where((t) => t.type == TxType.transfer && (out ? t.accountId == a.id : t.toAccountId == a.id))) {
+        final other = out ? t.toAccountId : t.accountId;
+        if (other != null) by[other] = (by[other] ?? 0) + store.baseAmount(t);
+      }
+      final ids = by.keys.toList()..sort((x, y) => by[y]!.compareTo(by[x]!));
+      return ([for (final id in ids) Slice(null, by[id]!)], [for (final id in ids) store.account(id)?.name ?? '—']);
+    }
+
+    final (outT, outN) = transfers(true);
+    final (inT, inN) = transfers(false);
+    int sum(List<Slice> l) => l.fold<int>(0, (s, x) => s + x.amount);
     final base = store.baseCurrency;
+    final title = switch (_period) {
+      _ChartPeriod.week => '${shortDayMonth(sel.start)} – ${shortDayMonth(sel.end.subtract(const Duration(days: 1)))}',
+      _ChartPeriod.month => monthTitle(_anchor),
+      _ChartPeriod.year => '${_anchor.year}',
+    };
+    final short = switch (_period) {
+      _ChartPeriod.week => tr('Т'),
+      _ChartPeriod.month => tr('М'),
+      _ChartPeriod.year => tr('Р'),
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -723,9 +789,20 @@ class _AccountChartPageState extends State<_AccountChartPage> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: SizedBox(
-              width: 96,
-              child: PillTabs<bool>(value: _years, items: {false: tr('М'), true: tr('Р')}, onChanged: (v) => setState(() => _years = v)),
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(56, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: _pickPeriod,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(short, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const Icon(Icons.expand_more_rounded, size: 18),
+                ],
+              ),
             ),
           ),
         ],
@@ -735,69 +812,87 @@ class _AccountChartPageState extends State<_AccountChartPage> {
         children: [
           Row(
             children: [
-              IconButton(
-                icon: const Icon(Icons.chevron_left_rounded),
-                onPressed: () => setState(() => _anchor = _years ? DateTime(_anchor.year - 1, _anchor.month) : DateTime(_anchor.year, _anchor.month - 1)),
-              ),
+              IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _step(-1)),
               Expanded(
                 child: Text(
-                  _years ? '${_anchor.year}' : monthTitle(_anchor),
+                  title,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.chevron_right_rounded),
-                onPressed: () => setState(() => _anchor = _years ? DateTime(_anchor.year + 1, _anchor.month) : DateTime(_anchor.year, _anchor.month + 1)),
-              ),
+              IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _step(1)),
             ],
           ),
           GlassCard(
-            padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
-            child: TrendLine(
-              labels: [for (final pt in points) pt.label],
-              values: values,
-              selected: 4,
-              currency: a.currency,
-              color: scheme.primary,
-              onTap: (i) => setState(() {
-                final d = i - 4;
-                _anchor = _years ? DateTime(_anchor.year + d, _anchor.month) : DateTime(_anchor.year, _anchor.month + d);
-              }),
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final pw = c.maxWidth / 7;
+                final width = math.max(c.maxWidth, pw * points.length);
+                final key = '$_period${sel.start}${points.length}${c.maxWidth}';
+                if (key != _scrollKey) {
+                  _scroll?.dispose();
+                  _scroll = ScrollController(initialScrollOffset: math.max(0, math.min(width - c.maxWidth, pw * (back - 4))));
+                  _scrollKey = key;
+                }
+                return SingleChildScrollView(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: width,
+                    child: TrendLine(
+                      labels: [for (final pt in points) pt.label],
+                      values: values,
+                      selected: back,
+                      currency: a.currency,
+                      color: scheme.primary,
+                      onTap: (i) => _step(i - back),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 14),
-          for (final (label, slices, total, color) in [(tr('Доходи'), inc, incTotal, incomeColor(context, store)), (tr('Витрати'), exp, expTotal, p.expense)]) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  Text(
-                    money(total, base),
-                    style: TextStyle(color: color, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            ),
-            if (slices.isEmpty)
+          for (final (label, slices, names, color, always) in [
+            (tr('Доходи'), inc, null, incomeColor(context, store), true),
+            (tr('Витрати'), exp, null, p.expense, true),
+            (tr('Перекази: вихід'), outT, outN, scheme.onSurface, false),
+            (tr('Перекази: вхід'), inT, inN, scheme.onSurface, false),
+          ])
+            if (always || slices.isNotEmpty) ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: Text(tr('Немає'), style: TextStyle(color: scheme.onSurfaceVariant)),
-              )
-            else
-              GlassCard(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: [for (final (i, s) in slices.indexed) CategoryRow(slice: s, total: total, currency: base, index: i)],
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Text(
+                      money(sum(slices), base),
+                      style: TextStyle(color: color, fontWeight: FontWeight.w700),
+                    ),
+                  ],
                 ),
               ),
-          ],
+              if (slices.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: Text(tr('Немає'), style: TextStyle(color: scheme.onSurfaceVariant)),
+                )
+              else
+                GlassCard(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      for (final (i, s) in slices.indexed) CategoryRow(slice: s, total: sum(slices), currency: base, index: i, fallbackName: names?[i]),
+                    ],
+                  ),
+                ),
+            ],
         ],
       ),
     );
@@ -1237,7 +1332,9 @@ class _AccountFormState extends State<_AccountForm> {
                   child: DropdownButtonFormField<int>(
                     initialValue: settleDay,
                     decoration: InputDecoration(labelText: tr('Дата розрахунку')),
-                    items: [for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text(tr('{0} число', [d])))],
+                    items: [
+                      for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text(tr('{0} число', [d]))),
+                    ],
                     onChanged: (v) => setState(() => settleDay = v!),
                   ),
                 ),
@@ -1246,7 +1343,9 @@ class _AccountFormState extends State<_AccountForm> {
                   child: DropdownButtonFormField<int>(
                     initialValue: payDay,
                     decoration: InputDecoration(labelText: tr('Дата платежу')),
-                    items: [for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text(tr('{0} число', [d])))],
+                    items: [
+                      for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text(tr('{0} число', [d]))),
+                    ],
                     onChanged: (v) => setState(() => payDay = v!),
                   ),
                 ),
@@ -1411,7 +1510,13 @@ class _AccRow extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 // Long words of other languages shrink to fit instead of breaking.
-                child: Padding(padding: const EdgeInsets.only(right: 6), child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)))),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label, maxLines: 1, style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)),
+                  ),
+                ),
               ),
             ),
             Expanded(
