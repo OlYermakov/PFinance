@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/models.dart';
 import '../state/app_store.dart';
 import 'accounts_page.dart' show HistoryTrend, groupOf, historyPeriods, openStatement;
-import 'widgets.dart' show SwipePeriods;
+import 'widgets.dart' show AppRoute, SwipePeriods;
 import 'format.dart';
 import 'glass.dart';
 import 'stats_page.dart' show CategoryRow, Slice, rankColor, sliceKey, slicesFor;
@@ -165,7 +165,7 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
                                   ? () => openStatement(context, store.account(s.category!.id)!)
                                   : () => Navigator.push(
                                       context,
-                                      MaterialPageRoute<void>(
+                                      AppRoute<void>(
                                         builder: (_) => CategoryStatsPage(
                                           category: s.category!,
                                           type: widget.type,

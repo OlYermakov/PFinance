@@ -13,7 +13,7 @@ import '../l10n/l10n.dart';
 /// Opens the full-screen record editor (Money Manager layout: labelled rows on
 /// top, a picker panel at the bottom).
 Future<void> openTxnEditor(BuildContext context, {Txn? existing, DateTime? date, int? amount, RepeatRule? repeat}) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
+  AppRoute<void>(
     builder: (_) => AuroraBackground(
       child: TxnEditor(existing: existing, date: date, amount: amount, repeat: repeat),
     ),
@@ -1339,7 +1339,7 @@ class _TxnEditorState extends State<TxnEditor> {
     }
   }
 
-  void _pushPage(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AuroraBackground(child: page)));
+  void _pushPage(Widget page) => Navigator.push(context, AppRoute<void>(builder: (_) => AuroraBackground(child: page)));
 
   /// Accounts in the order of the Accounts tab (by group). MM can also show
   /// just the groups; a tap opens the group's accounts below it.
@@ -1717,7 +1717,7 @@ class CalcPad extends StatelessWidget {
 Future<int?> pickAmount(BuildContext context, {required String title, required String back, required int initial, required String currency}) =>
     Navigator.push<int>(
       context,
-      MaterialPageRoute(
+      AppRoute(
         builder: (_) => AuroraBackground(
           child: _AmountPage(title: title, back: back, initial: initial, currency: currency),
         ),

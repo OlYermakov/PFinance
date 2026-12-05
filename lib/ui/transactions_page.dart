@@ -978,7 +978,7 @@ class _SummaryView extends StatelessWidget {
           trailing: IconButton(
             tooltip: tr('Повторювані записи'),
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AuroraBackground(child: RepeatsPage()))),
+            onPressed: () => Navigator.of(context).push(AppRoute<void>(builder: (_) => const AuroraBackground(child: RepeatsPage()))),
           ),
           child: upcoming.isEmpty
               ? Text(tr('Немає запланованих записів до кінця періоду'), style: TextStyle(color: muted))

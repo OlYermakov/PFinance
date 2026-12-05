@@ -693,7 +693,7 @@ class _StatsPageState extends State<StatsPage> {
   void _openNote(BuildContext context, String note, List<Txn> list) {
     final store = StoreScope.read(context);
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppRoute<void>(
         builder: (_) => CategoryStatsPage.note(
           note: note,
           type: _type,
@@ -710,7 +710,7 @@ class _StatsPageState extends State<StatsPage> {
     final store = StoreScope.read(context);
     Navigator.push(
       context,
-      MaterialPageRoute<void>(
+      AppRoute<void>(
         builder: (_) => CategoryStatsPage(category: c, type: _type, month: store.periodOf(_anchor), color: color, year: _mode == StatsMode.year),
       ),
     );
@@ -817,7 +817,7 @@ class _BudgetView extends StatelessWidget {
         if (!budgeted.contains(c.id) && spentFor(c.id) > 0) c,
     ];
     Widget plainRow(Category c) => InkWell(
-      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AuroraBackground(child: budgetCategoryPage(c.id, c.name)))),
+      onTap: () => Navigator.push(context, AppRoute<void>(builder: (_) => AuroraBackground(child: budgetCategoryPage(c.id, c.name)))),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
@@ -854,7 +854,7 @@ class _BudgetView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AuroraBackground(child: budgetSettingsPage(type)))),
+                  onTap: () => Navigator.push(context, AppRoute<void>(builder: (_) => AuroraBackground(child: budgetSettingsPage(type)))),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(12, 8, 6, 8),
                     child: Row(
@@ -906,7 +906,7 @@ class _BudgetView extends StatelessWidget {
                       // MM: a category with budgeted sub-categories opens them.
                       onTap: () => Navigator.push(
                         context,
-                        MaterialPageRoute<void>(
+                        AppRoute<void>(
                           builder: (_) => AuroraBackground(
                             child: subBudgets(store, b.categoryId!, month, currency).isNotEmpty
                                 ? _BudgetCategoryPage(categoryId: b.categoryId!, month: month, currency: currency, type: type)
@@ -961,7 +961,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
 
   void _detail(String id, String back) => Navigator.push(
     context,
-    MaterialPageRoute<void>(
+    AppRoute<void>(
       builder: (_) => AuroraBackground(
         child: BudgetDetailPage(categoryId: id, month: _month, currency: widget.currency, type: widget.type, backLabel: back),
       ),
@@ -1166,7 +1166,7 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute<void>(
+              AppRoute<void>(
                 builder: (_) => AuroraBackground(child: budgetCategoryPage(id, id.startsWith('grp:') ? tr('{0} (Все)', [name]) : name, year: _month.year)),
               ),
             ),

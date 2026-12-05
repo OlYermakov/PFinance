@@ -191,7 +191,7 @@ class AccountsPage extends StatelessWidget {
   }
 }
 
-void _push(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AuroraBackground(child: page)));
+void _push(BuildContext context, Widget page) => Navigator.of(context).push(AppRoute<void>(builder: (_) => AuroraBackground(child: page)));
 
 /// Share of an account in the totals, e.g. «12,3 %». Asset accounts are a
 /// share of «Активи», accounts in debt a share of «Пасиви»; null when the
@@ -1323,7 +1323,7 @@ class _EditAccountsPageState extends State<EditAccountsPage> {
 
 Future<void> editAccount(BuildContext context, {Account? existing}) => Navigator.push(
   context,
-  MaterialPageRoute<void>(
+  AppRoute<void>(
     builder: (_) => AuroraBackground(child: _AccountForm(existing: existing)),
   ),
 );
