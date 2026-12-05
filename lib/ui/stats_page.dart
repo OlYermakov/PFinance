@@ -738,10 +738,22 @@ class _PillTabs<T> extends StatelessWidget {
 ) {
   final r = store.periodRange(month);
   final txns = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end) && store.flowOf(t) == type).toList();
-  int spentFor(String key) => txns
-      .where((t) => key.startsWith('grp:') ? sliceKey(store, t) == key : (t.categoryId == key || store.topCategory(t.categoryId)?.id == key))
-      .fold(0, (s, t) => s + store.baseAmount(t));
+  int spentFor(String key) => txns.where((t) => budgetKeyMatches(store, key, t)).fold(0, (s, t) => s + store.baseAmount(t));
+  final (:rows, :overall) = _budgetRows(store, month, currency, type);
+  final limitTotal = overall?.amount ?? rows.fold<int>(0, (s, b) => s + b.amount);
+  final spentTotal = overall != null ? txns.fold<int>(0, (s, t) => s + store.baseAmount(t)) : rows.fold<int>(0, (s, b) => s + spentFor(b.categoryId!));
 
+  return (rows: rows, limitTotal: limitTotal, spentTotal: spentTotal, spentFor: spentFor);
+}
+
+/// Whether record [t] counts towards budget [key] (category, its
+/// sub-categories, or a `grp:` transfer-expense group).
+bool budgetKeyMatches(AppStore store, String key, Txn t) =>
+    key.startsWith('grp:') ? sliceKey(store, t) == key : (t.categoryId == key || store.topCategory(t.categoryId)?.id == key);
+
+/// The month's budget rows and the overall budget, from budgets alone (no
+/// records), so it stays cheap when called for every month of the history.
+({List<Budget> rows, Budget? overall}) _budgetRows(AppStore store, DateTime month, String currency, TxType type) {
   // Top-level categories in their own order, then transfer-expense groups.
   // MM budgets a transfer-expense account (`acc:<id>`) or its whole group
   // (`grp:<group>`); the Budget tab shows one row per group with their sum.
@@ -771,10 +783,7 @@ class _PillTabs<T> extends StatelessWidget {
     for (final e in groupSums.entries) Budget(id: e.key, categoryId: e.key, amount: e.value, currency: currency),
   ];
   final overall = type == TxType.expense ? all.where((b) => b.categoryId == null && b.amount > 0).firstOrNull : null;
-  final limitTotal = overall?.amount ?? rows.fold<int>(0, (s, b) => s + b.amount);
-  final spentTotal = overall != null ? txns.fold<int>(0, (s, t) => s + store.baseAmount(t)) : rows.fold<int>(0, (s, b) => s + spentFor(b.categoryId!));
-
-  return (rows: rows, limitTotal: limitTotal, spentTotal: spentTotal, spentFor: spentFor);
+  return (rows: rows, overall: overall);
 }
 
 /// Money Manager–style budget list: what is left this month on top, the
@@ -1057,7 +1066,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
 
 /// The budget of [id] (a category, sub-category or `grp:` group) in [month].
 int budgetLimitOf(AppStore store, String id, DateTime month, String currency, TxType type) {
-  final row = budgetTotals(store, month, currency, type).rows.where((b) => b.categoryId == id).firstOrNull;
+  final row = _budgetRows(store, month, currency, type).rows.where((b) => b.categoryId == id).firstOrNull;
   if (row != null) return row.amount;
   return store.budgets.where((b) => b.currency == currency && b.categoryId == id).map((b) => b.atMonth(month).amount).firstOrNull ?? 0;
 }
@@ -1081,10 +1090,7 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
 
   void _go(int d) => setState(() => _month = DateTime(_month.year, _month.month + d));
 
-  bool _matches(AppStore store, Txn t) {
-    final key = widget.categoryId;
-    return key.startsWith('grp:') ? sliceKey(store, t) == key : (t.categoryId == key || store.topCategory(t.categoryId)?.id == key);
-  }
+  bool _matches(AppStore store, Txn t) => budgetKeyMatches(store, widget.categoryId, t);
 
   @override
   Widget build(BuildContext context) {
@@ -1097,11 +1103,28 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
     final txns = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end) && store.flowOf(t) == type && _matches(store, t)).toList();
     final spent = txns.fold<int>(0, (s, t) => s + store.baseAmount(t));
     final limit = budgetLimitOf(store, id, _month, cur, type);
-    final mine = store.txns.where((t) => store.flowOf(t) == type && _matches(store, t));
+    final mine = store.txns.where((t) => store.flowOf(t) == type && _matches(store, t)).toList();
     final first = mine.isEmpty ? null : mine.map((t) => t.date).reduce((x, y) => x.isBefore(y) ? x : y);
     final (months, sel) = historyPeriods(first, _month);
     final limits = [for (final m in months) budgetLimitOf(store, id, m, cur, type)];
-    final spends = [for (final m in months) budgetTotals(store, m, cur, type).spentFor(id)];
+    // One pass over the records: each goes to its period (was a full scan of
+    // all records per month, which made the page lag on a long history).
+    final starts = [for (final m in months) store.periodRange(m).start];
+    final end = months.isEmpty ? null : store.periodRange(months.last).end;
+    final spends = List<int>.filled(months.length, 0);
+    for (final t in mine) {
+      if (starts.isEmpty || t.date.isBefore(starts.first) || !t.date.isBefore(end!)) continue;
+      var lo = 0, hi = starts.length - 1;
+      while (lo < hi) {
+        final mid = (lo + hi + 1) >> 1;
+        if (t.date.isBefore(starts[mid])) {
+          hi = mid - 1;
+        } else {
+          lo = mid;
+        }
+      }
+      spends[lo] += store.baseAmount(t);
+    }
     final days = <DateTime, List<Txn>>{};
     for (final t in txns..sort((a, b) => b.date.compareTo(a.date))) {
       days.putIfAbsent(DateTime(t.date.year, t.date.month, t.date.day), () => []).add(t);
@@ -1244,7 +1267,6 @@ class BudgetRow extends StatelessWidget {
     final over = spent > limit;
     final ratio = limit == 0 ? (spent > 0 ? 1.0 : 0.0) : spent / limit;
     final barColor = over ? _over : _blue;
-    final panel = panelColor(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(16, showToday ? 30 : 10, 16, 10),
       child: Row(
@@ -1295,7 +1317,8 @@ class BudgetRow extends StatelessWidget {
                           left: x,
                           top: 0,
                           bottom: 0,
-                          child: Container(width: 1.5, color: panel),
+                          // Light enough to see on an empty bar in the dark theme.
+                          child: Container(width: 1.5, color: scheme.onSurface.withValues(alpha: 0.75)),
                         ),
                         Positioned(
                           right: 8,
@@ -1305,22 +1328,31 @@ class BudgetRow extends StatelessWidget {
                             child: Text('${(ratio * 100).round()}%', style: const TextStyle(fontSize: 14, color: Colors.white)),
                           ),
                         ),
-                        if (showToday)
+                        // The bubble is centred over the line (it may reach past
+                        // the bar's ends); its notch always points at the line.
+                        if (showToday) ...[
                           Positioned(
-                            left: (x - 36).clamp(0.0, c.maxWidth - 72),
+                            left: (x - 36).clamp(-130.0, c.maxWidth - 72 + 12), // centred; may reach over the title / row padding
                             top: -27,
                             width: 72,
-                            child: Column(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(color: const Color(0xFF55585F), borderRadius: BorderRadius.circular(10)),
+                            height: 19,
+                            child: Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: const Color(0xFF55585F), borderRadius: BorderRadius.circular(10)),
+                              child: FittedBox(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
                                   child: Text(tr('Сьогодні'), style: TextStyle(fontSize: 11, color: Colors.white)),
                                 ),
-                                CustomPaint(size: const Size(8, 4), painter: _Notch(const Color(0xFF55585F))),
-                              ],
+                              ),
                             ),
                           ),
+                          Positioned(
+                            left: x + 0.75 - 4,
+                            top: -8,
+                            child: CustomPaint(size: const Size(8, 4), painter: _Notch(const Color(0xFF55585F))),
+                          ),
+                        ],
                       ],
                     );
                   },
