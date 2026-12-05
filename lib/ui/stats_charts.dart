@@ -43,8 +43,12 @@ TextStyle _muted(BuildContext context, [double size = 12]) => TextStyle(fontSize
 
 /// One bar per category, longest first; the length is the share of the biggest.
 class RankBars extends StatelessWidget {
-  const RankBars({super.key, required this.names, required this.amounts, required this.colors, required this.currency, this.onTap});
+  const RankBars({super.key, required this.names, required this.amounts, required this.colors, required this.currency, this.onTap, this.all = false});
   final List<String> names;
+
+  /// Every category (the Statistics tab then shows no list under it);
+  /// otherwise the top 8 and «Інші».
+  final bool all;
   final List<int> amounts;
   final List<Color> colors;
   final String currency;
@@ -54,7 +58,7 @@ class RankBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final max = amounts.isEmpty ? 1 : amounts.reduce(math.max);
     final total = amounts.fold<int>(0, (s, a) => s + a);
-    final rows = math.min(names.length, 8);
+    final rows = all ? names.length : math.min(names.length, 8);
     final rest = amounts.skip(rows).fold<int>(0, (s, a) => s + a);
     final scheme = Theme.of(context).colorScheme;
     return _Grow(
@@ -75,6 +79,13 @@ class RankBars extends StatelessWidget {
                           Expanded(
                             child: Text(names[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
                           ),
+                          // Share of the total, in the bar's colour (the list
+                          // under the chart is not shown with these bars).
+                          Text(
+                            '${(total == 0 ? 0 : amounts[i] / total * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors[i]),
+                          ),
+                          const SizedBox(width: 10),
                           Text(money(amounts[i], currency), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                         ],
                       ),

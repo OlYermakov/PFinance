@@ -364,22 +364,25 @@ class _StatsPageState extends State<StatsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GlassCard(padding: const EdgeInsets.symmetric(vertical: 12), child: _mainChart(store, txns, slices, total, cur)),
-        const SizedBox(height: 12),
-        GlassCard(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            children: [
-              for (final (i, s) in slices.indexed)
-                CategoryRow(
-                  slice: s,
-                  total: total,
-                  currency: cur,
-                  index: i,
-                  onTap: s.category == null ? null : () => _openCategory(context, s.category!, rankColor(i)),
-                ),
-            ],
+        // The bars already show every category with its share (Alex).
+        if (statsChartOf(store.prefs.statsChart) != StatsChart.bars) ...[
+          const SizedBox(height: 12),
+          GlassCard(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              children: [
+                for (final (i, s) in slices.indexed)
+                  CategoryRow(
+                    slice: s,
+                    total: total,
+                    currency: cur,
+                    index: i,
+                    onTap: s.category == null ? null : () => _openCategory(context, s.category!, rankColor(i)),
+                  ),
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -395,6 +398,7 @@ class _StatsPageState extends State<StatsPage> {
       StatsChart.donut => LabeledPie(key: key, slices: slices, total: total),
       StatsChart.bars => RankBars(
         key: key,
+        all: true,
         names: names,
         amounts: amounts,
         colors: colors,
