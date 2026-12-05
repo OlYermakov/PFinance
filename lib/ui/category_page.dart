@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
-import 'accounts_page.dart' show TrendLine, groupOf, openStatement;
+import 'accounts_page.dart' show HistoryTrend, groupOf, historyPeriods, openStatement;
+import 'widgets.dart' show SwipePeriods;
 import 'format.dart';
 import 'glass.dart';
 import 'stats_page.dart' show CategoryRow, Slice, rankColor, sliceKey, slicesFor;
@@ -36,7 +37,6 @@ class CategoryStatsPage extends StatefulWidget {
 
 class _CategoryStatsPageState extends State<CategoryStatsPage> {
   late DateTime _month = DateTime(widget.month.year, widget.month.month);
-  int _shift = 0; // chart window offset in months
 
   bool _matches(AppStore store, Txn t) {
     if (store.flowOf(t) != widget.type) return false;
@@ -52,7 +52,6 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
 
   void _go(int d) => setState(() {
     _month = widget.year ? DateTime(_month.year + d, _month.month) : DateTime(_month.year, _month.month + d);
-    _shift = 0;
   });
 
   @override
@@ -64,10 +63,10 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
     final cur = store.baseCurrency;
     final txns = _inMonth(store, _month);
 
-    // Chart: 4 months before the selected one and 2 after (like MM).
-    final months = [
-      for (var i = -4; i <= 2; i++) widget.year ? DateTime(_month.year + i + _shift, _month.month) : DateTime(_month.year, _month.month + i + _shift),
-    ];
+    // Chart over the whole history; scrolls sideways (like MM).
+    final mine = store.txns.where((t) => _matches(store, t));
+    final first = mine.isEmpty ? null : mine.map((t) => t.date).reduce((x, y) => x.isBefore(y) ? x : y);
+    final (months, sel) = historyPeriods(first, _month, years: widget.year);
     final values = [for (final m in months) _inMonth(store, m).fold<int>(0, (s, t) => s + store.baseAmount(t))];
 
     // A transfer-expense group (MM): its accounts instead of sub-categories.
@@ -107,99 +106,101 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
         centerTitle: true,
       ),
       // MM: the month and the chart stay put; the list below scrolls.
-      body: Column(
-        children: [
-          Container(
-            color: panelColor(context),
-            child: Row(
-              children: [
-                IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _go(-1)),
-                Expanded(
-                  child: Text(
-                    widget.year ? '${_month.year}' : monthTitle(_month),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      // Swipe left / right steps the month (the year in «Р» mode).
+      body: SwipePeriods(
+        onStep: _go,
+        child: Column(
+          children: [
+            Container(
+              color: panelColor(context),
+              child: Row(
+                children: [
+                  IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _go(-1)),
+                  Expanded(
+                    child: Text(
+                      widget.year ? '${_month.year}' : monthTitle(_month),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    ),
                   ),
-                ),
-                IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _go(1)),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: GlassCard(
-              padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
-              child: TrendLine(
-                labels: [for (final m in months) widget.year ? '${m.year}' : monthTitle(m).substring(0, 3)],
-                values: values,
-                selected: months.indexWhere((m) => m.year == _month.year && m.month == _month.month),
-                currency: cur,
-                color: color,
-                onTap: (i) => setState(() {
-                  _month = months[i];
-                  _shift = 0;
-                }),
+                  IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _go(1)),
+                ],
               ),
             ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 32),
-              children: [
-                if (subs.isNotEmpty)
-                  Container(
-                    color: panelColor(context),
-                    margin: const EdgeInsets.only(top: 12),
-                    child: Column(
-                      children: [
-                        for (final (i, s) in subs.indexed)
-                          CategoryRow(
-                            slice: s,
-                            total: subTotal,
-                            currency: cur,
-                            index: i,
-                            fallbackName: tr('Без підкатегорії'),
-                            onTap: s.category == null
-                                ? null
-                                : isGroup
-                                ? () => openStatement(context, store.account(s.category!.id)!)
-                                : () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => CategoryStatsPage(
-                                        category: s.category!,
-                                        type: widget.type,
-                                        month: _month,
-                                        backLabel: c.name,
-                                        color: rankColor(i),
-                                        year: widget.year,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: GlassCard(
+                padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+                child: HistoryTrend(
+                  labels: [for (final m in months) widget.year ? '${m.year}' : monthTitle(m).substring(0, 3)],
+                  values: values,
+                  selected: sel,
+                  currency: cur,
+                  color: color,
+                  onTap: (i) => setState(() => _month = months[i]),
+                  onStep: _go,
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 32),
+                children: [
+                  if (subs.isNotEmpty)
+                    Container(
+                      color: panelColor(context),
+                      margin: const EdgeInsets.only(top: 12),
+                      child: Column(
+                        children: [
+                          for (final (i, s) in subs.indexed)
+                            CategoryRow(
+                              slice: s,
+                              total: subTotal,
+                              currency: cur,
+                              index: i,
+                              fallbackName: tr('Без підкатегорії'),
+                              onTap: s.category == null
+                                  ? null
+                                  : isGroup
+                                  ? () => openStatement(context, store.account(s.category!.id)!)
+                                  : () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => CategoryStatsPage(
+                                          category: s.category!,
+                                          type: widget.type,
+                                          month: _month,
+                                          backLabel: c.name,
+                                          color: rankColor(i),
+                                          year: widget.year,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                          ),
-                      ],
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                if (days.isEmpty && !isGroup)
-                  Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
-                      widget.year ? tr('Записів за цей рік немає') : tr('Записів за цей місяць немає'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                  ),
-                // MM: a year with sub-categories shows just them, no records.
-                if (!isGroup && !(widget.year && subs.isNotEmpty))
-                  for (final e in days.entries)
+                  if (days.isEmpty && !isGroup)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: DayCard(day: e.key, txns: e.value),
+                      padding: const EdgeInsets.all(32),
+                      child: Text(
+                        widget.year ? tr('Записів за цей рік немає') : tr('Записів за цей місяць немає'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      ),
                     ),
-              ],
+                  // MM: a year with sub-categories shows just them, no records.
+                  if (!isGroup && !(widget.year && subs.isNotEmpty))
+                    for (final e in days.entries)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: DayCard(day: e.key, txns: e.value),
+                      ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

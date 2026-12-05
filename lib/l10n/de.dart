@@ -634,4 +634,6 @@ const t = <String, String>{
   'Використано': 'Verbraucht',
   'Доступно': 'Verfügbar',
   'Змінити бюджет': 'Budget ändern',
+  'Графіки й перемикання періодів': 'Diagramme und Zeitraumwechsel',
+  'На сторінках категорії, нотатки, бюджету й рахунку графік гортається пальцем убік по всій історії: спочатку видно обраний місяць і сусідні. Торкнись точки, щоб обрати її період. Стрілки «« »» на краях графіка й свайп уліво чи вправо по екрану перемикають місяць (або рік чи тиждень, якщо обрано такий період): уліво — наступний, управо — попередній. На самій вкладці «Статистика» свайп перемикає «Доходи» і «Витрати».': 'Auf den Seiten von Kategorie, Notiz, Budget und Konto lässt sich das Diagramm seitwärts durch den ganzen Verlauf wischen: zuerst sieht man den gewählten Monat und seine Nachbarn. Tippe auf einen Punkt, um seinen Zeitraum zu wählen. Die Pfeile «« »» an den Rändern des Diagramms und ein Wischen nach links oder rechts über den Bildschirm wechseln den Monat (oder Jahr bzw. Woche, wenn dieser Zeitraum gewählt ist): nach links zum nächsten, nach rechts zum vorherigen. Auf der Registerkarte „Statistik“ selbst wechselt ein Wischen zwischen „Einnahmen“ und „Ausgaben“.',
 };

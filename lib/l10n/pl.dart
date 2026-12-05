@@ -634,4 +634,6 @@ const t = <String, String>{
   'Використано': 'Wykorzystano',
   'Доступно': 'Dostępne',
   'Змінити бюджет': 'Zmień budżet',
+  'Графіки й перемикання періодів': 'Wykresy i przełączanie okresów',
+  'На сторінках категорії, нотатки, бюджету й рахунку графік гортається пальцем убік по всій історії: спочатку видно обраний місяць і сусідні. Торкнись точки, щоб обрати її період. Стрілки «« »» на краях графіка й свайп уліво чи вправо по екрану перемикають місяць (або рік чи тиждень, якщо обрано такий період): уліво — наступний, управо — попередній. На самій вкладці «Статистика» свайп перемикає «Доходи» і «Витрати».': 'Na stronach kategorii, notatki, budżetu i konta wykres przewija się palcem w bok przez całą historię: na początku widać wybrany miesiąc i sąsiednie. Stuknij punkt, aby wybrać jego okres. Strzałki «« »» na krawędziach wykresu i przesunięcie palcem w lewo lub w prawo po ekranie przełączają miesiąc (albo rok lub tydzień, jeśli wybrano taki okres): w lewo — następny, w prawo — poprzedni. Na samej karcie „Statystyka” przesunięcie przełącza „Przychody” i „Wydatki”.',
 };

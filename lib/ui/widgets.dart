@@ -206,7 +206,11 @@ class TotalsStrip extends StatelessWidget {
       child: Column(
         children: [
           Row(
-            children: [cell(tr('Дохід'), income, incColor), cell(tr('Витрати'), expense, p.expense), cell(tr('Разом'), income - expense + (carry ?? 0), null, sign: true)],
+            children: [
+              cell(tr('Дохід'), income, incColor),
+              cell(tr('Витрати'), expense, p.expense),
+              cell(tr('Разом'), income - expense + (carry ?? 0), null, sign: true),
+            ],
           ),
           if (carry != null)
             Padding(
@@ -589,3 +593,20 @@ Future<T?> showSheetDialog<T>({required BuildContext context, required WidgetBui
     child: child,
   ),
 );
+
+/// Swipe left / right to step the page's period (MM): left = next, right =
+/// previous. Charts that scroll sideways keep their own drags.
+class SwipePeriods extends StatelessWidget {
+  const SwipePeriods({super.key, required this.onStep, required this.child});
+  final ValueChanged<int> onStep;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onHorizontalDragEnd: (d) {
+      final v = d.primaryVelocity ?? 0;
+      if (v.abs() >= 300) onStep(v < 0 ? 1 : -1);
+    },
+    child: child,
+  );
+}

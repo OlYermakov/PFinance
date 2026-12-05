@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
-import 'accounts_page.dart' show groupOf, TrendLine;
+import 'accounts_page.dart' show groupOf, HistoryTrend, historyPeriods;
 import 'transactions_page.dart' show DayCard;
 import 'category_page.dart';
 import 'format.dart';
@@ -966,67 +966,72 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
         title: Text(name),
         centerTitle: true,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-        children: [
-          Row(
-            children: [
-              IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1))),
-              Expanded(
-                child: Text(
-                  store.prefs.monthStartDay == 1 ? monthTitle(_month) : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+      body: SwipePeriods(
+        onStep: (d) => setState(() => _month = DateTime(_month.year, _month.month + d)),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+          children: [
+            Row(
+              children: [
+                IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1))),
+                Expanded(
+                  child: Text(
+                    store.prefs.monthStartDay == 1
+                        ? monthTitle(_month)
+                        : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                ),
+                IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
+              ],
+            ),
+            const SizedBox(height: 4),
+            if (own == null && subs.isEmpty)
+              GlassCard(
+                padding: const EdgeInsets.all(18),
+                child: Text(tr('Для цього місяця бюджету немає.'), style: TextStyle(color: scheme.onSurfaceVariant)),
+              )
+            else
+              GlassCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    if (own != null)
+                      InkWell(
+                        onTap: () => _detail(widget.categoryId, tr('Назад')),
+                        child: BudgetRow(
+                          title: name,
+                          limit: own.amount,
+                          spent: spentFor(widget.categoryId),
+                          pace: pace,
+                          currency: widget.currency,
+                          showToday: true,
+                          index: 0,
+                          overIsBad: bad,
+                        ),
+                      ),
+                    for (final (i, b) in subs.indexed) ...[
+                      if (own != null || i > 0) Divider(height: 1, color: hairline(context, 0.07)),
+                      InkWell(
+                        onTap: () => _detail(b.categoryId!, name),
+                        child: BudgetRow(
+                          title: store.category(b.categoryId)?.name ?? '—',
+                          limit: b.amount,
+                          spent: spentFor(b.categoryId!),
+                          pace: pace,
+                          currency: widget.currency,
+                          showToday: own == null && i == 0,
+                          index: i + 1,
+                          overIsBad: bad,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
-            ],
-          ),
-          const SizedBox(height: 4),
-          if (own == null && subs.isEmpty)
-            GlassCard(
-              padding: const EdgeInsets.all(18),
-              child: Text(tr('Для цього місяця бюджету немає.'), style: TextStyle(color: scheme.onSurfaceVariant)),
-            )
-          else
-            GlassCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  if (own != null)
-                    InkWell(
-                      onTap: () => _detail(widget.categoryId, tr('Назад')),
-                      child: BudgetRow(
-                        title: name,
-                        limit: own.amount,
-                        spent: spentFor(widget.categoryId),
-                        pace: pace,
-                        currency: widget.currency,
-                        showToday: true,
-                        index: 0,
-                        overIsBad: bad,
-                      ),
-                    ),
-                  for (final (i, b) in subs.indexed) ...[
-                    if (own != null || i > 0) Divider(height: 1, color: hairline(context, 0.07)),
-                    InkWell(
-                      onTap: () => _detail(b.categoryId!, name),
-                      child: BudgetRow(
-                        title: store.category(b.categoryId)?.name ?? '—',
-                        limit: b.amount,
-                        spent: spentFor(b.categoryId!),
-                        pace: pace,
-                        currency: widget.currency,
-                        showToday: own == null && i == 0,
-                        index: i + 1,
-                        overIsBad: bad,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1056,6 +1061,8 @@ class BudgetDetailPage extends StatefulWidget {
 class _BudgetDetailPageState extends State<BudgetDetailPage> {
   late DateTime _month = widget.month;
 
+  void _go(int d) => setState(() => _month = DateTime(_month.year, _month.month + d));
+
   bool _matches(AppStore store, Txn t) {
     final key = widget.categoryId;
     return key.startsWith('grp:') ? sliceKey(store, t) == key : (t.categoryId == key || store.topCategory(t.categoryId)?.id == key);
@@ -1072,7 +1079,9 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
     final txns = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end) && store.flowOf(t) == type && _matches(store, t)).toList();
     final spent = txns.fold<int>(0, (s, t) => s + store.baseAmount(t));
     final limit = budgetLimitOf(store, id, _month, cur, type);
-    final months = [for (var i = -4; i <= 2; i++) DateTime(_month.year, _month.month + i)];
+    final mine = store.txns.where((t) => store.flowOf(t) == type && _matches(store, t));
+    final first = mine.isEmpty ? null : mine.map((t) => t.date).reduce((x, y) => x.isBefore(y) ? x : y);
+    final (months, sel) = historyPeriods(first, _month);
     final limits = [for (final m in months) budgetLimitOf(store, id, m, cur, type)];
     final spends = [for (final m in months) budgetTotals(store, m, cur, type).spentFor(id)];
     final own = store.budgets.where((b) => b.currency == cur && b.categoryId == id).firstOrNull;
@@ -1117,60 +1126,66 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-        children: [
-          Row(
-            children: [
-              IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1))),
-              Expanded(
-                child: Text(
-                  store.prefs.monthStartDay == 1 ? monthTitle(_month) : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
-                ),
-              ),
-              IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
-            ],
-          ),
-          GlassCard(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-            child: Row(
+      body: SwipePeriods(
+        onStep: _go,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+          children: [
+            Row(
               children: [
-                cell(tr('Бюджет'), limit, null),
-                cell(tr('Використано'), spent, type == TxType.expense ? p.expense : incomeColor(context, store)),
-                cell(tr('Доступно'), limit - spent, over ? p.expense : null),
+                IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1))),
+                Expanded(
+                  child: Text(
+                    store.prefs.monthStartDay == 1
+                        ? monthTitle(_month)
+                        : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                ),
+                IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          GlassCard(
-            padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
-            child: TrendLine(
-              labels: [for (final m in months) monthTitle(m).substring(0, 3)],
-              values: limits,
-              bars: spends,
-              selected: 4,
-              currency: cur,
-              color: type == TxType.expense ? p.expense : incomeColor(context, store),
-              onTap: (i) => setState(() => _month = months[i]),
-            ),
-          ),
-          if (days.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text(
-                tr('Записів за цей місяць немає'),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant),
+            GlassCard(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+              child: Row(
+                children: [
+                  cell(tr('Бюджет'), limit, null),
+                  cell(tr('Використано'), spent, type == TxType.expense ? p.expense : incomeColor(context, store)),
+                  cell(tr('Доступно'), limit - spent, over ? p.expense : null),
+                ],
               ),
             ),
-          for (final e in days.entries)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: DayCard(day: e.key, txns: e.value),
+            const SizedBox(height: 12),
+            GlassCard(
+              padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+              child: HistoryTrend(
+                labels: [for (final m in months) monthTitle(m).substring(0, 3)],
+                values: limits,
+                bars: spends,
+                selected: sel,
+                currency: cur,
+                color: type == TxType.expense ? p.expense : incomeColor(context, store),
+                onTap: (i) => setState(() => _month = months[i]),
+                onStep: _go,
+              ),
             ),
-        ],
+            if (days.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(
+                  tr('Записів за цей місяць немає'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            for (final e in days.entries)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: DayCard(day: e.key, txns: e.value),
+              ),
+          ],
+        ),
       ),
     );
   }

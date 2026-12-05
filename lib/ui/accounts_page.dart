@@ -427,62 +427,72 @@ class _AccountPageState extends State<AccountPage> {
       ),
       floatingActionButton: FloatingActionButton(tooltip: tr('Новий запис'), onPressed: () => openTxnEditor(context), child: const Icon(Icons.add_rounded)),
       // MM: period, tabs and totals stay put; only the records scroll.
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    if (_view != _AccView.year)
-                      IconButton(
-                        icon: const Icon(Icons.chevron_left_rounded),
-                        onPressed: () => setState(() => _view == _AccView.day ? _month = DateTime(_month.year, _month.month - 1) : _year--),
-                      )
-                    else
-                      const SizedBox(width: 48),
-                    Expanded(
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    if (_view != _AccView.year)
-                      IconButton(
-                        icon: const Icon(Icons.chevron_right_rounded),
-                        onPressed: () => setState(() => _view == _AccView.day ? _month = DateTime(_month.year, _month.month + 1) : _year++),
-                      )
-                    else
-                      const SizedBox(width: 48),
-                  ],
-                ),
-                PillTabs<_AccView>(
-                  value: _view,
-                  items: {_AccView.day: tr('По днях'), _AccView.month: tr('По місяцях'), _AccView.year: tr('По роках')},
-                  onChanged: (v) => setState(() => _view = v),
-                ),
-                const SizedBox(height: 8),
-                GlassCard(
-                  radius: 20,
-                  padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
-                  child: Row(
+      // Swipe left / right steps the month (by days) or the year (by months).
+      body: SwipePeriods(
+        onStep: (d) => setState(() {
+          if (_view == _AccView.day) {
+            _month = DateTime(_month.year, _month.month + d);
+          } else if (_view == _AccView.month) {
+            _year += d;
+          }
+        }),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  Row(
                     children: [
-                      cell(tr('Надходження'), plain(total.dep), incomeColor(context, store)),
-                      cell(tr('Списання'), plain(total.wd), p.expense),
-                      cell(tr('Разом'), plain(total.dep - total.wd), null),
-                      if (_view != _AccView.year) cell(tr('Баланс'), plain(balanceAt(range.end)), null),
+                      if (_view != _AccView.year)
+                        IconButton(
+                          icon: const Icon(Icons.chevron_left_rounded),
+                          onPressed: () => setState(() => _view == _AccView.day ? _month = DateTime(_month.year, _month.month - 1) : _year--),
+                        )
+                      else
+                        const SizedBox(width: 48),
+                      Expanded(
+                        child: Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      if (_view != _AccView.year)
+                        IconButton(
+                          icon: const Icon(Icons.chevron_right_rounded),
+                          onPressed: () => setState(() => _view == _AccView.day ? _month = DateTime(_month.year, _month.month + 1) : _year++),
+                        )
+                      else
+                        const SizedBox(width: 48),
                     ],
                   ),
-                ),
-              ],
+                  PillTabs<_AccView>(
+                    value: _view,
+                    items: {_AccView.day: tr('По днях'), _AccView.month: tr('По місяцях'), _AccView.year: tr('По роках')},
+                    onChanged: (v) => setState(() => _view = v),
+                  ),
+                  const SizedBox(height: 8),
+                  GlassCard(
+                    radius: 20,
+                    padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
+                    child: Row(
+                      children: [
+                        cell(tr('Надходження'), plain(total.dep), incomeColor(context, store)),
+                        cell(tr('Списання'), plain(total.wd), p.expense),
+                        cell(tr('Разом'), plain(total.dep - total.wd), null),
+                        if (_view != _AccView.year) cell(tr('Баланс'), plain(balanceAt(range.end)), null),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: [body]),
-          ),
-        ],
+            Expanded(
+              child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: [body]),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -692,14 +702,6 @@ enum _ChartPeriod { week, month, year }
 class _AccountChartPageState extends State<_AccountChartPage> {
   _ChartPeriod _period = _ChartPeriod.month;
   late DateTime _anchor = DateTime.now();
-  ScrollController? _scroll;
-  String? _scrollKey;
-
-  @override
-  void dispose() {
-    _scroll?.dispose();
-    super.dispose();
-  }
 
   /// The period [i] steps away from the one holding [_anchor].
   ({String label, DateTime start, DateTime end}) _pointAt(AppStore store, int i) {
@@ -807,94 +809,183 @@ class _AccountChartPageState extends State<_AccountChartPage> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-        children: [
-          Row(
-            children: [
-              IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _step(-1)),
-              Expanded(
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _step(1)),
-            ],
-          ),
-          GlassCard(
-            padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                final pw = c.maxWidth / 7;
-                final width = math.max(c.maxWidth, pw * points.length);
-                final key = '$_period${sel.start}${points.length}${c.maxWidth}';
-                if (key != _scrollKey) {
-                  _scroll?.dispose();
-                  _scroll = ScrollController(initialScrollOffset: math.max(0, math.min(width - c.maxWidth, pw * (back - 4))));
-                  _scrollKey = key;
-                }
-                return SingleChildScrollView(
-                  controller: _scroll,
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(
-                    width: width,
-                    child: TrendLine(
-                      labels: [for (final pt in points) pt.label],
-                      values: values,
-                      selected: back,
-                      currency: a.currency,
-                      color: scheme.primary,
-                      onTap: (i) => _step(i - back),
-                    ),
+      body: SwipePeriods(
+        onStep: _step,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+          children: [
+            Row(
+              children: [
+                IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _step(-1)),
+                Expanded(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 14),
-          for (final (label, slices, names, color, always) in [
-            (tr('Доходи'), inc, null, incomeColor(context, store), true),
-            (tr('Витрати'), exp, null, p.expense, true),
-            (tr('Перекази: вихід'), outT, outN, scheme.onSurface, false),
-            (tr('Перекази: вхід'), inT, inN, scheme.onSurface, false),
-          ])
-            if (always || slices.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    Text(
-                      money(sum(slices), base),
-                      style: TextStyle(color: color, fontWeight: FontWeight.w700),
-                    ),
-                  ],
                 ),
+                IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _step(1)),
+              ],
+            ),
+            GlassCard(
+              padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
+              child: HistoryTrend(
+                labels: [for (final pt in points) pt.label],
+                values: values,
+                selected: back,
+                currency: a.currency,
+                color: scheme.primary,
+                onTap: (i) => _step(i - back),
+                onStep: _step,
               ),
-              if (slices.isEmpty)
+            ),
+            const SizedBox(height: 14),
+            for (final (label, slices, names, color, always) in [
+              (tr('Доходи'), inc, null, incomeColor(context, store), true),
+              (tr('Витрати'), exp, null, p.expense, true),
+              (tr('Перекази: вихід'), outT, outN, scheme.onSurface, false),
+              (tr('Перекази: вхід'), inT, inN, scheme.onSurface, false),
+            ])
+              if (always || slices.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                  child: Text(tr('Немає'), style: TextStyle(color: scheme.onSurfaceVariant)),
-                )
-              else
-                GlassCard(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+                  child: Row(
                     children: [
-                      for (final (i, s) in slices.indexed) CategoryRow(slice: s, total: sum(slices), currency: base, index: i, fallbackName: names?[i]),
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      Text(
+                        money(sum(slices), base),
+                        style: TextStyle(color: color, fontWeight: FontWeight.w700),
+                      ),
                     ],
                   ),
                 ),
-            ],
-        ],
+                if (slices.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    child: Text(tr('Немає'), style: TextStyle(color: scheme.onSurfaceVariant)),
+                  )
+                else
+                  GlassCard(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      children: [
+                        for (final (i, s) in slices.indexed) CategoryRow(slice: s, total: sum(slices), currency: base, index: i, fallbackName: names?[i]),
+                      ],
+                    ),
+                  ),
+              ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Months (or years) for a chart over the whole history (MM): from the
+/// first record up to two after [selected], at least four before it.
+/// Returns them with the index of [selected].
+(List<DateTime>, int) historyPeriods(DateTime? first, DateTime selected, {bool years = false}) {
+  DateTime at(int i) => years ? DateTime(selected.year + i, selected.month) : DateTime(selected.year, selected.month + i);
+  var back = 4;
+  while (first != null && back < 120 && (years ? at(-back).year > first.year : at(-back).isAfter(DateTime(first.year, first.month)))) {
+    back++;
+  }
+  return ([for (var i = -back; i <= 2; i++) at(i)], back);
+}
+
+/// [TrendLine] over a long history (MM): seven points on screen, swipe the
+/// chart sideways to scroll through the rest; it opens with the selected
+/// point right of the middle. «« and »» on the edges step the period.
+class HistoryTrend extends StatefulWidget {
+  const HistoryTrend({
+    super.key,
+    required this.labels,
+    required this.values,
+    this.bars,
+    required this.selected,
+    required this.currency,
+    required this.color,
+    required this.onTap,
+    required this.onStep,
+  });
+  final List<String> labels;
+  final List<int> values;
+  final List<int>? bars;
+  final int selected;
+  final String currency;
+  final Color color;
+  final ValueChanged<int> onTap;
+  final ValueChanged<int> onStep;
+
+  @override
+  State<HistoryTrend> createState() => _HistoryTrendState();
+}
+
+class _HistoryTrendState extends State<HistoryTrend> {
+  ScrollController? _scroll;
+  String? _key;
+
+  @override
+  void dispose() {
+    _scroll?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.labels.length;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final pw = c.maxWidth / 7;
+        final width = math.max(c.maxWidth, pw * n);
+        final key = '${widget.selected}|$n|${c.maxWidth}';
+        if (key != _key) {
+          final old = _scroll;
+          if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+          _scroll = ScrollController(initialScrollOffset: (pw * (widget.selected - 4)).clamp(0, width - c.maxWidth).toDouble());
+          _key = key;
+        }
+        Widget edge(IconData icon, int d) => Material(
+          color: panelColor(context),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => widget.onStep(d),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          ),
+        );
+        return Stack(
+          children: [
+            SingleChildScrollView(
+              key: ValueKey(key),
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: width,
+                child: TrendLine(
+                  labels: widget.labels,
+                  values: widget.values,
+                  bars: widget.bars,
+                  selected: widget.selected,
+                  currency: widget.currency,
+                  color: widget.color,
+                  onTap: widget.onTap,
+                ),
+              ),
+            ),
+            Positioned(left: 2, top: 78, child: edge(Icons.keyboard_double_arrow_left_rounded, -1)),
+            Positioned(right: 2, top: 78, child: edge(Icons.keyboard_double_arrow_right_rounded, 1)),
+          ],
+        );
+      },
     );
   }
 }
