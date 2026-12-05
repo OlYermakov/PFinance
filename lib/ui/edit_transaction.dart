@@ -1781,14 +1781,16 @@ class _AmountPageState extends State<_AmountPage> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-            child: SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(
-                style: FilledButton.styleFrom(shape: const StadiumBorder()),
-                onPressed: () => Navigator.pop(context, _minor()),
-                child: Text(tr('Зберегти'), style: const TextStyle(fontSize: 16)),
+            // Same red «Зберегти» pill as the other full-page editors.
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppPalette.of(context).expense,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(46),
+                shape: const StadiumBorder(),
               ),
+              onPressed: () => Navigator.pop(context, _minor()),
+              child: Text(tr('Зберегти'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
             ),
           ),
           const Spacer(),
