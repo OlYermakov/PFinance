@@ -30,20 +30,33 @@ void main() {
       "Здоров'я": ['Apotheke', 'dm', ''],
     };
     for (var m = 6; m <= 11; m++) {
-      await s.saveTxn(Txn(type: TxType.income, amount: 320000 + rnd.nextInt(20000), accountId: acc[1].id, categoryId: inc[0].id, date: DateTime(2026, m, 1, 9)));
-      await s.saveTxn(Txn(type: TxType.expense, amount: 85000, accountId: acc[1].id, categoryId: s.subcategoriesOf(exp[3].id).first.id, date: DateTime(2026, m, 3, 10), note: 'Miete'));
+      await s.saveTxn(
+        Txn(type: TxType.income, amount: 320000 + rnd.nextInt(20000), accountId: acc[1].id, categoryId: inc[0].id, date: DateTime(2026, m, 1, 9)),
+      );
+      await s.saveTxn(
+        Txn(
+          type: TxType.expense,
+          amount: 85000,
+          accountId: acc[1].id,
+          categoryId: s.subcategoriesOf(exp[3].id).first.id,
+          date: DateTime(2026, m, 3, 10),
+          note: 'Miete',
+        ),
+      );
       for (var d = 1; d <= (m == 11 ? 21 : 28); d++) {
         for (var k = 0; k < rnd.nextInt(3); k++) {
           final c = exp[[0, 0, 0, 1, 1, 2, 2, 5, 7, 8, 12][rnd.nextInt(11)]];
           final subs = s.subcategoriesOf(c.id);
-          await s.saveTxn(Txn(
-            type: TxType.expense,
-            amount: 300 + rnd.nextInt(7000),
-            accountId: acc[rnd.nextInt(3)].id,
-            categoryId: subs.isEmpty ? c.id : subs[rnd.nextInt(subs.length)].id,
-            date: DateTime(2026, m, d, 8 + rnd.nextInt(12), rnd.nextInt(60)),
-            note: (notesBy[c.name] ?? const [''])[rnd.nextInt((notesBy[c.name] ?? const ['']).length)],
-          ));
+          await s.saveTxn(
+            Txn(
+              type: TxType.expense,
+              amount: 300 + rnd.nextInt(7000),
+              accountId: acc[rnd.nextInt(3)].id,
+              categoryId: subs.isEmpty ? c.id : subs[rnd.nextInt(subs.length)].id,
+              date: DateTime(2026, m, d, 8 + rnd.nextInt(12), rnd.nextInt(60)),
+              note: (notesBy[c.name] ?? const [''])[rnd.nextInt((notesBy[c.name] ?? const ['']).length)],
+            ),
+          );
         }
       }
     }

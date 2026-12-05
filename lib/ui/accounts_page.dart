@@ -886,6 +886,28 @@ class _AccountChartPageState extends State<_AccountChartPage> {
   }
 }
 
+/// Sums [value] of [txns] into consecutive periods that start at [starts] and
+/// end at [end], in one pass (a scan of all records per period made long
+/// histories lag).
+List<int> sumByPeriod(Iterable<Txn> txns, List<DateTime> starts, DateTime end, int Function(Txn) value) {
+  final out = List<int>.filled(starts.length, 0);
+  if (starts.isEmpty) return out;
+  for (final t in txns) {
+    if (t.date.isBefore(starts.first) || !t.date.isBefore(end)) continue;
+    var lo = 0, hi = starts.length - 1;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) >> 1;
+      if (t.date.isBefore(starts[mid])) {
+        hi = mid - 1;
+      } else {
+        lo = mid;
+      }
+    }
+    out[lo] += value(t);
+  }
+  return out;
+}
+
 /// Months (or years) for a chart over the whole history (MM): from the
 /// first record up to two after [selected], at least four before it.
 /// Returns them with the index of [selected].
@@ -939,53 +961,56 @@ class _HistoryTrendState extends State<HistoryTrend> {
   @override
   Widget build(BuildContext context) {
     final n = widget.labels.length;
-    return LayoutBuilder(
-      builder: (context, c) {
-        final pw = c.maxWidth / 7;
-        final width = math.max(c.maxWidth, pw * n);
-        final key = '${widget.selected}|$n|${c.maxWidth}';
-        if (key != _key) {
-          final old = _scroll;
-          if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
-          _scroll = ScrollController(initialScrollOffset: (pw * (widget.selected - 4)).clamp(0, width - c.maxWidth).toDouble());
-          _key = key;
-        }
-        Widget edge(IconData icon, int d) => Material(
-          color: panelColor(context),
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => widget.onStep(d),
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-          ),
-        );
-        return Stack(
-          children: [
-            SingleChildScrollView(
-              key: ValueKey(key),
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(
-                width: width,
-                child: TrendLine(
-                  labels: widget.labels,
-                  values: widget.values,
-                  bars: widget.bars,
-                  selected: widget.selected,
-                  currency: widget.currency,
-                  color: widget.color,
-                  onTap: widget.onTap,
+    // «« and »» sit in narrow gutters beside the chart, so they never cover a
+    // point or a bar.
+    Widget edge(IconData icon, int d) => SizedBox(
+      width: 24,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => widget.onStep(d),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        edge(Icons.keyboard_double_arrow_left_rounded, -1),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final pw = c.maxWidth / 7;
+              final width = math.max(c.maxWidth, pw * n);
+              final key = '${widget.selected}|$n|${c.maxWidth}';
+              if (key != _key) {
+                final old = _scroll;
+                if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+                _scroll = ScrollController(initialScrollOffset: (pw * (widget.selected - 4)).clamp(0, width - c.maxWidth).toDouble());
+                _key = key;
+              }
+              return SingleChildScrollView(
+                key: ValueKey(key),
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: width,
+                  child: TrendLine(
+                    labels: widget.labels,
+                    values: widget.values,
+                    bars: widget.bars,
+                    selected: widget.selected,
+                    currency: widget.currency,
+                    color: widget.color,
+                    onTap: widget.onTap,
+                  ),
                 ),
-              ),
-            ),
-            Positioned(left: 2, top: 78, child: edge(Icons.keyboard_double_arrow_left_rounded, -1)),
-            Positioned(right: 2, top: 78, child: edge(Icons.keyboard_double_arrow_right_rounded, 1)),
-          ],
-        );
-      },
+              );
+            },
+          ),
+        ),
+        edge(Icons.keyboard_double_arrow_right_rounded, 1),
+      ],
     );
   }
 }

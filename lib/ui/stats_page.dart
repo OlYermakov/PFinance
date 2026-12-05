@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
-import 'accounts_page.dart' show groupOf, HistoryTrend, historyPeriods;
+import 'accounts_page.dart' show groupOf, HistoryTrend, historyPeriods, sumByPeriod;
 import 'transactions_page.dart' show DayCard;
 import 'category_page.dart';
 import 'format.dart';
@@ -1113,22 +1113,9 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
     final limits = [for (final m in months) budgetLimitOf(store, id, m, cur, type)];
     // One pass over the records: each goes to its period (was a full scan of
     // all records per month, which made the page lag on a long history).
-    final starts = [for (final m in months) store.periodRange(m).start];
-    final end = months.isEmpty ? null : store.periodRange(months.last).end;
-    final spends = List<int>.filled(months.length, 0);
-    for (final t in mine) {
-      if (starts.isEmpty || t.date.isBefore(starts.first) || !t.date.isBefore(end!)) continue;
-      var lo = 0, hi = starts.length - 1;
-      while (lo < hi) {
-        final mid = (lo + hi + 1) >> 1;
-        if (t.date.isBefore(starts[mid])) {
-          hi = mid - 1;
-        } else {
-          lo = mid;
-        }
-      }
-      spends[lo] += store.baseAmount(t);
-    }
+    final spends = months.isEmpty
+        ? <int>[]
+        : sumByPeriod(mine, [for (final m in months) store.periodRange(m).start], store.periodRange(months.last).end, store.baseAmount);
     final days = <DateTime, List<Txn>>{};
     for (final t in txns..sort((a, b) => b.date.compareTo(a.date))) {
       days.putIfAbsent(DateTime(t.date.year, t.date.month, t.date.day), () => []).add(t);
@@ -1198,7 +1185,8 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
               child: Row(
                 children: [
                   cell(tr('Бюджет'), limit, null),
-                  cell(tr('Використано'), spent, type == TxType.expense ? p.expense : incomeColor(context, store)),
+                  // Like the bars on the Budget tab: blue, red only above the budget.
+                  cell(tr('Використано'), spent, spent > limit ? p.expense : BudgetRow.blue),
                   cell(tr('Доступно'), limit - spent, over ? p.expense : null),
                 ],
               ),
@@ -1264,7 +1252,7 @@ class BudgetRow extends StatelessWidget {
   final bool showToday;
   final int index;
 
-  static const _blue = Color(0xFF55A6F7);
+  static const blue = Color(0xFF55A6F7);
   static const _over = Color(0xFFF47A6C);
 
   @override
@@ -1272,7 +1260,7 @@ class BudgetRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final over = spent > limit;
     final ratio = limit == 0 ? (spent > 0 ? 1.0 : 0.0) : spent / limit;
-    final barColor = over ? _over : _blue;
+    final barColor = over ? _over : blue;
     return Padding(
       padding: EdgeInsets.fromLTRB(16, showToday ? 30 : 10, 16, 10),
       child: Row(
@@ -1307,7 +1295,10 @@ class BudgetRow extends StatelessWidget {
                       children: [
                         Container(
                           height: 22,
-                          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.28), borderRadius: BorderRadius.circular(4)),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.28 : 0.08),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
                         TweenAnimationBuilder<double>(
                           tween: Tween(begin: 0, end: ratio.clamp(0, 1)),
@@ -1331,7 +1322,9 @@ class BudgetRow extends StatelessWidget {
                           top: 0,
                           bottom: 0,
                           child: Center(
-                            child: Text('${(ratio * 100).round()}%', style: const TextStyle(fontSize: 14, color: Colors.white)),
+                            // White on the filled bar; on the empty track it takes the text
+                            // colour, so it stays readable in the light theme.
+                            child: Text('${(ratio * 100).round()}%', style: TextStyle(fontSize: 14, color: ratio >= 0.85 ? Colors.white : scheme.onSurface)),
                           ),
                         ),
                         // The bubble is centred over the line (it may reach past
