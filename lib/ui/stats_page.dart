@@ -817,7 +817,7 @@ class _BudgetView extends StatelessWidget {
         if (!budgeted.contains(c.id) && spentFor(c.id) > 0) c,
     ];
     Widget plainRow(Category c) => InkWell(
-      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => budgetCategoryPage(c.id, c.name))),
+      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AuroraBackground(child: budgetCategoryPage(c.id, c.name)))),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
@@ -854,7 +854,7 @@ class _BudgetView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => budgetSettingsPage(type))),
+                  onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AuroraBackground(child: budgetSettingsPage(type)))),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(12, 8, 6, 8),
                     child: Row(
@@ -907,9 +907,11 @@ class _BudgetView extends StatelessWidget {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute<void>(
-                          builder: (_) => subBudgets(store, b.categoryId!, month, currency).isNotEmpty
-                              ? _BudgetCategoryPage(categoryId: b.categoryId!, month: month, currency: currency, type: type)
-                              : BudgetDetailPage(categoryId: b.categoryId!, month: month, currency: currency, type: type),
+                          builder: (_) => AuroraBackground(
+                            child: subBudgets(store, b.categoryId!, month, currency).isNotEmpty
+                                ? _BudgetCategoryPage(categoryId: b.categoryId!, month: month, currency: currency, type: type)
+                                : BudgetDetailPage(categoryId: b.categoryId!, month: month, currency: currency, type: type),
+                          ),
                         ),
                       ),
                       child: BudgetRow(
@@ -960,7 +962,9 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
   void _detail(String id, String back) => Navigator.push(
     context,
     MaterialPageRoute<void>(
-      builder: (_) => BudgetDetailPage(categoryId: id, month: _month, currency: widget.currency, type: widget.type, backLabel: back),
+      builder: (_) => AuroraBackground(
+        child: BudgetDetailPage(categoryId: id, month: _month, currency: widget.currency, type: widget.type, backLabel: back),
+      ),
     ),
   );
 
@@ -1162,7 +1166,9 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute<void>(builder: (_) => budgetCategoryPage(id, id.startsWith('grp:') ? tr('{0} (Все)', [name]) : name, year: _month.year)),
+              MaterialPageRoute<void>(
+                builder: (_) => AuroraBackground(child: budgetCategoryPage(id, id.startsWith('grp:') ? tr('{0} (Все)', [name]) : name, year: _month.year)),
+              ),
             ),
           ),
         ],
