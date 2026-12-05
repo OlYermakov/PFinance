@@ -119,13 +119,6 @@ class RankBars extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(child: Text(tr('Разом'), style: _muted(context, 13))),
-                Text(money(total, currency), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              ],
-            ),
           ],
         ),
       ),
