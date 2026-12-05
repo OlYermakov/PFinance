@@ -12,7 +12,6 @@ import 'stats_charts.dart';
 import 'more_page.dart' show budgetSettingsPage;
 import 'edit_transaction.dart' show openTxnEditor;
 import 'theme.dart';
-import 'transactions_page.dart' show TxnTile;
 import 'widgets.dart';
 import '../l10n/l10n.dart';
 
@@ -691,23 +690,16 @@ class _StatsPageState extends State<StatsPage> {
   }
 
   void _openNote(BuildContext context, String note, List<Txn> list) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.6,
-        builder: (context, ctrl) => ListView(
-          controller: ctrl,
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-              child: Text(note.isEmpty ? tr('Без нотатки') : note, style: Theme.of(context).textTheme.titleLarge),
-            ),
-            for (final t in list) TxnTile(txn: t),
-          ],
+    final store = StoreScope.read(context);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CategoryStatsPage.note(
+          note: note,
+          type: _type,
+          month: store.periodOf(_anchor),
+          backLabel: tr('Назад'),
+          color: _type == TxType.income ? incomeColor(context, store) : AppPalette.of(context).expense,
+          year: _mode == StatsMode.year,
         ),
       ),
     );
