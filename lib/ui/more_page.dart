@@ -10,7 +10,7 @@ import '../data/models.dart';
 import '../state/app_store.dart';
 import 'accounts_page.dart' show EditAccountsPage, editAccount, groupOf;
 import 'app_icon.dart';
-import 'edit_transaction.dart' show openTxnEditor, repeatLabel;
+import 'edit_transaction.dart' show openTxnEditor, pickAmount, repeatLabel;
 import 'export_pf.dart';
 import 'pwa.dart';
 import 'share_file.dart';
@@ -23,7 +23,7 @@ import '../l10n/l10n.dart';
 
 part 'more_extra.dart';
 
-const appVersion = 'v0.9.99';
+const appVersion = 'v0.9.100';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {

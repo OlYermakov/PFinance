@@ -1020,30 +1020,6 @@ class _BudgetCategoryPage extends StatefulWidget {
 class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
   late int _year = widget.year ?? StoreScope.read(context).currentPeriod.year;
 
-  Future<int?> _ask(String title, int initial) async {
-    final cur = StoreScope.read(context).baseCurrency;
-    final ctrl = TextEditingController(text: initial == 0 ? '' : minorToInput(initial, cur));
-    ctrl.selection = TextSelection(baseOffset: 0, extentOffset: ctrl.text.length);
-    final v = await showSheetDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(suffixText: cur, hintText: '0'),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Скасувати'))),
-          FilledButton(onPressed: () => Navigator.pop(context, ctrl.text), child: Text(tr('Зберегти'))),
-        ],
-      ),
-    );
-    return v == null ? null : parseMoney(v, cur) ?? 0;
-  }
-
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
@@ -1119,7 +1095,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
                 tr('Якщо бюджет основної категорії нульовий, показується сума бюджетів підкатегорій.'),
           ),
           row(Text(tr('Бюджет за замовчуванням'), style: TextStyle(fontSize: 16)), b?.amountAt(now) ?? 0, () async {
-            final v = await _ask(tr('Бюджет за замовчуванням'), b?.amountAt(now) ?? 0);
+            final v = await pickAmount(context, title: tr('Бюджет за замовчуванням'), back: widget.name, initial: b?.amountAt(now) ?? 0, currency: cur);
             if (v != null) await store.saveBudget(base().withDefault(v, now));
           }),
           for (var m = 12; m >= 1; m--)
@@ -1145,7 +1121,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
                 ),
                 b?.amountAt(month) ?? 0,
                 () async {
-                  final v = await _ask(monthTitle(month), b?.amountAt(month) ?? 0);
+                  final v = await pickAmount(context, title: monthTitle(month), back: widget.name, initial: b?.amountAt(month) ?? 0, currency: cur);
                   if (v != null) await store.saveBudget(base().withMonth(month, v));
                 },
               );
@@ -1623,7 +1599,7 @@ List<(String, List<(String, String)>)> _helpSections() => [
       (
         tr('Як читати смугу бюджету'),
         tr(
-          'Смуга показує, яку частину ліміту вже витрачено: синя — у межах, червона — перевищено. Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день, щоб рівномірно вкластися в місяць. Під смугою — витрачена сума й залишок. Торкнись категорії, у якої є бюджети підкатегорій, щоб побачити смугу категорії й окремі смуги для кожної підкатегорії. Торкнись смуги категорії чи підкатегорії, щоб відкрити її бюджет: «Бюджет», «Використано» й «Доступно» за місяць, графік витрат (стовпчики) проти бюджету (лінія) і записи по днях. Олівець угорі відкриває бюджет категорії по місяцях: перемикач року, «Бюджет за замовчуванням» і суму на кожен місяць; кошик видаляє бюджет.',
+          'Смуга показує, яку частину ліміту вже витрачено: синя — у межах, червона — перевищено. Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день, щоб рівномірно вкластися в місяць. Під смугою — витрачена сума й залишок. Торкнись категорії, у якої є бюджети підкатегорій, щоб побачити смугу категорії й окремі смуги для кожної підкатегорії. Торкнись смуги категорії чи підкатегорії, щоб відкрити її бюджет: «Бюджет», «Використано» й «Доступно» за місяць, графік витрат (стовпчики) проти бюджету (лінія) і записи по днях. Олівець угорі відкриває бюджет категорії по місяцях: перемикач року, «Бюджет за замовчуванням» і суму на кожен місяць; кошик видаляє бюджет. Торкнись місяця чи бюджету за замовчуванням, щоб ввести суму на калькуляторі й натиснути «Зберегти».',
         ),
       ),
     ],

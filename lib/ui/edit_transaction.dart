@@ -747,7 +747,7 @@ class _TxnEditorState extends State<TxnEditor> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (hasOp) Text('= ${_CalcPad.fmt(v!)}  ', style: muted),
+                if (hasOp) Text('= ${CalcPad.fmt(v!)}  ', style: muted),
                 Text(money(inBase, base), style: muted.copyWith(fontSize: 16)),
               ],
             ),
@@ -772,7 +772,7 @@ class _TxnEditorState extends State<TxnEditor> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (hasOp && v != null) Text('= ${_CalcPad.fmt(v)}', style: TextStyle(color: scheme.onSurfaceVariant)),
+          if (hasOp && v != null) Text('= ${CalcPad.fmt(v)}', style: TextStyle(color: scheme.onSurfaceVariant)),
         ],
       );
     }
@@ -1218,9 +1218,9 @@ class _TxnEditorState extends State<TxnEditor> {
         Column(
           children: [
             if (f == _Field.amount) _currencyRow(store, scheme),
-            _CalcPad(
+            CalcPad(
               accent: _type == TxType.transfer ? scheme.primary : accent,
-              onKey: (k) => setState(() => _expr[f] = _CalcPad.apply(_expr[f]!, k)),
+              onKey: (k) => setState(() => _expr[f] = CalcPad.apply(_expr[f]!, k)),
               onDone: () {
                 // MM shows the finished amount with its decimals («€ 85,00»).
                 final v = evalExpression(_expr[f]!);
@@ -1612,11 +1612,13 @@ class _Grid extends StatelessWidget {
 }
 
 /// Amount keypad with a built-in calculator (+ − × ÷).
-class _CalcPad extends StatelessWidget {
-  const _CalcPad({required this.accent, required this.onKey, required this.onDone});
+class CalcPad extends StatelessWidget {
+  const CalcPad({super.key, required this.accent, required this.onKey, this.onDone});
   final Color accent;
   final ValueChanged<String> onKey;
-  final VoidCallback onDone;
+
+  /// Null leaves the bottom-right key empty (MM's amount page).
+  final VoidCallback? onDone;
 
   static const _ops = '+−×÷';
 
@@ -1702,10 +1704,106 @@ class _CalcPad extends StatelessWidget {
             key('00'),
             key('0'),
             key('000'),
-            key('OK', bg: accent, fg: Colors.white, onTap: onDone),
+            if (onDone != null) key('OK', bg: accent, fg: Colors.white, onTap: onDone) else key('', onTap: () {}),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// MM: a full page to type one amount on the calculator keypad, with
+/// «Зберегти» under it (budget amounts). Returns the amount in minor units.
+Future<int?> pickAmount(BuildContext context, {required String title, required String back, required int initial, required String currency}) =>
+    Navigator.push<int>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _AmountPage(title: title, back: back, initial: initial, currency: currency),
+      ),
+    );
+
+class _AmountPage extends StatefulWidget {
+  const _AmountPage({required this.title, required this.back, required this.initial, required this.currency});
+  final String title, back, currency;
+  final int initial;
+
+  @override
+  State<_AmountPage> createState() => _AmountPageState();
+}
+
+class _AmountPageState extends State<_AmountPage> {
+  late String _e = widget.initial == 0 ? '' : minorToInput(widget.initial, widget.currency).replaceAll('.', ',');
+
+  // Like a selected field: the first digit replaces the old amount.
+  bool _fresh = true;
+
+  void _key(String k) => setState(() {
+    if (_fresh && !'+−×÷='.contains(k)) _e = k == '⌫' ? '' : CalcPad.apply('', k);
+    if (!_fresh || '+−×÷='.contains(k)) _e = CalcPad.apply(_e, k);
+    _fresh = false;
+  });
+
+  int _minor() {
+    final v = evalExpression(_e);
+    return v == null || v < 0 ? 0 : parseMoney(CalcPad.fmt(v), widget.currency) ?? 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final hasOp = RegExp(r'[+−×÷]').hasMatch(_e);
+    final sym = currencySymbol(widget.currency);
+    return Scaffold(
+      appBar: AppBar(
+        leadingWidth: 140,
+        leading: TextButton.icon(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.chevron_left_rounded, size: 28),
+          label: Text(widget.back, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16)),
+          style: TextButton.styleFrom(foregroundColor: scheme.onSurface, alignment: Alignment.centerLeft),
+        ),
+        title: Text(widget.title),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              children: [
+                Text(hasOp ? '$sym $_e' : money(_minor(), widget.currency), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+                if (hasOp) Text('= ${money(_minor(), widget.currency)}', style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant)),
+                const SizedBox(height: 12),
+                Divider(height: 1, color: hairline(context, 0.12)),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton(
+                style: FilledButton.styleFrom(shape: const StadiumBorder()),
+                onPressed: () => Navigator.pop(context, _minor()),
+                child: Text(tr('Зберегти'), style: const TextStyle(fontSize: 16)),
+              ),
+            ),
+          ),
+          const Spacer(),
+          Container(
+            width: double.infinity,
+            color: panelColor(context),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Text(tr('Сума'), style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)),
+          ),
+          SafeArea(
+            top: false,
+            child: CalcPad(accent: scheme.primary, onKey: _key),
+          ),
+        ],
+      ),
     );
   }
 }
