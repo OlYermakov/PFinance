@@ -13,9 +13,15 @@ import 'transactions_page.dart' show DayCard;
 import '../l10n/l10n.dart';
 
 class CategoryStatsPage extends StatefulWidget {
-  const CategoryStatsPage({super.key, required this.category, required this.type, required this.month, this.backLabel, this.color, this.year = false});
+  const CategoryStatsPage({super.key, required Category this.category, required this.type, required this.month, this.backLabel, this.color, this.year = false})
+    : note = null;
 
-  final Category category;
+  /// MM «Примітка»: the same page for all records with one note.
+  const CategoryStatsPage.note({super.key, required String this.note, required this.type, required this.month, this.backLabel, this.color, this.year = false})
+    : category = null;
+
+  final Category? category;
+  final String? note;
   final TxType type;
   final DateTime month; // accounting month (first day)
   final String? backLabel;
@@ -34,7 +40,8 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
 
   bool _matches(AppStore store, Txn t) {
     if (store.flowOf(t) != widget.type) return false;
-    final c = widget.category;
+    if (widget.note != null) return t.note.trim() == widget.note;
+    final c = widget.category!;
     return c.parentId == null ? sliceKey(store, t) == c.id : t.categoryId == c.id;
   }
 
@@ -52,7 +59,7 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final c = widget.category;
+    final c = widget.category ?? Category(id: '', name: widget.note!.isEmpty ? tr('Без нотатки') : widget.note!, type: widget.type, color: 0);
     final color = widget.color ?? rankColor(0);
     final cur = store.baseCurrency;
     final txns = _inMonth(store, _month);
@@ -76,7 +83,7 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
                 txns.where((t) => (widget.type == TxType.expense ? t.toAccountId : t.accountId) == a.id).fold<int>(0, (s, t) => s + store.baseAmount(t)),
               ),
           ]..sort((x, y) => y.amount.compareTo(x.amount)))
-        : c.parentId == null && store.subcategoriesOf(c.id).isNotEmpty
+        : widget.note == null && c.parentId == null && store.subcategoriesOf(c.id).isNotEmpty
         ? slicesFor(store, txns, parent: c.id)
         : const <Slice>[];
     final subTotal = subs.fold<int>(0, (s, x) => s + x.amount);
