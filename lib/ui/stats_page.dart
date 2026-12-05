@@ -10,7 +10,7 @@ import 'category_page.dart';
 import 'format.dart';
 import 'rose_chart.dart';
 import 'stats_charts.dart';
-import 'more_page.dart' show budgetSettingsPage;
+import 'more_page.dart' show budgetCategoryPage, budgetSettingsPage;
 import 'edit_transaction.dart' show openTxnEditor;
 import 'theme.dart';
 import 'widgets.dart';
@@ -1084,7 +1084,6 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
     final (months, sel) = historyPeriods(first, _month);
     final limits = [for (final m in months) budgetLimitOf(store, id, m, cur, type)];
     final spends = [for (final m in months) budgetTotals(store, m, cur, type).spentFor(id)];
-    final own = store.budgets.where((b) => b.currency == cur && b.categoryId == id).firstOrNull;
     final days = <DateTime, List<Txn>>{};
     for (final t in txns..sort((a, b) => b.date.compareTo(a.date))) {
       days.putIfAbsent(DateTime(t.date.year, t.date.month, t.date.day), () => []).add(t);
@@ -1120,9 +1119,10 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
           IconButton(
             tooltip: tr('Змінити бюджет'),
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => own != null && !id.startsWith('grp:')
-                ? editBudget(context, currency: cur, existing: own)
-                : Navigator.push(context, MaterialPageRoute<void>(builder: (_) => budgetSettingsPage(type))),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => budgetCategoryPage(id, id.startsWith('grp:') ? tr('{0} (Все)', [name]) : name, year: _month.year)),
+            ),
           ),
         ],
       ),

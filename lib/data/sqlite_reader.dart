@@ -5,6 +5,7 @@
 
 import 'dart:convert';
 import 'dart:typed_data';
+
 import '../l10n/l10n.dart';
 
 class SqliteReader {

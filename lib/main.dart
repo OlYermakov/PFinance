@@ -68,10 +68,7 @@ Widget _iosHomeScreenFix(BuildContext context, Widget child) {
   final mq = MediaQuery.of(context);
   if (mq.padding.top == 0 && mq.viewPadding.top == 0) return child;
   return MediaQuery(
-    data: mq.copyWith(
-      padding: mq.padding.copyWith(top: 0),
-      viewPadding: mq.viewPadding.copyWith(top: 0),
-    ),
+    data: mq.copyWith(padding: mq.padding.copyWith(top: 0), viewPadding: mq.viewPadding.copyWith(top: 0)),
     child: child,
   );
 }

@@ -1279,7 +1279,8 @@ class _TxnEditorState extends State<TxnEditor> {
                     style: TextButton.styleFrom(foregroundColor: scheme.onSurfaceVariant),
                     child: Text(tr('Сьогодні'), style: TextStyle(fontSize: 16)),
                   ),
-                if (f == _Field.amount) IconButton(tooltip: tr('Інша валюта'), icon: const Icon(Icons.language_rounded), onPressed: () => _otherCurrency(store)),
+                if (f == _Field.amount)
+                  IconButton(tooltip: tr('Інша валюта'), icon: const Icon(Icons.language_rounded), onPressed: () => _otherCurrency(store)),
                 if (edit != null) IconButton(tooltip: tr('Редагувати'), icon: const Icon(Icons.edit_outlined), onPressed: edit),
                 IconButton(tooltip: tr('Закрити'), icon: const Icon(Icons.close_rounded), onPressed: () => _open(null)),
               ],
@@ -1496,7 +1497,13 @@ class _FormRow extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 // Long words of other languages shrink to fit instead of breaking.
-                child: Padding(padding: const EdgeInsets.only(right: 6), child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)))),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label, maxLines: 1, style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)),
+                  ),
+                ),
               ),
             ),
             Expanded(

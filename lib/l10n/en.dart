@@ -89,7 +89,8 @@ const t = <String, String>{
   'Редагувати': 'Edit',
   'Видалити «{0}»?': 'Delete "{0}"?',
   'Рахунок буде видалено.': 'The account will be deleted.',
-  'Разом із рахунком буде видалено {0} його записів. Якщо записи треба зберегти, краще приховай рахунок (значок ока).': '{0} records of this account will be deleted with it. To keep the records, hide the account instead (the eye icon).',
+  'Разом із рахунком буде видалено {0} його записів. Якщо записи треба зберегти, краще приховай рахунок (значок ока).':
+      '{0} records of this account will be deleted with it. To keep the records, hide the account instead (the eye icon).',
   'Скасувати': 'Cancel',
   'Додати': 'Add',
   'Група': 'Group',
@@ -254,14 +255,16 @@ const t = <String, String>{
   'Дохід синій, витрати червоні': 'Income blue, expenses red',
   'Дохід за акцентом, витрати червоні': 'Income in accent colour, expenses red',
   'Автозаповнення': 'Autocomplete',
-  'Під час введення нотатки показує схожі нотатки з попередніх записів. Вибір підказки заповнює категорію, рахунок і суму.': 'While you type a note, similar notes from earlier records are suggested. Picking one fills in the category, account and amount.',
+  'Під час введення нотатки показує схожі нотатки з попередніх записів. Вибір підказки заповнює категорію, рахунок і суму.':
+      'While you type a note, similar notes from earlier records are suggested. Picking one fills in the category, account and amount.',
   'Введення часу': 'Time entry',
   '«Немає» — без часу; «Показ у списку» — час видно в записах; «Лише введення» — час лише в редакторі. Спад./зрост. — порядок записів у дні.': '"None": no time; "Shown in list": time is visible in records; "Entry only": time only in the editor. Newest/oldest first: order of records within a day.',
   'Стартовий екран': 'Start screen',
   'Свайп': 'Swipe',
   'Свайп у списку записів': 'Swipe in the record list',
   'Показати деталі': 'Show details',
-  'Опис запису (поле «Опис» у редакторі) показується в списку сірим одразу після нотатки.': 'The record description (the "Description" field in the editor) is shown in grey right after the note.',
+  'Опис запису (поле «Опис» у редакторі) показується в списку сірим одразу після нотатки.':
+      'The record description (the "Description" field in the editor) is shown in grey right after the note.',
   'Порядок введення': 'Entry order',
   'Спершу сума': 'Amount first',
   'Спершу рахунок': 'Account first',
@@ -300,14 +303,20 @@ const t = <String, String>{
   'Відображення витрат по карті': 'Card expense display',
   'B. Як залишок': 'B. As balance',
   'A. На момент': 'A. At purchase',
-  'Для карток із датою розрахунку. A: витрати видно лише в балансі на момент покупки. ': 'For cards with a statement date. A: expenses show only in the balance at the time of purchase. ',
-  'B: на картці окремо видно суму до сплати за закритий період і витрати поточного періоду.': 'B: the card shows separately the amount due for the closed period and the expenses of the current period.',
-  'Торкнись групи, щоб перейменувати. Групу рахунку можна змінити й у самому рахунку.': 'Tap a group to rename it. An account\'s group can also be changed in the account itself.',
+  'Для карток із датою розрахунку. A: витрати видно лише в балансі на момент покупки. ':
+      'For cards with a statement date. A: expenses show only in the balance at the time of purchase. ',
+  'B: на картці окремо видно суму до сплати за закритий період і витрати поточного періоду.':
+      'B: the card shows separately the amount due for the closed period and the expenses of the current period.',
+  'Торкнись групи, щоб перейменувати. Групу рахунку можна змінити й у самому рахунку.':
+      'Tap a group to rename it. An account\'s group can also be changed in the account itself.',
   'Переказ-Витрата': 'Transfer-expense',
-  'Сума, переказана зі звичайного рахунку на вибраний рахунок, показується як витрата на вкладках «Записи» та «Статистика». ': 'An amount transferred from a regular account to a selected account is shown as an expense in "Records" and "Statistics". ',
-  'Це зручно для рахунків, з яких гроші важко швидко повернути: заощадження, інвестиції, позики, страхування. ': 'This is handy for accounts money can\'t quickly come back from: savings, investments, loans, insurance. ',
+  'Сума, переказана зі звичайного рахунку на вибраний рахунок, показується як витрата на вкладках «Записи» та «Статистика». ':
+      'An amount transferred from a regular account to a selected account is shown as an expense in "Records" and "Statistics". ',
+  'Це зручно для рахунків, з яких гроші важко швидко повернути: заощадження, інвестиції, позики, страхування. ':
+      'This is handy for accounts money can\'t quickly come back from: savings, investments, loans, insurance. ',
   'Для готівки, банківських рахунків і карток цього налаштування немає. ': 'Cash, bank accounts and cards don\'t have this setting. ',
-  'Сума, переказана з вибраного рахунку на звичайний, показується як дохід.': 'An amount transferred from a selected account to a regular one is shown as income.',
+  'Сума, переказана з вибраного рахунку на звичайний, показується як дохід.':
+      'An amount transferred from a selected account to a regular one is shown as income.',
   'Позначені рахунки входять у загальні суми активів, пасивів і «Разом».': 'Marked accounts are included in the total assets, liabilities and "Total".',
   'Видалених рахунків немає': 'No deleted accounts',
   'Відновити': 'Restore',
@@ -318,13 +327,16 @@ const t = <String, String>{
   'Видалити бюджет': 'Delete budget',
   'Видалити бюджет «{0}»?': 'Delete the "{0}" budget?',
   'Бюджет цієї категорії буде прибрано з усіх місяців.': 'This category\'s budget will be removed from all months.',
-  'Бюджет можна налаштувати на кожен місяць. Зміна бюджету за замовчуванням діє з поточного місяця далі. ': 'The budget can be set for each month. Changing the default budget applies from the current month on. ',
-  'Якщо бюджет основної категорії нульовий, показується сума бюджетів підкатегорій.': 'If a main category\'s budget is zero, the sum of its subcategory budgets is shown.',
+  'Бюджет можна налаштувати на кожен місяць. Зміна бюджету за замовчуванням діє з поточного місяця далі. ':
+      'The budget can be set for each month. Changing the default budget applies from the current month on. ',
+  'Якщо бюджет основної категорії нульовий, показується сума бюджетів підкатегорій.':
+      'If a main category\'s budget is zero, the sum of its subcategory budgets is shown.',
   'Бюджет за замовчуванням': 'Default budget',
   'Теги': 'Tags',
   'Новий тег': 'New tag',
   'наприклад, відпустка': 'e.g. vacation',
-  'Теги додають до запису додаткову інформацію. Наприклад, тег «відпустка» допоможе швидко знайти всі витрати на поїздку.': 'Tags add extra information to a record. For example, the tag "vacation" helps you quickly find all trip expenses.',
+  'Теги додають до запису додаткову інформацію. Наприклад, тег «відпустка» допоможе швидко знайти всі витрати на поїздку.':
+      'Tags add extra information to a record. For example, the tag "vacation" helps you quickly find all trip expenses.',
   'запис': 'record',
   'записів': 'records',
   'Ніколи': 'Never',
@@ -334,7 +346,8 @@ const t = <String, String>{
   'Остання копія': 'Last backup',
   'Нагадувати про копію': 'Backup reminder',
   '{0} дн.': '{0} d.',
-  'На вкладці «Записи» зʼявиться нагадування, якщо з останньої копії минуло більше часу і є нові зміни.': 'A reminder appears on the "Records" tab when more time has passed since the last backup and there are new changes.',
+  'На вкладці «Записи» зʼявиться нагадування, якщо з останньої копії минуло більше часу і є нові зміни.':
+      'A reminder appears on the "Records" tab when more time has passed since the last backup and there are new changes.',
   'Сховище браузера': 'Browser storage',
   'Браузер не стиратиме дані': 'The browser won\'t erase the data',
   'Може стерти дані, якщо бракує місця': 'May erase the data when space runs low',
@@ -353,18 +366,22 @@ const t = <String, String>{
   'Експорт даних в Excel': 'Export data to Excel',
   'Повне скидання': 'Full reset',
   'Видалити всі дані?': 'Delete all data?',
-  'Усі записи, рахунки, категорії й налаштування буде видалено без можливості відновлення.': 'All records, accounts, categories and settings will be deleted for good.',
+  'Усі записи, рахунки, категорії й налаштування буде видалено без можливості відновлення.':
+      'All records, accounts, categories and settings will be deleted for good.',
   'Скинути лише записи (решта залишиться)': 'Reset records only (the rest stays)',
   'Видалити всі записи?': 'Delete all records?',
-  'Записи, повтори й бюджети буде видалено. Рахунки, категорії й налаштування залишаться.': 'Records, repeats and budgets will be deleted. Accounts, categories and settings will stay.',
+  'Записи, повтори й бюджети буде видалено. Рахунки, категорії й налаштування залишаться.':
+      'Records, repeats and budgets will be deleted. Accounts, categories and settings will stay.',
   'Дані зберігаються лише в цьому браузері. Роби резервну копію час від часу.': 'Data is stored only in this browser. Make a backup from time to time.',
   'Нагадування': 'Reminders',
   'PFinance нагадає в обраний час дня внести витрати й доходи.': 'PFinance will remind you at a chosen time of day to enter expenses and income.',
   'скоро': 'soon',
-  'Щоденне нагадування працюватиме у версії застосунку для телефона. Браузер не вміє надійно надсилати сповіщення, коли сторінку закрито.': 'The daily reminder will work in the phone app. A browser can\'t reliably send notifications when the page is closed.',
+  'Щоденне нагадування працюватиме у версії застосунку для телефона. Браузер не вміє надійно надсилати сповіщення, коли сторінку закрито.':
+      'The daily reminder will work in the phone app. A browser can\'t reliably send notifications when the page is closed.',
   'Стиль': 'Style',
   'Головний графік': 'Main chart',
-  'Графік над списком категорій у «Статистиці». Список і відсотки під ним однакові для всіх.': 'The chart above the category list in "Statistics". The list and percentages below it are the same for all.',
+  'Графік над списком категорій у «Статистиці». Список і відсотки під ним однакові для всіх.':
+      'The chart above the category list in "Statistics". The list and percentages below it are the same for all.',
   'Колір акценту': 'Accent colour',
   'Сума в іншій валюті': 'Amount in another currency',
   'Копія запису': 'Copy of a record',
@@ -418,7 +435,8 @@ const t = <String, String>{
   'Коди не збіглися': 'The codes didn\'t match',
   'Введи новий PIN-код': 'Enter a new PIN',
   'Повтори PIN-код': 'Repeat the PIN',
-  'На телефоні нова іконка з\'явиться, коли знову додаси сайт на головний екран.': 'On a phone, the new icon appears when you add the site to the home screen again.',
+  'На телефоні нова іконка з\'явиться, коли знову додаси сайт на головний екран.':
+      'On a phone, the new icon appears when you add the site to the home screen again.',
   'Змінити': 'Change',
   'Позиція символу': 'Symbol position',
   'Спереду': 'Before',
@@ -454,7 +472,8 @@ const t = <String, String>{
   'Дані відновлено': 'Data restored',
   'Не вдалося прочитати файл: {0}': 'Couldn\'t read the file: {0}',
   'Імпортувати з Money Manager?': 'Import from Money Manager?',
-  'Поточні записи, рахунки, категорії, повтори й бюджети буде замінено даними з файлу. Налаштування вигляду залишаться.': 'Current records, accounts, categories, repeats and budgets will be replaced by the file\'s data. Appearance settings will stay.',
+  'Поточні записи, рахунки, категорії, повтори й бюджети буде замінено даними з файлу. Налаштування вигляду залишаться.':
+      'Current records, accounts, categories, repeats and budgets will be replaced by the file\'s data. Appearance settings will stay.',
   'Імпортую дані…': 'Importing data…',
   'Імпорт завершено': 'Import finished',
   'Рахунків: {0}\nКатегорій: {1}\nЗаписів: {2}\nПовторів: {3}\nБюджетів: {4}': 'Accounts: {0}\nCategories: {1}\nRecords: {2}\nRepeats: {3}\nBudgets: {4}',
@@ -466,7 +485,8 @@ const t = <String, String>{
   'Відкрий меню браузера (⋮ або ⋯).': 'Open the browser menu (⋮ or ⋯).',
   'Обери «Установити застосунок» або «Додати на головний екран».': 'Choose "Install app" or "Add to home screen".',
   'Далі відкривай PFinance значком з головного екрана чи робочого столу.': 'From then on, open PFinance with the icon on the home screen or desktop.',
-  'Так PFinance відкривається на весь екран, працює без інтернету, а браузер не стирає записи, ': 'This way PFinance opens full screen, works offline, and the browser won\'t erase your records ',
+  'Так PFinance відкривається на весь екран, працює без інтернету, а браузер не стирає записи, ':
+      'This way PFinance opens full screen, works offline, and the browser won\'t erase your records ',
   'навіть якщо ти довго не заходив у Safari.': 'even if you haven\'t opened Safari for a long time.',
   'ще не було': 'not yet',
   'сьогодні': 'today',
@@ -502,7 +522,8 @@ const t = <String, String>{
   'Нотатки': 'Notes',
   'Попередній': 'Previous',
   'Наступний': 'Next',
-  'Немає курсу для {0}: ці записи не враховано. Задай курс у «Більше → Додаткові валюти».': 'No rate for {0}: these records aren\'t counted. Set the rate in "More → Extra currencies".',
+  'Немає курсу для {0}: ці записи не враховано. Задай курс у «Більше → Додаткові валюти».':
+      'No rate for {0}: these records aren\'t counted. Set the rate in "More → Extra currencies".',
   'Немає записів за цей період': 'No records for this period',
   'минулого року': 'last year',
   'минулого тижня': 'last week',
@@ -525,7 +546,8 @@ const t = <String, String>{
   'Без нотатки': 'No note',
   'Залишилось ({0})': 'Left ({0})',
   'Ще очікується': 'Still expected',
-  'Бюджетів ще немає. Задай місячний ліміт для категорій у «Налашт. бюджету». Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день.': 'No budgets yet. Set a monthly limit for categories in "Budget settings". The "Today" mark shows how much should have been spent by this day.',
+  'Бюджетів ще немає. Задай місячний ліміт для категорій у «Налашт. бюджету». Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день.':
+      'No budgets yet. Set a monthly limit for categories in "Budget settings". The "Today" mark shows how much should have been spent by this day.',
   'Бюджет ({0})': 'Budget ({0})',
   'Новий бюджет': 'New budget',
   '🎯 Усі витрати': '🎯 All expenses',
@@ -576,7 +598,8 @@ const t = <String, String>{
   'Підказки нотаток': 'Note suggestions',
   'Коли пишеш нотатку, зʼявляються схожі нотатки з попередніх записів. Вибір підказки заповнює категорію, рахунок і суму. Вимикається в «Налаштування записів → Автозаповнення».': 'While you type a note, similar notes from earlier records appear. Picking a suggestion fills in the category, account and amount. Turn it off in "Record settings → Autocomplete".',
   'Кнопка «Тег» у редакторі додає тег до запису. Можна й просто написати в нотатці, наприклад, #відпустка. Підсумки за кожним тегом — у «Більше → Теги».': 'The "Tag" button in the editor adds a tag to the record. You can also just write it in the note, for example #holiday. Totals for each tag are in "More → Tags".',
-  'Лупа вгорі вкладки «Записи» шукає записи за нотаткою, категорією або рахунком.': 'The magnifier at the top of the "Records" tab finds records by note, category or account.',
+  'Лупа вгорі вкладки «Записи» шукає записи за нотаткою, категорією або рахунком.':
+      'The magnifier at the top of the "Records" tab finds records by note, category or account.',
   'Вкладка «Записи»': '"Records" tab',
   'День, Календар, Місяць, Підсумок': 'Day, Calendar, Month, Summary',
   '• «День» — записи по днях із сумами за кожен день.\n• «Календар» — місяць сіткою. Торкнись дня, щоб побачити його записи або «Додати на цей день».\n• «Місяць» — підсумки за місяцями року й за тижнями місяця.\n• «Підсумок» — витрати за рахунками, бюджет, найближчі повтори й експорт в Excel.\nСтрілки біля назви періоду гортають місяці, а на «Місяці» — роки.': '• "Day": records by day with totals for each day.\n• "Calendar": the month as a grid. Tap a day to see its records or "Add on this day".\n• "Month": totals by month of the year and by week of the month.\n• "Summary": expenses by account, budget, upcoming repeats and Excel export.\nThe arrows next to the period name move between months, or between years on "Month".',
@@ -597,7 +620,7 @@ const t = <String, String>{
   'Задати бюджет': 'Set a budget',
   '«Статистика → Бюджет → Налашт. бюджету» або «Більше → Бюджет». Задай загальний бюджет і, за бажанням, ліміти для окремих категорій. Бюджет за замовчуванням діє з поточного місяця далі, а суму на окремий місяць можна змінити. Якщо бюджет основної категорії нульовий, показується сума бюджетів її підкатегорій.': '"Statistics → Budget → Budget settings" or "More → Budget". Set an overall budget and, if you like, limits for individual categories. The default budget applies from the current month on, and the amount for a single month can be changed. If a main category\'s budget is zero, the sum of its subcategories\' budgets is shown.',
   'Як читати смугу бюджету': 'How to read the budget bar',
-  'Смуга показує, яку частину ліміту вже витрачено: синя — у межах, червона — перевищено. Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день, щоб рівномірно вкластися в місяць. Під смугою — витрачена сума й залишок. Торкнись категорії, у якої є бюджети підкатегорій, щоб побачити смугу категорії й окремі смуги для кожної підкатегорії. Торкнись смуги категорії чи підкатегорії, щоб відкрити її бюджет: «Бюджет», «Використано» й «Доступно» за місяць, графік витрат (стовпчики) проти бюджету (лінія) і записи по днях. Олівець угорі змінює бюджет.': 'The bar shows how much of the limit is already spent: blue is within the limit, red is over it. The "Today" mark shows how much should have been spent by this day to stay evenly within the month. Below the bar are the amount spent and what is left. Tap a category whose sub-categories have budgets to see the category\'s bar and a separate bar for each sub-category. Tap a category or sub-category bar to open its budget: "Budget", "Used" and "Available" for the month, a chart of spending (bars) against the budget (line) and the records by day. The pencil at the top edits the budget.',
+  'Смуга показує, яку частину ліміту вже витрачено: синя — у межах, червона — перевищено. Позначка «Сьогодні» показує, скільки мало б бути витрачено на цей день, щоб рівномірно вкластися в місяць. Під смугою — витрачена сума й залишок. Торкнись категорії, у якої є бюджети підкатегорій, щоб побачити смугу категорії й окремі смуги для кожної підкатегорії. Торкнись смуги категорії чи підкатегорії, щоб відкрити її бюджет: «Бюджет», «Використано» й «Доступно» за місяць, графік витрат (стовпчики) проти бюджету (лінія) і записи по днях. Олівець угорі відкриває бюджет категорії по місяцях: перемикач року, «Бюджет за замовчуванням» і суму на кожен місяць; кошик видаляє бюджет.': 'The bar shows how much of the limit is already spent: blue is within the limit, red is over it. The "Today" mark shows how much should have been spent by this day to stay evenly within the month. Below the bar are the amount spent and what is left. Tap a category whose sub-categories have budgets to see the category\'s bar and a separate bar for each sub-category. Tap a category or sub-category bar to open its budget: "Budget", "Used" and "Available" for the month, a chart of spending (bars) against the budget (line) and the records by day. The pencil at the top opens the category\'s budget by month: a year switcher, "Default budget" and the amount for each month; the bin deletes the budget.',
   'Вкладка «Рахунки»': '"Accounts" tab',
   'Угорі «Активи», «Пасиви» й «Разом». Нижче рахунки за групами з поточними залишками. Сірим показано рахунки, що не входять у загальні підсумки. Відсоток поруч із залишком — частка рахунку: для рахунку з плюсом це частка від «Активів», для рахунку в мінусі (кредит, борг) — частка від «Пасивів». Залишки в інших валютах спершу переводяться в основну валюту за поточним курсом. Для сірих рахунків відсоток не показується.': 'At the top: "Assets", "Liabilities" and "Total". Below them, accounts by group with their current balances. Accounts shown in grey are not included in the totals. The percentage next to a balance is the account\'s share: for an account in the plus it is a share of "Assets", for an account in the minus (credit, debt) a share of "Liabilities". Balances in other currencies are first converted to the main currency at the current rate. Grey accounts show no percentage.',
   'Додати чи змінити рахунок': 'Add or change an account',
@@ -607,7 +630,8 @@ const t = <String, String>{
   'Кредитна картка': 'Credit card',
   'У налаштуваннях рахунку увімкни «Картка з датою розрахунку» й задай дату розрахунку, дату платежу та рахунок, з якого сплачується картка. Тоді на картці видно суму «До сплати» й поточний цикл. Як показувати витрати по картці — у «Більше → Рахунки → Відображення витрат по карті».': 'In the account settings turn on "Card with a statement date" and set the statement date, the payment date and the account the card is paid from. The card then shows the amount due and the current cycle. How card expenses are shown is set in "More → Accounts → Card expense display".',
   '«Більше → Рахунки → Налаштування Переказ-Витрата». Перекази на позначені рахунки (заощадження, інвестиції, позики) рахуються як витрати, а перекази з них — як доходи.': '"More → Accounts → Transfer-expense settings". Transfers to the marked accounts (savings, investments, loans) count as expenses, and transfers from them as income.',
-  '«Більше → Рахунки → Видалені рахунки»: тут видалений рахунок можна відновити.': '"More → Accounts → Deleted accounts": a deleted account can be restored here.',
+  '«Більше → Рахунки → Видалені рахунки»: тут видалений рахунок можна відновити.':
+      '"More → Accounts → Deleted accounts": a deleted account can be restored here.',
   '«Налаштування записів → Початок місяця»: день 1–31, з якого починається місяць, і що робити, якщо він випадає на вихідний: без змін, попередня пʼятниця чи наступний понеділок.': '"Record settings → Start of month": the day 1–31 the month starts on, and what to do if it falls on a weekend: no change, the previous Friday or the next Monday.',
   '«Налаштування записів → Налаштування періоду → Тижні»: у «Записах» і «Статистиці» стрілки гортають тижні, а підсумки рахуються за тиждень. Календар і бюджет лишаються помісячними. Перший день тижня задається в «Початку тижня».': '"Record settings → Period setting → Weeks": in "Records" and "Statistics" the arrows move between weeks, and totals are counted per week. The calendar and budget stay monthly. The first day of the week is set in "Start of week".',
   'Категорії': 'Categories',
@@ -616,7 +640,8 @@ const t = <String, String>{
   '«Основна валюта» — у ній рахуються всі підсумки. «Додаткові валюти» — інші валюти та їхні курси: введи курс вручну або натисни «Оновити курси», а «Оновлювати курси щодня» робить це автоматично. Там само налаштовуються символ спереду чи позаду суми й десяткові.': '"Main currency": all totals are counted in it. "Extra currencies": other currencies and their rates. Enter a rate by hand or tap "Update rates", and "Update rates daily" does it automatically. The same place sets the symbol before or after the amount and the decimals.',
   'Вигляд і мова': 'Look and language',
   '«Більше → Стиль»: світла чи темна тема, колір акценту й головний графік статистики. «Налаштування записів → Колір доходів і витрат»: зелені чи сині доходи. «Іконка застосунку» змінює значок на головному екрані, «Мова» — мову інтерфейсу.': '"More → Style": light or dark theme, accent colour and the main statistics chart. "Record settings → Income and expense colours": green or blue income. "App icon" changes the icon on the home screen, "Language" the interface language.',
-  '«Більше → PIN-код»: 4 цифри, які застосунок питатиме під час відкриття. Там само PIN-код можна змінити або вимкнути.': '"More → PIN code": 4 digits the app asks for when it opens. The PIN code can be changed or turned off in the same place.',
+  '«Більше → PIN-код»: 4 цифри, які застосунок питатиме під час відкриття. Там само PIN-код можна змінити або вимкнути.':
+      '"More → PIN code": 4 digits the app asks for when it opens. The PIN code can be changed or turned off in the same place.',
   'Дані й копії': 'Data and backups',
   'Лише на цьому пристрої, у браузері. На сервер нічого не надсилається. Якщо очистити дані сайту в браузері або змінити телефон, записи зникнуть, тому регулярно роби резервну копію.': 'Only on this device, in the browser. Nothing is sent to a server. If you clear the site\'s data in the browser or change phones, the records disappear, so make a backup regularly.',
   'iPhone: відкрий PFinance у Safari → «Поділитися» → «На початковий екран» → «Додати». Android і комп’ютер: меню браузера → «Установити застосунок». Так PFinance відкривається на весь екран, працює без інтернету, а браузер не стирає дані.': 'iPhone: open PFinance in Safari → "Share" → "Add to Home Screen" → "Add". Android and computer: browser menu → "Install app". This way PFinance opens full screen, works offline, and the browser doesn\'t erase the data.',

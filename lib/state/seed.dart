@@ -40,8 +40,8 @@ List<Category> sampleCategories() {
 }
 
 List<Account> defaultAccounts() => [
-      Account(name: tr('Готівка'), kind: AccountKind.cash, currency: 'EUR', color: 0xFF30D158, sort: 0),
-      Account(name: tr('Основна картка'), kind: AccountKind.card, currency: 'EUR', color: 0xFF1FB8E6, sort: 1),
-      Account(name: tr('Ощадний рахунок'), kind: AccountKind.card, currency: 'EUR', color: 0xFF7ED957, sort: 2),
-      Account(name: tr('Картка UAH'), kind: AccountKind.card, currency: 'UAH', color: 0xFF2B2B2B, sort: 3),
-    ];
+  Account(name: tr('Готівка'), kind: AccountKind.cash, currency: 'EUR', color: 0xFF30D158, sort: 0),
+  Account(name: tr('Основна картка'), kind: AccountKind.card, currency: 'EUR', color: 0xFF1FB8E6, sort: 1),
+  Account(name: tr('Ощадний рахунок'), kind: AccountKind.card, currency: 'EUR', color: 0xFF7ED957, sort: 2),
+  Account(name: tr('Картка UAH'), kind: AccountKind.card, currency: 'UAH', color: 0xFF2B2B2B, sort: 3),
+];

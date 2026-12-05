@@ -328,8 +328,11 @@ class CumulativeLine extends StatelessWidget {
           Text(
             prev.isEmpty || prevSum == 0
                 ? (today != null ? tr('на сьогодні') : tr('за період'))
-                : tr('{0}, ніж {1} {2}', [diff <= 0 ? tr('на {0} менше', [money(-diff, currency)]) : tr('на {0} більше', [money(diff, currency)]), prevLabel, today != null ? tr('на цей день') : ''])
-                      .trim(),
+                : tr('{0}, ніж {1} {2}', [
+                    diff <= 0 ? tr('на {0} менше', [money(-diff, currency)]) : tr('на {0} більше', [money(diff, currency)]),
+                    prevLabel,
+                    today != null ? tr('на цей день') : '',
+                  ]).trim(),
             style: muted,
           ),
           const SizedBox(height: 10),

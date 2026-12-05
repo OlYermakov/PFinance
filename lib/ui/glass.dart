@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import '../l10n/l10n.dart';
 
+import '../l10n/l10n.dart';
 
 /// App backdrop: a solid, calm colour behind the flat panels.
 class AuroraBackground extends StatelessWidget {
@@ -12,29 +12,17 @@ class AuroraBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return ColoredBox(
-      color: dark ? const Color(0xFF111318) : const Color(0xFFF2F3F7),
-      child: child,
-    );
+    return ColoredBox(color: dark ? const Color(0xFF111318) : const Color(0xFFF2F3F7), child: child);
   }
 }
 
 /// Background of a flat settings/list panel (MM-style rows).
-Color panelColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1B1E25) : Colors.white;
+Color panelColor(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1B1E25) : Colors.white;
 
 /// Flat section panel (Money Manager–like): a quiet solid surface with no
 /// blur, rim or glow, so lists read as plain rows.
 class GlassCard extends StatelessWidget {
-  const GlassCard({
-    super.key,
-    required this.child,
-    this.padding = EdgeInsets.zero,
-    this.radius = 14,
-    this.tint,
-    this.blur = 0,
-    this.onTap,
-  });
+  const GlassCard({super.key, required this.child, this.padding = EdgeInsets.zero, this.radius = 14, this.tint, this.blur = 0, this.onTap});
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
@@ -52,12 +40,7 @@ class GlassCard extends StatelessWidget {
     if (onTap != null) {
       content = InkWell(onTap: onTap, borderRadius: br, child: content);
     }
-    return Material(
-      color: fill,
-      borderRadius: br,
-      clipBehavior: Clip.antiAlias,
-      child: content,
-    );
+    return Material(color: fill, borderRadius: br, clipBehavior: Clip.antiAlias, child: content);
   }
 }
 
@@ -91,7 +74,9 @@ class _PfLogoPainter extends CustomPainter {
 
   // Glyph outlines of "P" and "F" from the Anurati font (1000 units/em, cap
   // height 800, y up).
-  static final _p = _svg('M588 722C536 774 473 800 400 800H0L133 666H400C436 666 467 653 493 627C520 601 533 569 533 533C533 496 519 465 493 439C467 413 436 400 400 400H133H0V0H133V266H400C473 266 536 292 588 344C641 396 666 460 666 533C666 606 640 669 588 722Z');
+  static final _p = _svg(
+    'M588 722C536 774 473 800 400 800H0L133 666H400C436 666 467 653 493 627C520 601 533 569 533 533C533 496 519 465 493 439C467 413 436 400 400 400H133H0V0H133V266H400C473 266 536 292 588 344C641 396 666 460 666 533C666 606 640 669 588 722Z',
+  );
   static final _f = _svg('M0 401V0H133V266H533V401H133ZM0 800L133 666H533V800Z');
 
   static Path _svg(String d) {
@@ -104,16 +89,24 @@ class _PfLogoPainter extends CustomPainter {
       if (RegExp(r'[A-Z]').hasMatch(t[i])) cmd = t[i++];
       switch (cmd) {
         case 'M':
-          x = n(); y = n(); path.moveTo(x, y); cmd = 'L';
+          x = n();
+          y = n();
+          path.moveTo(x, y);
+          cmd = 'L';
         case 'L':
-          x = n(); y = n(); path.lineTo(x, y);
+          x = n();
+          y = n();
+          path.lineTo(x, y);
         case 'H':
-          x = n(); path.lineTo(x, y);
+          x = n();
+          path.lineTo(x, y);
         case 'V':
-          y = n(); path.lineTo(x, y);
+          y = n();
+          path.lineTo(x, y);
         case 'C':
           final a = n(), b = n(), c = n(), e = n();
-          x = n(); y = n();
+          x = n();
+          y = n();
           path.cubicTo(a, b, c, e, x, y);
         case 'Z':
           path.close();
