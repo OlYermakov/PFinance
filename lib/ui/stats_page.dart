@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
-import 'accounts_page.dart' show groupOf;
+import 'accounts_page.dart' show groupOf, TrendLine;
+import 'transactions_page.dart' show DayCard;
 import 'category_page.dart';
 import 'format.dart';
 import 'rose_chart.dart';
@@ -882,7 +883,7 @@ class _BudgetView extends StatelessWidget {
                         MaterialPageRoute<void>(
                           builder: (_) => subBudgets(store, b.categoryId!, month, currency).isNotEmpty
                               ? _BudgetCategoryPage(categoryId: b.categoryId!, month: month, currency: currency, type: type)
-                              : budgetSettingsPage(type),
+                              : BudgetDetailPage(categoryId: b.categoryId!, month: month, currency: currency, type: type),
                         ),
                       ),
                       child: BudgetRow(
@@ -928,6 +929,13 @@ class _BudgetCategoryPage extends StatefulWidget {
 
 class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
   late DateTime _month = widget.month;
+
+  void _detail(String id, String back) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => BudgetDetailPage(categoryId: id, month: _month, currency: widget.currency, type: widget.type, backLabel: back),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -986,31 +994,181 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
               child: Column(
                 children: [
                   if (own != null)
-                    BudgetRow(
-                      title: name,
-                      limit: own.amount,
-                      spent: spentFor(widget.categoryId),
-                      pace: pace,
-                      currency: widget.currency,
-                      showToday: true,
-                      index: 0,
-                      overIsBad: bad,
+                    InkWell(
+                      onTap: () => _detail(widget.categoryId, tr('Назад')),
+                      child: BudgetRow(
+                        title: name,
+                        limit: own.amount,
+                        spent: spentFor(widget.categoryId),
+                        pace: pace,
+                        currency: widget.currency,
+                        showToday: true,
+                        index: 0,
+                        overIsBad: bad,
+                      ),
                     ),
                   for (final (i, b) in subs.indexed) ...[
                     if (own != null || i > 0) Divider(height: 1, color: hairline(context, 0.07)),
-                    BudgetRow(
-                      title: store.category(b.categoryId)?.name ?? '—',
-                      limit: b.amount,
-                      spent: spentFor(b.categoryId!),
-                      pace: pace,
-                      currency: widget.currency,
-                      showToday: own == null && i == 0,
-                      index: i + 1,
-                      overIsBad: bad,
+                    InkWell(
+                      onTap: () => _detail(b.categoryId!, name),
+                      child: BudgetRow(
+                        title: store.category(b.categoryId)?.name ?? '—',
+                        limit: b.amount,
+                        spent: spentFor(b.categoryId!),
+                        pace: pace,
+                        currency: widget.currency,
+                        showToday: own == null && i == 0,
+                        index: i + 1,
+                        overIsBad: bad,
+                      ),
                     ),
                   ],
                 ],
               ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The budget of [id] (a category, sub-category or `grp:` group) in [month].
+int budgetLimitOf(AppStore store, String id, DateTime month, String currency, TxType type) {
+  final row = budgetTotals(store, month, currency, type).rows.where((b) => b.categoryId == id).firstOrNull;
+  if (row != null) return row.amount;
+  return store.budgets.where((b) => b.currency == currency && b.categoryId == id).map((b) => b.atMonth(month).amount).firstOrNull ?? 0;
+}
+
+/// MM: one budget line opened from the Budget tab: budget, used and left,
+/// a chart of spending (bars) against the budget (line), the records by day.
+class BudgetDetailPage extends StatefulWidget {
+  const BudgetDetailPage({super.key, required this.categoryId, required this.month, required this.currency, required this.type, this.backLabel});
+  final String categoryId;
+  final DateTime month;
+  final String currency;
+  final TxType type;
+  final String? backLabel;
+
+  @override
+  State<BudgetDetailPage> createState() => _BudgetDetailPageState();
+}
+
+class _BudgetDetailPageState extends State<BudgetDetailPage> {
+  late DateTime _month = widget.month;
+
+  bool _matches(AppStore store, Txn t) {
+    final key = widget.categoryId;
+    return key.startsWith('grp:') ? sliceKey(store, t) == key : (t.categoryId == key || store.topCategory(t.categoryId)?.id == key);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final p = AppPalette.of(context);
+    final id = widget.categoryId, cur = widget.currency, type = widget.type;
+    final name = id.startsWith('grp:') ? id.substring(4) : store.category(id)?.name ?? '—';
+    final r = store.periodRange(_month);
+    final txns = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end) && store.flowOf(t) == type && _matches(store, t)).toList();
+    final spent = txns.fold<int>(0, (s, t) => s + store.baseAmount(t));
+    final limit = budgetLimitOf(store, id, _month, cur, type);
+    final months = [for (var i = -4; i <= 2; i++) DateTime(_month.year, _month.month + i)];
+    final limits = [for (final m in months) budgetLimitOf(store, id, m, cur, type)];
+    final spends = [for (final m in months) budgetTotals(store, m, cur, type).spentFor(id)];
+    final own = store.budgets.where((b) => b.currency == cur && b.categoryId == id).firstOrNull;
+    final days = <DateTime, List<Txn>>{};
+    for (final t in txns..sort((a, b) => b.date.compareTo(a.date))) {
+      days.putIfAbsent(DateTime(t.date.year, t.date.month, t.date.day), () => []).add(t);
+    }
+    final over = spent > limit && type == TxType.expense;
+    Widget cell(String label, int v, Color? c) => Expanded(
+      child: Column(
+        children: [
+          Text(label, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 2),
+          FittedBox(
+            child: Text(
+              money(v, cur),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: c),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        leadingWidth: 140,
+        leading: TextButton.icon(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.chevron_left_rounded, size: 28),
+          label: Text(widget.backLabel ?? tr('Назад'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16)),
+          style: TextButton.styleFrom(foregroundColor: scheme.onSurface, alignment: Alignment.centerLeft),
+        ),
+        title: Text(name),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: tr('Змінити бюджет'),
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => own != null && !id.startsWith('grp:')
+                ? editBudget(context, currency: cur, existing: own)
+                : Navigator.push(context, MaterialPageRoute<void>(builder: (_) => budgetSettingsPage(type))),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+        children: [
+          Row(
+            children: [
+              IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1))),
+              Expanded(
+                child: Text(
+                  store.prefs.monthStartDay == 1 ? monthTitle(_month) : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
+              ),
+              IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
+            ],
+          ),
+          GlassCard(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            child: Row(
+              children: [
+                cell(tr('Бюджет'), limit, null),
+                cell(tr('Використано'), spent, type == TxType.expense ? p.expense : incomeColor(context, store)),
+                cell(tr('Доступно'), limit - spent, over ? p.expense : null),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          GlassCard(
+            padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+            child: TrendLine(
+              labels: [for (final m in months) monthTitle(m).substring(0, 3)],
+              values: limits,
+              bars: spends,
+              selected: 4,
+              currency: cur,
+              color: type == TxType.expense ? p.expense : incomeColor(context, store),
+              onTap: (i) => setState(() => _month = months[i]),
+            ),
+          ),
+          if (days.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Text(
+                tr('Записів за цей місяць немає'),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+            ),
+          for (final e in days.entries)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: DayCard(day: e.key, txns: e.value),
             ),
         ],
       ),
