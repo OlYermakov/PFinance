@@ -1718,7 +1718,9 @@ Future<int?> pickAmount(BuildContext context, {required String title, required S
     Navigator.push<int>(
       context,
       MaterialPageRoute(
-        builder: (_) => _AmountPage(title: title, back: back, initial: initial, currency: currency),
+        builder: (_) => AuroraBackground(
+          child: _AmountPage(title: title, back: back, initial: initial, currency: currency),
+        ),
       ),
     );
 

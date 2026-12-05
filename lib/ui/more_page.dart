@@ -23,7 +23,7 @@ import '../l10n/l10n.dart';
 
 part 'more_extra.dart';
 
-const appVersion = 'v0.9.102';
+const appVersion = 'v0.9.103';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -355,7 +355,7 @@ Future<void> _pinSettings(BuildContext context) async {
     if (v != 'change') return;
   }
   if (!context.mounted) return;
-  final pin = await Navigator.of(context).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const _PinSetup()));
+  final pin = await Navigator.of(context).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const AuroraBackground(child: _PinSetup())));
   if (pin != null) store.updatePrefs((p) => p.pin = pin);
 }
 
