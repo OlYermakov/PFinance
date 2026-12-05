@@ -58,7 +58,7 @@ class MoneyApp extends StatelessWidget {
 }
 
 /// On iPhone, the app opened from the home screen sits below the status bar
-/// (status bar style "black"), so nothing covers its top edge. After the phone
+/// (status bar style "default", not translucent), so nothing covers its top edge. After the phone
 /// turns, iOS still reports the status bar height as a top safe-area inset,
 /// which pushed every screen down. The top inset is always 0 there.
 final bool _iosHomeScreen = isIos && isStandalone;
