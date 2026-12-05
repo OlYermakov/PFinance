@@ -610,3 +610,18 @@ class SwipePeriods extends StatelessWidget {
     child: child,
   );
 }
+
+/// Page route for every inner page: the iOS slide (with swipe-from-edge to go
+/// back) but quicker than the default 300 ms, so pages feel close to the
+/// instant main tabs (Alex, v0.9.104).
+class AppRoute<T> extends MaterialPageRoute<T> {
+  AppRoute({required super.builder, super.settings, super.fullscreenDialog});
+
+  static const speed = Duration(milliseconds: 150);
+
+  @override
+  Duration get transitionDuration => speed;
+
+  @override
+  Duration get reverseTransitionDuration => speed;
+}

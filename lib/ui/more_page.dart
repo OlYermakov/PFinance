@@ -23,7 +23,7 @@ import '../l10n/l10n.dart';
 
 part 'more_extra.dart';
 
-const appVersion = 'v0.9.103';
+const appVersion = 'v0.9.104';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -44,7 +44,7 @@ class MorePage extends StatelessWidget {
     final store = StoreScope.of(context);
     final pr = store.prefs;
     final scheme = Theme.of(context).colorScheme;
-    void push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => AuroraBackground(child: page)));
+    void push(Widget page) => Navigator.push(context, AppRoute(builder: (_) => AuroraBackground(child: page)));
     final subs = pr.rates.keys.where((c) => c != pr.baseCurrency).toList()..sort();
     return SafeArea(
       bottom: false,
@@ -355,7 +355,7 @@ Future<void> _pinSettings(BuildContext context) async {
     if (v != 'change') return;
   }
   if (!context.mounted) return;
-  final pin = await Navigator.of(context).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const AuroraBackground(child: _PinSetup())));
+  final pin = await Navigator.of(context).push<String>(AppRoute(fullscreenDialog: true, builder: (_) => const AuroraBackground(child: _PinSetup())));
   if (pin != null) store.updatePrefs((p) => p.pin = pin);
 }
 
@@ -728,7 +728,7 @@ class CategoriesPage extends StatelessWidget {
                       onTap: parent == null && store.prefs.subcategories
                           ? () => Navigator.push(
                               context,
-                              MaterialPageRoute(
+                              AppRoute(
                                 builder: (_) => AuroraBackground(
                                   child: CategoriesPage(type: type, parent: c),
                                 ),
@@ -797,7 +797,7 @@ class CategoriesPage extends StatelessWidget {
 /// subcategory), a red «Зберегти»; a subcategory can become a main category.
 Future<void> editCategory(BuildContext context, {required TxType type, Category? existing, Category? parent}) => Navigator.push(
   context,
-  MaterialPageRoute<void>(
+  AppRoute<void>(
     builder: (_) => AuroraBackground(
       child: _CategoryForm(type: type, existing: existing, parent: parent),
     ),

@@ -1,6 +1,6 @@
 part of 'more_page.dart';
 
-void _push(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => AuroraBackground(child: page)));
+void _push(BuildContext context, Widget page) => Navigator.push(context, AppRoute(builder: (_) => AuroraBackground(child: page)));
 
 // ---- Налаштування записів (MM: Transaction Settings) -----------------------------
 
@@ -932,7 +932,7 @@ class _BudgetPageState extends State<_BudgetPage> {
 
     void open(String key, String name) => Navigator.push(
       context,
-      MaterialPageRoute<void>(
+      AppRoute<void>(
         builder: (_) => AuroraBackground(
           child: _BudgetCategoryPage(budgetKey: key, name: name),
         ),
