@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:money_app/data/models.dart';
 import 'package:money_app/ui/accounts_page.dart';
 import 'package:money_app/ui/widgets.dart';
 
@@ -58,5 +59,13 @@ void main() {
     await t.flingFrom(const Offset(200, 500), const Offset(-300, 0), 1000);
     await t.pumpAndSettle();
     expect(swipes, [1]);
+  });
+
+  test('sumByPeriod puts each record into its period in one pass', () {
+    Txn t(int y, int m, int d, int a) => Txn(type: TxType.expense, amount: a, accountId: 'a', date: DateTime(y, m, d));
+    final starts = [DateTime(2026, 1), DateTime(2026, 2), DateTime(2026, 3)];
+    final txns = [t(2025, 12, 31, 1), t(2026, 1, 1, 10), t(2026, 1, 31, 20), t(2026, 2, 15, 300), t(2026, 3, 31, 4000), t(2026, 4, 1, 50000)];
+    expect(sumByPeriod(txns, starts, DateTime(2026, 4), (x) => x.amount), [30, 300, 4000]);
+    expect(sumByPeriod(txns, const [], DateTime(2026, 4), (x) => x.amount), isEmpty);
   });
 }

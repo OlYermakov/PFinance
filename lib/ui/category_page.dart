@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
-import 'accounts_page.dart' show HistoryTrend, groupOf, historyPeriods, openStatement;
+import 'accounts_page.dart' show HistoryTrend, groupOf, historyPeriods, openStatement, sumByPeriod;
 import 'widgets.dart' show AppRoute, SwipePeriods;
 import 'format.dart';
 import 'glass.dart';
@@ -64,10 +64,11 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
     final txns = _inMonth(store, _month);
 
     // Chart over the whole history; scrolls sideways (like MM).
-    final mine = store.txns.where((t) => _matches(store, t));
+    final mine = store.txns.where((t) => _matches(store, t)).toList();
     final first = mine.isEmpty ? null : mine.map((t) => t.date).reduce((x, y) => x.isBefore(y) ? x : y);
     final (months, sel) = historyPeriods(first, _month, years: widget.year);
-    final values = [for (final m in months) _inMonth(store, m).fold<int>(0, (s, t) => s + store.baseAmount(t))];
+    ({DateTime start, DateTime end}) range(DateTime m) => widget.year ? store.yearRange(m.year) : store.periodRange(m);
+    final values = months.isEmpty ? <int>[] : sumByPeriod(mine, [for (final m in months) range(m).start], range(months.last).end, store.baseAmount);
 
     // A transfer-expense group (MM): its accounts instead of sub-categories.
     final isGroup = c.id.startsWith('grp:');

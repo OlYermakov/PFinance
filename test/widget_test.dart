@@ -171,11 +171,13 @@ void main() {
     await s.updatePrefs((p) => p.repeatInAdvance = true);
     final today = DateTime.now();
     final start = DateTime(today.year, today.month, 1, 9);
-    await s.saveRepeat(RepeatRule(
-      template: Txn(type: TxType.expense, amount: 100, accountId: acc.id, categoryId: cat.id, date: start),
-      every: RepeatEvery.week,
-      start: start,
-    ));
+    await s.saveRepeat(
+      RepeatRule(
+        template: Txn(type: TxType.expense, amount: 100, accountId: acc.id, categoryId: cat.id, date: start),
+        every: RepeatEvery.week,
+        start: start,
+      ),
+    );
     await s.runRepeats(now: start);
     expect(s.txns.length, greaterThanOrEqualTo(4));
   });
