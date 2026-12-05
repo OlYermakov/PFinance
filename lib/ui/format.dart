@@ -20,8 +20,7 @@ const currencies = <String>[
   'CNY', 'TRY', 'SEK', 'NOK', 'DKK', 'HUF', 'RON', 'GEL', 'KZT', 'ILS',
 ];
 
-int decimalsOf(String currency) =>
-    NumberFormat.currency(name: currency).decimalDigits ?? 2;
+int decimalsOf(String currency) => NumberFormat.currency(name: currency).decimalDigits ?? 2;
 
 String money(int minor, String currency, {bool sign = false}) {
   final f = NumberFormat.currency(

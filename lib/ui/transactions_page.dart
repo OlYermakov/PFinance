@@ -263,7 +263,12 @@ class _ViewTabs extends StatelessWidget {
   final RecordsView value;
   final ValueChanged<RecordsView> onChanged;
 
-  static Map<RecordsView, String> get _labels => {RecordsView.day: tr('День'), RecordsView.calendar: tr('Календар'), RecordsView.month: tr('Місяць'), RecordsView.summary: tr('Підсумок')};
+  static Map<RecordsView, String> get _labels => {
+    RecordsView.day: tr('День'),
+    RecordsView.calendar: tr('Календар'),
+    RecordsView.month: tr('Місяць'),
+    RecordsView.summary: tr('Підсумок'),
+  };
 
   @override
   Widget build(BuildContext context) => PillTabs<RecordsView>(value: value, items: _labels, onChanged: onChanged);

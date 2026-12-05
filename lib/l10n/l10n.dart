@@ -10,24 +10,9 @@ import 'it.dart' as it;
 import 'pl.dart' as pl;
 
 /// Language codes in the order of the picker, with their own names.
-const languages = <String, String>{
-  'uk': 'Українська',
-  'en': 'English',
-  'de': 'Deutsch',
-  'pl': 'Polski',
-  'es': 'Español',
-  'fr': 'Français',
-  'it': 'Italiano',
-};
+const languages = <String, String>{'uk': 'Українська', 'en': 'English', 'de': 'Deutsch', 'pl': 'Polski', 'es': 'Español', 'fr': 'Français', 'it': 'Italiano'};
 
-const _tables = <String, Map<String, String>>{
-  'en': en.t,
-  'de': de.t,
-  'pl': pl.t,
-  'es': es.t,
-  'fr': fr.t,
-  'it': it.t,
-};
+const _tables = <String, Map<String, String>>{'en': en.t, 'de': de.t, 'pl': pl.t, 'es': es.t, 'fr': fr.t, 'it': it.t};
 
 /// The current interface language (a key of [languages]).
 String lang = 'uk';

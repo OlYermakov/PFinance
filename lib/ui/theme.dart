@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../l10n/l10n.dart';
 
 /// Visual theme in the style of the PF dashboard ("liquid glass" over an aurora
@@ -17,8 +18,7 @@ class AppTheme {
   List<Color> get gradient => [aurora[0], aurora[1]];
 }
 
-Color _hsl(double h, double s, double l) =>
-    HSLColor.fromAHSL(1, h, s / 100, l / 100).toColor();
+Color _hsl(double h, double s, double l) => HSLColor.fromAHSL(1, h, s / 100, l / 100).toColor();
 
 final appThemes = <AppTheme>[
   AppTheme('aurora', 'Аврора', _hsl(200, 92, 56), [
@@ -43,8 +43,7 @@ final appThemes = <AppTheme>[
   ]),
 ];
 
-AppTheme themeById(String id) =>
-    appThemes.firstWhere((t) => t.id == id, orElse: () => appThemes.first);
+AppTheme themeById(String id) => appThemes.firstWhere((t) => t.id == id, orElse: () => appThemes.first);
 
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
@@ -64,15 +63,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final List<Color> glassRim;
   final List<Color> base; // backdrop base gradient
 
-  static AppPalette of(BuildContext context) =>
-      Theme.of(context).extension<AppPalette>()!;
+  static AppPalette of(BuildContext context) => Theme.of(context).extension<AppPalette>()!;
 
   @override
   AppPalette copyWith() => this;
 
-  static List<Color> _lerpList(List<Color> a, List<Color> b, double t) => [
-        for (var i = 0; i < a.length; i++) Color.lerp(a[i], b[i], t)!,
-      ];
+  static List<Color> _lerpList(List<Color> a, List<Color> b, double t) => [for (var i = 0; i < a.length; i++) Color.lerp(a[i], b[i], t)!];
 
   @override
   AppPalette lerp(AppPalette? o, double t) {
@@ -93,10 +89,7 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
   final dark = b == Brightness.dark;
   final text = dark ? const Color(0xF5FFFFFF) : _hsl(232, 30, 12);
   final soft = dark ? const Color(0xA8EBF0FF) : _hsl(232, 14, 38);
-  final scheme = ColorScheme.fromSeed(
-    seedColor: t.accent,
-    brightness: b,
-  ).copyWith(
+  final scheme = ColorScheme.fromSeed(seedColor: t.accent, brightness: b).copyWith(
     primary: t.accent,
     onSurface: text,
     onSurfaceVariant: soft,
@@ -115,9 +108,7 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
     glassRim: dark
         ? const [Color(0xB3FFFFFF), Color(0x29FFFFFF), Color(0x00FFFFFF), Color(0x61FFFFFF)]
         : const [Color(0xFFFFFFFF), Color(0x80FFFFFF), Color(0x1AFFFFFF), Color(0xE6FFFFFF)],
-    base: dark
-        ? [_hsl(228, 40, 7), _hsl(256, 36, 9), _hsl(220, 42, 7)]
-        : [_hsl(210, 60, 96), _hsl(270, 50, 96), _hsl(195, 60, 95)],
+    base: dark ? [_hsl(228, 40, 7), _hsl(256, 36, 9), _hsl(220, 42, 7)] : [_hsl(210, 60, 96), _hsl(270, 50, 96), _hsl(195, 60, 95)],
   );
   final glassSheet = dark ? const Color(0xFF1B1E25) : Colors.white;
   return ThemeData(
@@ -128,8 +119,7 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
     colorScheme: scheme,
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: Colors.transparent,
-    textTheme: Typography.material2021(platform: TargetPlatform.android)
-        .englishLike
+    textTheme: Typography.material2021(platform: TargetPlatform.android).englishLike
         .merge(dark ? Typography.whiteMountainView : Typography.blackMountainView)
         .apply(bodyColor: text, displayColor: text, fontFamily: 'Outfit'),
     cardTheme: CardThemeData(
@@ -162,8 +152,9 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
         side: WidgetStatePropertyAll(BorderSide(color: dark ? const Color(0x29FFFFFF) : const Color(0x1F1E2850))),
-        backgroundColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.selected) ? t.accent.withValues(alpha: dark ? 0.32 : 0.22) : Colors.transparent),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? t.accent.withValues(alpha: dark ? 0.32 : 0.22) : Colors.transparent,
+        ),
         foregroundColor: WidgetStatePropertyAll(text),
       ),
     ),
@@ -171,13 +162,10 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
       backgroundColor: Colors.transparent,
       elevation: 0,
       indicatorColor: t.accent.withValues(alpha: 0.22),
-      iconTheme: WidgetStateProperty.resolveWith((s) =>
-          IconThemeData(color: s.contains(WidgetState.selected) ? t.accent : soft)),
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
-          fontFamily: 'Outfit',
-          fontWeight: FontWeight.w600,
-          fontSize: 11,
-          color: s.contains(WidgetState.selected) ? t.accent : soft)),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? t.accent : soft)),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(fontFamily: 'Outfit', fontWeight: FontWeight.w600, fontSize: 11, color: s.contains(WidgetState.selected) ? t.accent : soft),
+      ),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: Colors.transparent,
@@ -185,12 +173,14 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
       selectedIconTheme: IconThemeData(color: t.accent),
       unselectedIconTheme: IconThemeData(color: soft),
     ),
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-    }),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+      },
+    ),
     extensions: [palette],
   );
 }
