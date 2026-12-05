@@ -18,14 +18,14 @@ enum StartPage { day, calendar, month, summary, stats, accounts }
 /// User preferences (the "Більше → Налаштування" screen).
 class Prefs {
   String themeId = 'aurora';
-  ThemeMode themeMode = ThemeMode.dark;
+  ThemeMode themeMode = ThemeMode.system;
   String baseCurrency = 'EUR';
   int monthStartDay = 1; // 1..31, e.g. salary day; clamped to short months
   int monthStartShift = 0; // start on a weekend: 0 no change, 1 previous Friday, 2 next Monday
   int weekStart = DateTime.monday; // DateTime.monday..DateTime.sunday
   bool get weekStartsMonday => weekStart == DateTime.monday;
   StartPage startPage = StartPage.day;
-  String incomeColor = 'green'; // income: 'green', 'blue' or 'accent' (theme accent); expenses are always red
+  String incomeColor = 'accent'; // income: 'green', 'blue' or 'accent' (theme accent); expenses are always red
   bool showDecimals = true;
   bool subcategories = true;
   bool accountGroupsInPicker = false; // MM: the account picker shows groups first
