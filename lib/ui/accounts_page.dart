@@ -1039,6 +1039,7 @@ class TrendLine extends StatelessWidget {
                     color: color,
                     progress: t,
                     labelStyle: TextStyle(fontSize: 10, color: muted, fontFamily: 'Outfit', fontFamilyFallback: const ['Manrope']),
+                    strongColor: Theme.of(context).colorScheme.onSurface,
                     format: (v) => money(v, currency).replaceAll(RegExp(r'[^\d\s ,.−-]'), '').trim(),
                   ),
                 ),
@@ -1065,6 +1066,7 @@ class TrendLine extends StatelessWidget {
 
 class _LinePainter extends CustomPainter {
   _LinePainter({
+    required this.strongColor,
     required this.values,
     this.bars,
     required this.selected,
@@ -1075,6 +1077,9 @@ class _LinePainter extends CustomPainter {
   });
   final List<int> values;
   final List<int>? bars;
+
+  /// The selected value's label: readable in light and dark themes.
+  final Color strongColor;
   final int selected;
   final Color color;
   final double progress;
@@ -1136,7 +1141,7 @@ class _LinePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: format(bars?[i] ?? values[i]),
-          style: labelStyle.copyWith(color: i == selected ? Colors.white : null, fontWeight: i == selected ? FontWeight.w700 : null),
+          style: labelStyle.copyWith(color: i == selected ? strongColor : null, fontWeight: i == selected ? FontWeight.w700 : null),
         ),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: w + 20);
