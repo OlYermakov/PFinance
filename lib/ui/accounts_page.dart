@@ -911,9 +911,14 @@ class TrendLine extends StatelessWidget {
     required this.currency,
     required this.color,
     required this.onTap,
+    this.bars,
   });
   final List<String> labels;
   final List<int> values;
+
+  /// Optional bars under the line (MM budget page: spent per month, the
+  /// line is the budget); their values are labelled instead of the line's.
+  final List<int>? bars;
   final int selected;
   final String currency;
   final Color color;
@@ -930,7 +935,7 @@ class TrendLine extends StatelessWidget {
             GestureDetector(
               onTapUp: (d) => onTap((d.localPosition.dx / w).floor().clamp(0, labels.length - 1)),
               child: TweenAnimationBuilder<double>(
-                key: ValueKey(values.join(',')),
+                key: ValueKey('${values.join(',')}|${bars?.join(',')}'),
                 tween: Tween(begin: 0, end: 1),
                 duration: const Duration(milliseconds: 700),
                 curve: Curves.easeOutCubic,
@@ -938,6 +943,7 @@ class TrendLine extends StatelessWidget {
                   size: Size(c.maxWidth, 190),
                   painter: _LinePainter(
                     values: values,
+                    bars: bars,
                     selected: selected,
                     color: color,
                     progress: t,
@@ -967,8 +973,17 @@ class TrendLine extends StatelessWidget {
 }
 
 class _LinePainter extends CustomPainter {
-  _LinePainter({required this.values, required this.selected, required this.color, required this.progress, required this.labelStyle, required this.format});
+  _LinePainter({
+    required this.values,
+    this.bars,
+    required this.selected,
+    required this.color,
+    required this.progress,
+    required this.labelStyle,
+    required this.format,
+  });
   final List<int> values;
+  final List<int>? bars;
   final int selected;
   final Color color;
   final double progress;
@@ -977,7 +992,8 @@ class _LinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final maxV = values.reduce(math.max).toDouble(), minV = values.reduce(math.min).toDouble();
+    final all = [...values, ...?bars];
+    final maxV = all.reduce(math.max).toDouble(), minV = bars == null ? values.reduce(math.min).toDouble() : math.min(0, all.reduce(math.min)).toDouble();
     final span = (maxV - minV).abs() < 1 ? 1.0 : maxV - minV;
     final w = size.width / values.length;
     const top = 24.0, bottom = 14.0;
@@ -987,6 +1003,14 @@ class _LinePainter extends CustomPainter {
       final y = top + (size.height - top - bottom) * i / 4;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
+    if (bars != null) {
+      final paint = Paint()..color = color.withValues(alpha: 0.75);
+      final zero = top + (size.height - top - bottom) * (1 - (0 - minV) / span * progress);
+      for (var i = 0; i < bars!.length; i++) {
+        final y = top + (size.height - top - bottom) * (1 - (bars![i] - minV) / span * progress);
+        canvas.drawRect(Rect.fromLTRB(w * i + w / 2 - 6, math.min(y, zero), w * i + w / 2 + 6, math.max(y, zero)), paint);
+      }
+    }
     final path = Path()..moveTo(pt(0).dx, pt(0).dy);
     for (var i = 1; i < values.length; i++) {
       path.lineTo(pt(i).dx, pt(i).dy);
@@ -995,15 +1019,17 @@ class _LinePainter extends CustomPainter {
       ..lineTo(pt(values.length - 1).dx, size.height)
       ..lineTo(pt(0).dx, size.height)
       ..close();
-    canvas.drawPath(
-      fill,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
+    if (bars == null) {
+      canvas.drawPath(
+        fill,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)],
+          ).createShader(Offset.zero & size),
+      );
+    }
     canvas.drawPath(
       path,
       Paint()
@@ -1018,17 +1044,18 @@ class _LinePainter extends CustomPainter {
       if (i == selected) canvas.drawCircle(o, 3, Paint()..color = Colors.white);
       final tp = TextPainter(
         text: TextSpan(
-          text: format(values[i]),
+          text: format(bars?[i] ?? values[i]),
           style: labelStyle.copyWith(color: i == selected ? Colors.white : null, fontWeight: i == selected ? FontWeight.w700 : null),
         ),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: w + 20);
-      tp.paint(canvas, Offset(o.dx - tp.width / 2, o.dy - tp.height - 8));
+      final ly = bars == null ? o.dy : math.min(o.dy, top + (size.height - top - bottom) * (1 - (bars![i] - minV) / span * progress));
+      tp.paint(canvas, Offset(o.dx - tp.width / 2, ly - tp.height - 8));
     }
   }
 
   @override
-  bool shouldRepaint(_LinePainter old) => old.progress != progress || old.values != values || old.selected != selected;
+  bool shouldRepaint(_LinePainter old) => old.progress != progress || old.values != values || old.bars != bars || old.selected != selected;
 }
 
 // ---- Settings list (MM: Рахунки → pencil = edit mode) -------------------------------------
