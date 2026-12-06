@@ -60,7 +60,17 @@ Uint8List buildPfWorkbook(AppStore store, {DateTime? from, DateTime? to}) {
         final c = store.category(t.categoryId);
         final top = store.topCategory(t.categoryId);
         final sub = c != null && top != null && c.id != top.id ? c.name : '';
-        row(t.date, acc?.name ?? '', top?.name ?? '', sub, t.note, t.type == TxType.income ? 'Income' : 'Exp.', t.amount, cur, t);
+        row(
+          t.date,
+          acc?.name ?? '',
+          top?.name ?? '',
+          sub,
+          [t.note, t.partNote].where((s) => s.isNotEmpty).join(' · '),
+          t.type == TxType.income ? 'Income' : 'Exp.',
+          t.amount,
+          cur,
+          t,
+        );
       case TxType.transfer:
         final dst = store.account(t.toAccountId);
         row(t.date, acc?.name ?? '', dst?.name ?? '', '', t.note, 'Transfer-Out', t.amount, cur, t);

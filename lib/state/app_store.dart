@@ -731,7 +731,45 @@ class AppStore extends ChangeNotifier {
     if (_needsRate(t)) unawaited(fillDayRates());
   }
 
-  Future<void> deleteTxn(Txn t) => saveTxn(t.copyWith(deleted: true));
+  Future<void> deleteTxn(Txn t) async {
+    if (t.splitId == null) return saveTxn(t.copyWith(deleted: true));
+    // A split receipt is deleted as a whole.
+    for (final x in splitParts(t.splitId!)) {
+      await saveTxn(x.copyWith(deleted: true));
+    }
+  }
+
+  /// The parts of a split receipt, biggest first.
+  List<Txn> splitParts(String splitId) => _txns.where((t) => !t.deleted && t.splitId == splitId).toList()..sort((a, b) => b.amount.compareTo(a.amount));
+
+  /// The whole receipt a split part belongs to, in the account currency.
+  int splitTotal(String splitId) => splitParts(splitId).fold(0, (s, t) => s + t.amount);
+
+  /// Saves a split receipt: [parts] replace the old parts of their group.
+  Future<void> saveSplit(List<Txn> parts, {String? oldSplitId}) async {
+    final keep = {for (final t in parts) t.id};
+    if (oldSplitId != null) {
+      for (final x in splitParts(oldSplitId)) {
+        if (!keep.contains(x.id)) await saveTxn(x.copyWith(deleted: true));
+      }
+    }
+    for (final t in parts) {
+      await saveTxn(t);
+    }
+  }
+
+  /// Restores a just deleted record (and the rest of its split receipt).
+  Future<void> restoreTxn(Txn t) async {
+    final ids = t.splitId == null
+        ? {t.id}
+        : {
+            for (final x in _txns)
+              if (x.splitId == t.splitId && x.deleted && x.updatedAt.isAfter(DateTime.now().subtract(const Duration(minutes: 1)))) x.id,
+          };
+    for (final x in _txns.where((x) => ids.contains(x.id)).toList()) {
+      await saveTxn(x.copyWith(deleted: false));
+    }
+  }
 
   Future<void> saveBudget(Budget b) {
     _replace(_budgets, b);
