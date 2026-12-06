@@ -664,5 +664,8 @@ const t = <String, String>{
   'Середнє за день': 'Średnio dziennie',
   'Середнє за місяць': 'Średnio miesięcznie',
   'Середні значення': 'Średnie',
-  'Над графіком картка: «Разом» за обраний період, «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат.': 'Nad wykresem jest karta: «Razem» za wybrany okres, «Średnio dziennie» (bieżący okres liczony jest tylko do dziś; obok widać liczbę dni) oraz dla roku lub długiego «Okresu» także «Średnio miesięcznie». Liczone dla tego, co wybrano: przychodów lub wydatków.',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Nad wykresem jest karta ze średnią: «Średnio dziennie» (bieżący okres liczony jest tylko do dziś; obok widać liczbę dni) oraz dla roku lub długiego «Okresu» także «Średnio miesięcznie». Liczone dla tego, co wybrano: przychodów lub wydatków. Kartę włącza się i wyłącza w «Więcej → Styl → Wartość średnia».',
+  'Середнє значення': 'Wartość średnia',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'Karta nad wykresem w «Statystyce»: średnia kwota dziennie, a dla roku lub długiego okresu także miesięcznie.',
 };

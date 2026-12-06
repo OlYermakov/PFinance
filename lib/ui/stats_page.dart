@@ -388,10 +388,12 @@ class _StatsPageState extends State<StatsPage> {
     );
   }
 
-  /// KPI card (Alex): the period's total and its average per day, plus per
-  /// month for periods longer than a month. The current period counts only
-  /// the days up to today; a future period shows no card.
+  /// KPI card (Alex): the period's average per day, plus per month for
+  /// periods longer than a month; shown when «Стиль → Середнє» is on. The
+  /// current period counts only the days up to today; a future period shows
+  /// no card.
   Widget? _averageCard(AppStore store, int total, String cur) {
+    if (!store.prefs.statsAverage) return null;
     final r = _range(store);
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
@@ -431,10 +433,8 @@ class _StatsPageState extends State<StatsPage> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Row(
           children: [
-            tile(tr('Разом'), total, tint: color),
-            const SizedBox(width: 12),
-            tile('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round()),
-            if (long) ...[const SizedBox(width: 12), tile(tr('Середнє за місяць'), (total / months).round())],
+            tile('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round(), tint: color),
+            if (long) ...[const SizedBox(width: 12), tile(tr('Середнє за місяць'), (total / months).round(), tint: color)],
           ],
         ),
       ),

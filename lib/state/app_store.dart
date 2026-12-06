@@ -59,6 +59,7 @@ class Prefs {
   int backupRemindDays = 7; // remind to back up after this many days; 0 = never
   bool installHintHidden = false; // «Додати на головний екран» dismissed
   String statsChart = 'rose'; // main Statistics chart (StatsChart name)
+  bool statsAverage = true; // average card above the Statistics chart
   String language = ''; // interface language (l10n.languages key); '' until chosen
 
   Map<String, Object?> toJson() => {
@@ -86,6 +87,7 @@ class Prefs {
     'backupRemindDays': backupRemindDays,
     'installHintHidden': installHintHidden,
     'statsChart': statsChart,
+    'statsAverage': statsAverage,
     'language': language,
     'timeMode': timeMode,
     'timeAsc': timeAsc,
@@ -142,6 +144,7 @@ class Prefs {
     backupRemindDays = (j['backupRemindDays'] as num?)?.toInt() ?? backupRemindDays;
     installHintHidden = j['installHintHidden'] as bool? ?? installHintHidden;
     statsChart = j['statsChart'] as String? ?? statsChart;
+    statsAverage = j['statsAverage'] as bool? ?? statsAverage;
     language = j['language'] as String? ?? language;
     final r = j['rates'];
     if (r is Map) {

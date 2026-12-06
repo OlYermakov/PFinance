@@ -667,5 +667,8 @@ const t = <String, String>{
   'Середнє за день': 'Ø pro Tag',
   'Середнє за місяць': 'Ø pro Monat',
   'Середні значення': 'Durchschnittswerte',
-  'Над графіком картка: «Разом» за обраний період, «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат.': 'Über dem Diagramm steht eine Karte: «Gesamt» für den gewählten Zeitraum, «Ø pro Tag» (der laufende Zeitraum zählt nur bis heute; die Anzahl der Tage steht daneben) und bei einem Jahr oder langen «Zeitraum» zusätzlich «Ø pro Monat». Berechnet wird für die Auswahl: Einnahmen oder Ausgaben.',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Über dem Diagramm steht eine Karte mit dem Durchschnitt: «Ø pro Tag» (der laufende Zeitraum zählt nur bis heute; die Anzahl der Tage steht daneben) und bei einem Jahr oder langen «Zeitraum» zusätzlich «Ø pro Monat». Berechnet wird für die Auswahl: Einnahmen oder Ausgaben. Die Karte wird unter «Mehr → Stil → Durchschnittswert» ein- und ausgeschaltet.',
+  'Середнє значення': 'Durchschnittswert',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'Karte über dem Diagramm in «Statistik»: der durchschnittliche Betrag pro Tag, bei einem Jahr oder langen Zeitraum auch pro Monat.',
 };

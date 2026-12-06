@@ -668,5 +668,8 @@ const t = <String, String>{
   'Середнє за день': 'Moyenne par jour',
   'Середнє за місяць': 'Moyenne par mois',
   'Середні значення': 'Moyennes',
-  'Над графіком картка: «Разом» за обраний період, «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат.': 'Au-dessus du graphique, une carte : le «Total» de la période choisie, la «Moyenne par jour» (la période en cours ne compte que jusqu’à aujourd’hui ; le nombre de jours est affiché à côté) et, pour une année ou une longue «Période», aussi la «Moyenne par mois». Calculé pour la sélection : revenus ou dépenses.',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Au-dessus du graphique, une carte avec la moyenne : la «Moyenne par jour» (la période en cours ne compte que jusqu’à aujourd’hui ; le nombre de jours est affiché à côté) et, pour une année ou une longue «Période», aussi la «Moyenne par mois». Calculé pour la sélection : revenus ou dépenses. La carte s’active et se désactive dans «Plus → Style → Valeur moyenne».',
+  'Середнє значення': 'Valeur moyenne',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'Carte au-dessus du graphique dans «Statistiques» : le montant moyen par jour et, pour une année ou une longue période, aussi par mois.',
 };

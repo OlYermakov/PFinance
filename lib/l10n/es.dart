@@ -668,5 +668,8 @@ const t = <String, String>{
   'Середнє за день': 'Media diaria',
   'Середнє за місяць': 'Media mensual',
   'Середні значення': 'Promedios',
-  'Над графіком картка: «Разом» за обраний період, «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат.': 'Encima del gráfico hay una tarjeta: el «Total» del periodo elegido, la «Media diaria» (el periodo actual cuenta solo hasta hoy; al lado se ve el número de días) y, para un año o un «Periodo» largo, también la «Media mensual». Se calcula para lo seleccionado: ingresos o gastos.',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Encima del gráfico hay una tarjeta con la media: la «Media diaria» (el periodo actual cuenta solo hasta hoy; al lado se ve el número de días) y, para un año o un «Periodo» largo, también la «Media mensual». Se calcula para lo seleccionado: ingresos o gastos. La tarjeta se activa y desactiva en «Más → Estilo → Valor medio».',
+  'Середнє значення': 'Valor medio',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'Tarjeta encima del gráfico en «Estadísticas»: el importe medio por día y, para un año o un periodo largo, también por mes.',
 };

@@ -664,5 +664,8 @@ const t = <String, String>{
   'Середнє за день': 'Daily average',
   'Середнє за місяць': 'Monthly average',
   'Середні значення': 'Averages',
-  'Над графіком картка: «Разом» за обраний період, «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат.': 'Above the chart is a card: the «Total» for the selected period, the «Daily average» (the current period counts only up to today; the number of days is shown next to it) and, for a year or a long «Period», also the «Monthly average». It is calculated for what is selected: income or expenses.',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Above the chart is a card with the average: the «Daily average» (the current period counts only up to today; the number of days is shown next to it) and, for a year or a long «Period», also the «Monthly average». It is calculated for what is selected: income or expenses. Turn the card on or off in «More → Style → Average value».',
+  'Середнє значення': 'Average value',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'A card above the chart in «Statistics»: the average amount per day, and for a year or a long period also per month.',
 };
