@@ -422,6 +422,7 @@ class _StatsPageState extends State<StatsPage> {
     final last = end.subtract(const Duration(days: 1));
     final months = (last.year - r.start.year) * 12 + last.month - r.start.month + 1;
     final long = dayNo(r.end) - dayNo(r.start) > 31;
+    final weekly = dayNo(r.end) - dayNo(r.start) > 7; // more than a week: per-week average too
     final color = _type == TxType.expense ? AppPalette.of(context).expense : incomeColor(context, store);
     // One line per average, label left and amount right (Alex).
     Widget line(String label, int amount) => Padding(
@@ -451,6 +452,7 @@ class _StatsPageState extends State<StatsPage> {
         child: Column(
           children: [
             line('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round()),
+            if (weekly) line(tr('Середнє за тиждень'), (total * 7 / days).round()),
             if (long) line(tr('Середнє за місяць'), (total / months).round()),
           ],
         ),
