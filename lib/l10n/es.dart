@@ -672,4 +672,6 @@ const t = <String, String>{
   'Середнє значення': 'Valor medio',
   'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
       'Tarjeta encima del gráfico en «Estadísticas»: el importe medio por día y, para un año o un periodo largo, también por mes.',
+  'Період бюджету': 'Periodo del presupuesto',
+  'Кнопка праворуч від вкладок обирає період, як і на сусідніх вкладках: тиждень, місяць, рік або довільний «Період». Бюджети задаються на місяць, тож для тижня береться частка місячного ліміту за його дні, а для року чи «Періоду» — сума місяців (неповний місяць — пропорційно дням). «Список» і «Тренд» на вкладці «Бюджет» не показуються. Сторінки окремої категорії лишаються помісячними.': 'El botón a la derecha de las pestañas elige el periodo, como en las pestañas vecinas: semana, mes, año o un «Periodo» propio. Los presupuestos son mensuales, así que una semana recibe la parte del límite mensual de sus días, y un año o «Periodo» la suma de sus meses (un mes incompleto en proporción a sus días). «Lista» y «Tendencia» no aparecen en la pestaña «Presupuesto». Las páginas de una categoría siguen siendo mensuales.',
 };
