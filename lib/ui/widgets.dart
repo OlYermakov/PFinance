@@ -29,7 +29,7 @@ class MonthSwitcher extends StatelessWidget {
     final label = year
         ? '${month.year}'
         : custom
-        ? '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}'
+        ? rangeTitle(r.start, r.end.subtract(const Duration(days: 1)))
         : monthTitle(month);
     Widget arrow(IconData icon, String tip, int delta) => _RoundButton(
       icon: icon,

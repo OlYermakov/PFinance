@@ -338,8 +338,7 @@ class _AccountPageState extends State<AccountPage> {
     };
     final total = sums(range.start, range.end);
     final title = switch (_view) {
-      _AccView.day =>
-        store.prefs.monthStartDay == 1 ? monthTitle(_month) : '${shortDayMonth(range.start)} – ${shortDayMonth(range.end.subtract(const Duration(days: 1)))}',
+      _AccView.day => store.prefs.monthStartDay == 1 ? monthTitle(_month) : rangeTitle(range.start, range.end.subtract(const Duration(days: 1))),
       _AccView.month => '$_year',
       _AccView.year => '$firstYear – ${DateTime.now().year}',
     };
@@ -774,7 +773,7 @@ class _AccountChartPageState extends State<_AccountChartPage> {
     int sum(List<Slice> l) => l.fold<int>(0, (s, x) => s + x.amount);
     final base = store.baseCurrency;
     final title = switch (_period) {
-      _ChartPeriod.week => '${shortDayMonth(sel.start)} – ${shortDayMonth(sel.end.subtract(const Duration(days: 1)))}',
+      _ChartPeriod.week => rangeTitle(sel.start, sel.end.subtract(const Duration(days: 1))),
       _ChartPeriod.month => monthTitle(_anchor),
       _ChartPeriod.year => '${_anchor.year}',
     };
