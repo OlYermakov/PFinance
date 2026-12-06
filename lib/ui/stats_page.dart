@@ -166,11 +166,12 @@ class _StatsPageState extends State<StatsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final m in StatsMode.values)
-              ListTile(
-                title: Text(statsModeLabels[m]!.$1, style: TextStyle(color: m == _mode ? Theme.of(context).colorScheme.primary : null)),
-                trailing: m == _mode ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
-                onTap: () => Navigator.pop(context, m),
-              ),
+              if (_tab != StatsTab.budget || _budgetModes.contains(m))
+                ListTile(
+                  title: Text(statsModeLabels[m]!.$1, style: TextStyle(color: m == _mode ? Theme.of(context).colorScheme.primary : null)),
+                  trailing: m == _mode ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
+                  onTap: () => Navigator.pop(context, m),
+                ),
           ],
         ),
       ),
@@ -190,14 +191,24 @@ class _StatsPageState extends State<StatsPage> {
     setState(() => _mode = v);
   }
 
+  /// Periods the Budget tab can show (Alex): budgets are monthly, so a week
+  /// gets its share of the month's limit, a year or a custom period the sum
+  /// of its months' shares. «Список» and «Тренд» have no budget view.
+  static const _budgetModes = {StatsMode.week, StatsMode.month, StatsMode.year, StatsMode.custom};
+  StatsMode get _budgetMode => _budgetModes.contains(_mode) ? _mode : StatsMode.month;
+
+  /// The mode the header shows on the current tab.
+  StatsMode get _shown => _tab == StatsTab.budget ? _budgetMode : _mode;
+
+  ({DateTime start, DateTime end}) _budgetRange(AppStore store) => _budgetMode == StatsMode.month ? store.periodRange(store.periodOf(_anchor)) : _range(store);
+
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final p = AppPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
     final cur = store.baseCurrency;
-    // Budgets are monthly, so the budget tab always shows a month.
-    final r = _tab == StatsTab.budget ? store.periodRange(store.periodOf(_anchor)) : _range(store);
+    final r = _tab == StatsTab.budget ? _budgetRange(store) : _range(store);
     final inRange = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end)).toList();
     final totals = store.totalsBase(inRange);
     final txns = inRange.where((t) => store.flowOf(t) == _type).toList();
@@ -210,7 +221,13 @@ class _StatsPageState extends State<StatsPage> {
         StatsMode.list => _listView(store, txns, cur),
         _ => _statsView(store, txns, cur),
       },
-      StatsTab.budget => _BudgetView(month: store.periodOf(_anchor), currency: cur, type: _type),
+      StatsTab.budget => _BudgetView(
+        month: store.periodOf(_anchor),
+        currency: cur,
+        type: _type,
+        range: _budgetMode == StatsMode.month ? null : r,
+        kind: statsModeLabels[_budgetMode]!.$1,
+      ),
       StatsTab.notes => _notesView(store, txns, cur),
     };
 
@@ -241,38 +258,39 @@ class _StatsPageState extends State<StatsPage> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      if (_tab != StatsTab.budget)
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(56, 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            shape: const StadiumBorder(),
-                          ),
-                          onPressed: _pickMode,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(statsModeLabels[_mode]!.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
-                              const Icon(Icons.expand_more_rounded, size: 18),
-                            ],
-                          ),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(56, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: const StadiumBorder(),
                         ),
+                        onPressed: _pickMode,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(statsModeLabels[_shown]!.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            const Icon(Icons.expand_more_rounded, size: 18),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      if (_mode != StatsMode.custom || _tab == StatsTab.budget)
+                      if (_shown != StatsMode.custom)
                         IconButton(tooltip: tr('Попередній'), icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _step(-1))
                       else
                         const SizedBox(width: 48),
                       Expanded(
                         child: GestureDetector(
-                          onTap: _mode == StatsMode.custom && _tab != StatsTab.budget ? _pickMode : null,
+                          onTap: _shown == StatsMode.custom ? _pickMode : null,
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 220),
                             child: Text(
-                              _tab == StatsTab.budget
+                              _tab == StatsTab.budget && _budgetMode != StatsMode.month
+                                  ? _label(store)
+                                  : _tab == StatsTab.budget
                                   ? (store.prefs.monthStartDay == 1
                                         ? monthTitle(store.periodOf(_anchor))
                                         : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}')
@@ -284,7 +302,7 @@ class _StatsPageState extends State<StatsPage> {
                           ),
                         ),
                       ),
-                      if (_mode != StatsMode.custom || _tab == StatsTab.budget)
+                      if (_shown != StatsMode.custom)
                         IconButton(tooltip: tr('Наступний'), icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _step(1))
                       else
                         const SizedBox(width: 48),
@@ -791,12 +809,13 @@ class _PillTabs<T> extends StatelessWidget {
   AppStore store,
   DateTime month,
   String currency,
-  TxType type,
-) {
-  final r = store.periodRange(month);
+  TxType type, {
+  ({DateTime start, DateTime end})? range,
+}) {
+  final r = range ?? store.periodRange(month);
   final txns = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end) && store.flowOf(t) == type).toList();
   int spentFor(String key) => txns.where((t) => budgetKeyMatches(store, key, t)).fold(0, (s, t) => s + store.baseAmount(t));
-  final (:rows, :overall) = _budgetRows(store, month, currency, type);
+  final (:rows, :overall) = range == null ? _budgetRows(store, month, currency, type) : _budgetRowsIn(store, range, currency, type);
   final limitTotal = overall?.amount ?? rows.fold<int>(0, (s, b) => s + b.amount);
   final spentTotal = overall != null ? txns.fold<int>(0, (s, t) => s + store.baseAmount(t)) : rows.fold<int>(0, (s, b) => s + spentFor(b.categoryId!));
 
@@ -807,6 +826,40 @@ class _PillTabs<T> extends StatelessWidget {
 /// sub-categories, or a `grp:` transfer-expense group).
 bool budgetKeyMatches(AppStore store, String key, Txn t) =>
     key.startsWith('grp:') ? sliceKey(store, t) == key : (t.categoryId == key || store.topCategory(t.categoryId)?.id == key);
+
+/// Budget rows of any period (week, year): each month's limits weighted by
+/// the share of that month's days inside [range], summed per row.
+({List<Budget> rows, Budget? overall}) _budgetRowsIn(AppStore store, ({DateTime start, DateTime end}) range, String currency, TxType type) {
+  int dayNo(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+  final sums = <String, int>{};
+  var overall = 0;
+  var hasOverall = false;
+  var m = store.periodOf(range.start);
+  while (true) {
+    final mr = store.periodRange(m);
+    if (!mr.start.isBefore(range.end)) break;
+    final from = mr.start.isAfter(range.start) ? mr.start : range.start;
+    final to = mr.end.isBefore(range.end) ? mr.end : range.end;
+    final share = (dayNo(to) - dayNo(from)) / (dayNo(mr.end) - dayNo(mr.start));
+    if (share > 0) {
+      final (:rows, overall: o) = _budgetRows(store, m, currency, type);
+      for (final b in rows) {
+        sums[b.categoryId!] = (sums[b.categoryId!] ?? 0) + (b.amount * share).round();
+      }
+      if (o != null) {
+        hasOverall = true;
+        overall += (o.amount * share).round();
+      }
+    }
+    m = DateTime(m.year, m.month + 1);
+  }
+  final order = {for (final (i, c) in store.categoriesOf(type).indexed) c.id: i};
+  final keys = sums.keys.where((k) => sums[k]! > 0).toList()..sort((a, b) => (order[a] ?? 1 << 20).compareTo(order[b] ?? 1 << 20));
+  return (
+    rows: [for (final k in keys) Budget(id: 'per:$k', categoryId: k, amount: sums[k]!, currency: currency)],
+    overall: hasOverall && overall > 0 ? Budget(id: 'per:all', amount: overall, currency: currency) : null,
+  );
+}
 
 /// The month's budget rows and the overall budget, from budgets alone (no
 /// records), so it stays cheap when called for every month of the history.
@@ -847,17 +900,23 @@ bool budgetKeyMatches(AppStore store, String key, Txn t) =>
 /// month's total budget with a "today" marker, then one row per budgeted
 /// top-level category (or transfer-expense group) of the selected type.
 class _BudgetView extends StatelessWidget {
-  const _BudgetView({required this.month, required this.currency, required this.type});
+  const _BudgetView({required this.month, required this.currency, required this.type, this.range, required this.kind});
   final DateTime month;
   final String currency;
   final TxType type;
+
+  /// A week or a year instead of [month]; null for the month.
+  final ({DateTime start, DateTime end})? range;
+
+  /// The period's name for «Залишилось (…)» and «Бюджет (…)».
+  final String kind;
 
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final r = store.periodRange(month);
-    final (:rows, :limitTotal, :spentTotal, :spentFor) = budgetTotals(store, month, currency, type);
+    final r = range ?? store.periodRange(month);
+    final (:rows, :limitTotal, :spentTotal, :spentFor) = budgetTotals(store, month, currency, type, range: range);
 
     final now = DateTime.now();
     final pace = now.isBefore(r.start)
@@ -865,7 +924,6 @@ class _BudgetView extends StatelessWidget {
         : now.isAfter(r.end)
         ? 1.0
         : now.difference(r.start).inMinutes / r.end.difference(r.start).inMinutes;
-    final kind = tr('Місяць');
     String nameOf(String id) => id.startsWith('grp:') ? id.substring(4) : store.category(id)?.name ?? '—';
     // MM: categories without a budget follow the budgets, with their amount.
     final budgeted = {for (final b in rows) b.categoryId};

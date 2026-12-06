@@ -668,4 +668,6 @@ const t = <String, String>{
   'Середнє значення': 'Average value',
   'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
       'A card above the chart in «Statistics»: the average amount per day, and for a year or a long period also per month.',
+  'Період бюджету': 'Budget period',
+  'Кнопка праворуч від вкладок обирає період, як і на сусідніх вкладках: тиждень, місяць, рік або довільний «Період». Бюджети задаються на місяць, тож для тижня береться частка місячного ліміту за його дні, а для року чи «Періоду» — сума місяців (неповний місяць — пропорційно дням). «Список» і «Тренд» на вкладці «Бюджет» не показуються. Сторінки окремої категорії лишаються помісячними.': 'The button to the right of the tabs picks the period, as on the neighbouring tabs: week, month, year or a custom «Period». Budgets are set per month, so a week gets the share of the monthly limit for its days, and a year or «Period» the sum of its months (a partial month in proportion to its days). «List» and «Trend» are not offered on the «Budget» tab. Pages of a single category stay monthly.',
 };
