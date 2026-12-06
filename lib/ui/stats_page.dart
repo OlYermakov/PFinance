@@ -295,7 +295,6 @@ class _StatsPageState extends State<StatsPage> {
     final inRange = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end)).toList();
     final totals = store.totalsBase(inRange);
     final txns = inRange.where((t) => store.flowOf(t) == _type).toList();
-    final missingRates = {for (final t in txns) store.currencyOf(t)}.where((c) => !store.hasRate(c)).toList();
     final incColor = incomeColor(context, store);
 
     final Widget body = switch (_tab) {
@@ -435,14 +434,8 @@ class _StatsPageState extends State<StatsPage> {
                         ),
                     ],
                   ),
-                  if (missingRates.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        tr('Немає курсу для {0}: ці записи не враховано. Задай курс у «Більше → Додаткові валюти».', [missingRates.join(', ')]),
-                        style: TextStyle(color: p.expense, fontSize: 12),
-                      ),
-                    ),
+                  // All three tabs: the records of the period and type shown.
+                  MissingRatesNote(txns: txns),
                 ],
               ),
             ),
