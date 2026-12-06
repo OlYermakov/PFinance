@@ -900,7 +900,7 @@ class _TxnEditorState extends State<TxnEditor> {
     final top = store.category(_categoryId);
     final suggestions = _type == TxType.transfer || !store.prefs.noteSuggestions || _note.text.trim().isEmpty
         ? const <String>[]
-        : store.noteSuggestions(_subId ?? _categoryId, _note.text.trim());
+        : store.noteSuggestions(_parts != null ? null : (_subId ?? _categoryId), _note.text.trim());
     final tags = _tagsOf(_note.text);
     final cur = acc?.currency ?? store.baseCurrency;
 
