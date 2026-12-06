@@ -363,6 +363,7 @@ class _StatsPageState extends State<StatsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?_averageCard(store, total, cur),
         GlassCard(padding: const EdgeInsets.symmetric(vertical: 12), child: _mainChart(store, txns, slices, total, cur)),
         // The bars already show every category with its share (Alex).
         if (statsChartOf(store.prefs.statsChart) != StatsChart.bars) ...[
@@ -384,6 +385,59 @@ class _StatsPageState extends State<StatsPage> {
           ),
         ],
       ],
+    );
+  }
+
+  /// KPI card (Alex): the period's total and its average per day, plus per
+  /// month for periods longer than a month. The current period counts only
+  /// the days up to today; a future period shows no card.
+  Widget? _averageCard(AppStore store, int total, String cur) {
+    final r = _range(store);
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final end = r.end.isAfter(tomorrow) ? tomorrow : r.end;
+    int dayNo(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    final days = dayNo(end) - dayNo(r.start);
+    if (days <= 0) return null;
+    final last = end.subtract(const Duration(days: 1));
+    final months = (last.year - r.start.year) * 12 + last.month - r.start.month + 1;
+    final long = dayNo(r.end) - dayNo(r.start) > 31;
+    final color = _type == TxType.expense ? AppPalette.of(context).expense : incomeColor(context, store);
+    Widget tile(String label, int amount, {Color? tint}) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              money(amount, cur),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: tint),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Row(
+          children: [
+            tile(tr('Разом'), total, tint: color),
+            const SizedBox(width: 12),
+            tile('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round()),
+            if (long) ...[const SizedBox(width: 12), tile(tr('Середнє за місяць'), (total / months).round())],
+          ],
+        ),
+      ),
     );
   }
 

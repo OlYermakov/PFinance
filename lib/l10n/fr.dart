@@ -665,4 +665,8 @@ const t = <String, String>{
   'Змінити бюджет': 'Modifier le budget',
   'Графіки й перемикання періодів': 'Graphiques et changement de période',
   'На сторінках категорії, нотатки, бюджету й рахунку графік гортається пальцем убік по всій історії: спочатку видно обраний місяць і сусідні. Торкнись точки, щоб обрати її період. Стрілки «« »» на краях графіка й свайп уліво чи вправо по екрану перемикають місяць (або рік чи тиждень, якщо обрано такий період): уліво — наступний, управо — попередній. На самій вкладці «Статистика» свайп перемикає «Доходи» і «Витрати».': 'Sur les pages catégorie, note, budget et compte, le graphique défile sur le côté à travers tout l\'historique : au début on voit le mois choisi et ses voisins. Touche un point pour choisir sa période. Les flèches «« »» sur les bords du graphique et un balayage à gauche ou à droite sur l\'écran changent le mois (ou l\'année ou la semaine si cette période est choisie) : à gauche le suivant, à droite le précédent. Sur l\'onglet « Statistiques » lui-même, un balayage bascule entre « Revenus » et « Dépenses ».',
+  'Середнє за день': 'Moyenne par jour',
+  'Середнє за місяць': 'Moyenne par mois',
+  'Середні значення': 'Moyennes',
+  'Над графіком картка: «Разом» за обраний період, «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат.': 'Au-dessus du graphique, une carte : le «Total» de la période choisie, la «Moyenne par jour» (la période en cours ne compte que jusqu’à aujourd’hui ; le nombre de jours est affiché à côté) et, pour une année ou une longue «Période», aussi la «Moyenne par mois». Calculé pour la sélection : revenus ou dépenses.',
 };

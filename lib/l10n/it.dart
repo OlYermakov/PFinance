@@ -664,4 +664,8 @@ const t = <String, String>{
   'Змінити бюджет': 'Modifica budget',
   'Графіки й перемикання періодів': 'Grafici e cambio di periodo',
   'На сторінках категорії, нотатки, бюджету й рахунку графік гортається пальцем убік по всій історії: спочатку видно обраний місяць і сусідні. Торкнись точки, щоб обрати її період. Стрілки «« »» на краях графіка й свайп уліво чи вправо по екрану перемикають місяць (або рік чи тиждень, якщо обрано такий період): уліво — наступний, управо — попередній. На самій вкладці «Статистика» свайп перемикає «Доходи» і «Витрати».': 'Nelle pagine di categoria, nota, budget e conto il grafico scorre di lato per tutta la storia: all\'inizio si vedono il mese scelto e quelli vicini. Tocca un punto per sceglierne il periodo. Le frecce «« »» ai bordi del grafico e uno scorrimento a sinistra o a destra sullo schermo cambiano il mese (o l\'anno o la settimana se è scelto quel periodo): a sinistra il successivo, a destra il precedente. Nella scheda «Statistiche» stessa lo scorrimento passa tra «Entrate» e «Uscite».',
+  'Середнє за день': 'Media giornaliera',
+  'Середнє за місяць': 'Media mensile',
+  'Середні значення': 'Medie',
+  'Над графіком картка: «Разом» за обраний період, «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат.': 'Sopra il grafico c’è una scheda: il «Totale» del periodo scelto, la «Media giornaliera» (il periodo in corso conta solo fino a oggi; accanto si vede il numero di giorni) e, per un anno o un «Periodo» lungo, anche la «Media mensile». Si calcola per ciò che è selezionato: entrate o spese.',
 };
