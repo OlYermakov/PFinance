@@ -5,38 +5,35 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
-import 'accounts_page.dart' show HistoryTrend, groupOf, historyPeriods, openStatement, sumByPeriod;
+import 'accounts_page.dart' show HistoryTrend, groupOf, openStatement, sumByPeriod;
 import 'widgets.dart' show AppRoute, SwipePeriods;
-import 'format.dart';
 import 'glass.dart';
-import 'stats_page.dart' show CategoryRow, Slice, rankColor, sliceKey, slicesFor;
+import 'stats_page.dart' show CategoryRow, Slice, StatsMode, StatsPeriod, rankColor, sliceKey, slicesFor;
 import 'transactions_page.dart' show DayCard;
 import '../l10n/l10n.dart';
 
 class CategoryStatsPage extends StatefulWidget {
-  const CategoryStatsPage({super.key, required Category this.category, required this.type, required this.month, this.backLabel, this.color, this.year = false})
-    : note = null;
+  const CategoryStatsPage({super.key, required Category this.category, required this.type, required this.period, this.backLabel, this.color}) : note = null;
 
   /// MM «Примітка»: the same page for all records with one note.
-  const CategoryStatsPage.note({super.key, required String this.note, required this.type, required this.month, this.backLabel, this.color, this.year = false})
-    : category = null;
+  const CategoryStatsPage.note({super.key, required String this.note, required this.type, required this.period, this.backLabel, this.color}) : category = null;
 
   final Category? category;
   final String? note;
   final TxType type;
-  final DateTime month; // accounting month (first day)
+
+  /// The week, month, year or custom range it was opened with (Alex).
+  final StatsPeriod period;
   final String? backLabel;
   final Color? color; // the slice colour it was opened from
-
-  /// MM «Р» mode: periods are years, the chart shows years.
-  final bool year;
 
   @override
   State<CategoryStatsPage> createState() => _CategoryStatsPageState();
 }
 
 class _CategoryStatsPageState extends State<CategoryStatsPage> {
-  late DateTime _month = DateTime(widget.month.year, widget.month.month);
+  late StatsPeriod _p = widget.period;
+  bool get _year => _p.kind == StatsMode.year;
 
   bool _matches(AppStore store, Txn t) {
     if (store.flowOf(t) != widget.type) return false;
@@ -45,14 +42,12 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
     return c.parentId == null ? sliceKey(store, t) == c.id : t.categoryId == c.id;
   }
 
-  List<Txn> _inMonth(AppStore store, DateTime m) {
-    final r = widget.year ? store.yearRange(m.year) : store.periodRange(m);
+  List<Txn> _inPeriod(AppStore store, StatsPeriod p) {
+    final r = p.range(store);
     return store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end) && _matches(store, t)).toList();
   }
 
-  void _go(int d) => setState(() {
-    _month = widget.year ? DateTime(_month.year + d, _month.month) : DateTime(_month.year, _month.month + d);
-  });
+  void _go(int d) => setState(() => _p = _p.step(d));
 
   @override
   Widget build(BuildContext context) {
@@ -61,14 +56,13 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
     final c = widget.category ?? Category(id: '', name: widget.note!.isEmpty ? tr('Без нотатки') : widget.note!, type: widget.type, color: 0);
     final color = widget.color ?? rankColor(0);
     final cur = store.baseCurrency;
-    final txns = _inMonth(store, _month);
+    final txns = _inPeriod(store, _p);
 
     // Chart over the whole history; scrolls sideways (like MM).
     final mine = store.txns.where((t) => _matches(store, t)).toList();
     final first = mine.isEmpty ? null : mine.map((t) => t.date).reduce((x, y) => x.isBefore(y) ? x : y);
-    final (months, sel) = historyPeriods(first, _month, years: widget.year);
-    ({DateTime start, DateTime end}) range(DateTime m) => widget.year ? store.yearRange(m.year) : store.periodRange(m);
-    final values = months.isEmpty ? <int>[] : sumByPeriod(mine, [for (final m in months) range(m).start], range(months.last).end, store.baseAmount);
+    final (months, sel) = _p.history(store, first);
+    final values = months.isEmpty ? <int>[] : sumByPeriod(mine, [for (final m in months) m.range(store).start], months.last.range(store).end, store.baseAmount);
 
     // A transfer-expense group (MM): its accounts instead of sub-categories.
     final isGroup = c.id.startsWith('grp:');
@@ -107,7 +101,7 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
         centerTitle: true,
       ),
       // MM: the month and the chart stay put; the list below scrolls.
-      // Swipe left / right steps the month (the year in «Р» mode).
+      // Swipe left / right steps the period (a custom range stays put).
       body: SwipePeriods(
         onStep: _go,
         child: Column(
@@ -116,15 +110,15 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
               color: panelColor(context),
               child: Row(
                 children: [
-                  IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _go(-1)),
+                  _p.steps ? IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => _go(-1)) : const SizedBox(width: 48),
                   Expanded(
                     child: Text(
-                      widget.year ? '${_month.year}' : monthTitle(_month),
+                      _p.label(store),
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                     ),
                   ),
-                  IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _go(1)),
+                  _p.steps ? IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _go(1)) : const SizedBox(width: 48),
                 ],
               ),
             ),
@@ -133,12 +127,12 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
               child: GlassCard(
                 padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
                 child: HistoryTrend(
-                  labels: [for (final m in months) widget.year ? '${m.year}' : monthTitle(m).substring(0, 3)],
+                  labels: [for (final m in months) m.chartLabel(store)],
                   values: values,
                   selected: sel,
                   currency: cur,
                   color: color,
-                  onTap: (i) => setState(() => _month = months[i]),
+                  onTap: (i) => setState(() => _p = months[i]),
                   onStep: _go,
                 ),
               ),
@@ -167,14 +161,8 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
                                   : () => Navigator.push(
                                       context,
                                       AppRoute<void>(
-                                        builder: (_) => CategoryStatsPage(
-                                          category: s.category!,
-                                          type: widget.type,
-                                          month: _month,
-                                          backLabel: c.name,
-                                          color: rankColor(i),
-                                          year: widget.year,
-                                        ),
+                                        builder: (_) =>
+                                            CategoryStatsPage(category: s.category!, type: widget.type, period: _p, backLabel: c.name, color: rankColor(i)),
                                       ),
                                     ),
                             ),
@@ -185,13 +173,17 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
                     Padding(
                       padding: const EdgeInsets.all(32),
                       child: Text(
-                        widget.year ? tr('Записів за цей рік немає') : tr('Записів за цей місяць немає'),
+                        switch (_p.kind) {
+                          StatsMode.year => tr('Записів за цей рік немає'),
+                          StatsMode.month => tr('Записів за цей місяць немає'),
+                          _ => tr('Записів за цей період немає'),
+                        },
                         textAlign: TextAlign.center,
                         style: TextStyle(color: scheme.onSurfaceVariant),
                       ),
                     ),
                   // MM: a year with sub-categories shows just them, no records.
-                  if (!isGroup && !(widget.year && subs.isNotEmpty))
+                  if (!isGroup && !(_year && subs.isNotEmpty))
                     for (final e in days.entries)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

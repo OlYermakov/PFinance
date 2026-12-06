@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
-import 'accounts_page.dart' show groupOf, HistoryTrend, historyPeriods, sumByPeriod;
+import 'accounts_page.dart' show groupOf, HistoryTrend, sumByPeriod;
 import 'transactions_page.dart' show DayCard;
 import 'category_page.dart';
 import 'format.dart';
@@ -101,6 +101,82 @@ enum StatsTab { stats, budget, notes }
 
 enum StatsMode { week, month, year, custom, list, trend }
 
+/// The period a detail page (category, budget line) shows, so it opens with
+/// the same week, month, year or custom range as the screen it came from
+/// (Alex). Months and years follow «Початок місяця»; weeks «Початок тижня».
+class StatsPeriod {
+  const StatsPeriod(this.mode, this.at, {this.custom});
+
+  /// week, month, year or custom (other modes act as month).
+  final StatsMode mode;
+
+  /// Any day inside a week or year; for a month its accounting month
+  /// (first day), as [AppStore.periodOf] gives it.
+  final DateTime at;
+
+  /// The fixed range of a custom period (end exclusive).
+  final ({DateTime start, DateTime end})? custom;
+
+  StatsMode get kind => switch (mode) {
+    StatsMode.week || StatsMode.year => mode,
+    StatsMode.custom when custom != null => mode,
+    _ => StatsMode.month,
+  };
+
+  ({DateTime start, DateTime end}) range(AppStore store) => switch (kind) {
+    StatsMode.week => () {
+      final shift = (at.weekday - store.prefs.weekStart) % 7;
+      final start = DateTime(at.year, at.month, at.day - shift);
+      return (start: start, end: DateTime(start.year, start.month, start.day + 7));
+    }(),
+    StatsMode.year => store.yearRange(at.year),
+    StatsMode.custom => custom!,
+    _ => store.periodRange(DateTime(at.year, at.month)),
+  };
+
+  /// A custom range does not step.
+  bool get steps => kind != StatsMode.custom;
+
+  StatsPeriod step(int d) => switch (kind) {
+    StatsMode.week => StatsPeriod(kind, DateTime(at.year, at.month, at.day + 7 * d)),
+    StatsMode.year => StatsPeriod(kind, DateTime(at.year + d, at.month)),
+    StatsMode.custom => this,
+    _ => StatsPeriod(StatsMode.month, DateTime(at.year, at.month + d)),
+  };
+
+  String label(AppStore store) {
+    final r = range(store);
+    final last = r.end.subtract(const Duration(days: 1));
+    return switch (kind) {
+      StatsMode.week => '${shortDayMonth(r.start)} – ${shortDayMonth(last)}',
+      StatsMode.year => '${at.year}',
+      StatsMode.custom => '${shortDate(r.start)} – ${shortDate(last)}',
+      _ => store.prefs.monthStartDay == 1 ? monthTitle(at) : '${shortDayMonth(r.start)} – ${shortDayMonth(last)}',
+    };
+  }
+
+  /// Short label of a chart point.
+  String chartLabel(AppStore store) => switch (kind) {
+    StatsMode.week => () {
+      final d = range(store).start;
+      return '${d.day}.${d.month.toString().padLeft(2, '0')}';
+    }(),
+    StatsMode.year => '${at.year}',
+    _ => monthTitle(at).substring(0, 3),
+  };
+
+  /// Chart points over the history from [first]: at least 4 back, 2 ahead.
+  /// A custom range is charted by months; its first month is selected.
+  (List<StatsPeriod>, int) history(AppStore store, DateTime? first) {
+    final base = kind == StatsMode.custom ? StatsPeriod(StatsMode.month, store.periodOf(custom!.start)) : this;
+    var back = 4;
+    while (first != null && back < 600 && base.step(-back).range(store).end.isAfter(first)) {
+      back++;
+    }
+    return ([for (var i = -back; i <= 2; i++) base.step(i)], back);
+  }
+}
+
 Map<StatsMode, (String, String)> get statsModeLabels => {
   StatsMode.week: (tr('Тиждень'), tr('Т')),
   StatsMode.month: (tr('Місяць'), tr('М')),
@@ -191,6 +267,13 @@ class _StatsPageState extends State<StatsPage> {
     setState(() => _mode = v);
   }
 
+  /// The selected period for detail pages opened from here.
+  StatsPeriod _period(AppStore store, StatsMode mode) => switch (mode) {
+    StatsMode.week || StatsMode.year => StatsPeriod(mode, _anchor),
+    StatsMode.custom => StatsPeriod(mode, _anchor, custom: _range(store)),
+    _ => StatsPeriod(StatsMode.month, store.periodOf(_anchor)),
+  };
+
   /// Periods the Budget tab can show (Alex): budgets are monthly, so a week
   /// gets its share of the month's limit, a year or a custom period the sum
   /// of its months' shares. «Список» and «Тренд» have no budget view.
@@ -222,6 +305,7 @@ class _StatsPageState extends State<StatsPage> {
         _ => _statsView(store, txns, cur),
       },
       StatsTab.budget => _BudgetView(
+        period: _period(store, _budgetMode),
         month: store.periodOf(_anchor),
         currency: cur,
         type: _type,
@@ -788,10 +872,9 @@ class _StatsPageState extends State<StatsPage> {
         builder: (_) => CategoryStatsPage.note(
           note: note,
           type: _type,
-          month: store.periodOf(_anchor),
+          period: _period(store, _mode),
           backLabel: tr('Назад'),
           color: _type == TxType.income ? incomeColor(context, store) : AppPalette.of(context).expense,
-          year: _mode == StatsMode.year,
         ),
       ),
     );
@@ -802,7 +885,7 @@ class _StatsPageState extends State<StatsPage> {
     Navigator.push(
       context,
       AppRoute<void>(
-        builder: (_) => CategoryStatsPage(category: c, type: _type, month: store.periodOf(_anchor), color: color, year: _mode == StatsMode.year),
+        builder: (_) => CategoryStatsPage(category: c, type: _type, period: _period(store, _mode), color: color),
       ),
     );
   }
@@ -916,7 +999,10 @@ bool budgetKeyMatches(AppStore store, String key, Txn t) =>
 /// month's total budget with a "today" marker, then one row per budgeted
 /// top-level category (or transfer-expense group) of the selected type.
 class _BudgetView extends StatelessWidget {
-  const _BudgetView({required this.month, required this.currency, required this.type, this.range, required this.kind});
+  const _BudgetView({required this.period, required this.month, required this.currency, required this.type, this.range, required this.kind});
+
+  /// The selected period, passed on to the pages a row opens (Alex).
+  final StatsPeriod period;
   final DateTime month;
   final String currency;
   final TxType type;
@@ -1040,8 +1126,8 @@ class _BudgetView extends StatelessWidget {
                         AppRoute<void>(
                           builder: (_) => AuroraBackground(
                             child: subBudgets(store, b.categoryId!, month, currency).isNotEmpty
-                                ? _BudgetCategoryPage(categoryId: b.categoryId!, month: month, currency: currency, type: type)
-                                : BudgetDetailPage(categoryId: b.categoryId!, month: month, currency: currency, type: type),
+                                ? _BudgetCategoryPage(categoryId: b.categoryId!, period: period, currency: currency, type: type)
+                                : BudgetDetailPage(categoryId: b.categoryId!, period: period, currency: currency, type: type),
                           ),
                         ),
                       ),
@@ -1077,9 +1163,9 @@ List<Budget> subBudgets(AppStore store, String parentId, DateTime month, String 
 
 /// MM: a category from the Budget tab with its sub-categories' budgets.
 class _BudgetCategoryPage extends StatefulWidget {
-  const _BudgetCategoryPage({required this.categoryId, required this.month, required this.currency, required this.type});
+  const _BudgetCategoryPage({required this.categoryId, required this.period, required this.currency, required this.type});
   final String categoryId;
-  final DateTime month;
+  final StatsPeriod period;
   final String currency;
   final TxType type;
 
@@ -1088,13 +1174,13 @@ class _BudgetCategoryPage extends StatefulWidget {
 }
 
 class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
-  late DateTime _month = widget.month;
+  late StatsPeriod _p = widget.period;
 
   void _detail(String id, String back) => Navigator.push(
     context,
     AppRoute<void>(
       builder: (_) => AuroraBackground(
-        child: BudgetDetailPage(categoryId: id, month: _month, currency: widget.currency, type: widget.type, backLabel: back),
+        child: BudgetDetailPage(categoryId: id, period: _p, currency: widget.currency, type: widget.type, backLabel: back),
       ),
     ),
   );
@@ -1103,16 +1189,17 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final r = store.periodRange(_month);
-    final (:rows, limitTotal: _, spentTotal: _, :spentFor) = budgetTotals(store, _month, widget.currency, widget.type);
+    final r = _p.range(store);
+    final (:rows, limitTotal: _, spentTotal: _, :spentFor) = _totalsIn(store, _p, widget.currency, widget.type);
     final own = rows.where((b) => b.categoryId == widget.categoryId).firstOrNull;
-    final subs = subBudgets(store, widget.categoryId, _month, widget.currency);
-    final now = DateTime.now();
-    final pace = now.isBefore(r.start)
-        ? 0.0
-        : now.isAfter(r.end)
-        ? 1.0
-        : now.difference(r.start).inMinutes / r.end.difference(r.start).inMinutes;
+    final subs = _p.kind == StatsMode.month
+        ? subBudgets(store, widget.categoryId, _p.at, widget.currency)
+        : [
+            for (final c in store.subcategoriesOf(widget.categoryId))
+              if (budgetLimitIn(store, c.id, _p, widget.currency, widget.type) case final a when a > 0)
+                Budget(id: 'per:${c.id}', categoryId: c.id, amount: a, currency: widget.currency),
+          ];
+    final pace = _paceOf(r);
     final name = store.category(widget.categoryId)?.name ?? '—';
     final bad = widget.type == TxType.expense;
 
@@ -1129,30 +1216,19 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
         centerTitle: true,
       ),
       body: SwipePeriods(
-        onStep: (d) => setState(() => _month = DateTime(_month.year, _month.month + d)),
+        onStep: (d) => setState(() => _p = _p.step(d)),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
           children: [
-            Row(
-              children: [
-                IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1))),
-                Expanded(
-                  child: Text(
-                    store.prefs.monthStartDay == 1
-                        ? monthTitle(_month)
-                        : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
-                  ),
-                ),
-                IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
-              ],
-            ),
+            _periodHeader(context, store, _p, (d) => setState(() => _p = _p.step(d))),
             const SizedBox(height: 4),
             if (own == null && subs.isEmpty)
               GlassCard(
                 padding: const EdgeInsets.all(18),
-                child: Text(tr('Для цього місяця бюджету немає.'), style: TextStyle(color: scheme.onSurfaceVariant)),
+                child: Text(
+                  _p.kind == StatsMode.month ? tr('Для цього місяця бюджету немає.') : tr('Для цього періоду бюджету немає.'),
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
               )
             else
               GlassCard(
@@ -1206,12 +1282,68 @@ int budgetLimitOf(AppStore store, String id, DateTime month, String currency, Tx
   return store.budgets.where((b) => b.currency == currency && b.categoryId == id).map((b) => b.atMonth(month).amount).firstOrNull ?? 0;
 }
 
+/// Months touching [range] with the share of each month's days inside it.
+List<(DateTime, double)> _monthShares(AppStore store, ({DateTime start, DateTime end}) range) {
+  int dayNo(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+  final out = <(DateTime, double)>[];
+  for (var m = store.periodOf(range.start); ; m = DateTime(m.year, m.month + 1)) {
+    final mr = store.periodRange(m);
+    if (!mr.start.isBefore(range.end)) break;
+    final from = mr.start.isAfter(range.start) ? mr.start : range.start;
+    final to = mr.end.isBefore(range.end) ? mr.end : range.end;
+    final share = (dayNo(to) - dayNo(from)) / (dayNo(mr.end) - dayNo(mr.start));
+    if (share > 0) out.add((m, share));
+  }
+  return out;
+}
+
+/// The budget of [id] for any [period]: a month's own limit, or for a week,
+/// year or custom range each month's limit weighted by its days inside.
+int budgetLimitIn(AppStore store, String id, StatsPeriod period, String currency, TxType type) {
+  if (period.kind == StatsMode.month) return budgetLimitOf(store, id, period.at, currency, type);
+  return _monthShares(store, period.range(store)).fold<double>(0, (a, e) => a + budgetLimitOf(store, id, e.$1, currency, type) * e.$2).round();
+}
+
+/// [budgetTotals] for a [StatsPeriod].
+({List<Budget> rows, int limitTotal, int spentTotal, int Function(String key) spentFor}) _totalsIn(
+  AppStore store,
+  StatsPeriod p,
+  String currency,
+  TxType type,
+) {
+  final month = p.kind == StatsMode.month;
+  return budgetTotals(store, month ? p.at : store.periodOf(p.range(store).start), currency, type, range: month ? null : p.range(store));
+}
+
+/// «‹ period ›» row of the budget detail pages; a custom range has no arrows.
+Widget _periodHeader(BuildContext context, AppStore store, StatsPeriod p, void Function(int) step) => Row(
+  children: [
+    p.steps ? IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => step(-1)) : const SizedBox(width: 48),
+    Expanded(
+      child: Text(
+        p.label(store),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+    ),
+    p.steps ? IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => step(1)) : const SizedBox(width: 48),
+  ],
+);
+
+/// How far through [r] now is: 0 before it, 1 after it.
+double _paceOf(({DateTime start, DateTime end}) r) {
+  final now = DateTime.now();
+  if (now.isBefore(r.start)) return 0;
+  if (!now.isBefore(r.end)) return 1;
+  return now.difference(r.start).inMinutes / r.end.difference(r.start).inMinutes;
+}
+
 /// MM: one budget line opened from the Budget tab: budget, used and left,
 /// a chart of spending (bars) against the budget (line), the records by day.
 class BudgetDetailPage extends StatefulWidget {
-  const BudgetDetailPage({super.key, required this.categoryId, required this.month, required this.currency, required this.type, this.backLabel});
+  const BudgetDetailPage({super.key, required this.categoryId, required this.period, required this.currency, required this.type, this.backLabel});
   final String categoryId;
-  final DateTime month;
+  final StatsPeriod period;
   final String currency;
   final TxType type;
   final String? backLabel;
@@ -1221,9 +1353,9 @@ class BudgetDetailPage extends StatefulWidget {
 }
 
 class _BudgetDetailPageState extends State<BudgetDetailPage> {
-  late DateTime _month = widget.month;
+  late StatsPeriod _p = widget.period;
 
-  void _go(int d) => setState(() => _month = DateTime(_month.year, _month.month + d));
+  void _go(int d) => setState(() => _p = _p.step(d));
 
   bool _matches(AppStore store, Txn t) => budgetKeyMatches(store, widget.categoryId, t);
 
@@ -1234,19 +1366,17 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
     final p = AppPalette.of(context);
     final id = widget.categoryId, cur = widget.currency, type = widget.type;
     final name = id.startsWith('grp:') ? id.substring(4) : store.category(id)?.name ?? '—';
-    final r = store.periodRange(_month);
+    final r = _p.range(store);
     final txns = store.txns.where((t) => !t.date.isBefore(r.start) && t.date.isBefore(r.end) && store.flowOf(t) == type && _matches(store, t)).toList();
     final spent = txns.fold<int>(0, (s, t) => s + store.baseAmount(t));
-    final limit = budgetLimitOf(store, id, _month, cur, type);
+    final limit = budgetLimitIn(store, id, _p, cur, type);
     final mine = store.txns.where((t) => store.flowOf(t) == type && _matches(store, t)).toList();
     final first = mine.isEmpty ? null : mine.map((t) => t.date).reduce((x, y) => x.isBefore(y) ? x : y);
-    final (months, sel) = historyPeriods(first, _month);
-    final limits = [for (final m in months) budgetLimitOf(store, id, m, cur, type)];
+    final (months, sel) = _p.history(store, first);
+    final limits = [for (final m in months) budgetLimitIn(store, id, m, cur, type)];
     // One pass over the records: each goes to its period (was a full scan of
     // all records per month, which made the page lag on a long history).
-    final spends = months.isEmpty
-        ? <int>[]
-        : sumByPeriod(mine, [for (final m in months) store.periodRange(m).start], store.periodRange(months.last).end, store.baseAmount);
+    final spends = months.isEmpty ? <int>[] : sumByPeriod(mine, [for (final m in months) m.range(store).start], months.last.range(store).end, store.baseAmount);
     final days = <DateTime, List<Txn>>{};
     for (final t in txns..sort((a, b) => b.date.compareTo(a.date))) {
       days.putIfAbsent(DateTime(t.date.year, t.date.month, t.date.day), () => []).add(t);
@@ -1285,7 +1415,7 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
             onPressed: () => Navigator.push(
               context,
               AppRoute<void>(
-                builder: (_) => AuroraBackground(child: budgetCategoryPage(id, id.startsWith('grp:') ? tr('{0} (Все)', [name]) : name, year: _month.year)),
+                builder: (_) => AuroraBackground(child: budgetCategoryPage(id, id.startsWith('grp:') ? tr('{0} (Все)', [name]) : name, year: r.start.year)),
               ),
             ),
           ),
@@ -1296,21 +1426,7 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
           children: [
-            Row(
-              children: [
-                IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1))),
-                Expanded(
-                  child: Text(
-                    store.prefs.monthStartDay == 1
-                        ? monthTitle(_month)
-                        : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
-                  ),
-                ),
-                IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
-              ],
-            ),
+            _periodHeader(context, store, _p, _go),
             GlassCard(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
               child: Row(
@@ -1326,13 +1442,13 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
             GlassCard(
               padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
               child: HistoryTrend(
-                labels: [for (final m in months) monthTitle(m).substring(0, 3)],
+                labels: [for (final m in months) m.chartLabel(store)],
                 values: limits,
                 bars: spends,
                 selected: sel,
                 currency: cur,
                 color: type == TxType.expense ? p.expense : incomeColor(context, store),
-                onTap: (i) => setState(() => _month = months[i]),
+                onTap: (i) => setState(() => _p = months[i]),
                 onStep: _go,
               ),
             ),
@@ -1340,7 +1456,11 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
               Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
-                  tr('Записів за цей місяць немає'),
+                  switch (_p.kind) {
+                    StatsMode.year => tr('Записів за цей рік немає'),
+                    StatsMode.month => tr('Записів за цей місяць немає'),
+                    _ => tr('Записів за цей період немає'),
+                  },
                   textAlign: TextAlign.center,
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
@@ -1393,7 +1513,7 @@ class BudgetRow extends StatelessWidget {
     final ratio = limit == 0 ? (spent > 0 ? 1.0 : 0.0) : spent / limit;
     final barColor = over ? _over : blue;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, showToday ? 30 : 10, 16, 10),
+      padding: EdgeInsets.fromLTRB(16, showToday && pace > 0 && pace < 1 ? 30 : 10, 16, 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1441,13 +1561,16 @@ class BudgetRow extends StatelessWidget {
                             decoration: BoxDecoration(color: barColor, borderRadius: BorderRadius.circular(4)),
                           ),
                         ),
-                        Positioned(
-                          left: x,
-                          top: 0,
-                          bottom: 0,
-                          // Light enough to see on an empty bar in the dark theme.
-                          child: Container(width: 1.5, color: scheme.onSurface.withValues(alpha: 0.75)),
-                        ),
+                        // Only the current period has a «today» (Alex): none on a finished (pace 1)
+                        // or a future (pace 0) one.
+                        if (pace > 0 && pace < 1)
+                          Positioned(
+                            left: x,
+                            top: 0,
+                            bottom: 0,
+                            // Light enough to see on an empty bar in the dark theme.
+                            child: Container(width: 1.5, color: scheme.onSurface.withValues(alpha: 0.75)),
+                          ),
                         Positioned(
                           right: 8,
                           top: 0,
@@ -1460,7 +1583,7 @@ class BudgetRow extends StatelessWidget {
                         ),
                         // The bubble is centred over the line (it may reach past
                         // the bar's ends); its notch always points at the line.
-                        if (showToday) ...[
+                        if (showToday && pace > 0 && pace < 1) ...[
                           Positioned(
                             left: (x - 36).clamp(-130.0, c.maxWidth - 72 + 12), // centred; may reach over the title / row padding
                             top: -27,
