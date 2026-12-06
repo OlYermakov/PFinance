@@ -1393,7 +1393,7 @@ class BudgetRow extends StatelessWidget {
     final ratio = limit == 0 ? (spent > 0 ? 1.0 : 0.0) : spent / limit;
     final barColor = over ? _over : blue;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, showToday ? 30 : 10, 16, 10),
+      padding: EdgeInsets.fromLTRB(16, showToday && pace > 0 && pace < 1 ? 30 : 10, 16, 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1441,13 +1441,16 @@ class BudgetRow extends StatelessWidget {
                             decoration: BoxDecoration(color: barColor, borderRadius: BorderRadius.circular(4)),
                           ),
                         ),
-                        Positioned(
-                          left: x,
-                          top: 0,
-                          bottom: 0,
-                          // Light enough to see on an empty bar in the dark theme.
-                          child: Container(width: 1.5, color: scheme.onSurface.withValues(alpha: 0.75)),
-                        ),
+                        // Only the current period has a «today» (Alex): none on a finished (pace 1)
+                        // or a future (pace 0) one.
+                        if (pace > 0 && pace < 1)
+                          Positioned(
+                            left: x,
+                            top: 0,
+                            bottom: 0,
+                            // Light enough to see on an empty bar in the dark theme.
+                            child: Container(width: 1.5, color: scheme.onSurface.withValues(alpha: 0.75)),
+                          ),
                         Positioned(
                           right: 8,
                           top: 0,
@@ -1460,7 +1463,7 @@ class BudgetRow extends StatelessWidget {
                         ),
                         // The bubble is centred over the line (it may reach past
                         // the bar's ends); its notch always points at the line.
-                        if (showToday) ...[
+                        if (showToday && pace > 0 && pace < 1) ...[
                           Positioned(
                             left: (x - 36).clamp(-130.0, c.maxWidth - 72 + 12), // centred; may reach over the title / row padding
                             top: -27,
