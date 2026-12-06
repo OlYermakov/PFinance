@@ -63,6 +63,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       list = list.where((t) {
         return t.note.toLowerCase().contains(q) ||
             t.memo.toLowerCase().contains(q) ||
+            t.partNote.toLowerCase().contains(q) ||
             txnTitle(store, t).toLowerCase().contains(q) ||
             (store.account(t.accountId)?.name.toLowerCase().contains(q) ?? false);
       }).toList();
@@ -368,7 +369,18 @@ class DayCard extends StatelessWidget {
             ),
           ),
           Divider(height: 1, indent: 18, endIndent: 18, color: hairline(context, 0.08)),
-          for (final x in store.prefs.timeAsc ? txns.reversed : txns) TxnTile(txn: x),
+          ...(() {
+            // A split receipt is one row; its parts follow from the row.
+            final list = store.prefs.timeAsc ? txns.reversed.toList() : txns;
+            final seen = <String>{};
+            return [
+              for (final x in list)
+                if (x.splitId == null)
+                  TxnTile(txn: x)
+                else if (seen.add(x.splitId!))
+                  TxnTile(txn: x, parts: list.where((y) => y.splitId == x.splitId).toList()),
+            ];
+          })(),
         ],
       ),
     );
@@ -380,8 +392,12 @@ class DateFormatCache {
 }
 
 class TxnTile extends StatelessWidget {
-  const TxnTile({super.key, required this.txn});
+  const TxnTile({super.key, required this.txn, this.parts});
   final Txn txn;
+
+  /// The parts of [txn]'s split receipt shown in this row (all of them, or
+  /// only those of one category on its page).
+  final List<Txn>? parts;
 
   @override
   Widget build(BuildContext context) {
@@ -392,6 +408,16 @@ class TxnTile extends StatelessWidget {
     final cur = acc?.currency ?? store.baseCurrency;
     final top = store.topCategory(txn.categoryId);
     final cat = store.category(txn.categoryId);
+    // Split receipt: the row stands for [shown] of all its parts.
+    final split = txn.splitId == null ? null : store.splitParts(txn.splitId!);
+    final shown = split == null ? [txn] : (parts ?? [txn]);
+    final whole = split != null && split.length > 1 && shown.length >= split.length;
+    final partOf = split != null && split.length > 1 && !whole;
+    final typed = shown.every((t) => t.enteredAmount != null && t.enteredCur != null && t.enteredCur == shown.first.enteredCur);
+    int sumOf(List<Txn> l, bool entered) => l.fold(0, (s, t) => s + (entered ? t.enteredAmount! : t.amount));
+    final shownCur = typed ? txn.enteredCur! : cur;
+    final shownSum = sumOf(shown, typed);
+    final tops = <String>{for (final t in shown) store.topCategory(t.categoryId)?.name ?? tr('Без категорії')}.toList();
 
     // MM-style row: category on the left (grey), note in bold with the
     // account (and repeat frequency) under it, amount on the right.
@@ -413,6 +439,12 @@ class TxnTile extends StatelessWidget {
         amountColor = f == TxType.expense
             ? p.expense
             : (f == TxType.income ? incomeColor(context, store) : scheme.onSurfaceVariant); // MM: a plain transfer is grey
+      case TxType.income || TxType.expense when shown.length > 1 && tops.length > 1:
+        left1 = tops.first;
+        left2 = tops.length == 2 ? '+ ${tops[1]}' : '+ ${tops.length - 1}';
+        title = showNote ? txn.note : '';
+        under = '${acc?.name ?? ''}$repeat';
+        amountColor = txn.type == TxType.income ? incomeColor(context, store) : p.expense;
       case TxType.income || TxType.expense:
         left1 = top?.name ?? tr('Без категорії');
         left2 = cat != null && top != null && cat.id != top.id ? cat.name : '';
@@ -422,7 +454,22 @@ class TxnTile extends StatelessWidget {
     }
     final timeText = store.prefs.timeMode == 2 ? TimeOfDay.fromDateTime(txn.date).format(context) : null;
     final muted = TextStyle(color: scheme.onSurfaceVariant, fontSize: 11.5, height: 1.3);
-    final second = [?timeText, if (under.isNotEmpty) under].join(' · ');
+    // a split part's own note leads the second line
+    final second = [if (shown.length == 1 && txn.partNote.isNotEmpty) txn.partNote, ?timeText, if (under.isNotEmpty) under].join(' · ');
+    final badge = whole && tops.length > 1
+        ? (tops.length < 5 ? tr('{0} категорії', [tops.length]) : tr('{0} категорій', [tops.length]))
+        : partOf
+        ? (() {
+            final all = typed && split.every((t) => t.enteredAmount != null && t.enteredCur == shownCur);
+            return tr('частина чека {0}', [formatPlainMoney(sumOf(split, all), all ? shownCur : cur)]);
+          })()
+        : null;
+    // «Продукти 55,00 · Побут 25,00» under a receipt of several categories.
+    final breakdown = shown.length > 1
+        ? shown
+              .map((t) => '${store.category(t.categoryId)?.name ?? tr('Без категорії')} ${formatPlainMoney(typed ? t.enteredAmount! : t.amount, shownCur)}')
+              .join(' · ')
+        : '';
     final tile = InkWell(
       onTap: () => openTxnEditor(context, existing: txn),
       child: Padding(
@@ -447,14 +494,27 @@ class TxnTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (title.isNotEmpty || details.isNotEmpty)
+                    if (title.isNotEmpty || details.isNotEmpty || badge != null)
                       Text.rich(
                         TextSpan(
                           text: title,
                           children: [
+                            if (badge != null)
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Container(
+                                  margin: EdgeInsets.only(left: title.isEmpty ? 0 : 6),
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                  decoration: BoxDecoration(color: hairline(context, 0.10), borderRadius: BorderRadius.circular(6)),
+                                  child: Text(
+                                    badge,
+                                    style: TextStyle(fontSize: 11, height: 1.3, color: scheme.onSurfaceVariant, fontWeight: FontWeight.w400),
+                                  ),
+                                ),
+                              ),
                             if (details.isNotEmpty)
                               TextSpan(
-                                text: title.isEmpty ? details : ' $details',
+                                text: title.isEmpty && badge == null ? details : ' $details',
                                 style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w400),
                               ),
                           ],
@@ -470,13 +530,14 @@ class TxnTile extends StatelessWidget {
                         ),
                       ),
                     if (second.isNotEmpty) Text(second, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+                    if (breakdown.isNotEmpty) Text(breakdown, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 // MM: shown in the currency it was typed in
-                txn.enteredAmount != null && txn.enteredCur != null ? money(txn.enteredAmount!, txn.enteredCur!) : money(txn.amount, cur),
+                money(shownSum, shownCur),
                 style: TextStyle(color: amountColor, fontWeight: FontWeight.w500, fontSize: 14.5),
               ),
             ],
@@ -502,7 +563,7 @@ class TxnTile extends StatelessWidget {
           ..showSnackBar(
             SnackBar(
               content: Text(tr('Запис видалено')),
-              action: SnackBarAction(label: tr('Повернути'), onPressed: () => store.saveTxn(txn.copyWith(deleted: false))),
+              action: SnackBarAction(label: tr('Повернути'), onPressed: () => store.restoreTxn(txn)),
             ),
           );
       },

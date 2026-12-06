@@ -20,7 +20,22 @@ Future<void> openTxnEditor(BuildContext context, {Txn? existing, DateTime? date,
   ),
 );
 
-enum _Field { date, time, account, toAccount, category, amount, toAmount, fee }
+enum _Field { date, time, account, toAccount, category, amount, toAmount, fee, part }
+
+/// One part of a split receipt in the editor.
+class _Part {
+  _Part({this.id, this.categoryId, this.expr = '', String note = '', this.origAmount, this.origAcc})
+    : note = TextEditingController(text: note),
+      origExpr = expr;
+  final String? id;
+  String? categoryId;
+  String expr;
+  final TextEditingController note;
+  // as the record opened: an unchanged foreign amount keeps its value
+  final String origExpr;
+  final int? origAmount;
+  final String? origAcc;
+}
 
 class TxnEditor extends StatefulWidget {
   const TxnEditor({super.key, this.existing, this.date, this.amount, this.repeat});
@@ -56,6 +71,9 @@ class _TxnEditorState extends State<TxnEditor> {
   RepeatEvery? _repeat; // new records only
   String? _amountCur; // MM: the amount may be typed in another currency
   String? _origExpr; // amount as the edited record opened
+  List<_Part>? _parts; // a split receipt: its parts (null = one category)
+  int? _partIdx; // the part the panel edits
+  String? _splitId; // the edited receipt's group
 
   bool get _isRule => widget.repeat != null;
   bool get _isNew => widget.existing == null && !_isRule;
@@ -84,7 +102,28 @@ class _TxnEditorState extends State<TxnEditor> {
     }
     _note.text = e?.note ?? '';
     _memo.text = e?.memo ?? '';
-    if (e != null) {
+    final split = widget.existing?.splitId == null ? const <Txn>[] : store.splitParts(widget.existing!.splitId!);
+    if (split.length > 1) {
+      _splitId = widget.existing!.splitId;
+      final cur = store.account(e!.accountId)?.currency ?? store.baseCurrency;
+      final typed = split.first.enteredCur;
+      final foreign = typed != null && typed != cur && split.every((t) => t.enteredCur == typed && t.enteredAmount != null);
+      final pc = foreign ? typed : cur;
+      if (foreign) _amountCur = typed;
+      _parts = [
+        for (final t in split)
+          _Part(
+            id: t.id,
+            categoryId: t.categoryId,
+            expr: _input(foreign ? t.enteredAmount! : t.amount, pc),
+            note: t.partNote,
+            origAmount: t.amount,
+            origAcc: t.accountId,
+          ),
+      ];
+      _expr[_Field.amount] = _input(split.fold(0, (s, t) => s + (foreign ? t.enteredAmount! : t.amount)), pc);
+      _origExpr = null;
+    } else if (e != null) {
       final cur = store.account(e.accountId)?.currency ?? store.baseCurrency;
       if (e.enteredAmount != null && e.enteredCur != null && e.enteredCur != cur) {
         // reopen in the currency it was typed in
@@ -134,6 +173,9 @@ class _TxnEditorState extends State<TxnEditor> {
   void dispose() {
     _note.dispose();
     _memo.dispose();
+    for (final p in _parts ?? const <_Part>[]) {
+      p.note.dispose();
+    }
     _noteFocus.dispose();
     _memoFocus.dispose();
     _scroll.dispose();
@@ -157,7 +199,7 @@ class _TxnEditorState extends State<TxnEditor> {
     final mode = text ? 'text' : _panel?.name;
     if (mode == _lastMode) return;
     _lastMode = mode;
-    final toEnd = text || _panel == _Field.amount || _panel == _Field.toAmount || _panel == _Field.fee;
+    final toEnd = text || _panel == _Field.amount || _panel == _Field.toAmount || _panel == _Field.fee || _panel == _Field.part;
     if (!toEnd && mode == null) return; // panel closed: leave the form where it is
     Future<void> go() async {
       if (!mounted || !_scroll.hasClients || _lastMode != mode) return;
@@ -180,8 +222,10 @@ class _TxnEditorState extends State<TxnEditor> {
     return m;
   }
 
-  int? _minor(_Field f, String currency) {
-    final v = evalExpression(_expr[f]!);
+  int? _minor(_Field f, String currency) => _minorOf(_expr[f]!, currency);
+
+  static int? _minorOf(String expr, String currency) {
+    final v = evalExpression(expr);
     if (v == null || v < 0) return null;
     var m = 1;
     for (var i = 0; i < decimalsOf(currency); i++) {
@@ -200,7 +244,109 @@ class _TxnEditorState extends State<TxnEditor> {
 
   void _open(_Field? f) {
     FocusScope.of(context).unfocus();
-    setState(() => _panel = _panel == f ? null : f);
+    setState(() {
+      _panel = _panel == f && _partIdx == null ? null : f;
+      _partIdx = null;
+    });
+  }
+
+  // ---- split receipt -----------------------------------------------------------
+
+  /// The currency the parts are typed in (that of the total).
+  String _partCur(AppStore store) => _amountCur ?? store.account(_accountId)?.currency ?? store.baseCurrency;
+
+  /// What is left of the total to give to the parts (in [_partCur]).
+  int _remainder(AppStore store) {
+    final cur = _partCur(store);
+    final total = _minorOf(_expr[_Field.amount]!, cur) ?? 0;
+    return total - _parts!.fold<int>(0, (s, p) => s + (_minorOf(p.expr, cur) ?? 0));
+  }
+
+  void _openPart(int i, _Field f) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _partIdx = i;
+      _panel = f;
+      _expanded = null;
+    });
+  }
+
+  void _toggleSplit() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _error = null;
+      if (_parts == null) {
+        _parts = [_Part(categoryId: _subId ?? _categoryId), _Part()];
+        _partIdx = _categoryId == null ? 0 : 1;
+        _panel = _Field.category;
+      } else {
+        _unsplit(_parts!.where((p) => p.categoryId != null).firstOrNull);
+      }
+    });
+  }
+
+  /// Back to one category: [keep]'s.
+  void _unsplit(_Part? keep) {
+    final c = StoreScope.read(context).category(keep?.categoryId);
+    _categoryId = c?.parentId ?? c?.id;
+    _subId = c?.parentId != null ? c!.id : null;
+    _parts = null;
+    _partIdx = null;
+    if (_panel == _Field.part || _panel == _Field.category) _panel = null;
+  }
+
+  void _removePart(int i) => setState(() {
+    final p = _parts!.removeAt(i);
+    if (_parts!.length < 2) {
+      _unsplit(_parts!.firstOrNull);
+    } else if (_partIdx != null) {
+      _panel = null;
+      _partIdx = null;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => p.note.dispose());
+  });
+
+  void _addPart() {
+    setState(() => _parts!.add(_Part()));
+    _openPart(_parts!.length - 1, _Field.category);
+  }
+
+  /// MM-like shortcut: tapping the remainder gives it to the last part.
+  void _giveRemainder(AppStore store) {
+    final r = _remainder(store);
+    final cur = _partCur(store);
+    final last = _parts!.last;
+    final v = (_minorOf(last.expr, cur) ?? 0) + r;
+    if (r == 0 || v <= 0) return;
+    setState(() => last.expr = _input(v, cur));
+  }
+
+  /// A category picked in the panel: for the record or for a part.
+  void _choose(String top, String? sub) {
+    final i = _partIdx;
+    if (_parts != null && i != null && i < _parts!.length) {
+      final part = _parts![i];
+      setState(() {
+        part.categoryId = sub ?? top;
+        _expanded = null;
+        _panel = part.expr.isEmpty ? _Field.part : null;
+        if (_panel == null) _partIdx = null;
+      });
+      return;
+    }
+    setState(() {
+      _categoryId = top;
+      _subId = sub;
+    });
+    _advance(_Field.category);
+  }
+
+  /// The category shown as chosen in the panel (top level, subcategory).
+  (String?, String?) _selected() {
+    final i = _partIdx;
+    if (_parts == null || i == null || i >= _parts!.length) return (_categoryId, _subId);
+    final c = StoreScope.read(context).category(_parts![i].categoryId);
+    return (c?.parentId ?? c?.id, c?.parentId != null ? c!.id : null);
   }
 
   /// Moves to the next empty field after a choice, as Money Manager does.
@@ -212,7 +358,7 @@ class _TxnEditorState extends State<TxnEditor> {
         _panel = _Field.account;
       } else if (from == _Field.account && _type == TxType.transfer && _toAccountId == null) {
         _panel = _Field.toAccount;
-      } else if (from == _Field.account && _type != TxType.transfer && _categoryId == null) {
+      } else if (from == _Field.account && _type != TxType.transfer && _parts == null && _categoryId == null) {
         _panel = _Field.category;
       } else if ((from == _Field.category || from == _Field.toAccount || from == _Field.account) && _expr[_Field.amount]!.isEmpty) {
         _panel = _Field.amount;
@@ -236,7 +382,7 @@ class _TxnEditorState extends State<TxnEditor> {
       if (first) _Field.amount,
       _Field.account,
       if (_type == TxType.transfer) _Field.toAccount,
-      if (_type != TxType.transfer) _Field.category,
+      if (_type != TxType.transfer && _parts == null) _Field.category,
       if (!first) _Field.amount,
       if (_crossCurrency(store)) _Field.toAmount,
       if (_type == TxType.transfer && _showFee) _Field.fee,
@@ -266,7 +412,12 @@ class _TxnEditorState extends State<TxnEditor> {
     // an edited record whose typed amount did not change keeps its value
     final e = widget.existing;
     if (e != null && e.enteredCur == from && _expr[_Field.amount] == _origExpr && store.account(e.accountId)?.currency == accCur) return e.amount;
-    final v = evalExpression(_expr[_Field.amount]!);
+    return _convertExpr(store, _expr[_Field.amount]!, from, accCur);
+  }
+
+  /// [expr] typed in [from] as [accCur] minor units, at the settings' rates.
+  int? _convertExpr(AppStore store, String expr, String from, String accCur) {
+    final v = evalExpression(expr);
     if (v == null || v < 0) return null;
     double rate(String c) => c == store.baseCurrency ? 1 : (store.prefs.rates[c] ?? 0);
     if (rate(from) == 0 || rate(accCur) == 0) return null;
@@ -287,6 +438,7 @@ class _TxnEditorState extends State<TxnEditor> {
     final store = StoreScope.read(context);
     final acc = store.account(_accountId);
     if (acc == null) return setState(() => _error = tr('Обери рахунок'));
+    if (_parts != null && _type != TxType.transfer) return _saveSplit(store, acc, copy: copy);
     if (_type != TxType.transfer && _categoryId == null) {
       return setState(() => _error = tr('Обери категорію'));
     }
@@ -382,6 +534,48 @@ class _TxnEditorState extends State<TxnEditor> {
     } else {
       Navigator.pop(context);
     }
+  }
+
+  Future<void> _saveSplit(AppStore store, Account acc, {bool copy = false}) async {
+    final parts = _parts!;
+    final cur = _partCur(store);
+    if (parts.any((p) => p.categoryId == null)) return setState(() => _error = tr('Обери категорію для кожної частини'));
+    if (parts.any((p) => (_minorOf(p.expr, cur) ?? 0) <= 0)) return setState(() => _error = tr('Введи суму кожної частини'));
+    if ((_minorOf(_expr[_Field.amount]!, cur) ?? 0) <= 0) return setState(() => _error = tr('Введи суму'));
+    if (_remainder(store) != 0) return setState(() => _error = tr('Розподіли всю суму чека'));
+    final foreign = cur != acc.currency;
+    final splitId = copy ? newId() : (_splitId ?? newId());
+    final date = copy && store.prefs.copyToToday ? DateTime.now() : _date;
+    final txns = <Txn>[];
+    for (final p in parts) {
+      final typed = _minorOf(p.expr, cur)!;
+      final int? amount = !foreign
+          ? typed
+          : (p.origAmount != null && p.expr == p.origExpr && p.origAcc == acc.id ? p.origAmount : _convertExpr(store, p.expr, cur, acc.currency));
+      if (amount == null || amount == 0) return setState(() => _error = tr('Введи суму'));
+      final draft = Txn(
+        id: copy ? null : p.id,
+        type: _type,
+        amount: amount,
+        accountId: acc.id,
+        categoryId: p.categoryId,
+        date: date,
+        note: _note.text.trim(),
+        memo: _memo.text.trim(),
+        partNote: p.note.text.trim(),
+        splitId: splitId,
+        enteredAmount: foreign ? typed : null,
+        enteredCur: foreign ? cur : null,
+      );
+      final dayRate = acc.currency == store.baseCurrency ? null : store.dayRate(draft.date, acc.currency);
+      txns.add(dayRate == null ? draft : draft.withBase(store.convertAt(amount, acc.currency, dayRate), store.baseCurrency));
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    await store.saveSplit(txns, oldSplitId: copy ? null : _splitId);
+    HapticFeedback.lightImpact();
+    if (!mounted) return;
+    Navigator.pop(context);
+    if (copy) messenger.showSnackBar(SnackBar(content: Text(tr('Скопійовано на {0}', [shortDate(date)]))));
   }
 
   Category? _feeCategory(AppStore store) {
@@ -790,6 +984,11 @@ class _TxnEditorState extends State<TxnEditor> {
               _categoryId = null;
               _subId = null;
               _expanded = null;
+              _partIdx = null;
+              for (final p in _parts ?? const <_Part>[]) {
+                p.categoryId = null;
+              }
+              if (t == TxType.transfer) _parts = null;
             }
             _type = t;
             _error = null;
@@ -806,7 +1005,9 @@ class _TxnEditorState extends State<TxnEditor> {
           accent: accent,
           active: _panel == _Field.date || _panel == _Field.time,
           onTap: _pickDate,
-          trailing: _isNew || _isRule
+          trailing: _parts != null
+              ? null
+              : _isNew || _isRule
               ? _repeatButton(scheme)
               : switch (widget.existing == null ? null : store.repeatOf(widget.existing!)) {
                   final r? => TextButton(
@@ -868,10 +1069,15 @@ class _TxnEditorState extends State<TxnEditor> {
               : _FormRow(
                   label: tr('Категорія'),
                   accent: accent,
-                  active: _panel == _Field.category,
-                  onTap: () => _open(_Field.category),
+                  active: _panel == _Field.category && _partIdx == null,
+                  onTap: _parts == null ? () => _open(_Field.category) : null,
+                  trailing: _isRule || _repeat != null ? null : _splitPill(scheme),
                   child: Text(
-                    cat == null ? '' : (cat.parentId != null ? '${top?.name ?? ''} / ${cat.name}' : cat.name),
+                    _parts != null
+                        ? _parts!.map((p) => store.topCategory(p.categoryId)?.name).nonNulls.toSet().join(' + ')
+                        : cat == null
+                        ? ''
+                        : (cat.parentId != null ? '${top?.name ?? ''} / ${cat.name}' : cat.name),
                     style: _valueStyle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -901,7 +1107,9 @@ class _TxnEditorState extends State<TxnEditor> {
             child: amountText(_Field.amount, _amountCur ?? (acc == null ? '' : cur)),
           );
           // MM «Порядок введення»: «Від суми» puts the amount first.
-          return store.prefs.amountFirst ? [amountRow, accRow, catRow] : [accRow, catRow, amountRow];
+          final rows = store.prefs.amountFirst ? [amountRow, accRow, catRow] : [accRow, catRow, amountRow];
+          if (_parts != null) rows.add(_splitBlock(store, scheme, accent));
+          return rows;
         })(),
         if (cross)
           _FormRow(
@@ -1091,7 +1299,7 @@ class _TxnEditorState extends State<TxnEditor> {
                   minimumSize: const Size.fromHeight(46),
                   shape: const StadiumBorder(),
                 ),
-                onPressed: () => _save(),
+                onPressed: _parts != null && _remainder(store) != 0 ? null : () => _save(),
                 child: Text(tr('Зберегти'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
               ),
             ),
@@ -1170,6 +1378,162 @@ class _TxnEditorState extends State<TxnEditor> {
 
   static const _valueStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w400);
 
+  /// «Розділити»: one receipt over several categories.
+  Widget _splitPill(ColorScheme scheme) {
+    final on = _parts != null;
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          shape: const StadiumBorder(),
+          foregroundColor: on ? scheme.primary : scheme.onSurfaceVariant,
+          backgroundColor: on ? scheme.primary.withValues(alpha: 0.15) : null,
+          side: BorderSide(color: on ? Colors.transparent : hairline(context, 0.2)),
+        ),
+        onPressed: _toggleSplit,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(tr('Розділити'), style: const TextStyle(fontSize: 13.5)),
+            if (on) ...[const SizedBox(width: 4), const Icon(Icons.check_rounded, size: 16)],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The parts of a split receipt: category, amount, own note; what is left.
+  Widget _splitBlock(AppStore store, ColorScheme scheme, Color accent) {
+    final cur = _partCur(store);
+    final rest = _remainder(store);
+    final muted = TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant);
+    final line = hairline(context, 0.08);
+    return Container(
+      margin: const EdgeInsets.only(top: 8, bottom: 4),
+      decoration: BoxDecoration(color: hairline(context, 0.05), borderRadius: BorderRadius.circular(14)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < _parts!.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: line),
+            (() {
+              final part = _parts![i];
+              final c = store.category(part.categoryId);
+              final top = store.topCategory(part.categoryId);
+              final name = c == null ? '' : (c.parentId != null ? '${top?.name ?? ''} · ${c.name}' : c.name);
+              final catOn = _partIdx == i && _panel == _Field.category;
+              final sumOn = _partIdx == i && _panel == _Field.part;
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 4, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkWell(
+                            onTap: () => _openPart(i, _Field.category),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Text(
+                                name.isEmpty ? tr('Обери категорію') : name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: catOn ? accent : (name.isEmpty ? scheme.onSurfaceVariant : null),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                          TextField(
+                            controller: part.note,
+                            style: const TextStyle(fontSize: 13),
+                            textCapitalization: TextCapitalization.sentences,
+                            onTap: () => setState(() {
+                              _panel = null;
+                              _partIdx = null;
+                            }),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              filled: false,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 2),
+                              hintText: tr('нотатка'),
+                              hintStyle: muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => _openPart(i, _Field.part),
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 64),
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: sumOn ? accent : Colors.transparent, width: 2)),
+                        ),
+                        child: Text(
+                          part.expr.isEmpty
+                              ? formatPlainMoney(0, cur)
+                              : RegExp(r'[+−×÷]').hasMatch(part.expr)
+                              ? part.expr
+                              : formatPlainMoney(_minorOf(part.expr, cur) ?? 0, cur),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: part.expr.isEmpty ? scheme.onSurfaceVariant : accent),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: tr('Прибрати частину'),
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(Icons.cancel_rounded, size: 20, color: scheme.onSurfaceVariant),
+                      onPressed: () => _removePart(i),
+                    ),
+                  ],
+                ),
+              );
+            })(),
+          ],
+          Divider(height: 1, color: line),
+          InkWell(
+            onTap: _addPart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              child: Text('+ ${tr('Додати частину')}', style: TextStyle(fontSize: 14.5, color: scheme.primary)),
+            ),
+          ),
+          Divider(height: 1, color: line),
+          InkWell(
+            onTap: () => _giveRemainder(store),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(tr('Залишок для розподілу'), style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant)),
+                  ),
+                  Text(
+                    formatPlainMoney(rest, cur),
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: rest == 0 ? scheme.onSurface : scheme.error),
+                  ),
+                  if (rest == 0) ...[const SizedBox(width: 4), Icon(Icons.check_rounded, size: 16, color: scheme.onSurfaceVariant)],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   static String _dateLabel(DateTime d) {
     final w = weekdayShort(d);
     return '${w[0].toUpperCase()}${w.substring(1)} ${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
@@ -1200,6 +1564,16 @@ class _TxnEditorState extends State<TxnEditor> {
     ),
   );
 
+  String _exprOf(_Field f) => f == _Field.part ? _parts![_partIdx!].expr : _expr[f]!;
+
+  void _setExpr(_Field f, String v) {
+    if (f == _Field.part) {
+      _parts![_partIdx!].expr = v;
+    } else {
+      _expr[f] = v;
+    }
+  }
+
   Widget _buildPanel(AppStore store, Color accent) {
     final f = _panel!;
     final scheme = Theme.of(context).colorScheme;
@@ -1212,6 +1586,7 @@ class _TxnEditorState extends State<TxnEditor> {
         switch (f) {
           _Field.toAmount => tr('Зараховано'),
           _Field.fee => tr('Комісія'),
+          _Field.part => tr('Частина {0}', [(_partIdx ?? 0) + 1]),
           _ => tr('Сума'),
         },
         null,
@@ -1220,10 +1595,19 @@ class _TxnEditorState extends State<TxnEditor> {
             if (f == _Field.amount) _currencyRow(store, scheme),
             CalcPad(
               accent: _type == TxType.transfer ? scheme.primary : accent,
-              onKey: (k) => setState(() => _expr[f] = CalcPad.apply(_expr[f]!, k)),
+              onKey: (k) => setState(() => _setExpr(f, CalcPad.apply(_exprOf(f), k))),
               onDone: () {
                 // MM shows the finished amount with its decimals («€ 85,00»).
-                final v = evalExpression(_expr[f]!);
+                final v = evalExpression(_exprOf(f));
+                if (f == _Field.part) {
+                  final d = decimalsOf(_partCur(store));
+                  setState(() {
+                    _setExpr(f, v == null ? '' : v.toStringAsFixed(d).replaceAll('.', ','));
+                    _panel = null;
+                    _partIdx = null;
+                  });
+                  return;
+                }
                 final cur = switch (f) {
                   _Field.toAmount => store.account(_toAccountId)?.currency,
                   _ => _amountCur ?? store.account(_accountId)?.currency,
@@ -1394,6 +1778,7 @@ class _TxnEditorState extends State<TxnEditor> {
   }
 
   Widget _categoryGrid(AppStore store, Color accent) {
+    final (_, selSub) = _selected();
     final useSubs = store.prefs.subcategories;
     final cells = <_Cell>[
       for (final c in store.categoriesOf(_type)) _categoryCell(store, c, useSubs ? store.subcategoriesOf(c.id) : const <Category>[]),
@@ -1410,18 +1795,7 @@ class _TxnEditorState extends State<TxnEditor> {
             accent: accent,
             tinted: true,
             cells: [
-              for (final s in store.subcategoriesOf(open.id!))
-                _Cell(
-                  s.name,
-                  selected: _subId == s.id,
-                  onTap: () {
-                    setState(() {
-                      _categoryId = open.id;
-                      _subId = s.id;
-                    });
-                    _advance(_Field.category);
-                  },
-                ),
+              for (final s in store.subcategoriesOf(open.id!)) _Cell(s.name, selected: selSub == s.id, onTap: () => _choose(open.id!, s.id)),
               _Cell(
                 tr('Додати'),
                 muted: true,
@@ -1439,7 +1813,7 @@ class _TxnEditorState extends State<TxnEditor> {
     c.name,
     emoji: hasIcon(c.emoji) ? c.emoji : null,
     id: c.id,
-    selected: _categoryId == c.id || _expanded == c.id,
+    selected: _selected().$1 == c.id || _expanded == c.id,
     chevron: subs.isEmpty ? null : (_expanded == c.id ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded),
     onTap: () {
       if (subs.isNotEmpty && _expanded != c.id) {
@@ -1447,11 +1821,7 @@ class _TxnEditorState extends State<TxnEditor> {
         return;
       }
       // Tapping an open category again picks it without a subcategory.
-      setState(() {
-        _categoryId = c.id;
-        _subId = null;
-      });
-      _advance(_Field.category);
+      _choose(c.id, null);
     },
   );
 }

@@ -232,6 +232,13 @@ class Txn implements Entity {
   /// always in the account currency.
   final int? enteredAmount;
   final String? enteredCur;
+
+  /// A split receipt: every part is its own record (own category and
+  /// amount) sharing this id, the date, the account, the note and the memo.
+  final String? splitId;
+
+  /// A split part's own note («мийні засоби»), shown with the shared [note].
+  final String partNote;
   @override
   final DateTime updatedAt;
   @override
@@ -252,6 +259,8 @@ class Txn implements Entity {
     this.atBaseCur,
     this.enteredAmount,
     this.enteredCur,
+    this.splitId,
+    this.partNote = '',
     DateTime? updatedAt,
     this.deleted = false,
   }) : id = id ?? newId(),
@@ -272,6 +281,8 @@ class Txn implements Entity {
     atBaseCur: currency,
     enteredAmount: enteredAmount,
     enteredCur: enteredCur,
+    splitId: splitId,
+    partNote: partNote,
     deleted: deleted,
   );
 
@@ -290,6 +301,8 @@ class Txn implements Entity {
     atBaseCur: atBaseCur,
     enteredAmount: enteredAmount,
     enteredCur: enteredCur,
+    splitId: splitId,
+    partNote: partNote,
     deleted: deleted ?? this.deleted,
   );
 
@@ -309,6 +322,8 @@ class Txn implements Entity {
     if (atBaseCur != null) 'atBaseCur': atBaseCur,
     if (enteredAmount != null) 'enteredAmount': enteredAmount,
     if (enteredCur != null) 'enteredCur': enteredCur,
+    if (splitId != null) 'splitId': splitId,
+    if (partNote.isNotEmpty) 'partNote': partNote,
     'updatedAt': updatedAt.millisecondsSinceEpoch,
     'deleted': deleted,
   };
@@ -328,6 +343,8 @@ class Txn implements Entity {
     atBaseCur: j['atBaseCur'] as String?,
     enteredAmount: (j['enteredAmount'] as num?)?.toInt(),
     enteredCur: j['enteredCur'] as String?,
+    splitId: j['splitId'] as String?,
+    partNote: j['partNote'] as String? ?? '',
     updatedAt: _date(j['updatedAt']),
     deleted: j['deleted'] as bool? ?? false,
   );
