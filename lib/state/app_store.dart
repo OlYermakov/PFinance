@@ -679,18 +679,22 @@ class AppStore extends ChangeNotifier {
   List<String> get currenciesInUse => {baseCurrency, ...accounts.map((a) => a.currency)}.toList();
 
   /// Previously used notes for a category, most frequent first (autocomplete).
+  /// Earlier notes containing [prefix], most used first. Notes of the
+  /// chosen category (with its subcategories) come first, then the rest, so
+  /// a category without matching notes still gets suggestions.
   List<String> noteSuggestions(String? categoryId, String prefix) {
     if (!prefs.noteSuggestions) return const [];
-    final counts = <String, int>{};
     final q = prefix.toLowerCase();
+    final own = <String>{?categoryId, if (categoryId != null) ...subcategoriesOf(categoryId).map((c) => c.id)};
+    final mine = <String, int>{}, other = <String, int>{};
     for (final t in txns) {
-      if (t.note.isEmpty) continue;
-      if (categoryId != null && t.categoryId != categoryId) continue;
+      if (t.note.isEmpty || t.type == TxType.transfer) continue;
       if (q.isNotEmpty && !t.note.toLowerCase().contains(q)) continue;
-      counts[t.note] = (counts[t.note] ?? 0) + 1;
+      final m = own.isEmpty || own.contains(t.categoryId) ? mine : other;
+      m[t.note] = (m[t.note] ?? 0) + 1;
     }
-    final list = counts.keys.toList()..sort((a, b) => counts[b]!.compareTo(counts[a]!));
-    return list.take(6).toList();
+    List<String> ranked(Map<String, int> m) => m.keys.toList()..sort((a, b) => m[b]!.compareTo(m[a]!));
+    return {...ranked(mine), ...ranked(other)}.take(6).toList();
   }
 
   // ---- Mutations ---------------------------------------------------------
