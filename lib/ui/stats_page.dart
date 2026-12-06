@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
@@ -419,8 +420,18 @@ class _StatsPageState extends State<StatsPage> {
     int dayNo(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
     final days = dayNo(end) - dayNo(r.start);
     if (days <= 0) return null;
-    final last = end.subtract(const Duration(days: 1));
-    final months = (last.year - r.start.year) * 12 + last.month - r.start.month + 1;
+    // Months counted like the days, up to today: whole months count 1, the
+    // current one by the share of its days gone (Alex: 12 for a year that is
+    // not over overstated the months and understated the average).
+    var months = 0.0;
+    for (var m = DateTime(r.start.year, r.start.month); m.isBefore(end); m = DateTime(m.year, m.month + 1)) {
+      final next = DateTime(m.year, m.month + 1);
+      final from = m.isAfter(r.start) ? m : r.start;
+      final to = next.isBefore(end) ? next : end;
+      months += (dayNo(to) - dayNo(from)) / (dayNo(next) - dayNo(m));
+    }
+    final weeks = days / 7;
+    String count(double v) => NumberFormat.decimalPatternDigits(locale: numberLocale, decimalDigits: v == v.roundToDouble() ? 0 : 1).format(v);
     final long = dayNo(r.end) - dayNo(r.start) > 31;
     final weekly = dayNo(r.end) - dayNo(r.start) > 7; // more than a week: per-week average too
     final color = _type == TxType.expense ? AppPalette.of(context).expense : incomeColor(context, store);
@@ -452,8 +463,8 @@ class _StatsPageState extends State<StatsPage> {
         child: Column(
           children: [
             line('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round()),
-            if (weekly) line(tr('Середнє за тиждень'), (total * 7 / days).round()),
-            if (long) line(tr('Середнє за місяць'), (total / months).round()),
+            if (weekly) line('${tr('Середнє за тиждень')} · ${tr('{0} тиж.', [count(weeks)])}', (total / weeks).round()),
+            if (long) line('${tr('Середнє за місяць')} · ${tr('{0} міс.', [count(months)])}', (total / months).round()),
           ],
         ),
       ),
