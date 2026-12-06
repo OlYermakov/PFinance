@@ -405,24 +405,23 @@ class _StatsPageState extends State<StatsPage> {
     final months = (last.year - r.start.year) * 12 + last.month - r.start.month + 1;
     final long = dayNo(r.end) - dayNo(r.start) > 31;
     final color = _type == TxType.expense ? AppPalette.of(context).expense : incomeColor(context, store);
-    Widget tile(String label, int amount, {Color? tint}) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    // One line per average, label left and amount right (Alex).
+    Widget line(String label, int amount) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 3),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+          Expanded(
             child: Text(
-              money(amount, cur),
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: tint),
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            money(amount, cur),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color),
           ),
         ],
       ),
@@ -430,11 +429,11 @@ class _StatsPageState extends State<StatsPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Row(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
           children: [
-            tile('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round(), tint: color),
-            if (long) ...[const SizedBox(width: 12), tile(tr('Середнє за місяць'), (total / months).round(), tint: color)],
+            line('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round()),
+            if (long) line(tr('Середнє за місяць'), (total / months).round()),
           ],
         ),
       ),
