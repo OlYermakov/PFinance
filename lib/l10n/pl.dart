@@ -661,4 +661,11 @@ const t = <String, String>{
   'Змінити бюджет': 'Zmień budżet',
   'Графіки й перемикання періодів': 'Wykresy i przełączanie okresów',
   'На сторінках категорії, нотатки, бюджету й рахунку графік гортається пальцем убік по всій історії: спочатку видно обраний місяць і сусідні. Торкнись точки, щоб обрати її період. Стрілки «« »» на краях графіка й свайп уліво чи вправо по екрану перемикають місяць (або рік чи тиждень, якщо обрано такий період): уліво — наступний, управо — попередній. На самій вкладці «Статистика» свайп перемикає «Доходи» і «Витрати».': 'Na stronach kategorii, notatki, budżetu i konta wykres przewija się palcem w bok przez całą historię: na początku widać wybrany miesiąc i sąsiednie. Stuknij punkt, aby wybrać jego okres. Strzałki «« »» na krawędziach wykresu i przesunięcie palcem w lewo lub w prawo po ekranie przełączają miesiąc (albo rok lub tydzień, jeśli wybrano taki okres): w lewo — następny, w prawo — poprzedni. Na samej karcie „Statystyka” przesunięcie przełącza „Przychody” i „Wydatki”.',
+  'Середнє за день': 'Średnio dziennie',
+  'Середнє за місяць': 'Średnio miesięcznie',
+  'Середні значення': 'Średnie',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Nad wykresem jest karta ze średnią: «Średnio dziennie» (bieżący okres liczony jest tylko do dziś; obok widać liczbę dni) oraz dla roku lub długiego «Okresu» także «Średnio miesięcznie». Liczone dla tego, co wybrano: przychodów lub wydatków. Kartę włącza się i wyłącza w «Więcej → Styl → Wartość średnia».',
+  'Середнє значення': 'Wartość średnia',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'Karta nad wykresem w «Statystyce»: średnia kwota dziennie, a dla roku lub długiego okresu także miesięcznie.',
 };

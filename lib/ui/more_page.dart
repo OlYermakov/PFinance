@@ -23,7 +23,7 @@ import '../l10n/l10n.dart';
 
 part 'more_extra.dart';
 
-const appVersion = 'v0.9.109';
+const appVersion = 'v0.9.112';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {

@@ -661,4 +661,11 @@ const t = <String, String>{
   'Змінити бюджет': 'Edit budget',
   'Графіки й перемикання періодів': 'Charts and switching periods',
   'На сторінках категорії, нотатки, бюджету й рахунку графік гортається пальцем убік по всій історії: спочатку видно обраний місяць і сусідні. Торкнись точки, щоб обрати її період. Стрілки «« »» на краях графіка й свайп уліво чи вправо по екрану перемикають місяць (або рік чи тиждень, якщо обрано такий період): уліво — наступний, управо — попередній. На самій вкладці «Статистика» свайп перемикає «Доходи» і «Витрати».': 'On the category, note, budget and account pages the chart scrolls sideways through the whole history: at first you see the chosen month and its neighbours. Tap a point to choose its period. The «« »» arrows on the chart edges and a swipe left or right across the screen switch the month (or the year or week if that period is chosen): left for the next, right for the previous. On the "Statistics" tab itself a swipe switches between "Income" and "Expenses".',
+  'Середнє за день': 'Daily average',
+  'Середнє за місяць': 'Monthly average',
+  'Середні значення': 'Averages',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Above the chart is a card with the average: the «Daily average» (the current period counts only up to today; the number of days is shown next to it) and, for a year or a long «Period», also the «Monthly average». It is calculated for what is selected: income or expenses. Turn the card on or off in «More → Style → Average value».',
+  'Середнє значення': 'Average value',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'A card above the chart in «Statistics»: the average amount per day, and for a year or a long period also per month.',
 };

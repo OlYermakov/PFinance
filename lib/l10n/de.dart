@@ -664,4 +664,11 @@ const t = <String, String>{
   'Змінити бюджет': 'Budget ändern',
   'Графіки й перемикання періодів': 'Diagramme und Zeitraumwechsel',
   'На сторінках категорії, нотатки, бюджету й рахунку графік гортається пальцем убік по всій історії: спочатку видно обраний місяць і сусідні. Торкнись точки, щоб обрати її період. Стрілки «« »» на краях графіка й свайп уліво чи вправо по екрану перемикають місяць (або рік чи тиждень, якщо обрано такий період): уліво — наступний, управо — попередній. На самій вкладці «Статистика» свайп перемикає «Доходи» і «Витрати».': 'Auf den Seiten von Kategorie, Notiz, Budget und Konto lässt sich das Diagramm seitwärts durch den ganzen Verlauf wischen: zuerst sieht man den gewählten Monat und seine Nachbarn. Tippe auf einen Punkt, um seinen Zeitraum zu wählen. Die Pfeile «« »» an den Rändern des Diagramms und ein Wischen nach links oder rechts über den Bildschirm wechseln den Monat (oder Jahr bzw. Woche, wenn dieser Zeitraum gewählt ist): nach links zum nächsten, nach rechts zum vorherigen. Auf der Registerkarte „Statistik“ selbst wechselt ein Wischen zwischen „Einnahmen“ und „Ausgaben“.',
+  'Середнє за день': 'Ø pro Tag',
+  'Середнє за місяць': 'Ø pro Monat',
+  'Середні значення': 'Durchschnittswerte',
+  'Над графіком картка із середнім значенням: «Середнє за день» (поточний період рахується лише до сьогодні, поруч видно кількість днів) і для року чи довгого «Періоду» ще «Середнє за місяць». Рахується для того, що обрано: доходів або витрат. Картку вмикають і вимикають у «Більше → Стиль → Середнє значення».': 'Über dem Diagramm steht eine Karte mit dem Durchschnitt: «Ø pro Tag» (der laufende Zeitraum zählt nur bis heute; die Anzahl der Tage steht daneben) und bei einem Jahr oder langen «Zeitraum» zusätzlich «Ø pro Monat». Berechnet wird für die Auswahl: Einnahmen oder Ausgaben. Die Karte wird unter «Mehr → Stil → Durchschnittswert» ein- und ausgeschaltet.',
+  'Середнє значення': 'Durchschnittswert',
+  'Картка над графіком у «Статистиці»: середня сума за день, а для року чи довгого періоду ще й за місяць.':
+      'Karte über dem Diagramm in «Statistik»: der durchschnittliche Betrag pro Tag, bei einem Jahr oder langen Zeitraum auch pro Monat.',
 };
