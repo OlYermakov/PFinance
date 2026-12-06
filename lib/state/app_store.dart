@@ -398,6 +398,13 @@ class AppStore extends ChangeNotifier {
     return v.round();
   }
 
+  /// Whether [t] has a value in the base currency: the base currency itself,
+  /// its day value, or a rate in «Додаткові валюти». Without one it counts as 0.
+  bool hasBaseValue(Txn t) {
+    final cur = currencyOf(t);
+    return cur == baseCurrency || (t.atBase != null && t.atBaseCur == baseCurrency) || prefs.rates.containsKey(cur);
+  }
+
   bool hasRate(String currency) => currency == baseCurrency || prefs.rates.containsKey(currency);
 
   /// Value in the base currency at the rate of the record's day when known

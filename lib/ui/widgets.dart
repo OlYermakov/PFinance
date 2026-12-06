@@ -625,3 +625,28 @@ class AppRoute<T> extends MaterialPageRoute<T> {
   @override
   Duration get reverseTransitionDuration => speed;
 }
+
+/// Red note under a total when some of [txns] have no rate to the base
+/// currency and so count as 0 (Alex: Statistics, Budget and Summary alike).
+class MissingRatesNote extends StatelessWidget {
+  const MissingRatesNote({super.key, required this.txns, this.padding = const EdgeInsets.only(top: 10)});
+  final Iterable<Txn> txns;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final missing = {
+      for (final t in txns)
+        if (!t.deleted && !store.hasBaseValue(t)) store.currencyOf(t),
+    }.toList()..sort();
+    if (missing.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: padding,
+      child: Text(
+        tr('Немає курсу для {0}: ці записи не враховано. Задай курс у «Більше → Додаткові валюти».', [missing.join(', ')]),
+        style: TextStyle(color: AppPalette.of(context).expense, fontSize: 12),
+      ),
+    );
+  }
+}

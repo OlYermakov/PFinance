@@ -933,6 +933,7 @@ class _SummaryView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        MissingRatesNote(txns: txns, padding: const EdgeInsets.fromLTRB(16, 0, 16, 10)),
         section(
           Icons.account_balance_wallet_outlined,
           tr('Рахунки'),
