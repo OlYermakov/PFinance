@@ -24,5 +24,12 @@ void main() {
     expect(s.noteSuggestions(food.id, 'L'), ['Lidl', 'Leroy'], reason: 'subcategory notes count for the parent');
     expect(s.noteSuggestions(home.id, 'L'), ['Leroy', 'Lidl']);
     expect(s.noteSuggestions(null, 'li'), ['Lidl']);
+
+    // a split part's own notes are suggested in part note fields
+    await s.saveTxn(
+      Txn(type: TxType.expense, amount: 100, accountId: s.accounts.first.id, categoryId: home.id, date: DateTime.now(), note: 'Lidl', partNote: 'Lampe'),
+    );
+    expect(s.partNoteSuggestions(home.id, 'La'), ['Lampe']);
+    expect(s.partNoteSuggestions(food.id, 'L').first, 'Lidl');
   });
 }

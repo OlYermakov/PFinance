@@ -31,6 +31,7 @@ class _Part {
   String? categoryId;
   String expr;
   final TextEditingController note;
+  final focus = FocusNode();
   // as the record opened: an unchanged foreign amount keeps its value
   final String origExpr;
   final int? origAmount;
@@ -152,11 +153,6 @@ class _TxnEditorState extends State<TxnEditor> {
         });
       });
     }
-    // The note autocomplete layer is always mounted; it draws nothing
-    // unless there are matches.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _noteOverlay.show();
-    });
   }
 
   /// The date a repeat shows: its next occurrence (or its start).
@@ -175,6 +171,7 @@ class _TxnEditorState extends State<TxnEditor> {
     _memo.dispose();
     for (final p in _parts ?? const <_Part>[]) {
       p.note.dispose();
+      p.focus.dispose();
     }
     _noteFocus.dispose();
     _memoFocus.dispose();
@@ -276,6 +273,7 @@ class _TxnEditorState extends State<TxnEditor> {
     setState(() {
       _error = null;
       if (_parts == null) {
+        _expanded = null;
         _parts = [_Part(categoryId: _subId ?? _categoryId), _Part()];
         _partIdx = _categoryId == null ? 0 : 1;
         _panel = _Field.category;
@@ -290,8 +288,18 @@ class _TxnEditorState extends State<TxnEditor> {
     final c = StoreScope.read(context).category(keep?.categoryId);
     _categoryId = c?.parentId ?? c?.id;
     _subId = c?.parentId != null ? c!.id : null;
+    final old = _parts;
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final p in old) {
+          p.note.dispose();
+          p.focus.dispose();
+        }
+      });
+    }
     _parts = null;
     _partIdx = null;
+    _expanded = null;
     if (_panel == _Field.part || _panel == _Field.category) _panel = null;
   }
 
@@ -303,7 +311,10 @@ class _TxnEditorState extends State<TxnEditor> {
       _panel = null;
       _partIdx = null;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => p.note.dispose());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      p.note.dispose();
+      p.focus.dispose();
+    });
   });
 
   void _addPart() {
@@ -898,9 +909,6 @@ class _TxnEditorState extends State<TxnEditor> {
     };
     final cat = store.category(_subId ?? _categoryId);
     final top = store.category(_categoryId);
-    final suggestions = _type == TxType.transfer || !store.prefs.noteSuggestions || _note.text.trim().isEmpty
-        ? const <String>[]
-        : store.noteSuggestions(_parts != null ? null : (_subId ?? _categoryId), _note.text.trim());
     final tags = _tagsOf(_note.text);
     final cur = acc?.currency ?? store.baseCurrency;
 
@@ -1134,77 +1142,15 @@ class _TxnEditorState extends State<TxnEditor> {
               : null,
           // MM: as you type, earlier notes drop down above the field with
           // the typed letters in red; tap one to take it.
-          child: OverlayPortal(
-            controller: _noteOverlay,
-            overlayChildBuilder: (context) {
-              final list = _noteFocus.hasFocus && _note.text.trim().isNotEmpty ? suggestions.where((s) => s != _note.text).toList() : const <String>[];
-              if (list.isEmpty) return const SizedBox.shrink();
-              return CompositedTransformFollower(
-                link: _noteLink,
-                targetAnchor: Alignment.topLeft,
-                followerAnchor: Alignment.bottomLeft,
-                offset: const Offset(-16, -4),
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  // a tap here must not count as "outside" the note field
-                  child: TextFieldTapRegion(
-                    child: SizedBox(
-                      width: _noteWidth + 16,
-                      child: Material(
-                        color: const Color(0xFF3A3C42),
-                        borderRadius: BorderRadius.circular(8),
-                        elevation: 6,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (final s in list)
-                                InkWell(
-                                  onTap: () => setState(() {
-                                    _note.text = s;
-                                    _note.selection = TextSelection.collapsed(offset: s.length);
-                                  }),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-                                    child: _highlight(s, _note.text.trim(), accent),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-            child: CompositedTransformTarget(
-              link: _noteLink,
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  _noteWidth = box.maxWidth;
-                  return TextField(
-                    controller: _note,
-                    focusNode: _noteFocus,
-                    style: _valueStyle,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 6),
-                      hintText: tr('магазин, одержувач…'),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _save(),
-                  );
-                },
-              ),
-            ),
+          child: NoteSuggestField(
+            controller: _note,
+            focusNode: _noteFocus,
+            accent: accent,
+            style: _valueStyle,
+            hint: tr('магазин, одержувач…'),
+            suggest: (q) => _type == TxType.transfer ? const <String>[] : store.noteSuggestions(_parts != null ? null : (_subId ?? _categoryId), q),
+            onChanged: () => setState(() {}),
+            onSubmitted: () => _save(),
           ),
         ),
         const SizedBox(height: 10),
@@ -1350,32 +1296,6 @@ class _TxnEditorState extends State<TxnEditor> {
     );
   }
 
-  final _noteLink = LayerLink();
-  final _noteOverlay = OverlayPortalController();
-  double _noteWidth = 240;
-
-  /// [text] with the first match of [query] in [color] (MM autocomplete).
-  static Widget _highlight(String text, String query, Color color) {
-    final i = text.toLowerCase().indexOf(query.toLowerCase());
-    const base = TextStyle(fontSize: 16);
-    if (i < 0 || query.isEmpty) return Text(text, style: base, maxLines: 1, overflow: TextOverflow.ellipsis);
-    return Text.rich(
-      TextSpan(
-        style: base,
-        children: [
-          TextSpan(text: text.substring(0, i)),
-          TextSpan(
-            text: text.substring(i, i + query.length),
-            style: TextStyle(color: color),
-          ),
-          TextSpan(text: text.substring(i + query.length)),
-        ],
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-  }
-
   static const _valueStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w400);
 
   /// «Розділити»: one receipt over several categories.
@@ -1449,24 +1369,20 @@ class _TxnEditorState extends State<TxnEditor> {
                               ),
                             ),
                           ),
-                          TextField(
+                          NoteSuggestField(
+                            key: ObjectKey(part),
                             controller: part.note,
+                            focusNode: part.focus,
+                            accent: accent,
                             style: const TextStyle(fontSize: 13),
-                            textCapitalization: TextCapitalization.sentences,
+                            hint: tr('нотатка'),
+                            hintStyle: muted,
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            suggest: (q) => store.partNoteSuggestions(part.categoryId, q),
                             onTap: () => setState(() {
                               _panel = null;
                               _partIdx = null;
                             }),
-                            decoration: InputDecoration(
-                              isDense: true,
-                              filled: false,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(vertical: 2),
-                              hintText: tr('нотатка'),
-                              hintStyle: muted,
-                            ),
                           ),
                         ],
                       ),
@@ -2273,4 +2189,164 @@ Future<bool> confirmDeleteRecord(BuildContext context, {bool repeat = false}) as
     },
   );
   return ok == true;
+}
+
+/// A note field with MM autocomplete: as you type, earlier notes containing
+/// the typed letters drop down above the field (letters in [accent]); tap
+/// one to take it.
+class NoteSuggestField extends StatefulWidget {
+  const NoteSuggestField({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.suggest,
+    required this.accent,
+    required this.style,
+    this.hint,
+    this.hintStyle,
+    this.padding = const EdgeInsets.symmetric(vertical: 6),
+    this.onChanged,
+    this.onSubmitted,
+    this.onTap,
+  });
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final List<String> Function(String query) suggest;
+  final Color accent;
+  final TextStyle style;
+  final String? hint;
+  final TextStyle? hintStyle;
+  final EdgeInsets padding;
+  final VoidCallback? onChanged, onSubmitted, onTap;
+
+  @override
+  State<NoteSuggestField> createState() => _NoteSuggestFieldState();
+}
+
+class _NoteSuggestFieldState extends State<NoteSuggestField> {
+  final _link = LayerLink();
+  final _overlay = OverlayPortalController();
+  double _width = 240;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_refresh);
+    widget.controller.addListener(_refresh);
+    // always mounted; draws nothing unless there are matches
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _overlay.show();
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_refresh);
+    widget.controller.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    return OverlayPortal(
+      controller: _overlay,
+      overlayChildBuilder: (context) {
+        final q = c.text.trim();
+        final list = widget.focusNode.hasFocus && q.isNotEmpty ? widget.suggest(q).where((s) => s != c.text).toList() : const <String>[];
+        if (list.isEmpty) return const SizedBox.shrink();
+        return CompositedTransformFollower(
+          link: _link,
+          targetAnchor: Alignment.topLeft,
+          followerAnchor: Alignment.bottomLeft,
+          offset: const Offset(-16, -4),
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            // a tap here must not count as "outside" the field
+            child: TextFieldTapRegion(
+              child: SizedBox(
+                width: _width + 16,
+                child: Material(
+                  color: const Color(0xFF3A3C42),
+                  borderRadius: BorderRadius.circular(8),
+                  elevation: 6,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final s in list)
+                          InkWell(
+                            onTap: () {
+                              c.text = s;
+                              c.selection = TextSelection.collapsed(offset: s.length);
+                              widget.onChanged?.call();
+                            },
+                            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7), child: _highlight(s, q, widget.accent)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      child: CompositedTransformTarget(
+        link: _link,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            _width = box.maxWidth;
+            return TextField(
+              controller: c,
+              focusNode: widget.focusNode,
+              style: widget.style,
+              textCapitalization: TextCapitalization.sentences,
+              onTap: widget.onTap,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: widget.padding,
+                hintText: widget.hint,
+                hintStyle: widget.hintStyle,
+              ),
+              onChanged: (_) => widget.onChanged?.call(),
+              onSubmitted: (_) => widget.onSubmitted?.call(),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// [text] with the first match of [query] in [color] (MM autocomplete).
+Widget _highlight(String text, String query, Color color) {
+  final i = text.toLowerCase().indexOf(query.toLowerCase());
+  const base = TextStyle(fontSize: 16);
+  if (i < 0 || query.isEmpty) return Text(text, style: base, maxLines: 1, overflow: TextOverflow.ellipsis);
+  return Text.rich(
+    TextSpan(
+      style: base,
+      children: [
+        TextSpan(text: text.substring(0, i)),
+        TextSpan(
+          text: text.substring(i, i + query.length),
+          style: TextStyle(color: color),
+        ),
+        TextSpan(text: text.substring(i + query.length)),
+      ],
+    ),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+  );
 }
