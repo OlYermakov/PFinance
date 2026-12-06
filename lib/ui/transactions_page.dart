@@ -816,7 +816,7 @@ class _MonthsViewState extends State<_MonthsView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(DateFormat('LLL', 'uk').format(DateTime(y, m)), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                      Text(DateFormat('LLL', locale).format(DateTime(y, m)), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                       Text('${_d(r.start)} ~ ${_d(r.end.subtract(const Duration(days: 1)))}', style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant)),
                     ],
                   ),

@@ -1030,7 +1030,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
     final b = _budgetOf(store, widget.budgetKey);
     final line = scheme.onSurface.withValues(alpha: 0.08);
     Budget base() => b ?? Budget(categoryId: widget.budgetKey, amount: 0, currency: cur);
-    final monthName = DateFormat('LLL', 'uk');
+    final monthName = DateFormat('LLL', locale);
 
     Widget row(Widget lead, int amount, VoidCallback onTap) => Material(
       color: panelColor(context),
@@ -1233,7 +1233,7 @@ class _BackupPageState extends State<_BackupPage> {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final p = store.prefs;
-    final last = p.lastBackup == 0 ? tr('Ще не було') : DateFormat('d MMM y, HH:mm', 'uk').format(DateTime.fromMillisecondsSinceEpoch(p.lastBackup));
+    final last = p.lastBackup == 0 ? tr('Ще не було') : DateFormat('d MMM y, HH:mm', locale).format(DateTime.fromMillisecondsSinceEpoch(p.lastBackup));
     return Scaffold(
       appBar: AppBar(title: Text(tr('Резервна копія'))),
       body: ListView(
