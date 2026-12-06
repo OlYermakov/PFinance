@@ -679,6 +679,25 @@ class AppStore extends ChangeNotifier {
   List<String> get currenciesInUse => {baseCurrency, ...accounts.map((a) => a.currency)}.toList();
 
   /// Previously used notes for a category, most frequent first (autocomplete).
+  /// Notes of split-receipt parts (and record notes) containing [prefix]
+  /// for a part's own note field; the part's category first.
+  List<String> partNoteSuggestions(String? categoryId, String prefix) {
+    if (!prefs.noteSuggestions) return const [];
+    final q = prefix.toLowerCase();
+    final own = <String>{?categoryId, if (categoryId != null) ...subcategoriesOf(categoryId).map((c) => c.id)};
+    final mine = <String, int>{}, other = <String, int>{};
+    for (final t in txns) {
+      if (t.type == TxType.transfer) continue;
+      for (final n in [t.partNote, t.note]) {
+        if (n.isEmpty || !n.toLowerCase().contains(q)) continue;
+        final m = own.contains(t.categoryId) ? mine : other;
+        m[n] = (m[n] ?? 0) + 1;
+      }
+    }
+    List<String> ranked(Map<String, int> m) => m.keys.toList()..sort((a, b) => m[b]!.compareTo(m[a]!));
+    return {...ranked(mine), ...ranked(other)}.take(6).toList();
+  }
+
   /// Earlier notes containing [prefix], most used first. Notes of the
   /// chosen category (with its subcategories) come first, then the rest, so
   /// a category without matching notes still gets suggestions.
