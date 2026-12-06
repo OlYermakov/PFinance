@@ -88,4 +88,9 @@ String shortDate(DateTime d) => DateFormat('d MMM y', locale).format(d);
 
 String shortDayMonth(DateTime d) => DateFormat('d MMM', locale).format(d);
 
+/// A week or a range of days with its year, like MM: «23 лист. – 29 лист. 2026»;
+/// the start gets its own year only when the range crosses New Year.
+/// [end] is the last day (inclusive).
+String rangeTitle(DateTime start, DateTime end) => '${start.year == end.year ? shortDayMonth(start) : shortDate(start)} – ${shortDate(end)}';
+
 String weekdayShort(DateTime d) => DateFormat('EEE', locale).format(d);

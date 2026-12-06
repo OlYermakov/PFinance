@@ -148,10 +148,10 @@ class StatsPeriod {
     final r = range(store);
     final last = r.end.subtract(const Duration(days: 1));
     return switch (kind) {
-      StatsMode.week => '${shortDayMonth(r.start)} – ${shortDayMonth(last)}',
+      StatsMode.week => rangeTitle(r.start, last),
       StatsMode.year => '${at.year}',
       StatsMode.custom => '${shortDate(r.start)} – ${shortDate(last)}',
-      _ => store.prefs.monthStartDay == 1 ? monthTitle(at) : '${shortDayMonth(r.start)} – ${shortDayMonth(last)}',
+      _ => store.prefs.monthStartDay == 1 ? monthTitle(at) : rangeTitle(r.start, last),
     };
   }
 
@@ -217,10 +217,10 @@ class _StatsPageState extends State<StatsPage> {
     final r = _range(store);
     final last = r.end.subtract(const Duration(days: 1));
     return switch (_mode) {
-      StatsMode.week => '${shortDayMonth(r.start)} – ${shortDayMonth(last)}',
+      StatsMode.week => rangeTitle(r.start, last),
       StatsMode.year => '${_anchor.year}',
       StatsMode.custom => '${shortDate(r.start)} – ${shortDate(last)}',
-      _ => store.prefs.monthStartDay == 1 ? monthTitle(store.periodOf(_anchor)) : '${shortDayMonth(r.start)} – ${shortDayMonth(last)}',
+      _ => store.prefs.monthStartDay == 1 ? monthTitle(store.periodOf(_anchor)) : rangeTitle(r.start, last),
     };
   }
 
@@ -376,7 +376,7 @@ class _StatsPageState extends State<StatsPage> {
                                   : _tab == StatsTab.budget
                                   ? (store.prefs.monthStartDay == 1
                                         ? monthTitle(store.periodOf(_anchor))
-                                        : '${shortDayMonth(r.start)} – ${shortDayMonth(r.end.subtract(const Duration(days: 1)))}')
+                                        : rangeTitle(r.start, r.end.subtract(const Duration(days: 1))))
                                   : _label(store),
                               key: ValueKey('${_label(store)}$_tab'),
                               textAlign: TextAlign.center,
