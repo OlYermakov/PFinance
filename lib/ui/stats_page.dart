@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
@@ -382,7 +381,7 @@ class _StatsPageState extends State<StatsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ?_averageCard(store, total, cur),
+        ?_averageCard(store, txns, cur),
         GlassCard(padding: const EdgeInsets.symmetric(vertical: 12), child: _mainChart(store, txns, slices, total, cur)),
         // The bars already show every category with its share (Alex).
         if (statsChartOf(store.prefs.statsChart) != StatsChart.bars) ...[
@@ -407,33 +406,37 @@ class _StatsPageState extends State<StatsPage> {
     );
   }
 
-  /// KPI card (Alex): the period's average per day, plus per month for
-  /// periods longer than a month; shown when «Стиль → Середнє» is on. The
-  /// current period counts only the days up to today; a future period shows
-  /// no card.
-  Widget? _averageCard(AppStore store, int total, String cur) {
+  /// KPI card (Alex): averages over finished units only — days before
+  /// today, whole weeks and whole months that lie inside the period and are
+  /// over. A line with no finished unit is left out; with none at all, no card.
+  /// Shown when «Стиль → Середнє значення» is on.
+  Widget? _averageCard(AppStore store, List<Txn> txns, String cur) {
     if (!store.prefs.statsAverage) return null;
     final r = _range(store);
     final now = DateTime.now();
-    final tomorrow = DateTime(now.year, now.month, now.day + 1);
-    final end = r.end.isAfter(tomorrow) ? tomorrow : r.end;
+    final today = DateTime(now.year, now.month, now.day);
+    final end = r.end.isAfter(today) ? today : r.end; // finished days end before today
     int dayNo(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    int sumIn(DateTime from, DateTime to) => txns.where((t) => !t.date.isBefore(from) && t.date.isBefore(to)).fold(0, (a, t) => a + store.baseAmount(t));
     final days = dayNo(end) - dayNo(r.start);
     if (days <= 0) return null;
-    // Months counted like the days, up to today: whole months count 1, the
-    // current one by the share of its days gone (Alex: 12 for a year that is
-    // not over overstated the months and understated the average).
-    var months = 0.0;
-    for (var m = DateTime(r.start.year, r.start.month); m.isBefore(end); m = DateTime(m.year, m.month + 1)) {
-      final next = DateTime(m.year, m.month + 1);
-      final from = m.isAfter(r.start) ? m : r.start;
-      final to = next.isBefore(end) ? next : end;
-      months += (dayNo(to) - dayNo(from)) / (dayNo(next) - dayNo(m));
+    final span = dayNo(r.end) - dayNo(r.start);
+    // Whole weeks (from the chosen first weekday) inside the period and over.
+    final shift = (store.prefs.weekStart - r.start.weekday) % 7;
+    final w0 = DateTime(r.start.year, r.start.month, r.start.day + shift);
+    final weeks = dayNo(end) < dayNo(w0) ? 0 : (dayNo(end) - dayNo(w0)) ~/ 7;
+    final w1 = DateTime(w0.year, w0.month, w0.day + 7 * weeks);
+    // Whole months (with the chosen first day of the month) inside and over.
+    var months = 0;
+    DateTime? m0, m1;
+    for (var m = store.periodOf(r.start); ; m = DateTime(m.year, m.month + 1)) {
+      final mr = store.periodRange(m);
+      if (mr.end.isAfter(end)) break;
+      if (mr.start.isBefore(r.start)) continue;
+      m0 ??= mr.start;
+      m1 = mr.end;
+      months++;
     }
-    final weeks = days / 7;
-    String count(double v) => NumberFormat.decimalPatternDigits(locale: numberLocale, decimalDigits: v == v.roundToDouble() ? 0 : 1).format(v);
-    final long = dayNo(r.end) - dayNo(r.start) > 31;
-    final weekly = dayNo(r.end) - dayNo(r.start) > 7; // more than a week: per-week average too
     final color = _type == TxType.expense ? AppPalette.of(context).expense : incomeColor(context, store);
     // One line per average, label left and amount right (Alex).
     Widget line(String label, int amount) => Padding(
@@ -462,9 +465,9 @@ class _StatsPageState extends State<StatsPage> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Column(
           children: [
-            line('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (total / days).round()),
-            if (weekly) line('${tr('Середнє за тиждень')} · ${tr('{0} тиж.', [count(weeks)])}', (total / weeks).round()),
-            if (long) line('${tr('Середнє за місяць')} · ${tr('{0} міс.', [count(months)])}', (total / months).round()),
+            line('${tr('Середнє за день')} · ${tr('{0} дн.', ['$days'])}', (sumIn(r.start, end) / days).round()),
+            if (span > 7 && weeks > 0) line('${tr('Середнє за тиждень')} · ${tr('{0} тиж.', ['$weeks'])}', (sumIn(w0, w1) / weeks).round()),
+            if (span > 31 && months > 0) line('${tr('Середнє за місяць')} · ${tr('{0} міс.', ['$months'])}', (sumIn(m0!, m1!) / months).round()),
           ],
         ),
       ),
