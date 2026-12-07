@@ -84,6 +84,7 @@ class _GoalsPageState extends State<GoalsPage> {
           if (store.goals.isEmpty) ...[
             EmptyState(
               icon: Icons.track_changes_rounded,
+              art: const CrosshairIcon(),
               text: tr('Постав ціль: на що збираєш, скільки й до коли. Прогрес рахується із залишку обраних рахунків.'),
             ),
             Center(

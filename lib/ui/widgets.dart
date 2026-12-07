@@ -147,8 +147,11 @@ class EmojiAvatar extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.text});
+  const EmptyState({super.key, required this.icon, required this.text, this.art});
   final IconData icon;
+
+  /// Drawn instead of [icon] when set (e.g. [CrosshairIcon]).
+  final Widget? art;
   final String text;
 
   @override
@@ -158,7 +161,12 @@ class EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
       child: Column(
         children: [
-          Icon(icon, size: 48, color: c.withValues(alpha: 0.5)),
+          art == null
+              ? Icon(icon, size: 48, color: c.withValues(alpha: 0.5))
+              : IconTheme(
+                  data: IconThemeData(size: 48, color: c.withValues(alpha: 0.5)),
+                  child: art!,
+                ),
           const SizedBox(height: 12),
           Text(
             text,
@@ -649,4 +657,59 @@ class MissingRatesNote extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Crosshair of the savings goals: two rings cut by four rounded bars and
+/// a dot in the middle. Takes the colour and size of the surrounding
+/// [IconTheme], so it sits next to the material icons.
+class CrosshairIcon extends StatelessWidget {
+  const CrosshairIcon({super.key, this.size, this.color});
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final s = size ?? theme.size ?? 24;
+    return SizedBox.square(
+      dimension: s,
+      child: CustomPaint(painter: _CrosshairPainter(color ?? theme.color ?? Theme.of(context).colorScheme.onSurface)),
+    );
+  }
+}
+
+class _CrosshairPainter extends CustomPainter {
+  _CrosshairPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.shortestSide / 24; // drawn on a 24-unit grid
+    final c = size.center(Offset.zero);
+    final ring = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7 * u;
+    final bar = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.9 * u;
+    // Rings, broken where the bars cross them.
+    for (final r in [8.6 * u, 5.2 * u]) {
+      final gap = math.asin(((1.9 / 2 + 0.75) * u / r).clamp(0.0, 1.0));
+      for (var q = 0; q < 4; q++) {
+        canvas.drawArc(Rect.fromCircle(center: c, radius: r), q * math.pi / 2 + gap, math.pi / 2 - 2 * gap, false, ring);
+      }
+    }
+    // Bars from outside the big ring to inside the small one.
+    const outer = 11.0, inner = 3.6;
+    for (final d in const [Offset(0, -1), Offset(1, 0), Offset(0, 1), Offset(-1, 0)]) {
+      canvas.drawLine(c + d * (outer * u), c + d * (inner * u), bar);
+    }
+    canvas.drawCircle(c, 2.0 * u, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_CrosshairPainter old) => old.color != color;
 }
