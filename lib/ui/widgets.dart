@@ -686,20 +686,21 @@ class _CrosshairPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final u = size.shortestSide / 24; // drawn on a 24-unit grid
     final c = size.center(Offset.zero);
-    final ring = Paint()
+    Paint ring(double w) => Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.7 * u;
+      ..strokeWidth = w * u;
     final bar = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 1.9 * u;
     // Rings, broken where the bars cross them.
-    for (final r in [8.6 * u, 5.2 * u]) {
+    // The inner ring is thinner than the outer one.
+    for (final (r, w) in [(8.6 * u, 1.7), (5.2 * u, 0.9)]) {
       final gap = math.asin(((1.9 / 2 + 0.75) * u / r).clamp(0.0, 1.0));
       for (var q = 0; q < 4; q++) {
-        canvas.drawArc(Rect.fromCircle(center: c, radius: r), q * math.pi / 2 + gap, math.pi / 2 - 2 * gap, false, ring);
+        canvas.drawArc(Rect.fromCircle(center: c, radius: r), q * math.pi / 2 + gap, math.pi / 2 - 2 * gap, false, ring(w));
       }
     }
     // Bars from outside the big ring to inside the small one.
