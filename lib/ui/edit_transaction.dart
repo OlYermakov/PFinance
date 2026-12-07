@@ -12,13 +12,14 @@ import '../l10n/l10n.dart';
 
 /// Opens the full-screen record editor (Money Manager layout: labelled rows on
 /// top, a picker panel at the bottom).
-Future<void> openTxnEditor(BuildContext context, {Txn? existing, DateTime? date, int? amount, RepeatRule? repeat}) => Navigator.of(context).push(
-  AppRoute<void>(
-    builder: (_) => AuroraBackground(
-      child: TxnEditor(existing: existing, date: date, amount: amount, repeat: repeat),
-    ),
-  ),
-);
+Future<void> openTxnEditor(BuildContext context, {Txn? existing, DateTime? date, int? amount, RepeatRule? repeat, String? accountId}) => Navigator.of(context)
+    .push(
+      AppRoute<void>(
+        builder: (_) => AuroraBackground(
+          child: TxnEditor(existing: existing, date: date, amount: amount, repeat: repeat, accountId: accountId),
+        ),
+      ),
+    );
 
 enum _Field { date, time, account, toAccount, category, amount, toAmount, fee, part }
 
@@ -39,8 +40,12 @@ class _Part {
 }
 
 class TxnEditor extends StatefulWidget {
-  const TxnEditor({super.key, this.existing, this.date, this.amount, this.repeat});
+  const TxnEditor({super.key, this.existing, this.date, this.amount, this.repeat, this.accountId});
   final Txn? existing;
+
+  /// A new record opened from an account's page starts on that account
+  /// (and so in its currency).
+  final String? accountId;
 
   /// Edit a repeating record (MM: tap a row in «Повторювані записи»): the
   /// form shows its template on the next date; saving updates the rule.
@@ -91,8 +96,9 @@ class _TxnEditorState extends State<TxnEditor> {
     _date = rule != null
         ? _ruleDate(rule)
         : e?.date ?? (widget.date != null ? DateTime(widget.date!.year, widget.date!.month, widget.date!.day, now.hour, now.minute) : now);
-    // MM: a new record starts with no account chosen.
-    _accountId = e?.accountId;
+    // MM: a new record starts with no account chosen, unless it is opened
+    // from an account's own page.
+    _accountId = e?.accountId ?? store.account(widget.accountId)?.id;
     _toAccountId = e?.toAccountId;
     final c = store.category(e?.categoryId);
     if (c?.parentId != null) {
@@ -143,7 +149,11 @@ class _TxnEditorState extends State<TxnEditor> {
       }
       // Like Money Manager: a new record starts with the account grid open
       // (or the amount, when the amount comes first).
-      _panel = store.prefs.amountFirst ? _Field.amount : _Field.account;
+      _panel = store.prefs.amountFirst
+          ? _Field.amount
+          : _accountId != null
+          ? _Field.category
+          : _Field.account;
     }
     // Typing a note or description: only the keyboard, no picker panel.
     for (final f in [_noteFocus, _memoFocus]) {
