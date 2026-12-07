@@ -267,13 +267,9 @@ class _GoalPageState extends State<GoalPage> {
     final share = g.amount <= 0 ? 0.0 : (pace.saved / g.amount).clamp(0.0, 1.0);
     final now = DateTime.now();
 
-    // Month ends since the goal was set (at most 7), this month = today.
-    final months = <DateTime>[];
-    for (var i = 6; i >= 0; i--) {
-      final m = DateTime(now.year, now.month - i);
-      if (m.isBefore(DateTime(g.created.year, g.created.month)) && i > 0) continue;
-      months.add(m);
-    }
+    // The last 7 month ends from the linked accounts' history (also before
+    // the goal was set), this month = today.
+    final months = [for (var i = 6; i >= 0; i--) DateTime(now.year, now.month - i)];
     final values = [for (final m in months) m.year == now.year && m.month == now.month ? pace.saved : store.goalSaved(g, DateTime(m.year, m.month + 1, 0))];
     final sel = (_selected ?? months.length - 1).clamp(0, months.length - 1);
 
@@ -358,7 +354,7 @@ class _GoalPageState extends State<GoalPage> {
             textAlign: TextAlign.center,
             style: TextStyle(color: g.achieved != null || pace.left == 0 ? incomeColor(context, store) : muted, fontSize: 13.5),
           ),
-          if (accounts.isNotEmpty && months.length > 1)
+          if (accounts.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: GlassCard(
