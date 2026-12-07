@@ -23,7 +23,7 @@ import '../l10n/l10n.dart';
 
 part 'more_extra.dart';
 
-const appVersion = 'v0.9.124';
+const appVersion = 'v0.9.125';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -85,7 +85,7 @@ class MorePage extends StatelessWidget {
                     _Item(
                       Icons.account_balance_wallet_outlined,
                       tr('Рахунки'),
-                      subtitle: tr('Групи, рахунки, у підсумках, переказ-витрата…'),
+                      subtitle: tr('Групи, рахунки, баланс, переказ-витрата…'),
                       onTap: () => push(const _AccountsMenu()),
                     ),
                     _Item(Icons.track_changes_rounded, tr('Бюджет'), onTap: () => push(const _BudgetPage())),

@@ -628,7 +628,7 @@ class _AccountsMenu extends StatelessWidget {
             children: [
               _Item(null, tr('Групи рахунків'), onTap: () => _push(context, const _AccountGroupsPage())),
               _Item(null, tr('Рахунки'), onTap: () => _push(context, const EditAccountsPage())),
-              _Item(null, tr('Враховувати в підсумках'), onTap: () => _push(context, const _AccountFlagsPage(transfer: false))),
+              _Item(null, tr('Налаштування балансу рахунку'), onTap: () => _push(context, const _AccountFlagsPage(transfer: false))),
               _Item(null, tr('Налаштування Переказ-Витрата'), onTap: () => _push(context, const _AccountFlagsPage(transfer: true))),
               _Item(
                 null,
@@ -755,10 +755,14 @@ class _AccountFlagsPage extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(transfer ? tr('Переказ-Витрата') : tr('Враховувати в підсумках'))),
+      appBar: AppBar(
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(transfer ? tr('Переказ-Витрата') : tr('Налаштування балансу рахунку'))),
+      ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
+          // MM «Налаштування балансу рахунку»: totals of the ticked accounts.
+          if (!transfer) _balanceHeader(context, store),
           Container(
             color: panelColor(context),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -773,7 +777,7 @@ class _AccountFlagsPage extends StatelessWidget {
             ),
           ),
           for (final e in groups.entries) ...[
-            _Band(e.key),
+            if (transfer) _Band(e.key) else _balanceBand(context, store, e.key, e.value),
             _Group(
               children: [
                 for (final a in e.value)
@@ -796,6 +800,17 @@ class _AccountFlagsPage extends StatelessWidget {
                           ),
                           const SizedBox(width: 14),
                           Expanded(child: Text(a.name, style: const TextStyle(fontSize: 16))),
+                          if (!transfer)
+                            (() {
+                              final v = store.balanceOf(a);
+                              return Text(
+                                money(v, a.currency),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: !checked(a) ? scheme.onSurfaceVariant : (v < 0 ? AppPalette.of(context).expense : incomeColor(context, store)),
+                                ),
+                              );
+                            })(),
                         ],
                       ),
                     ),
@@ -807,6 +822,72 @@ class _AccountFlagsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// «Рахунок · Зобов'язання · Всього» over the accounts counted in totals.
+Widget _balanceHeader(BuildContext context, AppStore store) {
+  final nw = store.netWorthBase();
+  final cur = store.baseCurrency;
+  final scheme = Theme.of(context).colorScheme;
+  Widget stat(String label, int v, Color? color) => Expanded(
+    child: Column(
+      children: [
+        Text(label, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            formatPlainMoney(v, cur),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: color),
+          ),
+        ),
+      ],
+    ),
+  );
+  return Container(
+    color: panelColor(context),
+    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+    child: Row(
+      children: [
+        stat(tr('Рахунок'), nw.assets, incomeColor(context, store)),
+        stat(tr('Зобовʼязання'), -nw.liabilities, AppPalette.of(context).expense),
+        stat(tr('Всього'), nw.total, null),
+      ],
+    ),
+  );
+}
+
+/// A group's name with the sum of its unticked (grey) and ticked accounts.
+Widget _balanceBand(BuildContext context, AppStore store, String name, List<Account> accounts) {
+  final scheme = Theme.of(context).colorScheme;
+  final cur = store.baseCurrency;
+  var inc = 0, exc = 0;
+  for (final a in accounts) {
+    final v = store.toBase(store.balanceOf(a), a.currency);
+    if (a.includeInTotal) {
+      inc += v;
+    } else {
+      exc += v;
+    }
+  }
+  final anyInc = accounts.any((a) => a.includeInTotal), anyExc = accounts.any((a) => !a.includeInTotal);
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(20, 16, 16, 6),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(name, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14)),
+        ),
+        if (anyExc) Text(money(exc, cur), style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14)),
+        if (anyExc && anyInc) const SizedBox(width: 16),
+        if (anyInc)
+          Text(
+            money(inc, cur),
+            style: TextStyle(color: inc < 0 ? AppPalette.of(context).expense : incomeColor(context, store), fontSize: 14, fontWeight: FontWeight.w500),
+          ),
+      ],
+    ),
+  );
 }
 
 class _DeletedAccountsPage extends StatelessWidget {
@@ -1645,7 +1726,7 @@ List<(String, List<(String, String)>)> _helpSections() => [
       (
         tr('Вкладка «Рахунки»'),
         tr(
-          'Угорі «Активи», «Пасиви» й «Разом». Нижче рахунки за групами з поточними залишками. Сірим показано рахунки, що не входять у загальні підсумки. Відсоток поруч із залишком — частка рахунку: для рахунку з плюсом це частка від «Активів», для рахунку в мінусі (кредит, борг) — частка від «Пасивів». Залишки в інших валютах спершу переводяться в основну валюту за поточним курсом. Для сірих рахунків відсоток не показується.',
+          'Угорі «Активи», «Пасиви» й «Разом». Нижче рахунки за групами з поточними залишками. Сірим показано рахунки, що не входять у загальні підсумки. Відсоток поруч із залишком — частка рахунку: для рахунку з плюсом це частка від «Активів», для рахунку в мінусі (кредит, борг) — частка від «Пасивів». Залишки в інших валютах спершу переводяться в основну валюту за поточним курсом. Для сірих рахунків відсоток не показується. Які рахунки входять у підсумки, обирається галочками в «Більше → Рахунки → Налаштування балансу рахунку» (там же видно суми позначених і непозначених рахунків по групах) або в налаштуваннях самого рахунку.',
         ),
       ),
       (
