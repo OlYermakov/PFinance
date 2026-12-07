@@ -250,8 +250,11 @@ class _NotchClipper extends CustomClipper<Path> {
 
 /// Gradient "+" button with a press-bounce and a soft glow.
 class AddButton extends StatefulWidget {
-  const AddButton({super.key, this.size = 60});
+  const AddButton({super.key, this.size = 60, this.accountId});
   final double size;
+
+  /// Opens the new record on this account (an account's own page).
+  final String? accountId;
 
   @override
   State<AddButton> createState() => _AddButtonState();
@@ -270,7 +273,7 @@ class _AddButtonState extends State<AddButton> {
         onTapDown: (_) => setState(() => _down = true),
         onTapCancel: () => setState(() => _down = false),
         onTapUp: (_) => setState(() => _down = false),
-        onTap: () => openTxnEditor(context),
+        onTap: () => openTxnEditor(context, accountId: widget.accountId),
         child: AnimatedScale(
           scale: _down ? 0.88 : 1,
           duration: const Duration(milliseconds: 160),

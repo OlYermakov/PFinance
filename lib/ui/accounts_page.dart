@@ -7,6 +7,7 @@ import '../state/app_store.dart';
 import 'edit_transaction.dart' show openTxnEditor;
 import 'format.dart';
 import 'goals_page.dart' show openGoals;
+import 'home.dart' show AddButton;
 import 'more_page.dart' show currencySymbol;
 import 'stats_page.dart' show slicesFor, CategoryRow, Slice;
 import 'theme.dart';
@@ -444,7 +445,7 @@ class _AccountPageState extends State<AccountPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(tooltip: tr('Новий запис'), onPressed: () => openTxnEditor(context), child: const Icon(Icons.add_rounded)),
+      floatingActionButton: AddButton(accountId: a.id),
       // MM: period, tabs and totals stay put; only the records scroll.
       // Swipe left / right steps the month (by days) or the year (by months).
       body: SwipePeriods(
