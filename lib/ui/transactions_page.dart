@@ -8,6 +8,7 @@ import 'accounts_page.dart' show groupOf;
 import 'export_pf.dart';
 import 'more_page.dart' show RepeatsPage, shareBackup, showInstallHelp, backupAgo;
 import 'pwa.dart';
+import 'search_page.dart' show openSearch;
 import 'stats_page.dart' show editBudget, budgetTotals, BudgetRow;
 import 'format.dart';
 import 'theme.dart';
@@ -42,9 +43,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     _month = store.periodOf(_week);
   }
 
-  String _query = '';
-  bool _searching = false;
-
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
@@ -53,21 +51,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final weekMode = store.prefs.weeklyPeriod && (_view == RecordsView.day || _view == RecordsView.summary);
     final wr = store.weekRange(_week);
     final yr = (start: store.periodRange(DateTime(_month.year, 1)).start, end: store.periodRange(DateTime(_month.year, 12)).end);
-    var list = yearMode
+    final list = yearMode
         ? store.txns.where((t) => !t.date.isBefore(yr.start) && t.date.isBefore(yr.end)).toList()
         : weekMode
         ? store.txns.where((t) => !t.date.isBefore(wr.start) && t.date.isBefore(wr.end)).toList()
         : store.txnsInPeriod(_month);
-    if (_query.isNotEmpty) {
-      final q = _query.toLowerCase();
-      list = list.where((t) {
-        return t.note.toLowerCase().contains(q) ||
-            t.memo.toLowerCase().contains(q) ||
-            t.partNote.toLowerCase().contains(q) ||
-            txnTitle(store, t).toLowerCase().contains(q) ||
-            (store.account(t.accountId)?.name.toLowerCase().contains(q) ?? false);
-      }).toList();
-    }
     final tot = store.totalsBase(list);
     final cur = store.baseCurrency;
 
@@ -107,22 +95,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
           children: [
             Padding(
               padding: EdgeInsets.zero,
-              child: AnimatedSize(
-                duration: const Duration(milliseconds: 250),
-                child: _searching
-                    ? Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                        child: TextField(
-                          autofocus: true,
-                          decoration: InputDecoration(hintText: tr('Нотатка, категорія або рахунок'), prefixIcon: Icon(Icons.search_rounded)),
-                          onChanged: (v) => setState(() => _query = v.trim()),
-                        ),
-                      )
-                    : const SizedBox(width: double.infinity),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 4, 0),
                 child: SizedBox(
@@ -136,16 +108,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         week: weekMode,
                         onChanged: (m) => setState(() => weekMode ? _setWeek(store, m) : _setMonth(store, m)),
                       ),
+                      // MM: the magnifier at the top left opens the search.
                       Positioned(
-                        right: 0,
+                        left: 0,
                         child: IconButton(
                           tooltip: tr('Пошук'),
                           visualDensity: VisualDensity.compact,
-                          icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
-                          onPressed: () => setState(() {
-                            _searching = !_searching;
-                            _query = '';
-                          }),
+                          icon: const Icon(Icons.search_rounded),
+                          onPressed: () => openSearch(context),
                         ),
                       ),
                     ],
@@ -168,9 +138,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   income: tot.income,
                   expense: tot.expense,
                   currency: cur,
-                  carry: store.prefs.carryOver && _query.isEmpty
-                      ? store.carryBefore(yearMode ? yr.start : (weekMode ? wr.start : store.periodRange(_month).start))
-                      : null,
+                  carry: store.prefs.carryOver ? store.carryBefore(yearMode ? yr.start : (weekMode ? wr.start : store.periodRange(_month).start)) : null,
                 ),
               ),
             ),
