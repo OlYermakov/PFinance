@@ -535,3 +535,89 @@ class RepeatRule {
     lastDone: j['lastDone'] == null ? null : _date(j['lastDone']),
   );
 }
+
+/// A savings goal (PFinance, not in MM): [amount] to reach in [currency],
+/// optionally by [deadline]. Progress is the balance of [accountIds] plus
+/// what was put aside by hand ([manual]). Kept in the settings store, so it
+/// travels with backups.
+class Goal {
+  Goal({
+    String? id,
+    required this.name,
+    this.emoji = '',
+    required this.amount,
+    required this.currency,
+    this.deadline,
+    this.accountIds = const [],
+    this.manual = 0,
+    this.startSaved = 0,
+    DateTime? created,
+    this.achieved,
+  }) : id = id ?? newId(),
+       created = created ?? DateTime.now();
+  final String id;
+  final String name;
+  final String emoji;
+  final int amount; // minor units of [currency]
+  final String currency;
+  final DateTime? deadline; // last day counts
+  final List<String> accountIds;
+  final int manual; // put aside outside the linked accounts
+  /// Progress when the goal was set: the pace runs from here to [amount].
+  final int startSaved;
+  final DateTime created;
+  final DateTime? achieved;
+
+  Goal copyWith({
+    String? name,
+    String? emoji,
+    int? amount,
+    String? currency,
+    DateTime? Function()? deadline,
+    List<String>? accountIds,
+    int? manual,
+    int? startSaved,
+    DateTime? created,
+    DateTime? Function()? achieved,
+  }) => Goal(
+    id: id,
+    name: name ?? this.name,
+    emoji: emoji ?? this.emoji,
+    amount: amount ?? this.amount,
+    currency: currency ?? this.currency,
+    deadline: deadline != null ? deadline() : this.deadline,
+    accountIds: accountIds ?? this.accountIds,
+    manual: manual ?? this.manual,
+    startSaved: startSaved ?? this.startSaved,
+    created: created ?? this.created,
+    achieved: achieved != null ? achieved() : this.achieved,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    if (emoji.isNotEmpty) 'emoji': emoji,
+    'amount': amount,
+    'currency': currency,
+    if (deadline != null) 'deadline': deadline!.millisecondsSinceEpoch,
+    'accountIds': accountIds,
+    if (manual != 0) 'manual': manual,
+    if (startSaved != 0) 'startSaved': startSaved,
+    'created': created.millisecondsSinceEpoch,
+    if (achieved != null) 'achieved': achieved!.millisecondsSinceEpoch,
+  };
+
+  factory Goal.fromJson(Map<String, Object?> j) => Goal(
+    id: j['id'] as String?,
+    name: j['name'] as String? ?? '',
+    emoji: j['emoji'] as String? ?? '',
+    amount: (j['amount'] as num?)?.toInt() ?? 0,
+    currency: j['currency'] as String? ?? 'EUR',
+    deadline: j['deadline'] is int ? DateTime.fromMillisecondsSinceEpoch(j['deadline'] as int) : null,
+    accountIds: [for (final e in j['accountIds'] as List? ?? const []) e as String],
+    manual: (j['manual'] as num?)?.toInt() ?? 0,
+    startSaved: (j['startSaved'] as num?)?.toInt() ?? 0,
+    created: _date(j['created']),
+    achieved: j['achieved'] is int ? DateTime.fromMillisecondsSinceEpoch(j['achieved'] as int) : null,
+  );
+}

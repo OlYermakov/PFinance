@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../state/app_store.dart';
 import 'edit_transaction.dart' show openTxnEditor;
 import 'format.dart';
+import 'goals_page.dart' show openGoals;
 import 'more_page.dart' show currencySymbol;
 import 'stats_page.dart' show slicesFor, CategoryRow, Slice;
 import 'theme.dart';
@@ -78,7 +79,24 @@ class AccountsPage extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const SizedBox(width: 80),
+                    // Savings goals; the badge counts goals behind their pace.
+                    SizedBox(
+                      width: 80,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: tr('Цілі'),
+                          icon: Badge(
+                            isLabelVisible: store.goalsBehind > 0,
+                            label: Text('${store.goalsBehind}'),
+                            backgroundColor: p.expense,
+                            child: const Icon(Icons.track_changes_rounded),
+                          ),
+                          onPressed: () => openGoals(context),
+                        ),
+                      ),
+                    ),
                     Expanded(
                       child: Text(
                         tr('Рахунки'),
@@ -1027,9 +1045,13 @@ class TrendLine extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.bars,
+    this.target,
   });
   final List<String> labels;
   final List<int> values;
+
+  /// A dashed level line (a savings goal's amount).
+  final int? target;
 
   /// Optional bars under the line (MM budget page: spent per month, the
   /// line is the budget); their values are labelled instead of the line's.
@@ -1059,6 +1081,7 @@ class TrendLine extends StatelessWidget {
                   painter: _LinePainter(
                     values: values,
                     bars: bars,
+                    target: target,
                     selected: selected,
                     color: color,
                     progress: t,
@@ -1093,6 +1116,7 @@ class _LinePainter extends CustomPainter {
     required this.strongColor,
     required this.values,
     this.bars,
+    this.target,
     required this.selected,
     required this.color,
     required this.progress,
@@ -1101,6 +1125,7 @@ class _LinePainter extends CustomPainter {
   });
   final List<int> values;
   final List<int>? bars;
+  final int? target;
 
   /// The selected value's label: readable in light and dark themes.
   final Color strongColor;
@@ -1112,7 +1137,7 @@ class _LinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final all = [...values, ...?bars];
+    final all = [...values, ...?bars, ?target];
     final maxV = all.reduce(math.max).toDouble(), minV = bars == null ? values.reduce(math.min).toDouble() : math.min(0, all.reduce(math.min)).toDouble();
     final span = (maxV - minV).abs() < 1 ? 1.0 : maxV - minV;
     final w = size.width / values.length;
@@ -1122,6 +1147,15 @@ class _LinePainter extends CustomPainter {
     for (var i = 0; i <= 4; i++) {
       final y = top + (size.height - top - bottom) * i / 4;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+    if (target != null) {
+      final y = top + (size.height - top - bottom) * (1 - (target! - minV) / span);
+      final dash = Paint()
+        ..color = strongColor.withValues(alpha: 0.55)
+        ..strokeWidth = 1.2;
+      for (var x = 0.0; x < size.width; x += 9) {
+        canvas.drawLine(Offset(x, y), Offset(math.min(x + 5, size.width), y), dash);
+      }
     }
     if (bars != null) {
       final paint = Paint()..color = color.withValues(alpha: 0.75);
@@ -1175,7 +1209,8 @@ class _LinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LinePainter old) => old.progress != progress || old.values != values || old.bars != bars || old.selected != selected;
+  bool shouldRepaint(_LinePainter old) =>
+      old.progress != progress || old.values != values || old.bars != bars || old.target != target || old.selected != selected;
 }
 
 // ---- Settings list (MM: Рахунки → pencil = edit mode) -------------------------------------

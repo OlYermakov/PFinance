@@ -1,6 +1,6 @@
-import 'dart:math' as math;
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -169,6 +169,7 @@ class AppStore extends ChangeNotifier {
   List<Txn> _txns = [];
   List<Budget> _budgets = [];
   List<RepeatRule> _repeats = [];
+  List<Goal> _goals = [];
   List<Txn> _templates = [];
 
   final prefs = Prefs();
@@ -224,6 +225,11 @@ class AppStore extends ChangeNotifier {
     _repeats = [
       if (r is List)
         for (final e in r) RepeatRule.fromJson(Map<String, Object?>.from(e as Map)),
+    ];
+    final gs = await repo.getSetting('goals');
+    _goals = [
+      if (gs is List)
+        for (final e in gs) Goal.fromJson(Map<String, Object?>.from(e as Map)),
     ];
     final tp = await repo.getSetting('templates');
     _templates = [
@@ -802,6 +808,69 @@ class AppStore extends ChangeNotifier {
   // ---- Repeating records ---------------------------------------------------
 
   List<RepeatRule> get repeats => List.unmodifiable(_repeats);
+
+  // ---- Savings goals ------------------------------------------------------
+
+  List<Goal> get goals => List.unmodifiable(_goals);
+
+  Future<void> saveGoal(Goal g) async {
+    final i = _goals.indexWhere((x) => x.id == g.id);
+    if (i >= 0) {
+      _goals[i] = g;
+    } else {
+      _goals.add(g);
+    }
+    await repo.setSetting('goals', [for (final x in _goals) x.toJson()]);
+    notifyListeners();
+  }
+
+  Future<void> deleteGoal(Goal g) async {
+    _goals.removeWhere((x) => x.id == g.id);
+    await repo.setSetting('goals', [for (final x in _goals) x.toJson()]);
+    notifyListeners();
+  }
+
+  /// What [g] has gathered by the end of [day] (today when null), in the
+  /// goal's currency: its accounts' balances plus the amount set by hand.
+  int goalSaved(Goal g, [DateTime? day]) {
+    var v = g.manual;
+    for (final id in g.accountIds) {
+      final a = account(id);
+      if (a == null) continue;
+      final b = day == null ? balanceOf(a) : balanceAt(a, day);
+      v += convertNow(b, a.currency, g.currency) ?? 0;
+    }
+    return v;
+  }
+
+  /// Pace of [g] on [now]: what to put aside per month to make the deadline,
+  /// how far behind the straight line from creation to deadline it is, and
+  /// the average monthly growth of the last three months.
+  ({int saved, int left, int monthsLeft, int? perMonth, int behind, int avg3}) goalPace(Goal g, {DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final saved = goalSaved(g);
+    final left = math.max(0, g.amount - saved);
+    final d = g.deadline;
+    var months = 0;
+    int? perMonth;
+    var behind = 0;
+    if (d != null && left > 0) {
+      months = math.max(1, (d.year - today.year) * 12 + d.month - today.month);
+      perMonth = (left / months).ceil();
+      final total = d.difference(g.created).inMinutes;
+      if (total > 0) {
+        final part = (today.difference(g.created).inMinutes / total).clamp(0.0, 1.0);
+        final expected = g.startSaved + ((g.amount - g.startSaved) * part).round();
+        behind = math.max(0, expected - saved);
+      }
+    }
+    final back = DateTime(today.year, today.month - 3, today.day);
+    final avg3 = g.accountIds.isEmpty ? 0 : ((saved - goalSaved(g, back)) / 3).round();
+    return (saved: saved, left: left, monthsLeft: months, perMonth: perMonth, behind: behind, avg3: avg3);
+  }
+
+  /// Goals that are behind their pace (the Accounts-tab badge).
+  int get goalsBehind => _goals.where((g) => g.achieved == null && goalPace(g).behind > 0).length;
 
   Future<void> _saveRepeats() => repo.setSetting('repeats', [for (final r in _repeats) r.toJson()]);
 
