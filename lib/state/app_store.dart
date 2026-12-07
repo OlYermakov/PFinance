@@ -860,7 +860,11 @@ class AppStore extends ChangeNotifier {
       final total = d.difference(g.created).inMinutes;
       if (total > 0) {
         final part = (today.difference(g.created).inMinutes / total).clamp(0.0, 1.0);
-        final expected = g.startSaved + ((g.amount - g.startSaved) * part).round();
+        // The straight line starts from what the goal's current accounts and
+        // manual amount held on the day it was set, so editing the accounts
+        // later moves the start with them; it never starts above the target.
+        final start = math.min(g.amount, goalSaved(g, g.created));
+        final expected = start + ((g.amount - start) * part).round();
         behind = math.max(0, expected - saved);
       }
     }

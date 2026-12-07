@@ -34,10 +34,14 @@ void main() {
     expect(p.perMonth, (220000 / 6).ceil());
     // Straight line from creation (start) to the deadline (start + 400 000).
     final part = now.difference(g.created).inMinutes / DateTime(2027, 6, 30).difference(g.created).inMinutes;
-    expect(p.behind, (400000 * part).round() - 180000);
+    // The line starts from the accounts + manual on the day the goal was set.
+    expect(p.behind, 20000 + (380000 * part).round() - 180000);
     expect(p.behind, greaterThan(0));
     // Since Sep 7: only the November income.
     expect(p.avg3, 20000);
+
+    // A stale start (e.g. an account unlinked later) must not inflate the lag.
+    expect(s.goalPace(g.copyWith(startSaved: start + 290000), now: now).behind, p.behind);
 
     // Without a deadline there is no pace.
     final free = g.copyWith(deadline: () => null);
