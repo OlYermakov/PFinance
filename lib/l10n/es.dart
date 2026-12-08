@@ -739,4 +739,11 @@ const t = <String, String>{
   'Фільтри': 'Filtros',
   'Цей місяць': 'Este mes',
   'Цей рік': 'Este año',
+  'Обери, що показувати в записах.': 'Elige qué mostrar en los registros.',
+  'Переказ з': 'Transferencia de salida',
+  'Переказ на': 'Transferencia de entrada',
+  'Переказ: {0}': 'Transferencia: {0}',
+  'Фільтр': 'Filtro',
+  'Фільтр записів': 'Filtro de registros',
+  'Лійка праворуч угорі вкладки «Записи» відкриває фільтр, як у MM. Кільця вгорі показують, яку частку доходів і витрат місяця займає обране. На вкладці «Рахунок» познач рахунки (поруч доходи, витрати й перекази кожного за місяць), на вкладках «Дохід» і «Витрати» — категорії (стрілка розгортає підкатегорії, колонка «Рахунок» — сума лише з обраних рахунків). «Фільтр» відкриває окрему сторінку з відповідними записами: День, Календар і Місяць з підсумками. Унизу — смуга з обраним; «Редагувати» повертає до фільтра, хрестик угорі закриває все. Сама вкладка «Записи» лишається без фільтра. Коли обрано категорії, перекази не показуються.': 'El embudo arriba a la derecha de «Registros» abre el filtro, como en MM. Los anillos muestran qué parte de los ingresos y gastos del mes ocupa la selección. En «Cuenta» marca cuentas (con ingresos, gastos y transferencias de cada una en el mes), en «Ingresos» y «Gastos» categorías (la flecha abre subcategorías; la columna «Cuenta» suma solo las cuentas marcadas). «Filtro» abre una página propia con los registros que coinciden: Día, Calendario y Mes con totales. Abajo, una franja con la selección; «Editar» vuelve al filtro y la cruz de arriba lo cierra todo. La pestaña «Registros» sigue sin filtro. Con categorías marcadas, las transferencias se ocultan.',
 };

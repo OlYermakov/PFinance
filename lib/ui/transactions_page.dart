@@ -8,6 +8,7 @@ import 'accounts_page.dart' show groupOf;
 import 'export_pf.dart';
 import 'more_page.dart' show RepeatsPage, shareBackup, showInstallHelp, backupAgo;
 import 'pwa.dart';
+import 'filter_page.dart';
 import 'search_page.dart' show openSearch;
 import 'stats_page.dart' show editBudget, budgetTotals, BudgetRow;
 import 'format.dart';
@@ -18,15 +19,20 @@ import '../l10n/l10n.dart';
 enum RecordsView { day, calendar, month, summary }
 
 class TransactionsPage extends StatefulWidget {
-  const TransactionsPage({super.key, this.initialView = RecordsView.day});
+  const TransactionsPage({super.key, this.initialView = RecordsView.day, this.filter, this.month});
   final RecordsView initialView;
+
+  /// MM «Опер.»: the records a filter picked, on a page of their own
+  /// (Дні · Календар · Місяці, «Редаг.» back to the filter).
+  final RecordFilter? filter;
+  final DateTime? month;
 
   @override
   State<TransactionsPage> createState() => _TransactionsPageState();
 }
 
 class _TransactionsPageState extends State<TransactionsPage> {
-  late DateTime _month = StoreScope.read(context).currentPeriod;
+  late DateTime _month = widget.month ?? StoreScope.read(context).currentPeriod;
   late DateTime _week = StoreScope.read(context).weekOf(DateTime.now());
   late RecordsView _view = widget.initialView;
 
@@ -51,18 +57,21 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final weekMode = store.prefs.weeklyPeriod && (_view == RecordsView.day || _view == RecordsView.summary);
     final wr = store.weekRange(_week);
     final yr = (start: store.periodRange(DateTime(_month.year, 1)).start, end: store.periodRange(DateTime(_month.year, 12)).end);
-    final list = yearMode
+    final filter = widget.filter;
+    final views = filter == null ? RecordsView.values : const [RecordsView.day, RecordsView.calendar, RecordsView.month];
+    var list = yearMode
         ? store.txns.where((t) => !t.date.isBefore(yr.start) && t.date.isBefore(yr.end)).toList()
         : weekMode
         ? store.txns.where((t) => !t.date.isBefore(wr.start) && t.date.isBefore(wr.end)).toList()
         : store.txnsInPeriod(_month);
+    if (filter != null) list = list.where((t) => filter.matches(store, t)).toList();
     final tot = store.totalsBase(list);
     final cur = store.baseCurrency;
 
     final Widget content = switch (_view) {
       RecordsView.day => const SizedBox.shrink(), // a lazy sliver, below
-      RecordsView.calendar => _CalendarView(month: _month, txns: list),
-      RecordsView.month => _MonthsView(month: _month, txns: list),
+      RecordsView.calendar => _CalendarView(month: _month, txns: list, filter: filter),
+      RecordsView.month => _MonthsView(month: _month, txns: list, filter: filter),
       RecordsView.summary => _SummaryView(month: _month, txns: list, range: weekMode ? wr : null),
     };
 
@@ -83,8 +92,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     _setMonth(store, DateTime(_month.year, _month.month + step * (yearMode ? 12 : 1)));
                   }
                 } else {
-                  final i = RecordsView.values.indexOf(_view) + step;
-                  if (i >= 0 && i < RecordsView.values.length) _view = RecordsView.values[i];
+                  final i = views.indexOf(_view) + step;
+                  if (i >= 0 && i < views.length) _view = views[i];
                 }
               });
             },
@@ -108,16 +117,38 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         week: weekMode,
                         onChanged: (m) => setState(() => weekMode ? _setWeek(store, m) : _setMonth(store, m)),
                       ),
-                      // MM: the magnifier at the top left opens the search.
-                      Positioned(
-                        left: 0,
-                        child: IconButton(
-                          tooltip: tr('Пошук'),
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.search_rounded),
-                          onPressed: () => openSearch(context),
+                      if (filter != null)
+                        Positioned(
+                          left: 0,
+                          child: IconButton(
+                            tooltip: tr('Закрити'),
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                          ),
+                        )
+                      else ...[
+                        // MM: the magnifier at the top left opens the search.
+                        Positioned(
+                          left: 0,
+                          child: IconButton(
+                            tooltip: tr('Пошук'),
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.search_rounded),
+                            onPressed: () => openSearch(context),
+                          ),
                         ),
-                      ),
+                        // MM: the funnel at the top right opens the filter.
+                        Positioned(
+                          right: 0,
+                          child: IconButton(
+                            tooltip: tr('Фільтр'),
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.filter_alt_outlined),
+                            onPressed: () => openRecordFilter(context, _month),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -127,7 +158,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: _ViewTabs(value: _view, onChanged: (v) => setState(() => _view = v)),
+                child: _ViewTabs(value: _view, views: views, onChanged: (v) => setState(() => _view = v)),
               ),
             ),
             Padding(
@@ -138,21 +169,58 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   income: tot.income,
                   expense: tot.expense,
                   currency: cur,
-                  carry: store.prefs.carryOver ? store.carryBefore(yearMode ? yr.start : (weekMode ? wr.start : store.periodRange(_month).start)) : null,
+                  carry: store.prefs.carryOver && filter == null
+                      ? store.carryBefore(yearMode ? yr.start : (weekMode ? wr.start : store.periodRange(_month).start))
+                      : null,
                 ),
               ),
             ),
-            const _DataNotice(),
+            if (filter == null) const _DataNotice(),
             Expanded(
               child: CustomScrollView(
                 slivers: [
                   if (_view == RecordsView.day) _DayView(txns: list) else SliverToBoxAdapter(child: content),
-                  const SliverToBoxAdapter(child: SizedBox(height: 120)),
+                  SliverToBoxAdapter(child: SizedBox(height: filter == null ? 120 : 24)),
                 ],
               ),
             ),
+            if (filter != null) _FilterBand(filter: filter),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// MM: the bottom band of the filtered records — what is picked, and «Редаг.»
+/// back to the filter page (it stays underneath with the ticks).
+class _FilterBand extends StatelessWidget {
+  const _FilterBand({required this.filter});
+  final RecordFilter filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    return Container(
+      padding: EdgeInsets.fromLTRB(20, 10, 12, 10 + MediaQuery.paddingOf(context).bottom),
+      decoration: BoxDecoration(
+        color: panelColor(context),
+        border: Border(top: BorderSide(color: hairline(context, 0.12))),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.filter_alt_rounded, size: 18, color: AppPalette.of(context).expense),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(filter.label(store), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppPalette.of(context).expense, foregroundColor: Colors.white, shape: const StadiumBorder()),
+            onPressed: () => Navigator.pop(context),
+            child: Text(tr('Редагувати')),
+          ),
+        ],
       ),
     );
   }
@@ -228,8 +296,9 @@ class _DataNoticeState extends State<_DataNotice> {
 
 /// Pill tabs: День · Календар · Місяць · Підсумок.
 class _ViewTabs extends StatelessWidget {
-  const _ViewTabs({required this.value, required this.onChanged});
+  const _ViewTabs({required this.value, required this.views, required this.onChanged});
   final RecordsView value;
+  final List<RecordsView> views;
   final ValueChanged<RecordsView> onChanged;
 
   static Map<RecordsView, String> get _labels => {
@@ -240,7 +309,7 @@ class _ViewTabs extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => PillTabs<RecordsView>(value: value, items: _labels, onChanged: onChanged);
+  Widget build(BuildContext context) => PillTabs<RecordsView>(value: value, items: {for (final v in views) v: _labels[v]!}, onChanged: onChanged);
 }
 
 // ---- День -------------------------------------------------------------------
@@ -543,7 +612,8 @@ class TxnTile extends StatelessWidget {
 // ---- Календар -----------------------------------------------------------------
 
 class _CalendarView extends StatelessWidget {
-  const _CalendarView({required this.month, required this.txns});
+  const _CalendarView({required this.month, required this.txns, this.filter});
+  final RecordFilter? filter;
   final DateTime month;
   final List<Txn> txns;
 
@@ -678,7 +748,8 @@ class _CalendarView extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 640),
       builder: (ctx) {
         final store = StoreScope.of(ctx);
-        final list = store.txnsOnDay(d);
+        final f = filter;
+        final list = store.txnsOnDay(d).where((t) => f == null || f.matches(store, t)).toList();
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           child: Column(
@@ -716,7 +787,8 @@ class _CalendarView extends StatelessWidget {
 // ---- Місяці (MM: the year by months; a month opens into its weeks) ------------
 
 class _MonthsView extends StatefulWidget {
-  const _MonthsView({required this.month, required this.txns});
+  const _MonthsView({required this.month, required this.txns, this.filter});
+  final RecordFilter? filter;
   final DateTime month; // the year's selected month opens by default
   final List<Txn> txns; // the year's records (search applied)
 
@@ -807,7 +879,8 @@ class _MonthsViewState extends State<_MonthsView> {
       }
       for (final a in weeks.reversed) {
         final b = DateTime(a.year, a.month, a.day + 7);
-        final wt = store.totalsBase(store.txns.where((x) => !x.date.isBefore(a) && x.date.isBefore(b)));
+        final f = widget.filter;
+        final wt = store.totalsBase(store.txns.where((x) => !x.date.isBefore(a) && x.date.isBefore(b) && (f == null || f.matches(store, x))));
         final current = !now.isBefore(a) && now.isBefore(b);
         rows.add(
           Container(

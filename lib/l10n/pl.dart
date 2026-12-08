@@ -736,4 +736,11 @@ const t = <String, String>{
   'Фільтри': 'Filtry',
   'Цей місяць': 'Ten miesiąc',
   'Цей рік': 'Ten rok',
+  'Обери, що показувати в записах.': 'Wybierz, co pokazywać w zapisach.',
+  'Переказ з': 'Przelew z',
+  'Переказ на': 'Przelew na',
+  'Переказ: {0}': 'Przelew: {0}',
+  'Фільтр': 'Filtr',
+  'Фільтр записів': 'Filtr zapisów',
+  'Лійка праворуч угорі вкладки «Записи» відкриває фільтр, як у MM. Кільця вгорі показують, яку частку доходів і витрат місяця займає обране. На вкладці «Рахунок» познач рахунки (поруч доходи, витрати й перекази кожного за місяць), на вкладках «Дохід» і «Витрати» — категорії (стрілка розгортає підкатегорії, колонка «Рахунок» — сума лише з обраних рахунків). «Фільтр» відкриває окрему сторінку з відповідними записами: День, Календар і Місяць з підсумками. Унизу — смуга з обраним; «Редагувати» повертає до фільтра, хрестик угорі закриває все. Сама вкладка «Записи» лишається без фільтра. Коли обрано категорії, перекази не показуються.': 'Lejek w prawym górnym rogu «Zapisów» otwiera filtr jak w MM. Pierścienie pokazują, jaką część przychodów i wydatków miesiąca zajmuje wybór. Na karcie «Konto» zaznacz konta (z przychodami, wydatkami i przelewami każdego w miesiącu), na kartach «Przychód» i «Wydatki» — kategorie (strzałka rozwija podkategorie; kolumna «Konto» sumuje tylko zaznaczone konta). «Filtr» otwiera osobną stronę z pasującymi zapisami: Dzień, Kalendarz i Miesiąc z podsumowaniami. Na dole pasek z wyborem; «Edytuj» wraca do filtra, krzyżyk u góry zamyka wszystko. Sama karta «Zapisy» zostaje bez filtra. Gdy zaznaczono kategorie, przelewy są ukryte.',
 };

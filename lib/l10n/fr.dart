@@ -739,4 +739,11 @@ const t = <String, String>{
   'Фільтри': 'Filtres',
   'Цей місяць': 'Ce mois-ci',
   'Цей рік': 'Cette année',
+  'Обери, що показувати в записах.': 'Choisis ce qu’il faut afficher dans les opérations.',
+  'Переказ з': 'Virement sortant',
+  'Переказ на': 'Virement entrant',
+  'Переказ: {0}': 'Virement : {0}',
+  'Фільтр': 'Filtre',
+  'Фільтр записів': 'Filtre des opérations',
+  'Лійка праворуч угорі вкладки «Записи» відкриває фільтр, як у MM. Кільця вгорі показують, яку частку доходів і витрат місяця займає обране. На вкладці «Рахунок» познач рахунки (поруч доходи, витрати й перекази кожного за місяць), на вкладках «Дохід» і «Витрати» — категорії (стрілка розгортає підкатегорії, колонка «Рахунок» — сума лише з обраних рахунків). «Фільтр» відкриває окрему сторінку з відповідними записами: День, Календар і Місяць з підсумками. Унизу — смуга з обраним; «Редагувати» повертає до фільтра, хрестик угорі закриває все. Сама вкладка «Записи» лишається без фільтра. Коли обрано категорії, перекази не показуються.': 'L’entonnoir en haut à droite de «Opérations» ouvre le filtre, comme dans MM. Les anneaux montrent la part des revenus et dépenses du mois que représente la sélection. Sous «Compte», coche des comptes (avec revenus, dépenses et virements du mois), sous «Revenus» et «Dépenses» des catégories (la flèche ouvre les sous-catégories ; la colonne «Compte» additionne seulement les comptes cochés). «Filtre» ouvre une page à part avec les opérations correspondantes : Jour, Calendrier et Mois avec totaux. En bas, un bandeau rappelle la sélection ; «Modifier» revient au filtre, la croix en haut ferme tout. L’onglet «Opérations» lui-même reste sans filtre. Avec des catégories cochées, les virements sont masqués.',
 };
