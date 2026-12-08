@@ -7,6 +7,7 @@ import '../state/app_store.dart';
 import 'accounts_page.dart' show groupOf;
 import 'format.dart';
 import 'theme.dart';
+import 'transactions_page.dart' show TransactionsPage;
 import 'widgets.dart';
 import '../l10n/l10n.dart';
 
@@ -51,10 +52,11 @@ class RecordFilter {
   }
 }
 
-/// The filter in force on «Записи» (null = none).
-final recordFilter = ValueNotifier<RecordFilter?>(null);
+/// The last filter applied: the filter page opens with its ticks.
+RecordFilter? lastRecordFilter;
 
-/// Opens the filter page on [month]; «Фільтр» applies it to «Записи».
+/// Opens the filter page on [month]; «Фільтр» shows the matching records on
+/// a page of their own, as MM does.
 Future<void> openRecordFilter(BuildContext context, DateTime month) => Navigator.of(context).push(
   AppRoute<void>(
     builder: (_) => AuroraBackground(child: FilterPage(month: month)),
@@ -73,9 +75,9 @@ class FilterPage extends StatefulWidget {
 
 class _FilterPageState extends State<FilterPage> {
   late DateTime _month = widget.month;
-  late final Set<String> _accounts = {...?recordFilter.value?.accounts};
-  late final Set<String> _income = {...?recordFilter.value?.income};
-  late final Set<String> _expense = {...?recordFilter.value?.expense};
+  late final Set<String> _accounts = {...?lastRecordFilter?.accounts};
+  late final Set<String> _income = {...?lastRecordFilter?.income};
+  late final Set<String> _expense = {...?lastRecordFilter?.expense};
   _Tab _tab = _Tab.account;
   final Set<String> _open = {}; // expanded categories
 
@@ -422,11 +424,21 @@ class _FilterPageState extends State<FilterPage> {
                 const SizedBox(width: 8),
                 FilledButton(
                   style: FilledButton.styleFrom(backgroundColor: p.expense, foregroundColor: Colors.white, shape: const StadiumBorder()),
-                  onPressed: () {
-                    recordFilter.value = f.isEmpty ? null : f;
-                    Navigator.pop(context);
-                  },
-                  child: Text(f.isEmpty && recordFilter.value != null ? tr('Скинути') : tr('Фільтр')),
+                  onPressed: f.isEmpty
+                      ? null
+                      : () {
+                          lastRecordFilter = f;
+                          Navigator.of(context).push(
+                            AppRoute<void>(
+                              builder: (_) => AuroraBackground(
+                                child: Scaffold(
+                                  body: TransactionsPage(filter: f, month: _month),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                  child: Text(tr('Фільтр')),
                 ),
               ],
             ),
