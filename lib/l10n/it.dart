@@ -738,4 +738,13 @@ const t = <String, String>{
   'Фільтри': 'Filtri',
   'Цей місяць': 'Questo mese',
   'Цей рік': 'Quest’anno',
+  'Обери, що показувати в записах.': 'Scegli cosa mostrare nei movimenti.',
+  'Переказ з': 'Trasferimento in uscita',
+  'Переказ на': 'Trasferimento in entrata',
+  'Переказ: {0}': 'Trasferimento: {0}',
+  'Скинути': 'Azzera',
+  'Скинути фільтр': 'Rimuovi filtro',
+  'Фільтр': 'Filtro',
+  'Фільтр записів': 'Filtro movimenti',
+  'Лійка праворуч угорі вкладки «Записи» відкриває фільтр, як у MM. Кільця вгорі показують, яку частку доходів і витрат місяця займає обране. На вкладці «Рахунок» познач рахунки (поруч доходи, витрати й перекази кожного за місяць), на вкладках «Дохід» і «Витрати» — категорії (стрілка розгортає підкатегорії, колонка «Рахунок» — сума лише з обраних рахунків). «Фільтр» застосовує вибір: «Записи» в усіх видах показують лише відповідні записи, а над ними — смужка з обраним; хрестик на ній скидає фільтр. Коли обрано категорії, перекази не показуються.': 'L’imbuto in alto a destra di «Movimenti» apre il filtro, come in MM. Gli anelli mostrano quale parte di entrate e spese del mese occupa la selezione. In «Conto» spunta i conti (con entrate, spese e trasferimenti del mese), in «Entrate» e «Spese» le categorie (la freccia apre le sottocategorie; la colonna «Conto» somma solo i conti spuntati). «Filtro» applica la scelta: «Movimenti» in tutte le viste mostra solo ciò che corrisponde, con una striscia con la selezione sopra; la sua croce rimuove il filtro. Con categorie spuntate, i trasferimenti sono nascosti.',
 };

@@ -8,6 +8,7 @@ import 'accounts_page.dart' show groupOf;
 import 'export_pf.dart';
 import 'more_page.dart' show RepeatsPage, shareBackup, showInstallHelp, backupAgo;
 import 'pwa.dart';
+import 'filter_page.dart';
 import 'search_page.dart' show openSearch;
 import 'stats_page.dart' show editBudget, budgetTotals, BudgetRow;
 import 'format.dart';
@@ -38,6 +39,20 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_week.isBefore(store.weekOf(r.start)) || !_week.isBefore(r.end)) _week = store.weekOf(r.start);
   }
 
+  void _refilter() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    recordFilter.addListener(_refilter);
+  }
+
+  @override
+  void dispose() {
+    recordFilter.removeListener(_refilter);
+    super.dispose();
+  }
+
   void _setWeek(AppStore store, DateTime w) {
     _week = store.weekOf(w);
     _month = store.periodOf(_week);
@@ -51,11 +66,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final weekMode = store.prefs.weeklyPeriod && (_view == RecordsView.day || _view == RecordsView.summary);
     final wr = store.weekRange(_week);
     final yr = (start: store.periodRange(DateTime(_month.year, 1)).start, end: store.periodRange(DateTime(_month.year, 12)).end);
-    final list = yearMode
+    final filter = recordFilter.value;
+    var list = yearMode
         ? store.txns.where((t) => !t.date.isBefore(yr.start) && t.date.isBefore(yr.end)).toList()
         : weekMode
         ? store.txns.where((t) => !t.date.isBefore(wr.start) && t.date.isBefore(wr.end)).toList()
         : store.txnsInPeriod(_month);
+    if (filter != null) list = list.where((t) => filter.matches(store, t)).toList();
     final tot = store.totalsBase(list);
     final cur = store.baseCurrency;
 
@@ -118,6 +135,17 @@ class _TransactionsPageState extends State<TransactionsPage> {
                           onPressed: () => openSearch(context),
                         ),
                       ),
+                      // MM: the funnel at the top right filters the records.
+                      Positioned(
+                        right: 0,
+                        child: IconButton(
+                          tooltip: tr('Фільтр'),
+                          visualDensity: VisualDensity.compact,
+                          isSelected: filter != null,
+                          icon: Icon(Icons.filter_alt_outlined, color: filter != null ? AppPalette.of(context).expense : null),
+                          onPressed: () => openRecordFilter(context, _month),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -130,6 +158,42 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 child: _ViewTabs(value: _view, onChanged: (v) => setState(() => _view = v)),
               ),
             ),
+            if (filter != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Material(
+                  color: panelColor(context),
+                  shape: StadiumBorder(side: BorderSide(color: AppPalette.of(context).expense.withValues(alpha: 0.6))),
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: () => openRecordFilter(context, _month),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 2, 2, 2),
+                      child: Row(
+                        children: [
+                          Icon(Icons.filter_alt_rounded, size: 18, color: AppPalette.of(context).expense),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              filter.label(store).replaceAll('\n', ' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13.5),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: tr('Скинути фільтр'),
+                            visualDensity: VisualDensity.compact,
+                            iconSize: 18,
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () => recordFilter.value = null,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Padding(
               padding: EdgeInsets.zero,
               child: Padding(
@@ -138,7 +202,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   income: tot.income,
                   expense: tot.expense,
                   currency: cur,
-                  carry: store.prefs.carryOver ? store.carryBefore(yearMode ? yr.start : (weekMode ? wr.start : store.periodRange(_month).start)) : null,
+                  carry: store.prefs.carryOver && filter == null
+                      ? store.carryBefore(yearMode ? yr.start : (weekMode ? wr.start : store.periodRange(_month).start))
+                      : null,
                 ),
               ),
             ),
@@ -678,7 +744,8 @@ class _CalendarView extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 640),
       builder: (ctx) {
         final store = StoreScope.of(ctx);
-        final list = store.txnsOnDay(d);
+        final f = recordFilter.value;
+        final list = store.txnsOnDay(d).where((t) => f == null || f.matches(store, t)).toList();
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           child: Column(
@@ -807,7 +874,8 @@ class _MonthsViewState extends State<_MonthsView> {
       }
       for (final a in weeks.reversed) {
         final b = DateTime(a.year, a.month, a.day + 7);
-        final wt = store.totalsBase(store.txns.where((x) => !x.date.isBefore(a) && x.date.isBefore(b)));
+        final f = recordFilter.value;
+        final wt = store.totalsBase(store.txns.where((x) => !x.date.isBefore(a) && x.date.isBefore(b) && (f == null || f.matches(store, x))));
         final current = !now.isBefore(a) && now.isBefore(b);
         rows.add(
           Container(

@@ -738,4 +738,13 @@ const t = <String, String>{
   'Фільтри': 'Filter',
   'Цей місяць': 'Dieser Monat',
   'Цей рік': 'Dieses Jahr',
+  'Обери, що показувати в записах.': 'Wähle, was in den Einträgen erscheinen soll.',
+  'Переказ з': 'Überweisung aus',
+  'Переказ на': 'Überweisung ein',
+  'Переказ: {0}': 'Überweisung: {0}',
+  'Скинути': 'Zurücksetzen',
+  'Скинути фільтр': 'Filter aufheben',
+  'Фільтр': 'Filter',
+  'Фільтр записів': 'Eintragsfilter',
+  'Лійка праворуч угорі вкладки «Записи» відкриває фільтр, як у MM. Кільця вгорі показують, яку частку доходів і витрат місяця займає обране. На вкладці «Рахунок» познач рахунки (поруч доходи, витрати й перекази кожного за місяць), на вкладках «Дохід» і «Витрати» — категорії (стрілка розгортає підкатегорії, колонка «Рахунок» — сума лише з обраних рахунків). «Фільтр» застосовує вибір: «Записи» в усіх видах показують лише відповідні записи, а над ними — смужка з обраним; хрестик на ній скидає фільтр. Коли обрано категорії, перекази не показуються.': 'Der Trichter oben rechts in «Einträge» öffnet den Filter wie in MM. Die Ringe zeigen, welchen Anteil an Einnahmen und Ausgaben des Monats die Auswahl hat. Unter «Konto» Konten anhaken (mit Einnahmen, Ausgaben und Überweisungen des Monats), unter «Einnahmen» und «Ausgaben» Kategorien (der Pfeil öffnet Unterkategorien; die Spalte «Konto» summiert nur die gewählten Konten). «Filter» wendet die Auswahl an: «Einträge» zeigen in allen Ansichten nur passende Einträge, darüber ein Streifen mit der Auswahl; sein Kreuz hebt den Filter auf. Sind Kategorien gewählt, werden Überweisungen ausgeblendet.',
 };

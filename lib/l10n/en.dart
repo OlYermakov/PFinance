@@ -735,4 +735,13 @@ const t = <String, String>{
   'Фільтри': 'Filters',
   'Цей місяць': 'This month',
   'Цей рік': 'This year',
+  'Обери, що показувати в записах.': 'Choose what to show in the records.',
+  'Переказ з': 'Transfer out',
+  'Переказ на': 'Transfer in',
+  'Переказ: {0}': 'Transfer: {0}',
+  'Скинути': 'Reset',
+  'Скинути фільтр': 'Clear filter',
+  'Фільтр': 'Filter',
+  'Фільтр записів': 'Record filter',
+  'Лійка праворуч угорі вкладки «Записи» відкриває фільтр, як у MM. Кільця вгорі показують, яку частку доходів і витрат місяця займає обране. На вкладці «Рахунок» познач рахунки (поруч доходи, витрати й перекази кожного за місяць), на вкладках «Дохід» і «Витрати» — категорії (стрілка розгортає підкатегорії, колонка «Рахунок» — сума лише з обраних рахунків). «Фільтр» застосовує вибір: «Записи» в усіх видах показують лише відповідні записи, а над ними — смужка з обраним; хрестик на ній скидає фільтр. Коли обрано категорії, перекази не показуються.': 'The funnel at the top right of «Records» opens the filter, as in MM. The rings show what share of the month’s income and expenses the selection takes. On «Account» tick accounts (with each one’s income, expenses and transfers for the month), on «Income» and «Expenses» tick categories (the arrow opens subcategories; the «Account» column sums only the ticked accounts). «Filter» applies the choice: «Records» in every view show only matching records, with a strip naming the selection above them; its cross clears the filter. With categories ticked, transfers are hidden.',
 };
