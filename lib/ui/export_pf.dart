@@ -327,15 +327,11 @@ enum ExportFormat { excel, csv, pdf }
 Future<void> exportRecords(BuildContext context, {DateTime? month, List<Txn>? txns, String? title}) async {
   final store = StoreScope.read(context);
   final messenger = ScaffoldMessenger.of(context);
-  final format = await chooseOption<ExportFormat>(
+  final format = await chooseOption<ExportFormat?>(
     context,
     tr('Експорт'),
-    {
-      ExportFormat.excel: tr('Excel (.xlsx) — для дашборду PF'),
-      ExportFormat.csv: tr('CSV — для будь-якої таблиці'),
-      ExportFormat.pdf: tr('PDF-звіт для друку'),
-    },
-    ExportFormat.values.first,
+    {ExportFormat.excel: 'Excel', ExportFormat.csv: 'CSV', ExportFormat.pdf: 'PDF'},
+    null,
     note: txns == null ? null : tr('Лише відібрані записи: {0}', [txns.length]),
   );
   if (format == null || !context.mounted) return;
