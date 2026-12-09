@@ -150,6 +150,8 @@ Uint8List buildCsv(AppStore store, List<Txn> txns) {
   return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(rows.map((r) => r.map(cell).join(';')).join('\r\n'))]);
 }
 
+final _noGlyph = RegExp(r'[̀-ͯ‍️☀-➿\u{1F000}-\u{1FAFF}]', unicode: true);
+
 /// A printable report: totals, income and expenses by category with shares,
 /// then every record. Manrope is embedded so Cyrillic and € print.
 Future<Uint8List> buildPdfReport(AppStore store, List<Txn> txns, {required String period}) async {
@@ -157,7 +159,16 @@ Future<Uint8List> buildPdfReport(AppStore store, List<Txn> txns, {required Strin
   final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Manrope-700.ttf'));
   final base = store.baseCurrency;
   // Manrope lacks a couple of currency signs; the code prints instead.
-  String fix(String s) => s.replaceAll(' ', ' ').replaceAll('₸', 'KZT').replaceAll('₾', 'GEL');
+  // Manrope has no «ʼ» (the Ukrainian apostrophe, U+02BC) and no emoji: they
+  // would print as empty boxes, so the apostrophe becomes «’» and emoji go.
+  String fix(String s) => s
+      .replaceAll(' ', ' ')
+      .replaceAll('₸', 'KZT')
+      .replaceAll('₾', 'GEL')
+      .replaceAll('ʼ', '’')
+      .replaceAll('′', '’')
+      .replaceAll(_noGlyph, '')
+      .replaceAll(RegExp(r'  +'), ' ');
   String m(int minor, String cur, {bool sign = false}) => fix(money(minor, cur, sign: sign));
 
   const ink = PdfColor.fromInt(0xFF1B1E25);
