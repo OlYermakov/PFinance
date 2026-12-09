@@ -46,6 +46,13 @@ class _HomeShellState extends State<HomeShell> {
       StartPage.summary => RecordsView.summary,
       _ => RecordsView.day,
     };
+    // Opened from a password-reset e-mail: ask for the new password.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final store = StoreScope.read(context);
+      if (!mounted || !store.sync.needsNewPassword || !store.unlocked) return;
+      setState(() => _tab = 3);
+      Navigator.push(context, AppRoute(builder: (_) => const AuroraBackground(child: SyncPage())));
+    });
   }
 
   Widget _page() => switch (_tab) {

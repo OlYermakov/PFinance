@@ -26,3 +26,14 @@ Future<bool?> persistStorage() async {
     return null;
   }
 }
+
+/// The values of a sign-in link from a Supabase e-mail
+/// ("#access_token=…&refresh_token=…" or "#error=…"), removed from the
+/// address bar so a reload or a shared link does not carry them.
+String takeAuthLink() {
+  final hash = web.window.location.hash;
+  if (!hash.contains('access_token=') && !hash.contains('error_code=')) return '';
+  final loc = web.window.location;
+  web.window.history.replaceState(null, '', '${loc.pathname}${loc.search}');
+  return hash.startsWith('#') ? hash.substring(1) : hash;
+}

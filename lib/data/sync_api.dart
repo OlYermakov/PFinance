@@ -1,0 +1,233 @@
+// Talks to the Supabase project that keeps the synced copy of the data:
+// sign-in (GoTrue, /auth/v1) and the `items` table (PostgREST, /rest/v1).
+// The table and its access rules are in supabase/001_items.sql.
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// The PFinance Supabase project. The publishable key is public by design:
+/// row-level security lets a signed-in user reach only their own rows.
+const supabaseUrl = 'https://oxfozrvkyscuhmhtqaka.supabase.co';
+const supabaseKey = 'sb_publishable_7AdGD_DrhsIjU4yyGBrVmg_TDXJ0UtB';
+
+/// A signed-in user's tokens.
+class SyncSession {
+  SyncSession({required this.accessToken, required this.refreshToken, required this.expiresAt, required this.userId, required this.email});
+
+  final String accessToken;
+  final String refreshToken;
+  final DateTime expiresAt;
+  final String userId;
+  final String email;
+
+  bool get expiring => DateTime.now().isAfter(expiresAt.subtract(const Duration(minutes: 1)));
+
+  Map<String, Object?> toJson() => {
+    'access': accessToken,
+    'refresh': refreshToken,
+    'expires': expiresAt.millisecondsSinceEpoch,
+    'user': userId,
+    'email': email,
+  };
+
+  static SyncSession? fromJson(Object? j) {
+    if (j is! Map || j['access'] is! String || j['refresh'] is! String) return null;
+    return SyncSession(
+      accessToken: j['access'] as String,
+      refreshToken: j['refresh'] as String,
+      expiresAt: DateTime.fromMillisecondsSinceEpoch((j['expires'] as num?)?.toInt() ?? 0),
+      userId: j['user'] as String? ?? '',
+      email: j['email'] as String? ?? '',
+    );
+  }
+
+  /// From a GoTrue token answer, or from the values in the link of a
+  /// confirmation e-mail (`#access_token=…&refresh_token=…&expires_in=…`).
+  static SyncSession? fromTokens(Map<String, Object?> j) {
+    final access = j['access_token'];
+    final refresh = j['refresh_token'];
+    if (access is! String || refresh is! String || access.isEmpty || refresh.isEmpty) return null;
+    final claims = _jwtClaims(access);
+    final user = j['user'];
+    final expiresIn = int.tryParse('${j['expires_in'] ?? ''}');
+    final expiresAt = int.tryParse('${j['expires_at'] ?? ''}');
+    return SyncSession(
+      accessToken: access,
+      refreshToken: refresh,
+      expiresAt: expiresAt != null
+          ? DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000)
+          : DateTime.now().add(Duration(seconds: expiresIn ?? 3600)),
+      userId: (user is Map ? user['id'] as String? : null) ?? claims['sub'] as String? ?? '',
+      email: (user is Map ? user['email'] as String? : null) ?? claims['email'] as String? ?? '',
+    );
+  }
+}
+
+Map<String, Object?> _jwtClaims(String jwt) {
+  try {
+    final part = jwt.split('.')[1];
+    return Map<String, Object?>.from(jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(part)))) as Map);
+  } catch (_) {
+    return const {};
+  }
+}
+
+/// One row of the `items` table.
+class RemoteItem {
+  RemoteItem({required this.kind, required this.id, required this.data, required this.updatedAt, required this.deleted, this.serverAt});
+
+  final String kind; // account, category, txn, budget, setting
+  final String id;
+  final Map<String, Object?> data;
+  final int updatedAt; // when it changed on the device that wrote it (ms)
+  final bool deleted;
+  final String? serverAt; // when the server got it (the pull cursor)
+
+  String get key => '$kind/$id';
+
+  Map<String, Object?> toJson(String userId) => {
+    'user_id': userId,
+    'kind': kind,
+    'id': id,
+    'data': data,
+    'updated_at': updatedAt,
+    'deleted': deleted,
+  };
+
+  static RemoteItem fromJson(Map<String, Object?> j) => RemoteItem(
+    kind: j['kind'] as String,
+    id: j['id'] as String,
+    data: j['data'] is Map ? Map<String, Object?>.from(j['data'] as Map) : const {},
+    updatedAt: (j['updated_at'] as num).toInt(),
+    deleted: j['deleted'] == true,
+    serverAt: j['server_at'] as String?,
+  );
+}
+
+/// A failed request. [code] is GoTrue's error_code when there is one
+/// (invalid_credentials, email_not_confirmed, user_already_exists, …);
+/// status 0 means the server could not be reached.
+class SyncException implements Exception {
+  SyncException(this.status, this.code, this.message);
+  final int status;
+  final String code;
+  final String message;
+
+  @override
+  String toString() => 'SyncException($status, $code, $message)';
+}
+
+class SyncApi {
+  SyncApi({http.Client? client, this.url = supabaseUrl, this.key = supabaseKey}) : _http = client ?? http.Client();
+
+  final http.Client _http;
+  final String url;
+  final String key;
+
+  Map<String, String> _headers([String? token]) => {
+    'apikey': key,
+    'Content-Type': 'application/json',
+    'Authorization': ?(token == null ? null : 'Bearer $token'),
+  };
+
+  Future<Object?> _send(String method, String path, {Map<String, String>? query, Object? body, String? token, Map<String, String>? extra}) async {
+    final uri = Uri.parse('$url$path').replace(queryParameters: query);
+    final req = http.Request(method, uri)..headers.addAll({..._headers(token), ...?extra});
+    if (body != null) req.body = jsonEncode(body);
+    final http.Response res;
+    try {
+      res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 30)));
+    } catch (e) {
+      throw SyncException(0, 'network', '$e');
+    }
+    Object? json;
+    if (res.body.isNotEmpty) {
+      try {
+        json = jsonDecode(utf8.decode(res.bodyBytes));
+      } catch (_) {
+        json = null;
+      }
+    }
+    if (res.statusCode >= 400) {
+      final m = json is Map ? json : const {};
+      throw SyncException(
+        res.statusCode,
+        '${m['error_code'] ?? m['code'] ?? m['error'] ?? res.statusCode}',
+        '${m['msg'] ?? m['message'] ?? m['error_description'] ?? res.reasonPhrase ?? ''}',
+      );
+    }
+    return json;
+  }
+
+  Future<SyncSession> signIn(String email, String password) async {
+    final j = await _send('POST', '/auth/v1/token', query: {'grant_type': 'password'}, body: {'email': email, 'password': password});
+    return SyncSession.fromTokens(Map<String, Object?>.from(j as Map)) ?? (throw SyncException(500, 'bad_answer', 'No session'));
+  }
+
+  /// A new account. Null when the server wants the e-mail confirmed first.
+  Future<SyncSession?> signUp(String email, String password) async {
+    final j = await _send('POST', '/auth/v1/signup', body: {'email': email, 'password': password});
+    return j is Map ? SyncSession.fromTokens(Map<String, Object?>.from(j)) : null;
+  }
+
+  Future<SyncSession> refresh(String refreshToken) async {
+    final j = await _send('POST', '/auth/v1/token', query: {'grant_type': 'refresh_token'}, body: {'refresh_token': refreshToken});
+    return SyncSession.fromTokens(Map<String, Object?>.from(j as Map)) ?? (throw SyncException(401, 'bad_answer', 'No session'));
+  }
+
+  Future<void> signOut(String token) => _send('POST', '/auth/v1/logout', token: token);
+
+  /// Sends a link to set a new password.
+  Future<void> recover(String email) => _send('POST', '/auth/v1/recover', body: {'email': email});
+
+  Future<void> setPassword(String token, String password) => _send('PUT', '/auth/v1/user', token: token, body: {'password': password});
+
+  /// Deletes the user and, through the database cascade, all their rows.
+  Future<void> deleteAccount(String token) => _send('POST', '/rest/v1/rpc/delete_my_account', token: token, body: const {});
+
+  /// Rows that reached the server at or after [since] (all when null).
+  Future<List<RemoteItem>> pull(String token, {String? since, int offset = 0, int limit = 1000}) async {
+    final j = await _send(
+      'GET',
+      '/rest/v1/items',
+      token: token,
+      query: {
+        'select': 'kind,id,data,updated_at,deleted,server_at',
+        'server_at': ?(since == null ? null : 'gte.$since'),
+        'order': 'server_at.asc,kind.asc,id.asc',
+        'offset': '$offset',
+        'limit': '$limit',
+      },
+    );
+    return [for (final r in j as List) RemoteItem.fromJson(Map<String, Object?>.from(r as Map))];
+  }
+
+  /// Every row's kind/id key (to find what a restored backup no longer has).
+  Future<Set<String>> keys(String token) async {
+    final out = <String>{};
+    for (var offset = 0; ; offset += 1000) {
+      final j = await _send('GET', '/rest/v1/items', token: token, query: {'select': 'kind,id', 'order': 'kind.asc,id.asc', 'offset': '$offset', 'limit': '1000'});
+      final rows = j as List;
+      for (final r in rows) {
+        out.add('${(r as Map)['kind']}/${r['id']}');
+      }
+      if (rows.length < 1000) return out;
+    }
+  }
+
+  Future<bool> hasAny(String token) async {
+    final j = await _send('GET', '/rest/v1/items', token: token, query: {'select': 'id', 'limit': '1'});
+    return (j as List).isNotEmpty;
+  }
+
+  /// Inserts or updates rows. The server keeps a row's newer version when
+  /// [RemoteItem.updatedAt] is older than what it has.
+  Future<void> push(String token, String userId, List<RemoteItem> rows) => _send(
+    'POST',
+    '/rest/v1/items',
+    token: token,
+    query: {'on_conflict': 'user_id,kind,id'},
+    extra: {'Prefer': 'resolution=merge-duplicates,return=minimal'},
+    body: [for (final r in rows) r.toJson(userId)],
+  );
+}

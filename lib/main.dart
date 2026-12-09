@@ -13,8 +13,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
   AppStore.deviceLanguage = languageFor(WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag());
+  final link = takeAuthLink();
   final store = AppStore(await Repository.open());
   await store.load();
+  await store.sync.init();
+  if (link.isNotEmpty) await store.sync.takeLink(link);
   applyAppIcon(store.prefs.appIcon);
   runApp(MoneyApp(store: store));
   // Ask the browser to keep the data even when the device runs low on space.
