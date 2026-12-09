@@ -330,7 +330,7 @@ Future<void> exportRecords(BuildContext context, {DateTime? month, List<Txn>? tx
   final format = await chooseOption<ExportFormat?>(
     context,
     tr('Експорт'),
-    {ExportFormat.excel: 'Excel', ExportFormat.csv: 'CSV', ExportFormat.pdf: 'PDF'},
+    {ExportFormat.excel: 'Excel', ExportFormat.csv: 'CSV', ExportFormat.pdf: tr('PDF - звіт')},
     null,
     note: txns == null ? null : tr('Лише відібрані записи: {0}', [txns.length]),
   );
