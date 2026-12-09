@@ -8,7 +8,14 @@ class AppTheme {
   const AppTheme(this.id, this._name, this.accent, this.aurora);
   final String id;
   final String _name;
-  String get name => tr(_name);
+  String get name => switch (id) {
+    'aurora' => tr('Аврора'),
+    'lagoon' => tr('Лагуна'),
+    'nebula' => tr('Туманність'),
+    'sunset' => tr('Захід'),
+    'forest' => tr('Ліс'),
+    _ => _name,
+  };
   final Color accent;
 
   /// Five lights shining through the glass: cyan, violet, magenta, blue, mint
