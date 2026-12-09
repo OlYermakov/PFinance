@@ -126,6 +126,25 @@ class _TransactionsPageState extends State<TransactionsPage> {
                             icon: const Icon(Icons.close_rounded),
                             onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
                           ),
+                        ),
+                      if (filter != null)
+                        Positioned(
+                          right: 0,
+                          child: IconButton(
+                            tooltip: tr('Експорт'),
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.ios_share_rounded),
+                            onPressed: () => exportRecords(
+                              context,
+                              txns: list,
+                              title:
+                                  '${filter.label(store).replaceAll('\n', ' · ')} · ${yearMode
+                                      ? '${_month.year}'
+                                      : weekMode
+                                      ? rangeTitle(wr.start, wr.end.subtract(const Duration(days: 1)))
+                                      : monthTitle(_month)}',
+                            ),
+                          ),
                         )
                       else ...[
                         // MM: the magnifier at the top left opens the search.
@@ -1109,9 +1128,9 @@ class _SummaryView extends StatelessWidget {
               shape: const StadiumBorder(),
               foregroundColor: scheme.onSurface,
             ),
-            onPressed: () => exportForPf(context, month: month),
-            icon: const Icon(Icons.table_view_rounded, color: Color(0xFF21A366)),
-            label: Text(tr('Експорт даних в Excel')),
+            onPressed: () => exportRecords(context, month: month),
+            icon: const Icon(Icons.ios_share_rounded, color: Color(0xFF21A366)),
+            label: Text(tr('Експорт даних')),
           ),
         ),
       ],

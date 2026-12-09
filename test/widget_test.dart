@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/ui/format.dart' as fmt;
@@ -143,6 +145,23 @@ void main() {
     expect(v(2, 6), 'Transfer-Out');
     expect(v(3, 6), 'Transfer-In');
     expect(v(3, 1), a.name);
+  });
+
+  test('CSV and PDF export', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final s = await _store();
+    final a = s.accounts[0], b = s.accounts[1];
+    final food = s.categoriesOf(TxType.expense).first;
+    final sub = s.subcategoriesOf(food.id).first;
+    await s.saveTxn(Txn(type: TxType.expense, amount: 1250, accountId: a.id, categoryId: sub.id, date: DateTime(2026, 11, 3, 10), note: 'Rewe; "big"'));
+    await s.saveTxn(Txn(type: TxType.transfer, amount: 5000, accountId: b.id, toAccountId: a.id, date: DateTime(2026, 11, 4)));
+    final csv = utf8.decode(buildCsv(s, s.txns).sublist(3)).split('\r\n');
+    expect(csv.length, 3);
+    expect(csv[1], startsWith('03.11.2026;10:00;'));
+    expect(csv[1], contains('${food.name} / ${sub.name};"Rewe; ""big""";-12,50;'));
+    expect(csv[2], contains(';${b.name};${a.name};'));
+    final pdf = await buildPdfReport(s, s.txns, period: 'Листопад 2026');
+    expect(String.fromCharCodes(pdf.sublist(0, 5)), '%PDF-');
   });
 
   test('money parsing', () {
