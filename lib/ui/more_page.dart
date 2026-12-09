@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
+import '../state/sync.dart';
 import 'accounts_page.dart' show EditAccountsPage, editAccount, groupOf;
 import 'app_icon.dart';
 import 'edit_transaction.dart' show openTxnEditor, pickAmount, repeatLabel;
@@ -22,8 +23,9 @@ import 'widgets.dart';
 import '../l10n/l10n.dart';
 
 part 'more_extra.dart';
+part 'sync_page.dart';
 
-const appVersion = 'v0.9.136';
+const appVersion = 'v0.9.137';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -96,6 +98,14 @@ class MorePage extends StatelessWidget {
                 _Group(
                   children: [
                     _Item(
+                      Icons.cloud_sync_outlined,
+                      tr('Синхронізація'),
+                      subtitle: store.sync.signedIn ? store.sync.session!.email : null,
+                      value: store.sync.signedIn ? null : tr('Вимк.'),
+                      badge: store.sync.signedIn ? (store.sync.lastError != null ? '!' : tr('УВІМК.')) : null,
+                      onTap: () => push(const SyncPage()),
+                    ),
+                    _Item(
                       Icons.settings_backup_restore_rounded,
                       tr('Резервна копія'),
                       subtitle: tr('Експорт, імпорт, повне скидання'),
@@ -135,7 +145,12 @@ class MorePage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
-                Center(child: Text(tr('Дані зберігаються лише на цьому пристрої'), style: Theme.of(context).textTheme.bodySmall)),
+                Center(
+                  child: Text(
+                    store.sync.signedIn ? tr('Дані синхронізуються через твій акаунт') : tr('Дані зберігаються лише на цьому пристрої'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
               ],
             ),
           ),

@@ -12,6 +12,7 @@ import '../data/repository.dart';
 import '../l10n/l10n.dart' as l10n;
 import '../ui/format.dart' as fmt;
 import 'seed.dart';
+import 'sync.dart';
 
 enum StartPage { day, calendar, month, summary, stats, accounts }
 
@@ -221,6 +222,23 @@ class AppStore extends ChangeNotifier {
     if (await repo.getSetting('seeded') != true) {
       await _seed();
     }
+    await _loadLists();
+    final fx = await repo.getSetting('fxDays');
+    _fxDays = {
+      if (fx is Map)
+        for (final e in fx.entries) e.key as String: {for (final r in (e.value as Map).entries) r.key as String: (r.value as num).toDouble()},
+    };
+    await runRepeats();
+    unlocked = prefs.pin == null;
+    fmt.showDecimals = prefs.showDecimals;
+    fmt.currencyFront = prefs.currencyFront;
+    _sortTxns();
+    notifyListeners();
+    unawaited(fillDayRates());
+    unawaited(refreshRates());
+  }
+
+  Future<void> _loadLists() async {
     final r = await repo.getSetting('repeats');
     _repeats = [
       if (r is List)
@@ -236,19 +254,33 @@ class AppStore extends ChangeNotifier {
       if (tp is List)
         for (final e in tp) Txn.fromJson(Map<String, Object?>.from(e as Map)),
     ];
-    final fx = await repo.getSetting('fxDays');
-    _fxDays = {
-      if (fx is Map)
-        for (final e in fx.entries) e.key as String: {for (final r in (e.value as Map).entries) r.key as String: (r.value as num).toDouble()},
-    };
-    await runRepeats();
-    unlocked = prefs.pin == null;
+  }
+
+  // ---- Sync ----------------------------------------------------------------
+
+  /// Cloud sync (off until signed in). Started by main() after [load].
+  late final Syncer sync = Syncer(this);
+
+  /// The sync state changed (signed in or out, an exchange started or ended).
+  void syncChanged() => notifyListeners();
+
+  /// Re-reads the data after the sync brought changes from other devices.
+  /// Unlike [load] it keeps the PIN lock state and does not seed.
+  Future<void> reloadData() async {
+    _accounts = await repo.loadAccounts();
+    _categories = await repo.loadCategories();
+    _txns = await repo.loadTxns();
+    _budgets = await repo.loadBudgets();
+    final p = await repo.getSetting('prefs');
+    if (p is Map) prefs.apply(Map<String, Object?>.from(p));
+    if (!l10n.languages.containsKey(prefs.language)) prefs.language = 'uk';
+    l10n.lang = prefs.language;
     fmt.showDecimals = prefs.showDecimals;
     fmt.currencyFront = prefs.currencyFront;
+    await _loadLists();
     _sortTxns();
     notifyListeners();
     unawaited(fillDayRates());
-    unawaited(refreshRates());
   }
 
   /// Today's rates for the extra currencies. With [force] false it runs only
@@ -893,6 +925,9 @@ class AppStore extends ChangeNotifier {
         final accCur = currencyOf(t);
         await saveTxn(
           Txn(
+            // The same id on every device, so two synced devices that both
+            // create this record keep one copy.
+            id: 'r-${r.id}-${d.millisecondsSinceEpoch}',
             type: t.type,
             amount: t.enteredAmount != null && t.enteredCur != null ? convertNow(t.enteredAmount!, t.enteredCur!, accCur) ?? t.amount : t.amount,
             accountId: t.accountId,

@@ -11,3 +11,7 @@ bool get isIos => impl.isIos;
 /// Ask the browser not to clear this site's data under storage pressure.
 /// Returns whether the data is now protected (null when unknown).
 Future<bool?> persistStorage() => impl.persistStorage();
+
+/// Sign-in values from the link of a confirmation or password-reset e-mail
+/// ('' when the page was not opened from one). Read once, before runApp.
+String takeAuthLink() => impl.takeAuthLink();
