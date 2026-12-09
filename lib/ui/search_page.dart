@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/models.dart';
 import '../state/app_store.dart';
 import 'edit_transaction.dart' show pickAmount;
+import 'export_pf.dart' show exportRecords;
 import 'format.dart';
 import 'theme.dart';
 import 'transactions_page.dart' show DayCard;
@@ -346,6 +347,17 @@ class _SearchPageState extends State<SearchPage> {
         title: Text(_periodName(_period)),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: tr('Експорт'),
+            icon: const Icon(Icons.ios_share_rounded),
+            onPressed: results.isEmpty
+                ? null
+                : () => exportRecords(
+                    context,
+                    txns: results,
+                    title: [tr('Пошук'), if (_text.text.trim().isNotEmpty) '«${_text.text.trim()}»', _periodName(_period)].join(' · '),
+                  ),
+          ),
           IconButton(
             tooltip: tr('Фільтри'),
             isSelected: _filters,
