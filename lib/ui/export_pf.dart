@@ -24,7 +24,20 @@ Uint8List buildPfWorkbook(AppStore store, {DateTime? from, DateTime? to, List<Tx
   final excel = Excel.createExcel();
   final sheetName = excel.getDefaultSheet() ?? 'Sheet1';
   final sheet = excel[sheetName];
-  const headers = ['Period', 'Accounts', 'Category', 'Subcategory', 'Note', 'EUR', 'Income/Expense', 'Description', 'Amount', 'Currency', 'Accounts'];
+  // In the interface language; in English they are the PF dashboard's own.
+  final headers = [
+    tr('Період'),
+    tr('Рахунки'),
+    tr('Категорія'),
+    tr('Підкатегорія'),
+    tr('Нотатка'),
+    'EUR',
+    tr('Дохід/Витрати'),
+    tr('Опис'),
+    tr('Сума'),
+    tr('Валюта'),
+    tr('Рахунки'),
+  ];
   sheet.appendRow([for (final h in headers) TextCellValue(h)]);
   final df = DateFormat('dd.MM.yyyy, HH:mm:ss');
 
@@ -98,22 +111,36 @@ String _typeName(Txn t) => switch (t.type) {
   TxType.transfer => tr('Переказ'),
 };
 
-/// A plain CSV for any spreadsheet or finance service: one row per record,
-/// «;» between fields and a decimal comma (Excel in Europe opens it as is),
-/// UTF-8 with a BOM so Cyrillic names survive.
-Uint8List buildCsv(AppStore store, List<Txn> txns) {
+/// How a spreadsheet in the country of each interface language expects a CSV:
+/// field separator, decimal mark and date pattern (Excel opens it as is).
+const csvFormats = <String, ({String sep, String dec, String date})>{
+  'uk': (sep: ';', dec: ',', date: 'dd.MM.yyyy'),
+  'en': (sep: ',', dec: '.', date: 'MM/dd/yyyy'),
+  'de': (sep: ';', dec: ',', date: 'dd.MM.yyyy'),
+  'pl': (sep: ';', dec: ',', date: 'dd.MM.yyyy'),
+  'es': (sep: ';', dec: ',', date: 'dd/MM/yyyy'),
+  'fr': (sep: ';', dec: ',', date: 'dd/MM/yyyy'),
+  'it': (sep: ';', dec: ',', date: 'dd/MM/yyyy'),
+};
+
+/// A plain CSV for any spreadsheet or finance service: one row per record in
+/// the format of the interface language's country ([csvFormats]), UTF-8 with
+/// a BOM so Cyrillic names survive.
+Uint8List buildCsv(AppStore store, List<Txn> txns, {String? language}) {
+  final fmt = csvFormats[language ?? lang] ?? csvFormats['uk']!;
   final base = store.baseCurrency;
-  String cell(String v) => RegExp(r'[;"\n\r]').hasMatch(v) ? '"${v.replaceAll('"', '""')}"' : v;
+  final special = RegExp('[${fmt.sep}"\n\r]');
+  String cell(String v) => special.hasMatch(v) ? '"${v.replaceAll('"', '""')}"' : v;
   String num(int minor, String cur) {
     final d = decimalsOf(cur);
     var p = 1;
     for (var i = 0; i < d; i++) {
       p *= 10;
     }
-    return (minor / p).toStringAsFixed(d).replaceAll('.', ',');
+    return (minor / p).toStringAsFixed(d).replaceAll('.', fmt.dec);
   }
 
-  final df = DateFormat('dd.MM.yyyy');
+  final df = DateFormat(fmt.date);
   final tf = DateFormat('HH:mm');
   final rows = <List<String>>[
     [
@@ -147,7 +174,7 @@ Uint8List buildCsv(AppStore store, List<Txn> txns) {
       num(sign * store.baseAmount(t), base),
     ]);
   }
-  return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(rows.map((r) => r.map(cell).join(';')).join('\r\n'))]);
+  return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(rows.map((r) => r.map(cell).join(fmt.sep)).join('\r\n'))]);
 }
 
 final _noGlyph = RegExp(r'[̀-ͯ‍️☀-➿\u{1F000}-\u{1FAFF}]', unicode: true);
