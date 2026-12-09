@@ -160,7 +160,7 @@ void main() {
     expect(csv[1], startsWith('03.11.2026;10:00;'));
     expect(csv[1], contains('${food.name} / ${sub.name};"Rewe; ""big""";-12,50;'));
     expect(csv[2], contains(';${b.name};${a.name};'));
-    final pdf = await buildPdfReport(s, s.txns, period: 'Листопад 2026');
+    final pdf = await buildPdfReport(s, s.txns, period: 'Здоровʼя 🍎 2026');
     expect(String.fromCharCodes(pdf.sublist(0, 5)), '%PDF-');
   });
 
