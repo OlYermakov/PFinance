@@ -23,30 +23,26 @@
       "toc": "Зміст",
       "quick": "Швидкий старт",
       "quickSteps": [
-       "Натисни кнопку-хмарку «Дані з PFinance» і увійди своїм акаунтом PFinance: записи, рахунки, бюджети й цілі підтягнуться самі. Або імпортуй Excel-файл кнопкою імпорту.",
+       "Додавай записи в застосунку PFinance на цьому комп’ютері (перемикач «Застосунок» угорі): дашборд показує ті самі записи, рахунки, бюджети й цілі та оновлюється сам.",
        "Відкрий «Фільтри» і вибери період: цей місяць, останні 3 місяці, рік або всі дані.",
        "Дивись картки зверху, графіки нижче і таблицю транзакцій. Клік по стовпчику або рядку відразу фільтрує дані."
       ],
       "sections": [
        {
         "k": "start",
-        "t": "Імпорт даних",
+        "t": "Дані з PFinance",
         "items": [
          [
-          "Кнопка імпорту",
-          "Перша кнопка в рядку під логотипом. Приймає файли .xlsx і .xls. Перед заміною дашборд показує звіт: скільки рядків прийнято, скільки відхилено і де суми не збігаються. Дані замінюються тільки після твого підтвердження."
+          "Звідки дані",
+          "Дашборд показує дані застосунку PFinance, збережені в цьому браузері. Нічого імпортувати не треба: щойно запис додано чи змінено в застосунку, дашборд оновлюється сам."
          ],
          [
-          "Які колонки потрібні",
-          "Дата (Period), рахунок (Accounts), категорія, підкатегорія, примітка, тип операції (Income/Expense), валюта, сума і сума в EUR. Назви колонок можуть бути англійською, українською, російською або німецькою."
+          "Синхронізація",
+          "Якщо в застосунку ввімкнено синхронізацію («Більше → Синхронізація»), дашборд під час роботи підтягує зміни з інших пристроїв так само, як застосунок. Окремо входити в дашборді не потрібно."
          ],
          [
-          "Типи операцій",
-          "Дохід, витрата, переказ вхідний (Transfer-In) і вихідний (Transfer-Out). Рядки типу «Баланс» (Balance, Рост/Снижение остатка) у підсумках не враховуються."
-         ],
-         [
-          "Скасувати імпорт",
-          "Перед кожним імпортом робиться резервна копія попередніх даних. Якщо щось пішло не так, натисни «Скасувати імпорт» у рядку стану даних унизу сторінки."
+          "Додати чи змінити запис",
+          "Дашборд лише показує дані. Щоб додати, змінити чи видалити запис, перейди перемикачем «Застосунок» угорі сторінки."
          ]
         ]
        },
@@ -56,15 +52,11 @@
         "items": [
          [
           "Групи кнопок",
-          "Кнопки під логотипом розбиті на чотири групи з ширшим проміжком між ними: Дані (імпорт, оновлення курсів), Розділи (календар), Регіон (мова, валюта), Вигляд (тема, повний екран, налаштування)."
+          "Кнопки під логотипом розбиті на групи з ширшим проміжком між ними: перемикач «Дашборд · Застосунок», оновлення курсів, календар, мова й валюта, вигляд (тема, повний екран, налаштування)."
          ],
          [
           "Логотип",
-          "Відкриває цю інструкцію. Праворуч від нього дата останньої операції у файлі («станом на»)."
-         ],
-         [
-          "Імпорт",
-          "Аркуш зі стрілкою вгору (див. розділ «Імпорт даних»)."
+          "Відкриває цю інструкцію. Праворуч від нього дата останньої операції («станом на»)."
          ],
          [
           "Оновити курси",
@@ -106,7 +98,7 @@
          ],
          [
           "Картки й рахунки",
-          "Які рахунки показувати банківськими картками праворуч (до 6), у якому порядку, з якою назвою, підписом і дизайном (8 готових або свої кольори). Баланс картки рахується з рухів рахунку в Excel. Якщо валюта рахунку відрізняється від валюти дашборду, великою цифрою показується баланс у валюті рахунку, а під ним у валюті дашборду."
+          "Які рахунки показувати банківськими картками праворуч (до 6), у якому порядку, з якою назвою, підписом і дизайном (8 готових або свої кольори). Баланс картки рахується з рухів рахунку в PFinance. Якщо валюта рахунку відрізняється від валюти дашборду, великою цифрою показується баланс у валюті рахунку, а під ним у валюті дашборду."
          ],
          [
           "Картка поза «Активами»",
@@ -114,7 +106,7 @@
          ],
          [
           "Рядки Активів",
-          "Для кожного рядка: назва, іконка, тип, валюта, посилання і які рахунки з Excel у нього входять (наприклад, «Готівка» = Готівка + Гаманець). Рядки можна ховати, переставляти й додавати для будь-якого рахунку. Прихований рядок не входить ні в суму, ні в «Доступно». Стандартні рядки можна сховати, але не видалити. «Повернути стандартні Активи» скидає все. Перемикач «Ховати рядки з нульовою сумою» прибирає порожні рядки."
+          "Для кожного рядка: назва, іконка, тип, валюта, посилання і які рахунки з PFinance у нього входять (наприклад, «Готівка» = Готівка + Гаманець). Рядки можна ховати, переставляти й додавати для будь-якого рахунку. Прихований рядок не входить ні в суму, ні в «Доступно». Стандартні рядки можна сховати, але не видалити. «Повернути стандартні Активи» скидає все. Перемикач «Ховати рядки з нульовою сумою» прибирає порожні рядки."
          ],
          [
           "Типи рядків",
@@ -122,23 +114,23 @@
          ],
          [
           "Ручний актив",
-          "Квартира, авто, позика комусь, тобто те, чого немає в Excel. Кнопка «+ Ручний актив». Додай одну або кілька оцінок «дата + сума»: береться остання на сьогодні. Знецінення у % на рік зменшує суму само (зручно для авто). Якщо оцінці понад 6 місяців, під сумою з'являється «оновіть»."
+          "Квартира, авто, позика комусь, тобто те, чого немає в PFinance. Кнопка «+ Ручний актив». Додай одну або кілька оцінок «дата + сума»: береться остання на сьогодні. Знецінення у % на рік зменшує суму само (зручно для авто). Якщо оцінці понад 6 місяців, під сумою з'являється «оновіть»."
          ],
          [
           "Борг",
-          "Кредит чи розстрочка, кнопка «+ Борг». Показується червоним з мінусом і віднімається від суми Активів. Режим «За графіком платежів»: сума, ставка, щомісячний платіж і дата початку, залишок рахується сам, під сумою видно, скільки місяців лишилось. Режим «За рахунком з Excel»: залишок = сума боргу мінус усе, що надійшло на вибрані рахунки (твої платежі). Графік не знає про дострокові погашення, тоді краще режим з Excel або оновити суму й дату початку."
+          "Кредит чи розстрочка, кнопка «+ Борг». Показується червоним з мінусом і віднімається від суми Активів. Режим «За графіком платежів»: сума, ставка, щомісячний платіж і дата початку, залишок рахується сам, під сумою видно, скільки місяців лишилось. Режим «За рахунком з PFinance»: залишок = сума боргу мінус усе, що надійшло на вибрані рахунки (твої платежі). Графік не знає про дострокові погашення, тоді краще режим з PFinance або оновити суму й дату початку."
          ],
          [
           "Метали за ринком",
-          "У рядку металів увімкни «Оцінювати за ринком» і задай вагу в грамах, ціну за грам і валюту ціни. Сума з Excel вважається ціною покупки, під сумою видно прибуток чи збиток. Дата ціни ставиться сама, коли змінюєш ціну. Через місяць рядок попросить ціну оновити."
+          "У рядку металів увімкни «Оцінювати за ринком» і задай вагу в грамах, ціну за грам і валюту ціни. Сума з PFinance вважається ціною покупки, під сумою видно прибуток чи збиток. Дата ціни ставиться сама, коли змінюєш ціну. Через місяць рядок попросить ціну оновити."
          ],
          [
           "Відсотки депозиту",
-          "У рядку депозиту увімкни «Нараховувати відсотки»: ставка, податок на відсотки, дати початку й кінця, капіталізація щомісяця або в кінці строку. Залишок з Excel вважається тілом депозиту, у суму йдуть ще відсотки, нараховані на сьогодні після податку. Під сумою видно, скільки днів лишилось, а за 7 днів до кінця рядок підсвічується. Поповнення посеред строку рахуються так, ніби лежали з дати початку."
+          "У рядку депозиту увімкни «Нараховувати відсотки»: ставка, податок на відсотки, дати початку й кінця, капіталізація щомісяця або в кінці строку. Залишок з PFinance вважається тілом депозиту, у суму йдуть ще відсотки, нараховані на сьогодні після податку. Під сумою видно, скільки днів лишилось, а за 7 днів до кінця рядок підсвічується. Поповнення посеред строку рахуються так, ніби лежали з дати початку."
          ],
          [
-          "Відсотки вже в Excel",
-          "Якщо виплачені відсотки ти вже записуєш в Excel, увімкни «Відсотки вже записую в Excel», щоб вони не порахувались двічі. Дні до кінця строку все одно показуються."
+          "Відсотки вже в PFinance",
+          "Якщо виплачені відсотки ти вже записуєш в PFinance, увімкни «Відсотки вже записую в PFinance», щоб вони не порахувались двічі. Дні до кінця строку все одно показуються."
          ],
          [
           "Відображення сум",
@@ -150,7 +142,7 @@
          ],
          [
           "Резервна копія",
-          "Експорт зберігає в один .json-файл усі налаштування: цілі, бюджети, фільтри, картки, рядки Активів, тему. Транзакції з Excel у файл не входять. Імпорт з файлу переносить налаштування на інший браузер чи пристрій."
+          "Експорт зберігає в один .json-файл усі налаштування: цілі, бюджети, фільтри, картки, рядки Активів, тему. Транзакції у файл не входять. Імпорт з файлу переносить налаштування на інший браузер чи пристрій."
          ]
         ]
        },
@@ -378,15 +370,15 @@
         "items": [
          [
           "Застосунок PFinance",
-          "На комп’ютері з широким екраном сайт PFinance сам відкриває цей дашборд. Посилання «PFinance» внизу сторінки відкриває сам застосунок у цій вкладці, наприклад щоб додати запис."
+          "На комп’ютері з широким екраном сайт PFinance сам відкриває цей дашборд. Перемикач «Дашборд · Застосунок» угорі сторінки відкриває сам застосунок у цій вкладці, наприклад щоб додати запис."
          ],
          [
           "Де зберігаються дані",
-          "Тільки в цьому браузері на цьому пристрої. Нічого не відправляється на сервери, крім запитів курсів валют, курсу біткоїна і цін на пальне."
+          "Тільки в цьому браузері на цьому пристрої, разом із даними застосунку PFinance. Якщо в застосунку ввімкнено синхронізацію, він зберігає копію в хмарі PFinance. Сам дашборд звертається в мережу лише по курси валют і курс біткоїна."
          ],
          [
           "Інший браузер чи пристрій",
-          "Там дані треба імпортувати заново з того самого Excel-файлу, а налаштування перенести резервною копією (Налаштування → «Резервна копія налаштувань»)."
+          "Відкрий там PFinance і ввімкни синхронізацію тим самим акаунтом: дані з’являться і в застосунку, і в дашборді. Налаштування дашборда переносяться резервною копією (Налаштування → «Резервна копія налаштувань»)."
          ],
          [
           "Налаштування",
@@ -407,30 +399,26 @@
       "toc": "Contents",
       "quick": "Quick start",
       "quickSteps": [
-       "Press the cloud button “Data from PFinance” and sign in with your PFinance account: records, accounts, budgets and goals load by themselves. Or import an Excel file with the import button.",
+       "Add records in the PFinance app on this computer (the “App” switch at the top): the dashboard shows the same records, accounts, budgets and goals and updates by itself.",
        "Open “Filters” and choose a period: this month, last 3 months, a year or all data.",
        "Read the cards at the top, the charts below and the transaction table. Clicking a bar or a row filters the data right away."
       ],
       "sections": [
        {
         "k": "start",
-        "t": "Importing data",
+        "t": "Data from PFinance",
         "items": [
          [
-          "Import button",
-          "The first button in the row under the logo. Accepts .xlsx and .xls. Before replacing data the dashboard shows a report: rows accepted, rows rejected and amount mismatches. Data is replaced only after you confirm."
+          "Where the data comes from",
+          "The dashboard shows the PFinance app data stored in this browser. Nothing needs importing: as soon as a record is added or changed in the app, the dashboard updates by itself."
          ],
          [
-          "Required columns",
-          "Date (Period), account (Accounts), category, subcategory, note, transaction type (Income/Expense), currency, amount and amount in EUR. Column names may be in English, Ukrainian, Russian or German."
+          "Sync",
+          "If sync is on in the app (“More → Sync”), the dashboard picks up changes from other devices while it is open, just like the app. No separate sign-in in the dashboard is needed."
          ],
          [
-          "Transaction types",
-          "Income, expense, incoming transfer (Transfer-In) and outgoing transfer (Transfer-Out). “Balance” rows are ignored in all totals."
-         ],
-         [
-          "Undo import",
-          "A backup of the previous data is made before each import. If something went wrong, press “Undo import” in the data status line at the bottom of the page."
+          "Add or change a record",
+          "The dashboard only shows data. To add, change or delete a record, use the “App” switch at the top of the page."
          ]
         ]
        },
@@ -440,15 +428,11 @@
         "items": [
          [
           "Button groups",
-          "The buttons under the logo form four groups with a wider gap between them: Data (import, refresh rates), Sections (calendar), Region (language, currency), View (theme, full screen, settings)."
+          "The buttons under the logo form groups with a wider gap between them: the “Dashboard · App” switch, refresh rates, calendar, language and currency, view (theme, full screen, settings)."
          ],
          [
           "Logo",
-          "Opens this guide. Next to it is the date of the latest transaction in the file (“as of”)."
-         ],
-         [
-          "Import",
-          "A sheet with an up arrow (see “Importing data”)."
+          "Opens this guide. Next to it is the date of the latest transaction (“as of”)."
          ],
          [
           "Refresh rates",
@@ -490,7 +474,7 @@
          ],
          [
           "Cards and accounts",
-          "Which accounts appear as bank cards on the right (up to 6), in which order, with which name, subtitle and design (8 presets or your own colours). The card balance comes from the account movements in Excel. If the account currency differs from the dashboard currency, the big number is the balance in the account currency with the dashboard currency below it."
+          "Which accounts appear as bank cards on the right (up to 6), in which order, with which name, subtitle and design (8 presets or your own colours). The card balance comes from the account movements in PFinance. If the account currency differs from the dashboard currency, the big number is the balance in the account currency with the dashboard currency below it."
          ],
          [
           "Card outside Assets",
@@ -498,7 +482,7 @@
          ],
          [
           "Assets rows",
-          "For each row: name, icon, type, currency, link and which Excel accounts it includes (for example “Cash” = Cash + Wallet). Rows can be hidden, reordered and added for any account. A hidden row counts neither in the total nor in “Available”. Default rows can be hidden but not deleted. “Restore default Assets” resets everything. “Hide rows with a zero amount” removes empty rows."
+          "For each row: name, icon, type, currency, link and which PFinance accounts it includes (for example “Cash” = Cash + Wallet). Rows can be hidden, reordered and added for any account. A hidden row counts neither in the total nor in “Available”. Default rows can be hidden but not deleted. “Restore default Assets” resets everything. “Hide rows with a zero amount” removes empty rows."
          ],
          [
           "Row types",
@@ -506,23 +490,23 @@
          ],
          [
           "Manual asset",
-          "A flat, a car, money lent to someone: anything that is not in Excel. Use “+ Manual asset”. Add one or more “date + amount” valuations; the latest one up to today is used. Depreciation in % per year lowers the amount over time (handy for a car). If the valuation is older than 6 months, “please update” appears under the amount."
+          "A flat, a car, money lent to someone: anything that is not in PFinance. Use “+ Manual asset”. Add one or more “date + amount” valuations; the latest one up to today is used. Depreciation in % per year lowers the amount over time (handy for a car). If the valuation is older than 6 months, “please update” appears under the amount."
          ],
          [
           "Debt",
-          "A loan or instalment plan, “+ Debt”. Shown in red with a minus and subtracted from the Assets total. “By payment plan”: amount, rate, monthly payment and start date; the balance is computed and the months left are shown under it. “By Excel account”: balance = loan amount minus everything paid into the selected accounts (your payments). The plan does not know about early repayments; use the Excel mode or update the amount and start date."
+          "A loan or instalment plan, “+ Debt”. Shown in red with a minus and subtracted from the Assets total. “By payment plan”: amount, rate, monthly payment and start date; the balance is computed and the months left are shown under it. “By PFinance account”: balance = loan amount minus everything paid into the selected accounts (your payments). The plan does not know about early repayments; use the PFinance mode or update the amount and start date."
          ],
          [
           "Metals at market price",
-          "In the metals row switch on “Value at market price” and enter the weight in grams, the price per gram and its currency. The Excel amount is treated as the purchase price; profit or loss is shown under the amount. The price date is set automatically when you change the price; after a month the row asks you to update it."
+          "In the metals row switch on “Value at market price” and enter the weight in grams, the price per gram and its currency. The PFinance amount is treated as the purchase price; profit or loss is shown under the amount. The price date is set automatically when you change the price; after a month the row asks you to update it."
          ],
          [
           "Deposit interest",
-          "In the deposit row switch on “Accrue interest”: rate, tax on interest, start and end dates, monthly compounding or at maturity. The Excel balance is the principal; the total also gets interest accrued to date after tax. The days left are shown under the amount, and the row is highlighted 7 days before the end. Top-ups during the term earn interest as if they were there from the start date."
+          "In the deposit row switch on “Accrue interest”: rate, tax on interest, start and end dates, monthly compounding or at maturity. The PFinance balance is the principal; the total also gets interest accrued to date after tax. The days left are shown under the amount, and the row is highlighted 7 days before the end. Top-ups during the term earn interest as if they were there from the start date."
          ],
          [
-          "Interest already in Excel",
-          "If you already record interest payouts in Excel, switch on “I already record interest in Excel” so it is not counted twice. The days left are still shown."
+          "Interest already in PFinance",
+          "If you already record interest payouts in PFinance, switch on “I already record interest in PFinance” so it is not counted twice. The days left are still shown."
          ],
          [
           "Amount display",
@@ -534,7 +518,7 @@
          ],
          [
           "Backup",
-          "Export saves all settings in one .json file: goals, budgets, filters, cards, Assets rows, theme. Excel transactions are not included. Import from the file moves the settings to another browser or device."
+          "Export saves all settings in one .json file: goals, budgets, filters, cards, Assets rows, theme. PFinance transactions are not included. Import from the file moves the settings to another browser or device."
          ]
         ]
        },
@@ -762,15 +746,15 @@
         "items": [
          [
           "PFinance app",
-          "On a computer with a wide screen the PFinance site opens this dashboard by itself. The “PFinance” link at the bottom of the page opens the app itself in this tab, for example to add a record."
+          "On a computer with a wide screen the PFinance site opens this dashboard by itself. The “Dashboard · App” switch at the top of the page opens the app itself in this tab, for example to add a record."
          ],
          [
           "Where data lives",
-          "Only in this browser on this device. Nothing is sent to servers except requests for exchange rates, the bitcoin price and fuel prices."
+          "Only in this browser on this device, together with the PFinance app data. If sync is on in the app, the app keeps a copy in the PFinance cloud. The dashboard itself only goes online for exchange rates and the bitcoin price."
          ],
          [
           "Another browser or device",
-          "Import the same Excel file there again, and move the settings with a backup (Settings → “Settings backup”)."
+          "Open PFinance there and turn on sync with the same account: the data appears in both the app and the dashboard. Move the dashboard settings with a backup (Settings → “Settings backup”)."
          ],
          [
           "Settings",
@@ -791,30 +775,26 @@
       "toc": "Inhalt",
       "quick": "Schnellstart",
       "quickSteps": [
-       "Drücke die Wolken-Taste „Daten aus PFinance“ und melde dich mit deinem PFinance-Konto an: Buchungen, Konten, Budgets und Ziele werden automatisch geladen. Oder importiere eine Excel-Datei mit der Import-Taste.",
+       "Erfasse Buchungen in der PFinance-App auf diesem Computer (Umschalter „App“ oben): Das Dashboard zeigt dieselben Buchungen, Konten, Budgets und Ziele und aktualisiert sich selbst.",
        "Öffne „Filter“ und wähle einen Zeitraum: dieser Monat, letzte 3 Monate, ein Jahr oder alle Daten.",
        "Lies die Karten oben, die Diagramme darunter und die Transaktionstabelle. Ein Klick auf Balken oder Zeile filtert sofort."
       ],
       "sections": [
        {
         "k": "start",
-        "t": "Daten importieren",
+        "t": "Daten aus PFinance",
         "items": [
          [
-          "Import-Taste",
-          "Die erste Taste in der Zeile unter dem Logo. Nimmt .xlsx und .xls an. Vor dem Ersetzen zeigt das Dashboard einen Bericht: angenommene und abgelehnte Zeilen sowie Betragsabweichungen. Ersetzt wird erst nach deiner Bestätigung."
+          "Woher die Daten kommen",
+          "Das Dashboard zeigt die Daten der PFinance-App, die in diesem Browser gespeichert sind. Importieren ist nicht nötig: Sobald eine Buchung in der App hinzugefügt oder geändert wird, aktualisiert sich das Dashboard selbst."
          ],
          [
-          "Nötige Spalten",
-          "Datum (Period), Konto (Accounts), Kategorie, Unterkategorie, Notiz, Buchungsart (Income/Expense), Währung, Betrag und Betrag in EUR. Spaltennamen dürfen Englisch, Ukrainisch, Russisch oder Deutsch sein."
+          "Synchronisierung",
+          "Ist in der App die Synchronisierung an („Mehr → Synchronisierung“), holt das Dashboard während der Nutzung Änderungen von anderen Geräten, genau wie die App. Eine eigene Anmeldung im Dashboard ist nicht nötig."
          ],
          [
-          "Buchungsarten",
-          "Einnahme, Ausgabe, eingehender (Transfer-In) und ausgehender Transfer (Transfer-Out). Zeilen vom Typ „Saldo“ (Balance) zählen in keiner Summe."
-         ],
-         [
-          "Import rückgängig",
-          "Vor jedem Import wird eine Sicherung der bisherigen Daten angelegt. Bei Problemen „Import rückgängig“ in der Datenstatuszeile unten drücken."
+          "Buchung hinzufügen oder ändern",
+          "Das Dashboard zeigt die Daten nur an. Zum Hinzufügen, Ändern oder Löschen einer Buchung nutze den Umschalter „App“ oben auf der Seite."
          ]
         ]
        },
@@ -824,15 +804,11 @@
         "items": [
          [
           "Tastengruppen",
-          "Die Tasten unter dem Logo bilden vier Gruppen mit größerem Abstand dazwischen: Daten (Import, Kurse aktualisieren), Bereiche (Kalender), Region (Sprache, Währung), Ansicht (Design, Vollbild, Einstellungen)."
+          "Die Tasten unter dem Logo bilden Gruppen mit größerem Abstand dazwischen: Umschalter „Dashboard · App“, Kurse aktualisieren, Kalender, Sprache und Währung, Ansicht (Design, Vollbild, Einstellungen)."
          ],
          [
           "Logo",
-          "Öffnet diese Anleitung. Daneben steht das Datum der letzten Buchung in der Datei („Stand vom“)."
-         ],
-         [
-          "Import",
-          "Blatt mit Pfeil nach oben (siehe „Daten importieren“)."
+          "Öffnet diese Anleitung. Daneben steht das Datum der letzten Buchung („Stand vom“)."
          ],
          [
           "Kurse aktualisieren",
@@ -874,7 +850,7 @@
          ],
          [
           "Karten & Konten",
-          "Welche Konten rechts als Bankkarten erscheinen (bis zu 6), in welcher Reihenfolge, mit welchem Namen, Untertitel und Design (8 Vorlagen oder eigene Farben). Der Kartensaldo ergibt sich aus den Kontobewegungen in Excel. Weicht die Kontowährung von der Dashboard-Währung ab, zeigt die große Zahl den Saldo in Kontowährung, darunter in Dashboard-Währung."
+          "Welche Konten rechts als Bankkarten erscheinen (bis zu 6), in welcher Reihenfolge, mit welchem Namen, Untertitel und Design (8 Vorlagen oder eigene Farben). Der Kartensaldo ergibt sich aus den Kontobewegungen in PFinance. Weicht die Kontowährung von der Dashboard-Währung ab, zeigt die große Zahl den Saldo in Kontowährung, darunter in Dashboard-Währung."
          ],
          [
           "Karte außerhalb von «Vermögen»",
@@ -882,7 +858,7 @@
          ],
          [
           "Zeilen von «Vermögen»",
-          "Für jede Zeile: Name, Symbol, Typ, Währung, Link und welche Excel-Konten dazugehören (z. B. „Bargeld“ = Bargeld + Geldbörse). Zeilen lassen sich ausblenden, umsortieren und für jedes Konto hinzufügen. Eine ausgeblendete Zeile zählt weder zur Summe noch zu „Verfügbar“. Standardzeilen sind ausblendbar, aber nicht löschbar. „Standard-Vermögen wiederherstellen“ setzt alles zurück. „Zeilen mit Betrag 0 ausblenden“ entfernt leere Zeilen."
+          "Für jede Zeile: Name, Symbol, Typ, Währung, Link und welche PFinance-Konten dazugehören (z. B. „Bargeld“ = Bargeld + Geldbörse). Zeilen lassen sich ausblenden, umsortieren und für jedes Konto hinzufügen. Eine ausgeblendete Zeile zählt weder zur Summe noch zu „Verfügbar“. Standardzeilen sind ausblendbar, aber nicht löschbar. „Standard-Vermögen wiederherstellen“ setzt alles zurück. „Zeilen mit Betrag 0 ausblenden“ entfernt leere Zeilen."
          ],
          [
           "Zeilentypen",
@@ -890,23 +866,23 @@
          ],
          [
           "Manueller Wert",
-          "Wohnung, verliehenes Geld: alles, was nicht in Excel steht. Taste „+ Manueller Wert“. Trage eine oder mehrere Bewertungen „Datum + Betrag“ ein, verwendet wird die letzte bis heute. Wertverlust in % pro Jahr senkt den Betrag automatisch (praktisch fürs Auto). Ist die Bewertung älter als 6 Monate, erscheint „bitte aktualisieren“ unter dem Betrag."
+          "Wohnung, verliehenes Geld: alles, was nicht in PFinance steht. Taste „+ Manueller Wert“. Trage eine oder mehrere Bewertungen „Datum + Betrag“ ein, verwendet wird die letzte bis heute. Wertverlust in % pro Jahr senkt den Betrag automatisch (praktisch fürs Auto). Ist die Bewertung älter als 6 Monate, erscheint „bitte aktualisieren“ unter dem Betrag."
          ],
          [
           "Schuld",
-          "Kredit oder Ratenkauf, Taste „+ Schuld“. Wird rot mit Minus gezeigt und von der Vermögenssumme abgezogen. „Nach Tilgungsplan“: Betrag, Zins, Monatsrate und Beginn, die Restschuld wird berechnet, darunter stehen die restlichen Monate. „Nach Excel-Konto“: Restschuld = Kreditbetrag minus alles, was auf die gewählten Konten eingegangen ist (deine Zahlungen). Der Plan kennt keine Sondertilgungen; dann besser den Excel-Modus nutzen oder Betrag und Beginn anpassen."
+          "Kredit oder Ratenkauf, Taste „+ Schuld“. Wird rot mit Minus gezeigt und von der Vermögenssumme abgezogen. „Nach Tilgungsplan“: Betrag, Zins, Monatsrate und Beginn, die Restschuld wird berechnet, darunter stehen die restlichen Monate. „Nach PFinance-Konto“: Restschuld = Kreditbetrag minus alles, was auf die gewählten Konten eingegangen ist (deine Zahlungen). Der Plan kennt keine Sondertilgungen; dann besser den PFinance-Modus nutzen oder Betrag und Beginn anpassen."
          ],
          [
           "Metalle zum Marktwert",
-          "In der Metallzeile „Zum Marktwert bewerten“ einschalten und Gewicht in Gramm, Preis pro Gramm und Preiswährung eintragen. Der Excel-Betrag gilt als Kaufpreis, Gewinn oder Verlust steht unter dem Betrag. Das Preisdatum wird beim Ändern des Preises automatisch gesetzt; nach einem Monat bittet die Zeile um eine Aktualisierung."
+          "In der Metallzeile „Zum Marktwert bewerten“ einschalten und Gewicht in Gramm, Preis pro Gramm und Preiswährung eintragen. Der PFinance-Betrag gilt als Kaufpreis, Gewinn oder Verlust steht unter dem Betrag. Das Preisdatum wird beim Ändern des Preises automatisch gesetzt; nach einem Monat bittet die Zeile um eine Aktualisierung."
          ],
          [
           "Festgeldzinsen",
-          "In der Festgeldzeile „Zinsen berechnen“ einschalten: Zins, Steuer auf Zinsen, Beginn und Ende, Zinseszins monatlich oder am Laufzeitende. Der Excel-Saldo gilt als Anlagebetrag, in die Summe gehen zusätzlich die bis heute aufgelaufenen Zinsen nach Steuer. Unter dem Betrag stehen die restlichen Tage, 7 Tage vor dem Ende wird die Zeile hervorgehoben. Einzahlungen während der Laufzeit werden so verzinst, als lägen sie ab Beginn."
+          "In der Festgeldzeile „Zinsen berechnen“ einschalten: Zins, Steuer auf Zinsen, Beginn und Ende, Zinseszins monatlich oder am Laufzeitende. Der PFinance-Saldo gilt als Anlagebetrag, in die Summe gehen zusätzlich die bis heute aufgelaufenen Zinsen nach Steuer. Unter dem Betrag stehen die restlichen Tage, 7 Tage vor dem Ende wird die Zeile hervorgehoben. Einzahlungen während der Laufzeit werden so verzinst, als lägen sie ab Beginn."
          ],
          [
-          "Zinsen schon in Excel",
-          "Trägst du ausgezahlte Zinsen bereits in Excel ein, schalte „Zinsen trage ich schon in Excel ein“ ein, damit sie nicht doppelt zählen. Die restlichen Tage werden weiterhin angezeigt."
+          "Zinsen schon in PFinance",
+          "Trägst du ausgezahlte Zinsen bereits in PFinance ein, schalte „Zinsen trage ich schon in PFinance ein“ ein, damit sie nicht doppelt zählen. Die restlichen Tage werden weiterhin angezeigt."
          ],
          [
           "Betragsanzeige",
@@ -918,7 +894,7 @@
          ],
          [
           "Sicherung",
-          "Der Export speichert alle Einstellungen in einer .json-Datei: Ziele, Budgets, Filter, Karten, Zeilen von «Vermögen», Design. Excel-Buchungen sind nicht enthalten. Der Import aus der Datei überträgt die Einstellungen auf einen anderen Browser oder ein anderes Gerät."
+          "Der Export speichert alle Einstellungen in einer .json-Datei: Ziele, Budgets, Filter, Karten, Zeilen von «Vermögen», Design. PFinance-Buchungen sind nicht enthalten. Der Import aus der Datei überträgt die Einstellungen auf einen anderen Browser oder ein anderes Gerät."
          ]
         ]
        },
@@ -1146,15 +1122,15 @@
         "items": [
          [
           "App PFinance",
-          "Auf einem Computer mit breitem Bildschirm öffnet die PFinance-Seite von selbst dieses Dashboard. Der Link „PFinance“ unten auf der Seite öffnet die App selbst in diesem Tab, etwa um eine Buchung hinzuzufügen."
+          "Auf einem Computer mit breitem Bildschirm öffnet die PFinance-Seite von selbst dieses Dashboard. Der Umschalter „Dashboard · App“ oben auf der Seite öffnet die App selbst in diesem Tab, etwa um eine Buchung hinzuzufügen."
          ],
          [
           "Wo die Daten liegen",
-          "Nur in diesem Browser auf diesem Gerät. Nichts wird an Server geschickt außer Anfragen nach Wechselkursen, dem Bitcoin-Kurs und Kraftstoffpreisen."
+          "Nur in diesem Browser auf diesem Gerät, zusammen mit den Daten der PFinance-App. Ist in der App die Synchronisierung an, legt die App eine Kopie in der PFinance-Cloud ab. Das Dashboard selbst geht nur für Wechselkurse und den Bitcoin-Kurs online."
          ],
          [
           "Anderer Browser oder Gerät",
-          "Dort dieselbe Excel-Datei erneut importieren und die Einstellungen per Sicherung übertragen (Einstellungen → „Sicherung der Einstellungen“)."
+          "Öffne dort PFinance und schalte die Synchronisierung mit demselben Konto ein: Die Daten erscheinen in der App und im Dashboard. Die Dashboard-Einstellungen überträgst du mit einer Sicherung (Einstellungen → „Sicherung der Einstellungen“)."
          ],
          [
           "Einstellungen",
@@ -1175,30 +1151,26 @@
       "toc": "Spis treści",
       "quick": "Szybki start",
       "quickSteps": [
-       "Naciśnij przycisk z chmurką „Dane z PFinance” i zaloguj się kontem PFinance: zapisy, konta, budżety i cele wczytają się same. Albo zaimportuj plik Excel przyciskiem importu.",
+       "Dodawaj zapisy w aplikacji PFinance na tym komputerze (przełącznik „Aplikacja” u góry): pulpit pokazuje te same zapisy, konta, budżety i cele i odświeża się sam.",
        "Otwórz „Filtry” i wybierz okres: ten miesiąc, ostatnie 3 miesiące, rok lub wszystkie dane.",
        "Czytaj karty u góry, wykresy poniżej i tabelę transakcji. Kliknięcie słupka lub wiersza od razu filtruje dane."
       ],
       "sections": [
        {
         "k": "start",
-        "t": "Import danych",
+        "t": "Dane z PFinance",
         "items": [
          [
-          "Przycisk importu",
-          "Pierwszy przycisk w rzędzie pod logo. Przyjmuje .xlsx i .xls. Przed zastąpieniem danych dashboard pokazuje raport: przyjęte wiersze, odrzucone wiersze i niezgodności kwot. Dane są zastępowane dopiero po potwierdzeniu."
+          "Skąd są dane",
+          "Pulpit pokazuje dane aplikacji PFinance zapisane w tej przeglądarce. Nic nie trzeba importować: gdy tylko zapis zostanie dodany lub zmieniony w aplikacji, pulpit odświeży się sam."
          ],
          [
-          "Wymagane kolumny",
-          "Data (Period), konto (Accounts), kategoria, podkategoria, notatka, typ transakcji (Income/Expense), waluta, kwota i kwota w EUR. Nazwy kolumn mogą być po angielsku, ukraińsku, rosyjsku lub niemiecku."
+          "Synchronizacja",
+          "Jeśli w aplikacji włączona jest synchronizacja („Więcej → Synchronizacja”), pulpit podczas pracy pobiera zmiany z innych urządzeń tak samo jak aplikacja. Osobne logowanie w pulpicie nie jest potrzebne."
          ],
          [
-          "Typy transakcji",
-          "Przychód, wydatek, przelew przychodzący (Transfer-In) i przelew wychodzący (Transfer-Out). Wiersze „Balance” są pomijane we wszystkich sumach."
-         ],
-         [
-          "Cofnij import",
-          "Przed każdym importem tworzona jest kopia poprzednich danych. Jeśli coś poszło nie tak, naciśnij „Cofnij import” w wierszu stanu danych na dole strony."
+          "Dodaj lub zmień zapis",
+          "Pulpit tylko pokazuje dane. Aby dodać, zmienić lub usunąć zapis, użyj przełącznika „Aplikacja” u góry strony."
          ]
         ]
        },
@@ -1208,15 +1180,11 @@
         "items": [
          [
           "Grupy przycisków",
-          "Przyciski pod logo tworzą cztery grupy z większym odstępem między nimi: Dane (import, odświeżanie kursów), Sekcje (kalendarz), Region (język, waluta), Widok (motyw, pełny ekran, ustawienia)."
+          "Przyciski pod logo tworzą grupy z większym odstępem między nimi: przełącznik „Pulpit · Aplikacja”, odświeżanie kursów, kalendarz, język i waluta, widok (motyw, pełny ekran, ustawienia)."
          ],
          [
           "Logo",
-          "Otwiera ten przewodnik. Obok jest data ostatniej transakcji w pliku („stan na”)."
-         ],
-         [
-          "Import",
-          "Arkusz ze strzałką w górę (zob. „Import danych”)."
+          "Otwiera ten przewodnik. Obok jest data ostatniej transakcji („stan na”)."
          ],
          [
           "Odśwież kursy",
@@ -1258,7 +1226,7 @@
          ],
          [
           "Karty i konta",
-          "Które konta pojawiają się jako karty bankowe po prawej (do 6), w jakiej kolejności, z jaką nazwą, podpisem i wyglądem (8 gotowych wzorów lub własne kolory). Saldo karty pochodzi z ruchów na koncie w Excelu. Jeśli waluta konta różni się od waluty dashboardu, duża liczba to saldo w walucie konta, a poniżej w walucie dashboardu."
+          "Które konta pojawiają się jako karty bankowe po prawej (do 6), w jakiej kolejności, z jaką nazwą, podpisem i wyglądem (8 gotowych wzorów lub własne kolory). Saldo karty pochodzi z ruchów na koncie w PFinance. Jeśli waluta konta różni się od waluty dashboardu, duża liczba to saldo w walucie konta, a poniżej w walucie dashboardu."
          ],
          [
           "Karta poza Aktywami",
@@ -1266,7 +1234,7 @@
          ],
          [
           "Wiersze Aktywów",
-          "Dla każdego wiersza: nazwa, ikona, typ, waluta, link i które konta z Excela obejmuje (np. „Gotówka” = Gotówka + Portfel). Wiersze można ukrywać, przestawiać i dodawać dla dowolnego konta. Ukryty wiersz nie liczy się ani do sumy, ani do „Dostępne”. Wiersze domyślne można ukryć, ale nie usunąć. „Przywróć domyślne Aktywa” resetuje wszystko. „Ukryj wiersze z zerową kwotą” usuwa puste wiersze."
+          "Dla każdego wiersza: nazwa, ikona, typ, waluta, link i które konta z PFinance obejmuje (np. „Gotówka” = Gotówka + Portfel). Wiersze można ukrywać, przestawiać i dodawać dla dowolnego konta. Ukryty wiersz nie liczy się ani do sumy, ani do „Dostępne”. Wiersze domyślne można ukryć, ale nie usunąć. „Przywróć domyślne Aktywa” resetuje wszystko. „Ukryj wiersze z zerową kwotą” usuwa puste wiersze."
          ],
          [
           "Typy wierszy",
@@ -1274,23 +1242,23 @@
          ],
          [
           "Ręczny składnik majątku",
-          "Mieszkanie, samochód, pieniądze pożyczone komuś: wszystko, czego nie ma w Excelu. Użyj „+ Ręczny składnik majątku”. Dodaj jedną lub więcej wycen „data + kwota”; używana jest ostatnia do dziś. Amortyzacja w % rocznie z czasem obniża kwotę (przydatne dla samochodu). Jeśli wycena jest starsza niż 6 miesięcy, pod kwotą pojawia się „zaktualizuj”."
+          "Mieszkanie, samochód, pieniądze pożyczone komuś: wszystko, czego nie ma w PFinance. Użyj „+ Ręczny składnik majątku”. Dodaj jedną lub więcej wycen „data + kwota”; używana jest ostatnia do dziś. Amortyzacja w % rocznie z czasem obniża kwotę (przydatne dla samochodu). Jeśli wycena jest starsza niż 6 miesięcy, pod kwotą pojawia się „zaktualizuj”."
          ],
          [
           "Dług",
-          "Kredyt lub raty, „+ Dług”. Pokazywany na czerwono z minusem i odejmowany od sumy Aktywów. „Według harmonogramu spłat”: kwota, oprocentowanie, rata miesięczna i data początkowa; saldo jest obliczane, a pod nim widać pozostałe miesiące. „Według konta w Excelu”: saldo = kwota kredytu minus wszystko wpłacone na wybrane konta (twoje spłaty). Harmonogram nie wie o wcześniejszych spłatach; użyj trybu Excela albo zaktualizuj kwotę i datę początkową."
+          "Kredyt lub raty, „+ Dług”. Pokazywany na czerwono z minusem i odejmowany od sumy Aktywów. „Według harmonogramu spłat”: kwota, oprocentowanie, rata miesięczna i data początkowa; saldo jest obliczane, a pod nim widać pozostałe miesiące. „Według konta w PFinance”: saldo = kwota kredytu minus wszystko wpłacone na wybrane konta (twoje spłaty). Harmonogram nie wie o wcześniejszych spłatach; użyj trybu PFinance albo zaktualizuj kwotę i datę początkową."
          ],
          [
           "Metale po cenie rynkowej",
-          "W wierszu metali włącz „Wartość według ceny rynkowej” i wpisz wagę w gramach, cenę za gram i jej walutę. Kwota z Excela to cena zakupu; zysk lub strata jest pokazana pod kwotą. Data ceny ustawia się automatycznie przy zmianie ceny; po miesiącu wiersz prosi o aktualizację."
+          "W wierszu metali włącz „Wartość według ceny rynkowej” i wpisz wagę w gramach, cenę za gram i jej walutę. Kwota z PFinance to cena zakupu; zysk lub strata jest pokazana pod kwotą. Data ceny ustawia się automatycznie przy zmianie ceny; po miesiącu wiersz prosi o aktualizację."
          ],
          [
           "Odsetki od lokaty",
-          "W wierszu lokaty włącz „Naliczaj odsetki”: oprocentowanie, podatek od odsetek, daty początkowa i końcowa, kapitalizacja miesięczna lub na koniec okresu. Saldo z Excela to kapitał; suma obejmuje też odsetki naliczone do dziś po podatku. Pod kwotą widać pozostałe dni, a 7 dni przed końcem wiersz jest wyróżniony. Dopłaty w trakcie trwania lokaty są oprocentowane tak, jakby były od daty początkowej."
+          "W wierszu lokaty włącz „Naliczaj odsetki”: oprocentowanie, podatek od odsetek, daty początkowa i końcowa, kapitalizacja miesięczna lub na koniec okresu. Saldo z PFinance to kapitał; suma obejmuje też odsetki naliczone do dziś po podatku. Pod kwotą widać pozostałe dni, a 7 dni przed końcem wiersz jest wyróżniony. Dopłaty w trakcie trwania lokaty są oprocentowane tak, jakby były od daty początkowej."
          ],
          [
-          "Odsetki już w Excelu",
-          "Jeśli już zapisujesz wypłaty odsetek w Excelu, włącz „Odsetki już ujmuję w Excelu”, aby nie liczyć ich podwójnie. Pozostałe dni nadal są pokazywane."
+          "Odsetki już w PFinance",
+          "Jeśli już zapisujesz wypłaty odsetek w PFinance, włącz „Odsetki już ujmuję w PFinance”, aby nie liczyć ich podwójnie. Pozostałe dni nadal są pokazywane."
          ],
          [
           "Wyświetlanie kwot",
@@ -1302,7 +1270,7 @@
          ],
          [
           "Kopia zapasowa",
-          "Eksport zapisuje wszystkie ustawienia w jednym pliku .json: cele, budżety, filtry, karty, wiersze Aktywów, motyw. Transakcje z Excela nie są dołączane. Import z pliku przenosi ustawienia do innej przeglądarki lub urządzenia."
+          "Eksport zapisuje wszystkie ustawienia w jednym pliku .json: cele, budżety, filtry, karty, wiersze Aktywów, motyw. Transakcje z PFinance nie są dołączane. Import z pliku przenosi ustawienia do innej przeglądarki lub urządzenia."
          ]
         ]
        },
@@ -1530,15 +1498,15 @@
         "items": [
          [
           "Aplikacja PFinance",
-          "Na komputerze z szerokim ekranem strona PFinance sama otwiera ten pulpit. Link „PFinance” na dole strony otwiera samą aplikację w tej karcie, np. żeby dodać zapis."
+          "Na komputerze z szerokim ekranem strona PFinance sama otwiera ten pulpit. Przełącznik „Pulpit · Aplikacja” u góry strony otwiera samą aplikację w tej karcie, np. żeby dodać zapis."
          ],
          [
           "Gdzie są dane",
-          "Tylko w tej przeglądarce na tym urządzeniu. Nic nie jest wysyłane na serwery poza zapytaniami o kursy walut, cenę bitcoina i ceny paliw."
+          "Tylko w tej przeglądarce na tym urządzeniu, razem z danymi aplikacji PFinance. Jeśli w aplikacji włączona jest synchronizacja, aplikacja trzyma kopię w chmurze PFinance. Sam pulpit łączy się z siecią tylko po kursy walut i kurs bitcoina."
          ],
          [
           "Inna przeglądarka lub urządzenie",
-          "Zaimportuj tam ponownie ten sam plik Excel, a ustawienia przenieś kopią (Ustawienia → „Kopia ustawień”)."
+          "Otwórz tam PFinance i włącz synchronizację tym samym kontem: dane pojawią się w aplikacji i w pulpicie. Ustawienia pulpitu przenieś kopią zapasową (Ustawienia → „Kopia zapasowa ustawień”)."
          ],
          [
           "Ustawienia",
@@ -1559,30 +1527,26 @@
       "toc": "Contenido",
       "quick": "Inicio rápido",
       "quickSteps": [
-       "Pulsa el botón de nube «Datos de PFinance» e inicia sesión con tu cuenta de PFinance: registros, cuentas, presupuestos y objetivos se cargan solos. O importa un archivo Excel con el botón de importar.",
+       "Añade registros en la app PFinance en este ordenador (el selector «App» arriba): el panel muestra los mismos registros, cuentas, presupuestos y objetivos y se actualiza solo.",
        "Abre «Filtros» y elige un periodo: este mes, los últimos 3 meses, un año o todos los datos.",
        "Lee las tarjetas de arriba, los gráficos de abajo y la tabla de transacciones. Al hacer clic en una barra o una fila, los datos se filtran al instante."
       ],
       "sections": [
        {
         "k": "start",
-        "t": "Importar datos",
+        "t": "Datos de PFinance",
         "items": [
          [
-          "Botón de importar",
-          "El primer botón de la fila bajo el logotipo. Acepta .xlsx y .xls. Antes de reemplazar los datos, el panel muestra un informe: filas aceptadas, filas rechazadas y discrepancias de importes. Los datos solo se reemplazan tras tu confirmación."
+          "De dónde salen los datos",
+          "El panel muestra los datos de la app PFinance guardados en este navegador. No hace falta importar nada: en cuanto se añade o cambia un registro en la app, el panel se actualiza solo."
          ],
          [
-          "Columnas necesarias",
-          "Fecha (Period), cuenta (Accounts), categoría, subcategoría, nota, tipo de transacción (Income/Expense), moneda, importe e importe en EUR. Los nombres de las columnas pueden estar en inglés, ucraniano, ruso o alemán."
+          "Sincronización",
+          "Si la sincronización está activada en la app («Más → Sincronización»), el panel recoge los cambios de otros dispositivos mientras está abierto, igual que la app. No hace falta iniciar sesión aparte en el panel."
          ],
          [
-          "Tipos de transacción",
-          "Ingreso, gasto, transferencia entrante (Transfer-In) y transferencia saliente (Transfer-Out). Las filas «Balance» se ignoran en todos los totales."
-         ],
-         [
-          "Deshacer importación",
-          "Antes de cada importación se hace una copia de los datos anteriores. Si algo sale mal, pulsa «Deshacer importación» en la línea de estado de datos al pie de la página."
+          "Añadir o cambiar un registro",
+          "El panel solo muestra los datos. Para añadir, cambiar o borrar un registro, usa el selector «App» en la parte superior de la página."
          ]
         ]
        },
@@ -1592,15 +1556,11 @@
         "items": [
          [
           "Grupos de botones",
-          "Los botones bajo el logotipo forman cuatro grupos con más espacio entre ellos: Datos (importar, actualizar tipos), Secciones (calendario), Región (idioma, moneda), Vista (tema, pantalla completa, ajustes)."
+          "Los botones bajo el logotipo forman grupos con más espacio entre ellos: el selector «Panel · App», actualizar tipos, calendario, idioma y moneda, vista (tema, pantalla completa, ajustes)."
          ],
          [
           "Logotipo",
-          "Abre esta guía. A su lado está la fecha de la última transacción del archivo («a fecha de»)."
-         ],
-         [
-          "Importar",
-          "Una hoja con una flecha hacia arriba (ver «Importar datos»)."
+          "Abre esta guía. A su lado está la fecha de la última transacción («a fecha de»)."
          ],
          [
           "Actualizar tipos",
@@ -1642,7 +1602,7 @@
          ],
          [
           "Tarjetas y cuentas",
-          "Qué cuentas aparecen como tarjetas bancarias a la derecha (hasta 6), en qué orden, con qué nombre, subtítulo y diseño (8 predefinidos o tus propios colores). El saldo de la tarjeta sale de los movimientos de la cuenta en Excel. Si la moneda de la cuenta difiere de la del panel, la cifra grande es el saldo en la moneda de la cuenta y debajo aparece en la moneda del panel."
+          "Qué cuentas aparecen como tarjetas bancarias a la derecha (hasta 6), en qué orden, con qué nombre, subtítulo y diseño (8 predefinidos o tus propios colores). El saldo de la tarjeta sale de los movimientos de la cuenta en PFinance. Si la moneda de la cuenta difiere de la del panel, la cifra grande es el saldo en la moneda de la cuenta y debajo aparece en la moneda del panel."
          ],
          [
           "Tarjeta fuera de Activos",
@@ -1650,7 +1610,7 @@
          ],
          [
           "Filas de Activos",
-          "Para cada fila: nombre, icono, tipo, moneda, enlace y qué cuentas de Excel incluye (por ejemplo, «Efectivo» = Efectivo + Cartera). Las filas se pueden ocultar, reordenar y añadir para cualquier cuenta. Una fila oculta no cuenta ni en el total ni en «Disponible». Las filas predeterminadas se pueden ocultar, pero no eliminar. «Restaurar Activos predeterminados» lo restablece todo. «Ocultar filas con importe cero» quita las filas vacías."
+          "Para cada fila: nombre, icono, tipo, moneda, enlace y qué cuentas de PFinance incluye (por ejemplo, «Efectivo» = Efectivo + Cartera). Las filas se pueden ocultar, reordenar y añadir para cualquier cuenta. Una fila oculta no cuenta ni en el total ni en «Disponible». Las filas predeterminadas se pueden ocultar, pero no eliminar. «Restaurar Activos predeterminados» lo restablece todo. «Ocultar filas con importe cero» quita las filas vacías."
          ],
          [
           "Tipos de fila",
@@ -1658,23 +1618,23 @@
          ],
          [
           "Activo manual",
-          "Un piso, un coche, dinero prestado a alguien: cualquier cosa que no esté en Excel. Usa «+ Activo manual». Añade una o varias valoraciones «fecha + importe»; se usa la última hasta hoy. La depreciación en % anual reduce el importe con el tiempo (útil para un coche). Si la valoración tiene más de 6 meses, aparece «actualízala» bajo el importe."
+          "Un piso, un coche, dinero prestado a alguien: cualquier cosa que no esté en PFinance. Usa «+ Activo manual». Añade una o varias valoraciones «fecha + importe»; se usa la última hasta hoy. La depreciación en % anual reduce el importe con el tiempo (útil para un coche). Si la valoración tiene más de 6 meses, aparece «actualízala» bajo el importe."
          ],
          [
           "Deuda",
-          "Un préstamo o pago a plazos, «+ Deuda». Se muestra en rojo con signo menos y se resta del total de Activos. «Según el plan de pagos»: importe, interés, cuota mensual y fecha de inicio; el saldo se calcula y debajo se muestran los meses restantes. «Según la cuenta de Excel»: saldo = importe del préstamo menos todo lo abonado en las cuentas seleccionadas (tus pagos). El plan no conoce las amortizaciones anticipadas; usa el modo Excel o actualiza el importe y la fecha de inicio."
+          "Un préstamo o pago a plazos, «+ Deuda». Se muestra en rojo con signo menos y se resta del total de Activos. «Según el plan de pagos»: importe, interés, cuota mensual y fecha de inicio; el saldo se calcula y debajo se muestran los meses restantes. «Según la cuenta de PFinance»: saldo = importe del préstamo menos todo lo abonado en las cuentas seleccionadas (tus pagos). El plan no conoce las amortizaciones anticipadas; usa el modo PFinance o actualiza el importe y la fecha de inicio."
          ],
          [
           "Metales a precio de mercado",
-          "En la fila de metales activa «Valor a precio de mercado» e introduce el peso en gramos, el precio por gramo y su moneda. El importe de Excel se toma como precio de compra; la ganancia o pérdida se muestra bajo el importe. La fecha del precio se fija automáticamente al cambiar el precio; al cabo de un mes la fila pide actualizarlo."
+          "En la fila de metales activa «Valor a precio de mercado» e introduce el peso en gramos, el precio por gramo y su moneda. El importe de PFinance se toma como precio de compra; la ganancia o pérdida se muestra bajo el importe. La fecha del precio se fija automáticamente al cambiar el precio; al cabo de un mes la fila pide actualizarlo."
          ],
          [
           "Intereses del depósito",
-          "En la fila del depósito activa «Devengar intereses»: tipo, impuesto sobre intereses, fechas de inicio y fin, capitalización mensual o al vencimiento. El saldo de Excel es el capital; el total incluye también los intereses devengados hasta hoy después de impuestos. Bajo el importe se muestran los días restantes y la fila se resalta 7 días antes del final. Las aportaciones durante el plazo generan intereses como si estuvieran desde la fecha de inicio."
+          "En la fila del depósito activa «Devengar intereses»: tipo, impuesto sobre intereses, fechas de inicio y fin, capitalización mensual o al vencimiento. El saldo de PFinance es el capital; el total incluye también los intereses devengados hasta hoy después de impuestos. Bajo el importe se muestran los días restantes y la fila se resalta 7 días antes del final. Las aportaciones durante el plazo generan intereses como si estuvieran desde la fecha de inicio."
          ],
          [
-          "Intereses ya en Excel",
-          "Si ya registras los pagos de intereses en Excel, activa «Ya registro los intereses en Excel» para no contarlos dos veces. Los días restantes se siguen mostrando."
+          "Intereses ya en PFinance",
+          "Si ya registras los pagos de intereses en PFinance, activa «Ya registro los intereses en PFinance» para no contarlos dos veces. Los días restantes se siguen mostrando."
          ],
          [
           "Formato de importes",
@@ -1686,7 +1646,7 @@
          ],
          [
           "Copia de seguridad",
-          "La exportación guarda todos los ajustes en un único archivo .json: objetivos, presupuestos, filtros, tarjetas, filas de Activos, tema. Las transacciones de Excel no se incluyen. Importar desde el archivo lleva los ajustes a otro navegador o dispositivo."
+          "La exportación guarda todos los ajustes en un único archivo .json: objetivos, presupuestos, filtros, tarjetas, filas de Activos, tema. Las transacciones de PFinance no se incluyen. Importar desde el archivo lleva los ajustes a otro navegador o dispositivo."
          ]
         ]
        },
@@ -1914,15 +1874,15 @@
         "items": [
          [
           "App PFinance",
-          "En un ordenador con pantalla ancha, el sitio de PFinance abre este panel por sí solo. El enlace «PFinance» al pie de la página abre la propia app en esta pestaña, por ejemplo para añadir un registro."
+          "En un ordenador con pantalla ancha, el sitio de PFinance abre este panel por sí solo. El selector «Panel · App» en la parte superior de la página abre la propia app en esta pestaña, por ejemplo para añadir un registro."
          ],
          [
           "Dónde están los datos",
-          "Solo en este navegador de este dispositivo. No se envía nada a servidores, salvo las consultas de tipos de cambio, el precio del bitcoin y los precios del combustible."
+          "Solo en este navegador y en este dispositivo, junto con los datos de la app PFinance. Si la sincronización está activada, la app guarda una copia en la nube de PFinance. El panel solo se conecta a la red para los tipos de cambio y el precio del bitcoin."
          ],
          [
           "Otro navegador o dispositivo",
-          "Vuelve a importar allí el mismo archivo de Excel y traslada los ajustes con una copia (Ajustes → «Copia de los ajustes»)."
+          "Abre allí PFinance y activa la sincronización con la misma cuenta: los datos aparecen en la app y en el panel. Los ajustes del panel se pasan con una copia de seguridad (Ajustes → «Copia de seguridad de ajustes»)."
          ],
          [
           "Ajustes",
@@ -1943,30 +1903,26 @@
       "toc": "Sommaire",
       "quick": "Démarrage rapide",
       "quickSteps": [
-       "Appuie sur le bouton nuage « Données de PFinance » et connecte-toi avec ton compte PFinance : opérations, comptes, budgets et objectifs se chargent tout seuls. Ou importe un fichier Excel avec le bouton d’import.",
+       "Ajoute les opérations dans l’application PFinance sur cet ordinateur (le sélecteur « Application » en haut) : le tableau de bord affiche les mêmes opérations, comptes, budgets et objectifs et se met à jour tout seul.",
        "Ouvrez « Filtres » et choisissez une période : ce mois-ci, les 3 derniers mois, une année ou toutes les données.",
        "Lisez les cartes en haut, les graphiques en dessous et le tableau des transactions. Un clic sur une barre ou une ligne filtre aussitôt les données."
       ],
       "sections": [
        {
         "k": "start",
-        "t": "Import des données",
+        "t": "Données de PFinance",
         "items": [
          [
-          "Bouton d’import",
-          "Le premier bouton de la rangée sous le logo. Accepte .xlsx et .xls. Avant de remplacer les données, le tableau de bord affiche un rapport : lignes acceptées, lignes rejetées et écarts de montants. Les données ne sont remplacées qu’après votre confirmation."
+          "D’où viennent les données",
+          "Le tableau de bord affiche les données de l’application PFinance enregistrées dans ce navigateur. Rien à importer : dès qu’une opération est ajoutée ou modifiée dans l’application, le tableau de bord se met à jour tout seul."
          ],
          [
-          "Colonnes requises",
-          "Date (Period), compte (Accounts), catégorie, sous-catégorie, note, type de transaction (Income/Expense), devise, montant et montant en EUR. Les noms de colonnes peuvent être en anglais, ukrainien, russe ou allemand."
+          "Synchronisation",
+          "Si la synchronisation est activée dans l’application (« Plus → Synchronisation »), le tableau de bord récupère les changements des autres appareils pendant qu’il est ouvert, comme l’application. Aucune connexion séparée n’est nécessaire."
          ],
          [
-          "Types de transaction",
-          "Revenu, dépense, virement entrant (Transfer-In) et virement sortant (Transfer-Out). Les lignes « Balance » sont ignorées dans tous les totaux."
-         ],
-         [
-          "Annuler l’import",
-          "Une sauvegarde des données précédentes est faite avant chaque import. En cas de problème, appuyez sur « Annuler l’import » dans la ligne d’état des données en bas de la page."
+          "Ajouter ou modifier une opération",
+          "Le tableau de bord ne fait qu’afficher les données. Pour ajouter, modifier ou supprimer une opération, utilise le sélecteur « Application » en haut de la page."
          ]
         ]
        },
@@ -1976,15 +1932,11 @@
         "items": [
          [
           "Groupes de boutons",
-          "Les boutons sous le logo forment quatre groupes séparés par un espace plus large : Données (import, actualisation des taux), Sections (calendrier), Région (langue, devise), Affichage (thème, plein écran, paramètres)."
+          "Les boutons sous le logo forment des groupes séparés par un espace plus large : le sélecteur « Tableau de bord · Application », actualisation des taux, calendrier, langue et devise, affichage (thème, plein écran, paramètres)."
          ],
          [
           "Logo",
-          "Ouvre ce guide. À côté figure la date de la dernière transaction du fichier (« au »)."
-         ],
-         [
-          "Import",
-          "Une feuille avec une flèche vers le haut (voir « Import des données »)."
+          "Ouvre ce guide. À côté figure la date de la dernière transaction (« au »)."
          ],
          [
           "Actualiser les taux",
@@ -2026,7 +1978,7 @@
          ],
          [
           "Cartes et comptes",
-          "Quels comptes apparaissent comme cartes bancaires à droite (jusqu’à 6), dans quel ordre, avec quel nom, sous-titre et design (8 modèles ou vos propres couleurs). Le solde de la carte provient des mouvements du compte dans Excel. Si la devise du compte diffère de celle du tableau de bord, le grand chiffre est le solde dans la devise du compte, avec la devise du tableau de bord en dessous."
+          "Quels comptes apparaissent comme cartes bancaires à droite (jusqu’à 6), dans quel ordre, avec quel nom, sous-titre et design (8 modèles ou vos propres couleurs). Le solde de la carte provient des mouvements du compte dans PFinance. Si la devise du compte diffère de celle du tableau de bord, le grand chiffre est le solde dans la devise du compte, avec la devise du tableau de bord en dessous."
          ],
          [
           "Carte hors Actifs",
@@ -2034,7 +1986,7 @@
          ],
          [
           "Lignes des Actifs",
-          "Pour chaque ligne : nom, icône, type, devise, lien et comptes Excel inclus (par exemple « Espèces » = Espèces + Portefeuille). Les lignes peuvent être masquées, réordonnées et ajoutées pour n’importe quel compte. Une ligne masquée ne compte ni dans le total ni dans le « Disponible ». Les lignes par défaut peuvent être masquées mais pas supprimées. « Rétablir les Actifs par défaut » réinitialise tout. « Masquer les lignes à montant nul » retire les lignes vides."
+          "Pour chaque ligne : nom, icône, type, devise, lien et comptes PFinance inclus (par exemple « Espèces » = Espèces + Portefeuille). Les lignes peuvent être masquées, réordonnées et ajoutées pour n’importe quel compte. Une ligne masquée ne compte ni dans le total ni dans le « Disponible ». Les lignes par défaut peuvent être masquées mais pas supprimées. « Rétablir les Actifs par défaut » réinitialise tout. « Masquer les lignes à montant nul » retire les lignes vides."
          ],
          [
           "Types de ligne",
@@ -2042,23 +1994,23 @@
          ],
          [
           "Actif manuel",
-          "Un appartement, une voiture, de l’argent prêté à quelqu’un : tout ce qui n’est pas dans Excel. Utilisez « + Actif manuel ». Ajoutez une ou plusieurs évaluations « date + montant » ; la dernière jusqu’à aujourd’hui est utilisée. L’amortissement en % par an réduit le montant au fil du temps (pratique pour une voiture). Si l’évaluation date de plus de 6 mois, « à mettre à jour » apparaît sous le montant."
+          "Un appartement, une voiture, de l’argent prêté à quelqu’un : tout ce qui n’est pas dans PFinance. Utilisez « + Actif manuel ». Ajoutez une ou plusieurs évaluations « date + montant » ; la dernière jusqu’à aujourd’hui est utilisée. L’amortissement en % par an réduit le montant au fil du temps (pratique pour une voiture). Si l’évaluation date de plus de 6 mois, « à mettre à jour » apparaît sous le montant."
          ],
          [
           "Dette",
-          "Un prêt ou un paiement échelonné, « + Dette ». Affiché en rouge avec un signe moins et soustrait du total des Actifs. « Selon l’échéancier » : montant, taux, mensualité et date de début ; le solde est calculé et les mois restants s’affichent en dessous. « Selon le compte Excel » : solde = montant du prêt moins tout ce qui a été versé sur les comptes choisis (vos remboursements). L’échéancier ignore les remboursements anticipés ; utilisez le mode Excel ou mettez à jour le montant et la date de début."
+          "Un prêt ou un paiement échelonné, « + Dette ». Affiché en rouge avec un signe moins et soustrait du total des Actifs. « Selon l’échéancier » : montant, taux, mensualité et date de début ; le solde est calculé et les mois restants s’affichent en dessous. « Selon le compte PFinance » : solde = montant du prêt moins tout ce qui a été versé sur les comptes choisis (vos remboursements). L’échéancier ignore les remboursements anticipés ; utilisez le mode PFinance ou mettez à jour le montant et la date de début."
          ],
          [
           "Métaux au prix du marché",
-          "Dans la ligne des métaux, activez « Valeur au prix du marché » et saisissez le poids en grammes, le prix au gramme et sa devise. Le montant Excel est considéré comme le prix d’achat ; le gain ou la perte s’affiche sous le montant. La date du prix est fixée automatiquement quand vous changez le prix ; au bout d’un mois, la ligne demande une mise à jour."
+          "Dans la ligne des métaux, activez « Valeur au prix du marché » et saisissez le poids en grammes, le prix au gramme et sa devise. Le montant PFinance est considéré comme le prix d’achat ; le gain ou la perte s’affiche sous le montant. La date du prix est fixée automatiquement quand vous changez le prix ; au bout d’un mois, la ligne demande une mise à jour."
          ],
          [
           "Intérêts du dépôt",
-          "Dans la ligne du dépôt, activez « Calculer les intérêts » : taux, impôt sur les intérêts, dates de début et de fin, capitalisation mensuelle ou à l’échéance. Le solde Excel est le capital ; le total inclut aussi les intérêts courus à ce jour après impôt. Les jours restants s’affichent sous le montant et la ligne est mise en évidence 7 jours avant la fin. Les versements en cours de terme rapportent des intérêts comme s’ils étaient là depuis la date de début."
+          "Dans la ligne du dépôt, activez « Calculer les intérêts » : taux, impôt sur les intérêts, dates de début et de fin, capitalisation mensuelle ou à l’échéance. Le solde PFinance est le capital ; le total inclut aussi les intérêts courus à ce jour après impôt. Les jours restants s’affichent sous le montant et la ligne est mise en évidence 7 jours avant la fin. Les versements en cours de terme rapportent des intérêts comme s’ils étaient là depuis la date de début."
          ],
          [
-          "Intérêts déjà dans Excel",
-          "Si vous enregistrez déjà les versements d’intérêts dans Excel, activez « J’enregistre déjà les intérêts dans Excel » pour ne pas les compter deux fois. Les jours restants restent affichés."
+          "Intérêts déjà dans PFinance",
+          "Si vous enregistrez déjà les versements d’intérêts dans PFinance, activez « J’enregistre déjà les intérêts dans PFinance » pour ne pas les compter deux fois. Les jours restants restent affichés."
          ],
          [
           "Affichage des montants",
@@ -2070,7 +2022,7 @@
          ],
          [
           "Sauvegarde",
-          "L’export enregistre tous les paramètres dans un seul fichier .json : objectifs, budgets, filtres, cartes, lignes des Actifs, thème. Les transactions Excel ne sont pas incluses. L’import depuis le fichier transfère les paramètres vers un autre navigateur ou appareil."
+          "L’export enregistre tous les paramètres dans un seul fichier .json : objectifs, budgets, filtres, cartes, lignes des Actifs, thème. Les transactions PFinance ne sont pas incluses. L’import depuis le fichier transfère les paramètres vers un autre navigateur ou appareil."
          ]
         ]
        },
@@ -2298,15 +2250,15 @@
         "items": [
          [
           "Application PFinance",
-          "Sur un ordinateur à grand écran, le site PFinance ouvre ce tableau de bord tout seul. Le lien « PFinance » en bas de la page ouvre l’application elle-même dans cet onglet, par exemple pour ajouter une opération."
+          "Sur un ordinateur à grand écran, le site PFinance ouvre ce tableau de bord tout seul. Le sélecteur « Tableau de bord · Application » en haut de la page ouvre l’application elle-même dans cet onglet, par exemple pour ajouter une opération."
          ],
          [
           "Où sont les données",
-          "Uniquement dans ce navigateur sur cet appareil. Rien n’est envoyé à des serveurs, sauf les requêtes de taux de change, du prix du bitcoin et des prix des carburants."
+          "Uniquement dans ce navigateur sur cet appareil, avec les données de l’application PFinance. Si la synchronisation est activée, l’application garde une copie dans le cloud PFinance. Le tableau de bord ne se connecte au réseau que pour les taux de change et le cours du bitcoin."
          ],
          [
           "Autre navigateur ou appareil",
-          "Importez-y à nouveau le même fichier Excel et transférez les paramètres avec une sauvegarde (Paramètres → « Sauvegarde des paramètres »)."
+          "Ouvre PFinance là-bas et active la synchronisation avec le même compte : les données apparaissent dans l’application et dans le tableau de bord. Transfère les paramètres du tableau de bord avec une sauvegarde (Paramètres → « Sauvegarde des paramètres »)."
          ],
          [
           "Paramètres",
@@ -2327,30 +2279,26 @@
       "toc": "Indice",
       "quick": "Avvio rapido",
       "quickSteps": [
-       "Premi il pulsante a nuvola «Dati da PFinance» e accedi con il tuo account PFinance: movimenti, conti, budget e obiettivi si caricano da soli. Oppure importa un file Excel con il pulsante di importazione.",
+       "Aggiungi i movimenti nell’app PFinance su questo computer (il selettore «App» in alto): la dashboard mostra gli stessi movimenti, conti, budget e obiettivi e si aggiorna da sola.",
        "Apri «Filtri» e scegli un periodo: questo mese, gli ultimi 3 mesi, un anno o tutti i dati.",
        "Leggi le schede in alto, i grafici sotto e la tabella delle transazioni. Un clic su una barra o una riga filtra subito i dati."
       ],
       "sections": [
        {
         "k": "start",
-        "t": "Importazione dei dati",
+        "t": "Dati da PFinance",
         "items": [
          [
-          "Pulsante di importazione",
-          "Il primo pulsante della fila sotto il logo. Accetta .xlsx e .xls. Prima di sostituire i dati la dashboard mostra un resoconto: righe accettate, righe rifiutate e discrepanze negli importi. I dati vengono sostituiti solo dopo la tua conferma."
+          "Da dove vengono i dati",
+          "La dashboard mostra i dati dell’app PFinance salvati in questo browser. Non serve importare nulla: appena un movimento viene aggiunto o modificato nell’app, la dashboard si aggiorna da sola."
          ],
          [
-          "Colonne richieste",
-          "Data (Period), conto (Accounts), categoria, sottocategoria, nota, tipo di transazione (Income/Expense), valuta, importo e importo in EUR. I nomi delle colonne possono essere in inglese, ucraino, russo o tedesco."
+          "Sincronizzazione",
+          "Se nell’app la sincronizzazione è attiva («Altro → Sincronizzazione»), la dashboard riceve le modifiche dagli altri dispositivi mentre è aperta, come l’app. Non serve un accesso separato nella dashboard."
          ],
          [
-          "Tipi di transazione",
-          "Entrata, uscita, trasferimento in entrata (Transfer-In) e trasferimento in uscita (Transfer-Out). Le righe «Balance» vengono ignorate in tutti i totali."
-         ],
-         [
-          "Annulla importazione",
-          "Prima di ogni importazione viene fatto un backup dei dati precedenti. Se qualcosa va storto, premi «Annulla importazione» nella riga di stato dei dati in fondo alla pagina."
+          "Aggiungere o modificare un movimento",
+          "La dashboard mostra soltanto i dati. Per aggiungere, modificare o eliminare un movimento usa il selettore «App» in alto nella pagina."
          ]
         ]
        },
@@ -2360,15 +2308,11 @@
         "items": [
          [
           "Gruppi di pulsanti",
-          "I pulsanti sotto il logo formano quattro gruppi con uno spazio maggiore tra loro: Dati (importazione, aggiornamento cambi), Sezioni (calendario), Regione (lingua, valuta), Vista (tema, schermo intero, impostazioni)."
+          "I pulsanti sotto il logo formano gruppi con uno spazio maggiore tra loro: il selettore «Dashboard · App», aggiornamento cambi, calendario, lingua e valuta, vista (tema, schermo intero, impostazioni)."
          ],
          [
           "Logo",
-          "Apre questa guida. Accanto c’è la data dell’ultima transazione del file («al»)."
-         ],
-         [
-          "Importa",
-          "Un foglio con una freccia verso l’alto (vedi «Importazione dei dati»)."
+          "Apre questa guida. Accanto c’è la data dell’ultima transazione («al»)."
          ],
          [
           "Aggiorna cambi",
@@ -2410,7 +2354,7 @@
          ],
          [
           "Carte e conti",
-          "Quali conti compaiono come carte bancarie a destra (fino a 6), in che ordine, con quale nome, sottotitolo e design (8 modelli o colori personalizzati). Il saldo della carta deriva dai movimenti del conto in Excel. Se la valuta del conto è diversa da quella della dashboard, il numero grande è il saldo nella valuta del conto e sotto compare nella valuta della dashboard."
+          "Quali conti compaiono come carte bancarie a destra (fino a 6), in che ordine, con quale nome, sottotitolo e design (8 modelli o colori personalizzati). Il saldo della carta deriva dai movimenti del conto in PFinance. Se la valuta del conto è diversa da quella della dashboard, il numero grande è il saldo nella valuta del conto e sotto compare nella valuta della dashboard."
          ],
          [
           "Carta fuori dalle Attività",
@@ -2418,7 +2362,7 @@
          ],
          [
           "Righe delle Attività",
-          "Per ogni riga: nome, icona, tipo, valuta, link e quali conti Excel include (per esempio «Contanti» = Contanti + Portafoglio). Le righe si possono nascondere, riordinare e aggiungere per qualsiasi conto. Una riga nascosta non conta né nel totale né in «Disponibile». Le righe predefinite si possono nascondere ma non eliminare. «Ripristina le Attività predefinite» azzera tutto. «Nascondi le righe con importo zero» toglie le righe vuote."
+          "Per ogni riga: nome, icona, tipo, valuta, link e quali conti PFinance include (per esempio «Contanti» = Contanti + Portafoglio). Le righe si possono nascondere, riordinare e aggiungere per qualsiasi conto. Una riga nascosta non conta né nel totale né in «Disponibile». Le righe predefinite si possono nascondere ma non eliminare. «Ripristina le Attività predefinite» azzera tutto. «Nascondi le righe con importo zero» toglie le righe vuote."
          ],
          [
           "Tipi di riga",
@@ -2426,23 +2370,23 @@
          ],
          [
           "Attività manuale",
-          "Un appartamento, un’auto, denaro prestato a qualcuno: tutto ciò che non è in Excel. Usa «+ Attività manuale». Aggiungi una o più valutazioni «data + importo»; si usa l’ultima fino a oggi. L’ammortamento in % annuo riduce l’importo nel tempo (utile per un’auto). Se la valutazione ha più di 6 mesi, sotto l’importo compare «da aggiornare»."
+          "Un appartamento, un’auto, denaro prestato a qualcuno: tutto ciò che non è in PFinance. Usa «+ Attività manuale». Aggiungi una o più valutazioni «data + importo»; si usa l’ultima fino a oggi. L’ammortamento in % annuo riduce l’importo nel tempo (utile per un’auto). Se la valutazione ha più di 6 mesi, sotto l’importo compare «da aggiornare»."
          ],
          [
           "Debito",
-          "Un prestito o un pagamento rateale, «+ Debito». Mostrato in rosso con il segno meno e sottratto dal totale delle Attività. «Secondo il piano di rimborso»: importo, tasso, rata mensile e data di inizio; il saldo viene calcolato e sotto compaiono i mesi rimanenti. «Secondo il conto Excel»: saldo = importo del prestito meno tutto ciò che è stato versato sui conti scelti (i tuoi pagamenti). Il piano non conosce i rimborsi anticipati; usa la modalità Excel o aggiorna importo e data di inizio."
+          "Un prestito o un pagamento rateale, «+ Debito». Mostrato in rosso con il segno meno e sottratto dal totale delle Attività. «Secondo il piano di rimborso»: importo, tasso, rata mensile e data di inizio; il saldo viene calcolato e sotto compaiono i mesi rimanenti. «Secondo il conto PFinance»: saldo = importo del prestito meno tutto ciò che è stato versato sui conti scelti (i tuoi pagamenti). Il piano non conosce i rimborsi anticipati; usa la modalità PFinance o aggiorna importo e data di inizio."
          ],
          [
           "Metalli a prezzo di mercato",
-          "Nella riga dei metalli attiva «Valore a prezzo di mercato» e inserisci il peso in grammi, il prezzo al grammo e la sua valuta. L’importo Excel è considerato il prezzo di acquisto; guadagno o perdita compaiono sotto l’importo. La data del prezzo si imposta automaticamente quando cambi il prezzo; dopo un mese la riga chiede di aggiornarlo."
+          "Nella riga dei metalli attiva «Valore a prezzo di mercato» e inserisci il peso in grammi, il prezzo al grammo e la sua valuta. L’importo PFinance è considerato il prezzo di acquisto; guadagno o perdita compaiono sotto l’importo. La data del prezzo si imposta automaticamente quando cambi il prezzo; dopo un mese la riga chiede di aggiornarlo."
          ],
          [
           "Interessi del deposito",
-          "Nella riga del deposito attiva «Matura interessi»: tasso, imposta sugli interessi, date di inizio e fine, capitalizzazione mensile o a scadenza. Il saldo Excel è il capitale; il totale include anche gli interessi maturati a oggi al netto delle imposte. Sotto l’importo compaiono i giorni rimanenti e la riga viene evidenziata 7 giorni prima della fine. I versamenti durante la durata maturano interessi come se fossero presenti dalla data di inizio."
+          "Nella riga del deposito attiva «Matura interessi»: tasso, imposta sugli interessi, date di inizio e fine, capitalizzazione mensile o a scadenza. Il saldo PFinance è il capitale; il totale include anche gli interessi maturati a oggi al netto delle imposte. Sotto l’importo compaiono i giorni rimanenti e la riga viene evidenziata 7 giorni prima della fine. I versamenti durante la durata maturano interessi come se fossero presenti dalla data di inizio."
          ],
          [
-          "Interessi già in Excel",
-          "Se registri già gli interessi in Excel, attiva «Registro già gli interessi in Excel» per non contarli due volte. I giorni rimanenti restano visibili."
+          "Interessi già in PFinance",
+          "Se registri già gli interessi in PFinance, attiva «Registro già gli interessi in PFinance» per non contarli due volte. I giorni rimanenti restano visibili."
          ],
          [
           "Visualizzazione importi",
@@ -2454,7 +2398,7 @@
          ],
          [
           "Backup",
-          "L’esportazione salva tutte le impostazioni in un unico file .json: obiettivi, budget, filtri, carte, righe delle Attività, tema. Le transazioni Excel non sono incluse. L’importazione dal file porta le impostazioni su un altro browser o dispositivo."
+          "L’esportazione salva tutte le impostazioni in un unico file .json: obiettivi, budget, filtri, carte, righe delle Attività, tema. Le transazioni PFinance non sono incluse. L’importazione dal file porta le impostazioni su un altro browser o dispositivo."
          ]
         ]
        },
@@ -2682,15 +2626,15 @@
         "items": [
          [
           "App PFinance",
-          "Su un computer con schermo ampio il sito di PFinance apre da solo questa dashboard. Il link «PFinance» in fondo alla pagina apre l’app stessa in questa scheda, ad esempio per aggiungere un movimento."
+          "Su un computer con schermo ampio il sito di PFinance apre da solo questa dashboard. Il selettore «Dashboard · App» in alto nella pagina apre l’app stessa in questa scheda, ad esempio per aggiungere un movimento."
          ],
          [
           "Dove sono i dati",
-          "Solo in questo browser su questo dispositivo. Nulla viene inviato ai server, tranne le richieste di cambi, del prezzo del bitcoin e dei prezzi del carburante."
+          "Solo in questo browser su questo dispositivo, insieme ai dati dell’app PFinance. Se la sincronizzazione è attiva, l’app conserva una copia nel cloud PFinance. La dashboard si collega alla rete solo per i cambi valuta e il prezzo del bitcoin."
          ],
          [
           "Altro browser o dispositivo",
-          "Importa di nuovo lì lo stesso file Excel e trasferisci le impostazioni con un backup (Impostazioni → «Backup delle impostazioni»)."
+          "Apri lì PFinance e attiva la sincronizzazione con lo stesso account: i dati compaiono nell’app e nella dashboard. Trasferisci le impostazioni della dashboard con un backup (Impostazioni → «Backup delle impostazioni»)."
          ],
          [
           "Impostazioni",

@@ -1,110 +1,97 @@
 "use strict";
-// PFinance → dashboard: reads the records of the PFinance app from its
-// Supabase project (read only) and turns them into the same rows an Excel
-// import of PFinance's «Excel для PF» gives (mapExcelRow from data.js).
-// The sign-in tokens stay in this browser (localStorage pf_cloud_session).
+// PFinance → dashboard. The dashboard is the desktop view of the PFinance app on
+// the same site, so it reads the app's own data in this browser (the app's
+// IndexedDB "money_app.db", written by sembast) and never asks for a sign-in.
+// When the app is signed in to sync, the app itself is started in a hidden
+// frame: it pulls the changes made on other devices into that same database
+// (the app alone holds and refreshes the sign-in), and the dashboard re-reads.
+// Read only: the dashboard never writes into the app's data.
 (function () {
-    const URL_ = 'https://oxfozrvkyscuhmhtqaka.supabase.co';
-    const KEY = 'sb_publishable_7AdGD_DrhsIjU4yyGBrVmg_TDXJ0UtB';
-    const SESSION_KEY = 'pf_cloud_session';
-    const SIG_KEY = 'pf_cloud_sig';
+    const DB_NAME = 'money_app.db';
+    const KIND = { accounts: 'account', categories: 'category', transactions: 'txn', budgets: 'budget' };
+    const SYNCED_SETTINGS = new Set(['prefs', 'repeats', 'goals', 'templates']);
 
-    function readSession() {
-        try {
-            const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-            return s && s.access && s.refresh ? s : null;
-        } catch (_) { return null; }
+    /** Opens the app's database read only; null when the app has never run in this browser. */
+    function openDb() {
+        return new Promise((resolve) => {
+            let req;
+            try { req = indexedDB.open(DB_NAME); } catch (_) { resolve(null); return; }
+            // No database yet: do not create one (the app creates it with its own layout).
+            req.onupgradeneeded = () => { try { req.transaction.abort(); } catch (_) { } };
+            req.onsuccess = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains('entry')) { db.close(); resolve(null); return; }
+                resolve(db);
+            };
+            req.onerror = () => resolve(null);
+            req.onblocked = () => resolve(null);
+        });
     }
-    function writeSession(s) {
+
+    /**
+     * Every record of the app as {kind, id, data, deleted} (the shape of the
+     * sync server's rows), whether this browser is signed in to sync, and a
+     * signature that changes with every write. null when there is no app data.
+     */
+    async function readLocal() {
+        const db = await openDb();
+        if (!db) return null;
         try {
-            if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-            else { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(SIG_KEY); localStorage.removeItem('pf_cloud_plan'); }
+            const entries = await new Promise((resolve, reject) => {
+                const tx = db.transaction('entry', 'readonly');
+                const req = tx.objectStore('entry').getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+            const items = [];
+            let maxId = 0, signedIn = false;
+            const keys = await new Promise((resolve) => {
+                const tx = db.transaction('entry', 'readonly');
+                const req = tx.objectStore('entry').getAllKeys();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+            for (const k of keys) if (typeof k === 'number' && k > maxId) maxId = k;
+            for (const e of entries) {
+                if (!e || e.deleted) continue;
+                const v = e.value;
+                if (e.store === 'sync' && e.key === 'session') { signedIn = !!(v && typeof v === 'object'); continue; }
+                const kind = KIND[e.store];
+                if (kind && v && typeof v === 'object') items.push({ kind, id: String(e.key), data: v, deleted: v.deleted === true });
+                else if (e.store === 'settings' && SYNCED_SETTINGS.has(e.key)) items.push({ kind: 'setting', id: e.key, data: { v } });
+            }
+            return { items, signedIn, signature: `${entries.length}|${maxId}` };
+        } finally {
+            db.close();
+        }
+    }
+
+    /** Calls onChange (debounced) whenever the app writes its data, in any tab or frame. */
+    function watchLocal(onChange) {
+        let t = null;
+        const fire = () => { clearTimeout(t); t = setTimeout(onChange, 400); };
+        let ch = null;
+        try {
+            ch = new BroadcastChannel('sembast_web_storage_revision');
+            ch.onmessage = (m) => { const d = m && m.data; if (!Array.isArray(d) || d[0] === DB_NAME) fire(); };
         } catch (_) { }
-    }
-    function claims(jwt) {
-        try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); }
-        catch (_) { return {}; }
-    }
-    function fromTokens(j) {
-        if (!j || !j.access_token || !j.refresh_token) return null;
-        const c = claims(j.access_token);
-        return {
-            access: j.access_token,
-            refresh: j.refresh_token,
-            expires: j.expires_at ? j.expires_at * 1000 : Date.now() + (Number(j.expires_in) || 3600) * 1000,
-            email: (j.user && j.user.email) || c.email || '',
-        };
+        return () => { clearTimeout(t); if (ch) ch.close(); };
     }
 
-    class CloudError extends Error {
-        constructor(status, code, message) { super(message || code); this.status = status; this.code = code; }
+    /** Starts the app in a hidden frame so it syncs; stops it again with the returned function. */
+    function startAppSync() {
+        const f = document.createElement('iframe');
+        f.src = new URL('../?embed', location.href).href;
+        f.title = 'PFinance sync';
+        f.setAttribute('aria-hidden', 'true');
+        f.tabIndex = -1;
+        f.style.cssText = 'position:fixed;width:400px;height:700px;left:-10000px;top:0;border:0;opacity:0;pointer-events:none';
+        document.body.appendChild(f);
+        return () => f.remove();
     }
 
-    async function call(method, path, { body, token, query } = {}) {
-        const u = new URL(URL_ + path);
-        if (query) for (const [k, v] of Object.entries(query)) u.searchParams.set(k, v);
-        let res;
-        try {
-            res = await fetch(u, {
-                method,
-                headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-                body: body ? JSON.stringify(body) : undefined,
-                cache: 'no-store',
-            });
-        } catch (e) {
-            throw new CloudError(0, 'network', String(e && e.message || e));
-        }
-        const text = await res.text();
-        let json = null;
-        try { json = text ? JSON.parse(text) : null; } catch (_) { }
-        if (!res.ok) {
-            const m = json || {};
-            throw new CloudError(res.status, String(m.error_code || m.code || m.error || res.status), String(m.msg || m.message || m.error_description || ''));
-        }
-        return json;
-    }
-
-    async function signIn(email, password) {
-        const s = fromTokens(await call('POST', '/auth/v1/token', { query: { grant_type: 'password' }, body: { email: String(email).trim(), password } }));
-        if (!s) throw new CloudError(500, 'bad_answer', 'No session');
-        writeSession(s);
-        return s;
-    }
-
-    async function signOut() {
-        const s = readSession();
-        writeSession(null);
-        if (s) { try { await call('POST', '/auth/v1/logout', { token: s.access }); } catch (_) { } }
-    }
-
-    async function freshToken() {
-        const s = readSession();
-        if (!s) throw new CloudError(401, 'signed_out', '');
-        if (Date.now() < s.expires - 60000) return s.access;
-        try {
-            const n = fromTokens(await call('POST', '/auth/v1/token', { query: { grant_type: 'refresh_token' }, body: { refresh_token: s.refresh } }));
-            if (!n) throw new CloudError(401, 'bad_answer', '');
-            writeSession({ ...n, email: n.email || s.email });
-            return n.access;
-        } catch (e) {
-            if (e.status >= 400 && e.status < 500) writeSession(null); // the sign-in has ended
-            throw e;
-        }
-    }
-
-    /** Every row of the account (only the user's own rows are visible). */
-    async function fetchItems() {
-        const token = await freshToken();
-        const out = [];
-        for (let offset = 0; ; offset += 1000) {
-            const rows = await call('GET', '/rest/v1/items', {
-                token,
-                query: { select: 'kind,id,data,deleted,server_at', order: 'kind.asc,id.asc', offset: String(offset), limit: '1000' },
-            });
-            out.push(...rows);
-            if (rows.length < 1000) return out;
-        }
-    }
+    /** Link that opens the PFinance app in this tab. */
+    const appUrl = () => new URL('../?app', location.href).href;
 
     /**
      * PFinance records → rows in the layout of «Excel для PF» (as
@@ -270,110 +257,46 @@
         return plan;
     }
 
-    function message(e, lang) {
-        const L = {
-            uk: { net: 'Немає звʼязку з сервером PFinance. Перевір інтернет.', cred: 'Невірний email або пароль.', confirm: 'Спершу підтверди email у PFinance (посилання з листа).', again: 'Увійди знову.', many: 'Забагато спроб. Спробуй за кілька хвилин.' },
-            de: { net: 'Keine Verbindung zum PFinance-Server. Prüfe das Internet.', cred: 'Falsche E-Mail oder falsches Passwort.', confirm: 'Bestätige zuerst deine E-Mail in PFinance (Link aus der E-Mail).', again: 'Melde dich erneut an.', many: 'Zu viele Versuche. Versuche es in ein paar Minuten.' },
-            en: { net: 'No connection to the PFinance server. Check the internet.', cred: 'Wrong email or password.', confirm: 'Confirm your email in PFinance first (link from the email).', again: 'Sign in again.', many: 'Too many attempts. Try again in a few minutes.' },
-        }[lang] || null;
-        const l = L || { net: 'No connection.', cred: 'Wrong email or password.', confirm: 'Confirm your email first.', again: 'Sign in again.', many: 'Too many attempts.' };
-        if (!(e instanceof CloudError)) return String(e && e.message || e);
-        if (e.status === 0) return l.net;
-        if (e.code === 'invalid_credentials' || e.code === 'invalid_grant') return l.cred;
-        if (e.code === 'email_not_confirmed') return l.confirm;
-        if (e.code.startsWith('over_')) return l.many;
-        if (e.status === 401 || e.code === 'refresh_token_not_found' || e.code === 'signed_out') return l.again;
-        return e.message || e.code;
-    }
+    window.PFinanceCloud = Object.freeze({ readLocal, watchLocal, startAppSync, toRows, toPlan, appUrl });
 
-    window.PFinanceCloud = Object.freeze({
-        session: readSession,
-        signIn, signOut, fetchItems, toRows, toPlan, message,
-        lastSignature: () => { try { return localStorage.getItem(SIG_KEY) || ''; } catch (_) { return ''; } },
-        setSignature: (s) => { try { localStorage.setItem(SIG_KEY, s); } catch (_) { } },
-    });
-
-    // ---- Dialog -------------------------------------------------------------------
+    // ---- Notice shown while there is no PFinance data in this browser ----------------
     const CSS = `
     .pfc-back{position:fixed;inset:0;z-index:90;background:rgba(5,6,10,.55);display:flex;align-items:flex-start;justify-content:center;padding:72px 16px 16px}
     :root[data-theme="light"] .pfc-back{background:rgba(240,244,250,.6)}
     .pfc{width:min(420px,100%);background:var(--panel-2,#16181f);color:var(--text,#f4f4f5);border:1px solid var(--border,#2a2d36);border-radius:16px;padding:18px 18px 14px;font-family:var(--font-sans,inherit);box-shadow:0 18px 50px rgba(0,0,0,.35)}
     .pfc h2{margin:0 0 6px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
     .pfc p{margin:6px 0;font-size:13px;line-height:1.45;color:var(--muted,#a1a1aa)}
-    .pfc label{display:block;font-size:12px;color:var(--muted,#a1a1aa);margin:10px 0 4px}
-    .pfc input{box-sizing:border-box;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--border,#2a2d36);background:transparent;color:inherit;font:inherit;font-size:14px}
-    .pfc input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
-    .pfc-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--border,#2a2d36)}
-    .pfc-row span:last-child{color:var(--accent);text-align:right;overflow-wrap:anywhere}
     .pfc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:flex-end}
     .pfc-btn{border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent)}
     .pfc-btn.is-main{background:var(--accent);color:#0b0c10}
-    .pfc-btn:disabled{opacity:.5;cursor:default}
-    .pfc-err{color:var(--danger,#f87171)!important}
-    .pfc-ok{color:var(--accent)!important}
-    .ctrl-icon-btn.pfc-toggle-btn:hover{transform:scale(1.1)}
-    .ctrl-icon-btn.pfc-toggle-btn:active{transform:scale(.92)}
-    .ctrl-icon-btn.pfc-toggle-btn.is-on .ci-glyph{filter:drop-shadow(0 0 9px color-mix(in oklab, var(--accent) 60%, transparent))}`;
+    .pfc-btn{text-decoration:none;display:inline-block}`;
+
     const style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);
 
     const TXT = {
-        uk: { title: 'Дані з PFinance', intro: 'Дашборд читатиме записи з застосунку PFinance замість імпорту Excel. Увійди тим самим акаунтом, що в PFinance (Більше → Синхронізація). Дашборд нічого не змінює в PFinance.', email: 'Email', pass: 'Пароль', connect: 'Підключити', account: 'Акаунт', loaded: 'Завантажено', records: 'Записів у PFinance', never: 'ще ні', refresh: 'Оновити зараз', disconnect: 'Відключити', close: 'Закрити', auto: 'Записи, бюджети й цілі оновлюються самі під час кожного відкриття дашборда. Перед кожною заміною попередній набір зберігається, як і при імпорті Excel. Імпорт Excel працює й далі.', loading: 'Завантажую…', done: (n) => `Готово: ${n} записів.`, same: 'Нових змін немає.' },
-        de: { title: 'Daten aus PFinance', intro: 'Das Dashboard liest die Einträge aus der App PFinance statt eines Excel-Imports. Melde dich mit demselben Konto wie in PFinance an (Mehr → Synchronisierung). Das Dashboard ändert nichts in PFinance.', email: 'E-Mail', pass: 'Passwort', connect: 'Verbinden', account: 'Konto', loaded: 'Geladen', records: 'Einträge in PFinance', never: 'noch nicht', refresh: 'Jetzt aktualisieren', disconnect: 'Trennen', close: 'Schließen', auto: 'Einträge, Budgets und Ziele werden bei jedem Öffnen des Dashboards selbst aktualisiert. Vor jedem Ersetzen wird der vorherige Datensatz gesichert, wie beim Excel-Import. Der Excel-Import funktioniert weiterhin.', loading: 'Lade…', done: (n) => `Fertig: ${n} Einträge.`, same: 'Keine neuen Änderungen.' },
-        en: { title: 'Data from PFinance', intro: 'The dashboard will read the records from the PFinance app instead of an Excel import. Sign in with the same account as in PFinance (More → Sync). The dashboard changes nothing in PFinance.', email: 'Email', pass: 'Password', connect: 'Connect', account: 'Account', loaded: 'Loaded', records: 'Records in PFinance', never: 'not yet', refresh: 'Refresh now', disconnect: 'Disconnect', close: 'Close', auto: 'Records, budgets and goals refresh by themselves each time the dashboard opens. Before each replacement the previous dataset is kept, as with an Excel import. The Excel import still works.', loading: 'Loading…', done: (n) => `Done: ${n} records.`, same: 'No new changes.' },
+        uk: { title: 'Тут будуть дані з PFinance', p1: 'Дашборд показує записи, рахунки, бюджети й цілі застосунку PFinance на цьому сайті. У цьому браузері їх поки немає.', p2: 'Відкрий застосунок і внеси записи. Якщо ведеш облік на телефоні, увійди тим самим акаунтом у «Більше → Синхронізація», і дані з телефона з’являться тут самі.', open: 'Відкрити застосунок', close: 'Закрити' },
+        de: { title: 'Hier erscheinen deine Daten aus PFinance', p1: 'Das Dashboard zeigt Buchungen, Konten, Budgets und Ziele der App PFinance auf dieser Seite. In diesem Browser gibt es sie noch nicht.', p2: 'Öffne die App und erfasse Buchungen. Führst du sie auf dem Handy, melde dich mit demselben Konto unter „Mehr → Synchronisierung“ an, dann erscheinen die Daten vom Handy hier von selbst.', open: 'App öffnen', close: 'Schließen' },
+        en: { title: 'Your PFinance data will appear here', p1: 'The dashboard shows the records, accounts, budgets and goals of the PFinance app on this site. This browser has none yet.', p2: 'Open the app and add records. If you keep them on your phone, sign in with the same account in “More → Sync” and the data from the phone appears here by itself.', open: 'Open the app', close: 'Close' },
+        pl: { title: 'Tu pojawią się dane z PFinance', p1: 'Pulpit pokazuje zapisy, konta, budżety i cele aplikacji PFinance na tej stronie. W tej przeglądarce jeszcze ich nie ma.', p2: 'Otwórz aplikację i dodaj zapisy. Jeśli prowadzisz je na telefonie, zaloguj się tym samym kontem w „Więcej → Synchronizacja”, a dane z telefonu pojawią się tu same.', open: 'Otwórz aplikację', close: 'Zamknij' },
+        es: { title: 'Aquí aparecerán tus datos de PFinance', p1: 'El panel muestra los registros, cuentas, presupuestos y objetivos de la app PFinance de este sitio. En este navegador aún no hay ninguno.', p2: 'Abre la app y añade registros. Si los llevas en el móvil, inicia sesión con la misma cuenta en «Más → Sincronización» y los datos del móvil aparecerán aquí solos.', open: 'Abrir la app', close: 'Cerrar' },
+        fr: { title: 'Tes données PFinance apparaîtront ici', p1: 'Le tableau de bord affiche les opérations, comptes, budgets et objectifs de l’application PFinance de ce site. Ce navigateur n’en a pas encore.', p2: 'Ouvre l’application et ajoute des opérations. Si tu les tiens sur ton téléphone, connecte-toi avec le même compte dans « Plus → Synchronisation » et les données du téléphone apparaîtront ici toutes seules.', open: 'Ouvrir l’application', close: 'Fermer' },
+        it: { title: 'Qui compariranno i tuoi dati di PFinance', p1: 'La dashboard mostra movimenti, conti, budget e obiettivi dell’app PFinance di questo sito. In questo browser non ce ne sono ancora.', p2: 'Apri l’app e aggiungi movimenti. Se li tieni sul telefono, accedi con lo stesso account in «Altro → Sincronizzazione» e i dati del telefono compariranno qui da soli.', open: 'Apri l’app', close: 'Chiudi' },
     };
 
-    /** The dialog. onLoad(force) loads the records and returns {records} or throws. */
-    function PFinanceCloudDialog({ isVisible, onClose, onSignOut, lang, locale, onLoad, loadedAt, records }) {
-        const T = TXT[lang] || TXT.en;
-        const [email, setEmail] = React.useState('');
-        const [pass, setPass] = React.useState('');
-        const [busy, setBusy] = React.useState(false);
-        const [msg, setMsg] = React.useState(null); // {text, error}
-        const [, force] = React.useState(0);
-        React.useEffect(() => { if (isVisible) setMsg(null); }, [isVisible]);
+    function PFinanceCloudDialog({ isVisible, onClose, lang }) {
         if (!isVisible) return null;
-        const s = readSession();
-        const run = async (fn) => {
-            setBusy(true); setMsg(null);
-            try { const m = await fn(); if (m) setMsg({ text: m }); }
-            catch (e) { setMsg({ text: message(e, lang), error: true }); }
-            setBusy(false); force(x => x + 1);
-        };
+        const T = TXT[lang] || TXT.en;
         const h = React.createElement;
-        const fmt = (ms) => ms ? new Date(ms).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : T.never;
-        const body = s
-            ? [
-                h('div', { key: 'a', className: 'pfc-row' }, h('span', null, T.account), h('span', null, s.email)),
-                h('div', { key: 'b', className: 'pfc-row' }, h('span', null, T.loaded), h('span', null, busy ? T.loading : fmt(loadedAt))),
-                records != null && h('div', { key: 'c', className: 'pfc-row' }, h('span', null, T.records), h('span', null, String(records))),
-                h('p', { key: 'd' }, T.auto),
-            ]
-            : [
-                h('p', { key: 'i' }, T.intro),
-                h('form', { key: 'f', onSubmit: (e) => { e.preventDefault(); run(async () => { await signIn(email, pass); setPass(''); const r = await onLoad(true); return T.done(r.records); }); } },
-                    h('label', { htmlFor: 'pfc-email' }, T.email),
-                    h('input', { id: 'pfc-email', type: 'email', autoComplete: 'email', value: email, onChange: e => setEmail(e.target.value), required: true }),
-                    h('label', { htmlFor: 'pfc-pass' }, T.pass),
-                    h('input', { id: 'pfc-pass', type: 'password', autoComplete: 'current-password', value: pass, onChange: e => setPass(e.target.value), required: true }),
-                    h('button', { type: 'submit', hidden: true })),
-            ];
-        const buttons = s
-            ? [
-                h('button', { key: 'x', type: 'button', className: 'pfc-btn', disabled: busy, onClick: () => run(async () => { await signOut(); if (onSignOut) onSignOut(); return null; }) }, T.disconnect),
-                h('button', { key: 'r', type: 'button', className: 'pfc-btn is-main', disabled: busy, onClick: () => run(async () => { const r = await onLoad(false); return r.skipped ? T.same : T.done(r.records); }) }, T.refresh),
-            ]
-            : [
-                h('button', { key: 'c', type: 'button', className: 'pfc-btn', onClick: onClose }, T.close),
-                h('button', { key: 'k', type: 'button', className: 'pfc-btn is-main', disabled: busy || !email || !pass, onClick: () => run(async () => { await signIn(email, pass); setPass(''); const r = await onLoad(true); return T.done(r.records); }) }, busy ? T.loading : T.connect),
-            ];
         return h('div', { className: 'pfc-back', onMouseDown: (e) => { if (e.target === e.currentTarget) onClose(); } },
             h('div', { className: 'pfc', role: 'dialog', 'aria-modal': 'true', 'aria-label': T.title },
                 h('h2', null, T.title),
-                ...body,
-                msg && h('p', { className: msg.error ? 'pfc-err' : 'pfc-ok' }, msg.text),
-                h('div', { className: 'pfc-btns' }, ...buttons, s && h('button', { key: 'cl', type: 'button', className: 'pfc-btn', onClick: onClose }, T.close))));
+                h('p', null, T.p1),
+                h('p', null, T.p2),
+                h('div', { className: 'pfc-btns' },
+                    h('button', { type: 'button', className: 'pfc-btn', onClick: onClose }, T.close),
+                    h('a', { className: 'pfc-btn is-main', href: appUrl() }, T.open))));
     }
     window.PFinanceCloudDialog = PFinanceCloudDialog;
 

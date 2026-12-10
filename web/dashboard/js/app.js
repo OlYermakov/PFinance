@@ -16,20 +16,15 @@
         const txImportStartedRef = React.useRef(false);
         const [txStorageState, setTxStorageState] = useState('loading'); // loading | ready | saving | unavailable
         const [txStorageMeta, setTxStorageMeta] = useState(null);
-        const [canUndoImport, setCanUndoImport] = useState(false);
         // Restore the normalized transaction database from IndexedDB on startup.
         // This does not touch filters/settings (they remain in localStorage).
         useEffect(() => {
             let cancelled = false;
             (async () => {
                 try {
-                    const [saved, backup] = await Promise.all([
-                        loadPersistentTransactionDataset(),
-                        loadPersistentTransactionBackup().catch(() => null)
-                    ]);
+                    const saved = await loadPersistentTransactionDataset();
                     if (cancelled)
                         return;
-                    setCanUndoImport(!!backup);
                     // Never let a slow startup read overwrite a file the user has just imported.
                     if (saved && !txImportStartedRef.current) {
                         const restored = Array.isArray(saved.rows) ? saved.rows : [];
@@ -490,10 +485,10 @@
         }, [filterNoteInput]);
         const noteInputRef = React.useRef(null);
         const [noteDropdownPos, setNoteDropdownPos] = useState({ top: 0, left: 0 });
-        // Бюджети й цілі з PFinance (лише читання), поки дашборд підключено до PFinance
+        // Бюджети й цілі з PFinance (лише читання)
         const [cloudPlan, setCloudPlan] = useState(() => { try {
             const p = JSON.parse(localStorage.getItem('pf_cloud_plan') || 'null');
-            return p && p.budgets && Array.isArray(p.goals) && window.PFinanceCloud && window.PFinanceCloud.session() ? p : null;
+            return p && p.budgets && Array.isArray(p.goals) ? p : null;
         }
         catch (e) {
             return null;
@@ -1141,199 +1136,76 @@
             setFilterNote('');
             setFilterNoteInput('');
         }, []);
-        const onFile = async (file) => {
-            let persistenceStarted = false;
-            const copy = ({
-                uk: { accepted: 'Валідних рядків', rejected: 'Відхилено рядків', sheets: 'Аркуші', mismatches: 'Розбіжностей Amount / дубль Accounts', fx: 'Рядків без готової EUR-суми (буде використано валютний курс)', skipped: 'Пропущено аркушів без потрібної схеми', ask: 'Замінити поточний набір даних? Перед заміною буде створено резервну копію.', cancelled: 'Імпорт скасовано. Попередні дані не змінено.', failed: 'Імпорт не виконано. Попередні дані не змінено:', undoAsk: 'Відновити набір даних, що був до останнього імпорту?', undoDone: 'Попередній набір даних відновлено.' },
-                de: { accepted: 'Gültige Zeilen', rejected: 'Abgelehnte Zeilen', sheets: 'Blätter', mismatches: 'Abweichungen Amount / doppeltes Accounts', fx: 'Zeilen ohne fertigen EUR-Betrag (Wechselkurs wird verwendet)', skipped: 'Blätter ohne passendes Schema übersprungen', ask: 'Aktuellen Datensatz ersetzen? Zuvor wird eine Sicherung erstellt.', cancelled: 'Import abgebrochen. Vorherige Daten wurden nicht geändert.', failed: 'Import fehlgeschlagen. Vorherige Daten wurden nicht geändert:', undoAsk: 'Den Datensatz vor dem letzten Import wiederherstellen?', undoDone: 'Der vorherige Datensatz wurde wiederhergestellt.' },
-                en: { accepted: 'Valid rows', rejected: 'Rejected rows', sheets: 'Sheets', mismatches: 'Amount / duplicate Accounts mismatches', fx: 'Rows without a ready EUR amount (FX will be used)', skipped: 'Sheets skipped for incompatible schema', ask: 'Replace the current dataset? A backup will be created first.', cancelled: 'Import cancelled. Previous data was not changed.', failed: 'Import failed. Previous data was not changed:', undoAsk: 'Restore the dataset from before the last import?', undoDone: 'The previous dataset was restored.' },
-                pl: { accepted: 'Poprawne wiersze', rejected: 'Odrzucone wiersze', sheets: 'Arkusze', mismatches: 'Niezgodności kwoty / zduplikowanej kolumny Accounts', fx: 'Wiersze bez gotowej kwoty w EUR (zostanie użyty kurs)', skipped: 'Pominięte arkusze z niezgodnym schematem', ask: 'Zastąpić bieżące dane? Najpierw zostanie utworzona kopia zapasowa.', cancelled: 'Import anulowany. Poprzednie dane nie zostały zmienione.', failed: 'Import nie powiódł się. Poprzednie dane nie zostały zmienione:', undoAsk: 'Przywrócić dane sprzed ostatniego importu?', undoDone: 'Przywrócono poprzednie dane.' },
-                es: { accepted: 'Filas válidas', rejected: 'Filas rechazadas', sheets: 'Hojas', mismatches: 'Discrepancias de importe / columna Accounts duplicada', fx: 'Filas sin importe en EUR (se usará el tipo de cambio)', skipped: 'Hojas omitidas por esquema incompatible', ask: '¿Reemplazar los datos actuales? Primero se creará una copia de seguridad.', cancelled: 'Importación cancelada. Los datos anteriores no se modificaron.', failed: 'La importación falló. Los datos anteriores no se modificaron:', undoAsk: '¿Restaurar los datos anteriores a la última importación?', undoDone: 'Se restauraron los datos anteriores.' },
-                fr: { accepted: 'Lignes valides', rejected: 'Lignes rejetées', sheets: 'Feuilles', mismatches: 'Écarts montant / colonne Accounts dupliquée', fx: 'Lignes sans montant en EUR (le taux de change sera utilisé)', skipped: 'Feuilles ignorées pour schéma incompatible', ask: 'Remplacer les données actuelles ? Une sauvegarde sera créée d’abord.', cancelled: 'Import annulé. Les données précédentes n’ont pas été modifiées.', failed: 'L’import a échoué. Les données précédentes n’ont pas été modifiées :', undoAsk: 'Restaurer les données d’avant le dernier import ?', undoDone: 'Les données précédentes ont été restaurées.' },
-                it: { accepted: 'Righe valide', rejected: 'Righe rifiutate', sheets: 'Fogli', mismatches: 'Discrepanze importo / colonna Accounts duplicata', fx: 'Righe senza importo in EUR (verrà usato il cambio)', skipped: 'Fogli saltati per schema incompatibile', ask: 'Sostituire i dati attuali? Prima verrà creato un backup.', cancelled: 'Importazione annullata. I dati precedenti non sono stati modificati.', failed: 'Importazione non riuscita. I dati precedenti non sono stati modificati:', undoAsk: 'Ripristinare i dati precedenti all’ultima importazione?', undoDone: 'I dati precedenti sono stati ripristinati.' }
-            })[lang] || null;
-            try {
-                const report = await parseTransactionWorkbook(file);
-                const summary = [
-                    `${copy.accepted}: ${report.rows.length}`,
-                    `${copy.rejected}: ${report.rejectedRows}`,
-                    `${copy.sheets}: ${report.sheetNames.join(', ')}`,
-                    `${copy.mismatches}: ${report.duplicateAmountMismatches}`,
-                    `${copy.fx}: ${report.nonEurWithoutEur}`,
-                    `${copy.skipped}: ${report.skippedSheets.length}`,
-                    '', copy.ask
-                ].join('\n');
-                if (!window.confirm(summary)) {
-                    setError('');
-                    return;
-                }
-                txImportStartedRef.current = true;
-                const mapped = report.rows;
-                const last = mapped.reduce((acc, r) => (!acc || (r.date && r.date > acc) ? r.date : acc), null);
-                const importedAt = Date.now();
-                const compactReport = {
-                    sheetNames: report.sheetNames,
-                    skippedSheets: report.skippedSheets.map(x => x.name),
-                    totalRows: report.totalRows,
-                    acceptedRows: mapped.length,
-                    rejectedRows: report.rejectedRows,
-                    rejectedReasons: report.rejectedReasons,
-                    unknownTypes: report.unknownTypes,
-                    duplicateAmountMismatches: report.duplicateAmountMismatches,
-                    nonEurWithoutEur: report.nonEurWithoutEur,
-                };
-                persistenceStarted = true;
-                setTxStorageState('saving');
-                // Persist and back up first. UI state changes only after the atomic write succeeds.
-                const saved = await replacePersistentTransactionDataset(mapped, {
-                    sourceName: file?.name || '', importedAt, lastTxDate: last, importReport: compactReport,
-                });
-                setRows(mapped);
-                setLastTxDate(last ? new Date(last) : null);
-                resetAllFilters();
-                setTxStorageMeta({
-                    rowCount: mapped.length,
-                    sourceName: saved.sourceName || '',
-                    importedAt: Number(saved.importedAt) || importedAt,
-                    importReport: compactReport,
-                });
-                setCanUndoImport(!!saved.hadPrevious);
-                setTxStorageState('ready');
-                setError('');
-            }
-            catch (err) {
-                console.error('File processing error:', err);
-                if (persistenceStarted)
-                    setTxStorageState('unavailable');
-                setError(`${copy?.failed || 'Import failed:'} ${String(err?.message || err)}`);
-            }
-        };
-        const undoLastImport = async () => {
-            const copy = ({
-                uk: { ask: 'Відновити набір даних, що був до останнього імпорту?', done: 'Попередній набір даних відновлено.', failed: 'Не вдалося відновити резервну копію:' },
-                de: { ask: 'Den Datensatz vor dem letzten Import wiederherstellen?', done: 'Der vorherige Datensatz wurde wiederhergestellt.', failed: 'Sicherung konnte nicht wiederhergestellt werden:' },
-                en: { ask: 'Restore the dataset from before the last import?', done: 'The previous dataset was restored.', failed: 'Could not restore the backup:' },
-                pl: { ask: 'Przywrócić dane sprzed ostatniego importu?', done: 'Przywrócono poprzednie dane.', failed: 'Nie udało się przywrócić kopii zapasowej:' },
-                es: { ask: '¿Restaurar los datos anteriores a la última importación?', done: 'Se restauraron los datos anteriores.', failed: 'No se pudo restaurar la copia de seguridad:' },
-                fr: { ask: 'Restaurer les données d’avant le dernier import ?', done: 'Les données précédentes ont été restaurées.', failed: 'Impossible de restaurer la sauvegarde :' },
-                it: { ask: 'Ripristinare i dati precedenti all’ultima importazione?', done: 'I dati precedenti sono stati ripristinati.', failed: 'Impossibile ripristinare il backup:' }
-            })[lang];
-            if (!canUndoImport || !window.confirm(copy.ask))
-                return;
-            try {
-                setTxStorageState('saving');
-                const restored = await restorePersistentTransactionBackup();
-                const restoredRows = Array.isArray(restored.rows) ? restored.rows : [];
-                const last = restored.lastTxDate || restoredRows.reduce((acc, r) => (!acc || (r.date && r.date > acc) ? r.date : acc), null);
-                setRows(restoredRows);
-                setLastTxDate(last ? new Date(last) : null);
-                resetAllFilters();
-                setTxStorageMeta({ rowCount: restoredRows.length, sourceName: restored.sourceName || '', importedAt: Number(restored.importedAt) || null, importReport: restored.importReport || null });
-                setCanUndoImport(false);
-                setTxStorageState('ready');
-                setError(copy.done);
-            }
-            catch (err) {
-                setTxStorageState('unavailable');
-                setError(`${copy.failed} ${String(err?.message || err)}`);
-            }
-        };
-        // ---- PFinance (read only): records from the PFinance app's account ----
+        // ---- PFinance (read only): the app's own data in this browser ----
         const [showCloud, setShowCloud] = useState(false);
-        const [cloudOn, setCloudOn] = useState(() => !!(window.PFinanceCloud && window.PFinanceCloud.session()));
-        const [cloudLoadedAt, setCloudLoadedAt] = useState(() => { try {
-            return Number(localStorage.getItem('pf_cloud_loadedAt')) || null;
-        }
-        catch (e) {
-            return null;
-        } });
-        const [cloudRecords, setCloudRecords] = useState(null);
-        const cloudAutoRef = React.useRef(false);
-        /** Loads PFinance's records and installs them like an Excel import (the previous set is kept as backup).
-         *  Without [force] it skips when nothing changed since the last load. */
-        const loadFromCloud = React.useCallback(async (force) => {
+        /** Reads the PFinance app's data and installs it like an import when it changed (the previous set is kept). */
+        const loadFromApp = React.useCallback(async () => {
             const cloud = window.PFinanceCloud;
-            const items = await cloud.fetchItems();
-            const res = cloud.toRows(items, mapExcelRow);
-            setCloudRecords(res.records);
-            const plan = cloud.toPlan(items);
+            const local = await cloud.readLocal();
+            if (!local)
+                return null;
+            const plan = cloud.toPlan(local.items);
             setCloudPlan(plan);
             try { localStorage.setItem('pf_cloud_plan', JSON.stringify(plan)); } catch (e) { }
-            const now = Date.now();
-            if (!force && res.signature === cloud.lastSignature()) {
-                setCloudLoadedAt(now);
-                try { localStorage.setItem('pf_cloud_loadedAt', String(now)); } catch (e) { }
-                return { skipped: true, records: res.records };
-            }
+            let lastSig = '';
+            try { lastSig = localStorage.getItem('pf_app_sig') || ''; } catch (e) { }
+            if (local.signature === lastSig)
+                return local;
+            const res = cloud.toRows(local.items, mapExcelRow);
             const mapped = res.rows;
+            const now = Date.now();
             const last = mapped.reduce((acc, r) => (!acc || (r.date && r.date > acc) ? r.date : acc), null);
             const report = { source: 'PFinance', acceptedRows: mapped.length, records: res.records };
             txImportStartedRef.current = true;
             setTxStorageState('saving');
             try {
-                const saved = await replacePersistentTransactionDataset(mapped, { sourceName: 'PFinance', importedAt: now, lastTxDate: last, importReport: report });
+                await replacePersistentTransactionDataset(mapped, { sourceName: 'PFinance', importedAt: now, lastTxDate: last, importReport: report });
                 setRows(mapped);
                 setLastTxDate(last ? new Date(last) : null);
-                if (force)
-                    resetAllFilters();
                 setTxStorageMeta({ rowCount: mapped.length, sourceName: 'PFinance', importedAt: now, importReport: report });
-                setCanUndoImport(!!saved.hadPrevious);
                 setTxStorageState('ready');
             }
             catch (err) {
                 setTxStorageState('unavailable');
                 throw err;
             }
-            cloud.setSignature(res.signature);
-            setCloudLoadedAt(now);
-            try { localStorage.setItem('pf_cloud_loadedAt', String(now)); } catch (e) { }
-            setCloudOn(true);
-            return { skipped: false, records: res.records };
-        }, [resetAllFilters]);
-        // Public build: the first visit without data asks to connect PFinance
-        const cloudAskRef = React.useRef(false);
+            try { localStorage.setItem('pf_app_sig', local.signature); } catch (e) { }
+            return local;
+        }, []);
+        // Once the saved rows are restored: read the app's data, keep in step with it, and let the app sync in a hidden frame.
+        const [appLinkOn, setAppLinkOn] = useState(false);
+        useEffect(() => { if (txStorageState === 'ready' && window.PFinanceCloud) setAppLinkOn(true); }, [txStorageState]);
         useEffect(() => {
-            if (cloudAskRef.current || txStorageState !== 'ready' || !window.PFinanceCloud || window.PFinanceCloud.session() || (rows && rows.length))
+            if (!appLinkOn)
                 return;
-            cloudAskRef.current = true;
-            setShowCloud(true);
-        }, [txStorageState, rows]);
-        // Connected: keep in step with PFinance while the dashboard is open (every 3 min and when the window comes back).
-        useEffect(() => {
-            if (!cloudOn || txStorageState !== 'ready')
-                return;
-            let last = Date.now();
-            const tick = (always) => {
-                if (document.hidden || (!always && Date.now() - last < 10000))
-                    return;
-                last = Date.now();
-                loadFromCloud(false).catch(err => {
-                    console.warn('PFinance refresh failed:', err);
-                    if (!window.PFinanceCloud.session()) {
-                        setCloudOn(false);
-                        setCloudPlan(null);
-                    }
-                });
+            const cloud = window.PFinanceCloud;
+            let stopSync = null;
+            // The hidden app frame runs while the app is signed in to sync (also after signing in or out in another tab).
+            const follow = local => {
+                const signedIn = !!(local && local.signedIn);
+                if (signedIn && !stopSync)
+                    stopSync = cloud.startAppSync();
+                else if (!signedIn && stopSync) {
+                    stopSync();
+                    stopSync = null;
+                }
+                if (local && local.items.some(it => it.kind === 'txn' && !it.deleted))
+                    setShowCloud(false);
+                return local;
             };
-            const id = setInterval(() => tick(true), 180000);
-            const onFocus = () => tick(false);
+            const load = () => loadFromApp().then(follow).catch(err => console.warn('PFinance read failed:', err));
+            loadFromApp().then(local => {
+                if (!local || (!local.signedIn && !local.items.some(it => it.kind === 'txn' && !it.deleted)))
+                    setShowCloud(true);
+                follow(local);
+            }).catch(err => setError(`PFinance: ${String(err && err.message || err)}`));
+            const unwatch = cloud.watchLocal(load);
+            const onFocus = () => { if (!document.hidden) load(); };
             window.addEventListener('focus', onFocus);
             document.addEventListener('visibilitychange', onFocus);
-            return () => { clearInterval(id); window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onFocus); };
-        }, [cloudOn, txStorageState, loadFromCloud]);
-        // Connected: refresh from PFinance once the saved data has been restored.
-        useEffect(() => {
-            if (txStorageState !== 'ready' || cloudAutoRef.current || !window.PFinanceCloud || !window.PFinanceCloud.session())
-                return;
-            cloudAutoRef.current = true;
-            loadFromCloud(false).catch(err => {
-                console.warn('PFinance refresh failed:', err);
-                setCloudOn(!!window.PFinanceCloud.session());
-                if (!window.PFinanceCloud.session())
-                    setCloudPlan(null);
-                setError(`PFinance: ${window.PFinanceCloud.message(err, lang)}`);
-            });
-        }, [txStorageState, loadFromCloud, lang]);
+            const id = setInterval(load, 60000);
+            return () => { unwatch(); clearInterval(id); window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onFocus); if (stopSync) stopSync(); };
+        }, [appLinkOn, loadFromApp]);
         // Оптимизация: один проход по массиву вместо пяти для извлечения уникальных значений
         const uniqueValues = useMemo(() => {
             const sets = {
@@ -3085,31 +2957,6 @@
             list.sort((a, b) => b.date.getTime() - a.date.getTime());
             return { income, expense, savings: euroIn - euroOut, budget, over: over.slice(0, 3), overCount: over.length, perDay, daysLeft, last: list.slice(0, 5), isCurrent };
         }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView]);
-        const txStatusView = React.useMemo(() => {
-            const L = ({
-                uk: { loading: 'дані завантажуються', saving: 'збереження…', ready: 'локально збережено', empty: 'даних ще немає', unavailable: 'сховище недоступне', rows: 'Рядків', source: 'Джерело', imported: 'Імпортовано', rejected: 'Відхилено', undo: 'Скасувати імпорт' },
-                de: { loading: 'Daten werden geladen', saving: 'wird gespeichert…', ready: 'lokal gespeichert', empty: 'noch keine Daten', unavailable: 'Speicher nicht verfügbar', rows: 'Zeilen', source: 'Quelle', imported: 'Importiert', rejected: 'Abgelehnt', undo: 'Import rückgängig' },
-                en: { loading: 'loading data', saving: 'saving…', ready: 'saved locally', empty: 'no data yet', unavailable: 'storage unavailable', rows: 'Rows', source: 'Source', imported: 'Imported', rejected: 'Rejected', undo: 'Undo import' },
-                pl: { loading: 'ładowanie danych', saving: 'zapisywanie…', ready: 'zapisano lokalnie', empty: 'brak danych', unavailable: 'pamięć niedostępna', rows: 'Wiersze', source: 'Źródło', imported: 'Zaimportowano', rejected: 'Odrzucono', undo: 'Cofnij import' },
-                es: { loading: 'cargando datos', saving: 'guardando…', ready: 'guardado localmente', empty: 'aún no hay datos', unavailable: 'almacenamiento no disponible', rows: 'Filas', source: 'Fuente', imported: 'Importadas', rejected: 'Rechazadas', undo: 'Deshacer importación' },
-                fr: { loading: 'chargement des données', saving: 'enregistrement…', ready: 'enregistré localement', empty: 'pas encore de données', unavailable: 'stockage indisponible', rows: 'Lignes', source: 'Source', imported: 'Importées', rejected: 'Rejetées', undo: 'Annuler l’import' },
-                it: { loading: 'caricamento dati', saving: 'salvataggio…', ready: 'salvato in locale', empty: 'ancora nessun dato', unavailable: 'archiviazione non disponibile', rows: 'Righe', source: 'Fonte', imported: 'Importate', rejected: 'Rifiutate', undo: 'Annulla importazione' }
-            })[lang];
-            const state = txStorageState === 'ready' ? 'ok' : (txStorageState === 'unavailable' ? 'unavailable' : 'stale');
-            const details = [];
-            if (txStorageMeta) {
-                details.push(`${L.rows}: ${Number(txStorageMeta.rowCount) || 0}`);
-                if (txStorageMeta.sourceName)
-                    details.push(`${L.source}: ${txStorageMeta.sourceName}`);
-                if (txStorageMeta.importedAt)
-                    details.push(`${L.imported}: ${new Date(txStorageMeta.importedAt).toLocaleString(locale)}`);
-                const rejected = Number(txStorageMeta.importReport?.rejectedRows) || 0;
-                if (rejected)
-                    details.push(`${L.rejected}: ${rejected}`);
-            }
-            const label = txStorageState === 'ready' && !txStorageMeta ? L.empty : (L[txStorageState] || txStorageState);
-            return { label, state, title: details.join('\n'), undo: L.undo };
-        }, [txStorageState, txStorageMeta, lang, locale]);
         const txTableCopy = ({
             uk: { date: 'Дата', type: 'Тип', amount: 'Сума', empty: 'Немає даних для відображення за поточними фільтрами.', apply: 'Фільтрувати за значенням', clear: 'Скинути цей фільтр' },
             de: { date: 'Datum', type: 'Typ', amount: 'Betrag', empty: 'Keine Daten für die aktuellen Filter.', apply: 'Nach diesem Wert filtern', clear: 'Diesen Filter zurücksetzen' },
@@ -3234,7 +3081,7 @@
             React.createElement(GuideDashboard, { isVisible: showGuide, onClose: closeGuide, lang: lang }),
             React.createElement(SettingsDashboard, { isVisible: showSettings, onClose: closeSettings, lang: lang, locale: locale, accounts: pfAccountNames, baseCcy: baseCcy }),
             React.createElement(PfPrivacyPill, { lang: lang }),
-            window.PFinanceCloudDialog && React.createElement(window.PFinanceCloudDialog, { isVisible: showCloud, onClose: () => { setShowCloud(false); setCloudOn(!!window.PFinanceCloud.session()); if (!window.PFinanceCloud.session()) setCloudPlan(null); }, onSignOut: () => { setCloudOn(false); setCloudPlan(null); }, lang: lang, locale: locale, onLoad: loadFromCloud, loadedAt: cloudLoadedAt, records: cloudRecords }),
+            window.PFinanceCloudDialog && React.createElement(window.PFinanceCloudDialog, { isVisible: showCloud, onClose: () => setShowCloud(false), lang: lang }),
             React.createElement("div", { className: "dashboard-shell min-h-screen bg-zinc-950 text-zinc-100 p-4 space-y-4", "data-mtab": isPhone ? mobileTab : undefined, style: { position: 'relative' } },
                 React.createElement("header", { className: "flex flex-col md:flex-row md:items-center md:justify-between gap-3" },
                     React.createElement("h1", { className: "pf-brand", "aria-label": lastTxDate ? `${t('pfCaption')} — ${t('asOf')} ${lastTxDate.toLocaleDateString(locale)}` : t('pfCaption') },
@@ -3245,20 +3092,21 @@
                             React.createElement("span", { className: "pf-brand-asof-label" }, t('asOf')),
                             React.createElement("span", { className: "pf-brand-asof-date" }, lastTxDate.toLocaleDateString(locale)))),
                     React.createElement("div", { className: "flex flex-wrap items-center hdr-groups", "data-msec": "more" },
+                        // Switch between this desktop dashboard and the PFinance app (same site, same tab)
                         React.createElement("div", { className: "hdr-group" },
-                            React.createElement("label", { className: "ctrl-icon", title: [t('importExcel'), txStatusView.title || txStatusView.label].filter(Boolean).join('\n'), "aria-label": t('importExcel') },
-                                React.createElement("svg", { className: "ci-glyph", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
-                                    React.createElement("path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" }),
-                                    React.createElement("path", { d: "M14 2v4a2 2 0 0 0 2 2h4" }),
-                                    React.createElement("path", { d: "M12 12v6" }),
-                                    React.createElement("path", { d: "m15 15-3-3-3 3" })),
-                                React.createElement("input", { className: "ctrl-icon-input", type: "file", accept: ".xlsx,.xls", disabled: txStorageState === 'loading' || txStorageState === 'saving', onChange: (e) => { const fl = e.target.files; const f = (fl && fl.length > 0) ? fl[0] : null; if (f) {
-                                        onFile(f);
-                                    } e.target.value = ''; } })),
-                            window.PFinanceCloud && React.createElement("button", { type: "button", className: `ctrl-icon-btn pfc-toggle-btn${cloudOn ? ' is-on' : ''}`, onClick: () => setShowCloud(true), title: ({ uk: 'Дані з PFinance', de: 'Daten aus PFinance', en: 'Data from PFinance' })[lang] || 'Data from PFinance', "aria-label": ({ uk: 'Дані з PFinance', de: 'Daten aus PFinance', en: 'Data from PFinance' })[lang] || 'Data from PFinance', "aria-pressed": showCloud },
-                                React.createElement("svg", { className: "ci-glyph", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
-                                    React.createElement("path", { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" }),
-                                    cloudOn ? React.createElement("path", { d: "m9 14 2 2 4-4" }) : React.createElement("path", { d: "M12 12v5m-2.5-2.5h5" }))),
+                            React.createElement("nav", { className: "pf-app-switch", "aria-label": "PFinance" },
+                                React.createElement("span", { className: "pf-app-switch-opt is-on", "aria-current": "page" },
+                                    React.createElement("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+                                        React.createElement("rect", { width: "20", height: "14", x: "2", y: "3", rx: "2" }),
+                                        React.createElement("path", { d: "M8 21h8" }),
+                                        React.createElement("path", { d: "M12 17v4" })),
+                                    ML({ uk: 'Дашборд', de: 'Dashboard', en: 'Dashboard', pl: 'Pulpit', es: 'Panel', fr: 'Tableau de bord', it: 'Dashboard' })),
+                                React.createElement("a", { className: "pf-app-switch-opt", href: "../?app", title: ({ uk: 'Відкрити застосунок PFinance, щоб додати чи змінити записи', de: 'App PFinance öffnen, um Buchungen hinzuzufügen oder zu ändern', en: 'Open the PFinance app to add or edit records', pl: 'Otwórz aplikację PFinance, aby dodać lub zmienić zapisy', es: 'Abrir la app PFinance para añadir o cambiar registros', fr: 'Ouvrir l’application PFinance pour ajouter ou modifier des opérations', it: 'Apri l’app PFinance per aggiungere o modificare movimenti' })[lang] },
+                                    React.createElement("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+                                        React.createElement("rect", { width: "12", height: "20", x: "6", y: "2", rx: "2" }),
+                                        React.createElement("path", { d: "M11 18h2" })),
+                                    ML({ uk: 'Застосунок', de: 'App', en: 'App', pl: 'Aplikacja', es: 'App', fr: 'Application', it: 'App' })))),
+                        React.createElement("div", { className: "hdr-group" },
                             React.createElement("button", { type: "button", className: "ctrl-icon-btn", onClick: refreshAllFx, title: `${t('refreshFx')} · ${fxHealth.label}${fxHealth.detail ? `\n${fxHealth.detail}` : ''}`, "aria-label": t('refreshFx') },
                                 React.createElement("svg", { className: "ci-glyph", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
                                     React.createElement("path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }),
