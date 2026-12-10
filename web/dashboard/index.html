@@ -7,16 +7,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/base.css" />
+<script>
+  /* GitHub Pages lets browsers keep files for 10 minutes. Ask the server which
+     version is live (version.txt, written at deploy) and tag every app file with
+     it, so a new release is never mixed with files of the previous one. */
+  window.PF_V = (function(){ try { var x = new XMLHttpRequest(); x.open('GET', 'version.txt?t=' + Date.now(), false); x.send(); if (x.status === 200) return x.responseText.trim().replace(/[^0-9a-z]/gi, ''); } catch (e) {} return ''; })();
+  window.PF_Q = window.PF_V ? '?v=' + window.PF_V : '';
+  function PF_CSS(h){ document.write('<link rel="stylesheet" href="' + h + window.PF_Q + '" />'); }
+  function PF_JS(h){ document.write('<script src="' + h + window.PF_Q + '"><\/script>'); }
+</script>
+<script>PF_CSS("css/base.css");</script>
   
-    <link rel="stylesheet" href="css/layout.css" />
-<link rel="stylesheet" href="css/liquid-glass.css" />
+<script>PF_CSS("css/layout.css");</script>
+<script>PF_CSS("css/liquid-glass.css");</script>
 <script>window.PF_PUBLIC = true; /* public build: desktop version of PFinance for everyone */</script>
-<script src="js/liquid-glass.js"></script>
+<script>PF_JS("js/liquid-glass.js");</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMjE1MjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjBDMTQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYmcpIi8+CjxjaXJjbGUgY3g9IjEyOCIgY3k9IjM4NCIgcj0iMzQiIGZpbGw9IiMwMEU1RDQiLz4KPGNpcmNsZSBjeD0iMTI4IiBjeT0iMjk5IiByPSIzNCIgZmlsbD0iI0YyRjNGOCIgZmlsbC1vcGFjaXR5PSIuMTMiLz4KPGNpcmNsZSBjeD0iMTI4IiBjeT0iMjEzIiByPSIzNCIgZmlsbD0iI0YyRjNGOCIgZmlsbC1vcGFjaXR5PSIuMTMiLz4KPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIzNCIgZmlsbD0iI0YyRjNGOCIgZmlsbC1vcGFjaXR5PSIuMTMiLz4KPGNpcmNsZSBjeD0iMjEzIiBjeT0iMzg0IiByPSIzNCIgZmlsbD0iIzAwRTVENCIvPgo8Y2lyY2xlIGN4PSIyMTMiIGN5PSIyOTkiIHI9IjM0IiBmaWxsPSIjMUZCOEU2Ii8+CjxjaXJjbGUgY3g9IjIxMyIgY3k9IjIxMyIgcj0iMzQiIGZpbGw9IiNGMkYzRjgiIGZpbGwtb3BhY2l0eT0iLjEzIi8+CjxjaXJjbGUgY3g9IjIxMyIgY3k9IjEyOCIgcj0iMzQiIGZpbGw9IiNGMkYzRjgiIGZpbGwtb3BhY2l0eT0iLjEzIi8+CjxjaXJjbGUgY3g9IjI5OSIgY3k9IjM4NCIgcj0iMzQiIGZpbGw9IiMwMEU1RDQiLz4KPGNpcmNsZSBjeD0iMjk5IiBjeT0iMjk5IiByPSIzNCIgZmlsbD0iIzFGQjhFNiIvPgo8Y2lyY2xlIGN4PSIyOTkiIGN5PSIyMTMiIHI9IjM0IiBmaWxsPSIjNEM4Q0YyIi8+CjxjaXJjbGUgY3g9IjI5OSIgY3k9IjEyOCIgcj0iMzQiIGZpbGw9IiNGMkYzRjgiIGZpbGwtb3BhY2l0eT0iLjEzIi8+CjxjaXJjbGUgY3g9IjM4NCIgY3k9IjM4NCIgcj0iMzQiIGZpbGw9IiMwMEU1RDQiLz4KPGNpcmNsZSBjeD0iMzg0IiBjeT0iMjk5IiByPSIzNCIgZmlsbD0iIzFGQjhFNiIvPgo8Y2lyY2xlIGN4PSIzODQiIGN5PSIyMTMiIHI9IjM0IiBmaWxsPSIjNEM4Q0YyIi8+CjxjaXJjbGUgY3g9IjM4NCIgY3k9IjEyOCIgcj0iMzQiIGZpbGw9IiM3QzVDRkMiLz4KPC9zdmc+" />
 <link rel="icon" type="image/png" sizes="32x32" href="icon/favicon-32.png" />
 <link rel="apple-touch-icon" href="icon/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/responsive.css" />
+<script>PF_CSS("css/responsive.css");</script>
 </head>
 <body class="min-h-screen">
   <!-- SVG-фильтр для эффекта дыма: турбулентность + смещение -->
@@ -118,7 +127,7 @@
       }
       function loadScript(src){
         return new Promise(function(resolve,reject){
-          var s=document.createElement('script'); s.src=src; s.charset='utf-8';
+          var s=document.createElement('script'); s.src=src+(window.PF_Q||''); s.charset='utf-8';
           s.onload=function(){ resolve(); };
           s.onerror=function(){ reject(new Error(window.__pfBootT.notFound+src)); };
           document.body.appendChild(s);

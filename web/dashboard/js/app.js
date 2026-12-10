@@ -1144,6 +1144,11 @@
             const local = await cloud.readLocal();
             if (!local)
                 return null;
+            // The dashboard always speaks the app's language (More → Language there).
+            const prefs = local.items.find(it => it.kind === 'setting' && it.id === 'prefs');
+            const appLang = prefs && prefs.data && prefs.data.v && prefs.data.v.language;
+            if (PF_LANGS.includes(appLang))
+                setLang(appLang);
             const plan = cloud.toPlan(local.items);
             setCloudPlan(plan);
             try { localStorage.setItem('pf_cloud_plan', JSON.stringify(plan)); } catch (e) { }
@@ -3120,23 +3125,6 @@
                                     React.createElement("path", { d: "M12 18h.01" }),
                                     React.createElement("path", { d: "M16 18h.01" })))),
                         React.createElement("div", { className: "hdr-group" },
-                            React.createElement("div", { className: "ctrl-icon", title: `${t('language')}: ${lang.toUpperCase()}`, "aria-label": t('language') },
-                                React.createElement("svg", { className: "ci-glyph", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
-                                    React.createElement("path", { d: "m5 8 6 6" }),
-                                    React.createElement("path", { d: "m4 14 6-6 2-3" }),
-                                    React.createElement("path", { d: "M2 5h12" }),
-                                    React.createElement("path", { d: "M7 2h1" }),
-                                    React.createElement("path", { d: "m22 22-5-10-5 10" }),
-                                    React.createElement("path", { d: "M14 18h6" })),
-                                React.createElement("span", { className: "ci-value" }, lang.toUpperCase()),
-                                React.createElement(DashboardSelect, { className: "ctrl-icon-select", value: lang, onChange: (e) => setLang(e.target.value), "aria-label": t('language') },
-                                    React.createElement("option", { value: "uk" }, "UA"),
-                                    React.createElement("option", { value: "de" }, "DE"),
-                                    React.createElement("option", { value: "en" }, "EN"),
-                                    React.createElement("option", { value: "pl" }, "PL"),
-                                    React.createElement("option", { value: "es" }, "ES"),
-                                    React.createElement("option", { value: "fr" }, "FR"),
-                                    React.createElement("option", { value: "it" }, "IT"))),
                             React.createElement("div", { className: "ctrl-icon", title: `${t('currency')}: ${baseCcy}`, "aria-label": t('currency') },
                                 React.createElement("svg", { className: "ci-glyph", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
                                     React.createElement("circle", { cx: "8", cy: "8", r: "6" }),

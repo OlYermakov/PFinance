@@ -34,6 +34,8 @@ jobs:
           sed -i "s#\"mainJsPath\":\"main.dart.js\"#\"mainJsPath\":\"main.dart.js?v=$v\"#" build/web/flutter_bootstrap.js
           sed -i "s#flutter_bootstrap.js\"#flutter_bootstrap.js?v=$v\"#" build/web/index.html
           grep -q "main.dart.js?v=$v" build/web/flutter_bootstrap.js
+          # The dashboard reads this (uncached) and tags its css/js with it.
+          echo "$v" > build/web/dashboard/version.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
