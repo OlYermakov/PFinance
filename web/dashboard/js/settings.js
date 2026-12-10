@@ -74,9 +74,9 @@
         return { accrued, endAmount, daysLeft: e ? Math.ceil((e - now) / PF_DAY_MS) : null, ended: !!(e && now >= e), active: true };
     }
     const PF_ASSET_ICONS = ["cash", "wallet", "coins", "euro", "dollar", "uah", "bank", "vault", "card", "btc", "metal", "trading", "invest", "home", "car", "piggy", "loan", "business"];
-    /** The seven rows the Assets card always had, as editable configs (labels empty = translated default) */
+    /** Default Assets rows: one per PFinance account */
     function pfDefaultAssets() {
-        if (PF_PUBLIC) {
+        {
             // One row per PFinance account (as its Accounts tab), type from the account kind and currency
             const icon = { cash: 'cash', card: 'card', bank: 'bank', savings: 'piggy', credit: 'loan', investment: 'invest', other: 'wallet' };
             return pfCloudAccounts().slice(0, PF_ASSETS_MAX).map(a => {
@@ -85,15 +85,6 @@
                 return { id: 'pf-' + a.id, label: a.name, icon: icon[a.kind] || 'wallet', type, ccy, accounts: [a.name], url: '', show: a.includeInTotal !== false };
             });
         }
-        return [
-            { id: 'cash', builtin: 'cash', label: '', icon: 'cash', type: 'cash', ccy: 'EUR', accounts: ['Готівка'], url: '', show: true },
-            { id: 'euro', builtin: 'euro', label: '', icon: 'euro', type: 'cash', ccy: 'EUR', accounts: ['Euro'], url: '', show: true },
-            { id: 'dollar', builtin: 'dollar', label: '', icon: 'dollar', type: 'currency', ccy: 'USD', accounts: ['Dollar'], url: 'https://finance.i.ua/', show: true },
-            { id: 'deposit', builtin: 'deposit', label: '', icon: 'bank', type: 'deposit', ccy: 'UAH', accounts: ['Депозит'], url: 'https://monobank.ua/deposit', show: true },
-            { id: 'crypto', builtin: 'crypto', label: '', icon: 'btc', type: 'crypto', ccy: 'USD', accounts: ['Binance'], url: 'https://www.binance.com/en/markets/overview', show: true },
-            { id: 'metals', builtin: 'metals', label: '', icon: 'metal', type: 'metals', ccy: 'EUR', accounts: ['Метали'], url: 'https://www.ma-shops.de/numicollector/search.php?searchstr=FRANCE+100+FRANCS+1909+ANGEL+unz&catid=0&submitBtn=Finden&days_new=', show: true },
-            { id: 'trading', builtin: 'trading', label: '', icon: 'trading', type: 'invest', ccy: 'EUR', accounts: ['Trading'], url: 'https://www.trading212.com/trading-instruments/invest', show: true }
-        ];
     }
     function pfAssetRowsConfig(settings) {
         const st = settings || window.__pfSettings || {};
@@ -103,41 +94,17 @@
     function pfAssetAvailKey(a) {
         return a && a.builtin ? a.builtin : ('row:' + (a && a.id));
     }
-    /** Accounts that are always bank cards (monobank, DKB) and are counted in Assets through the cards */
-    function pfIsCoreCardAccount(name) {
-        if (PF_PUBLIC)
-            return false;
-        const k = pfAccKey(name);
-        return k === 'monobank' || k === 'dkb (л)' || k === 'dkb (а)';
+    /** No account is counted through a bank card instead of an Assets row in the public build */
+    function pfIsCoreCardAccount() {
+        return false;
     }
     /** Row of the Assets card an account belongs to (only shown rows), or null */
     function pfAssetRowForAccount(name, settings) {
         const k = pfAccKey(name);
         return pfAssetRowsConfig(settings).find(a => a.show !== false && (a.accounts || []).some(x => pfAccKey(x) === k)) || null;
     }
-    // Регіон (2026-11-11): основна земля (свята й ціни на пальне) + до двох додаткових земель для календаря
-    function pfNormRegion(r) {
-        const codes = (typeof PF_LAND_CODES !== 'undefined') ? PF_LAND_CODES : ['HE'];
-        const o = r && typeof r === 'object' ? r : {};
-        const land = codes.includes(o.land) ? o.land : 'HE';
-        const extra = (Array.isArray(o.extra) ? o.extra : []).filter((c, i, a) => codes.includes(c) && c !== land && a.indexOf(c) === i).slice(0, 2);
-        return { land, extra };
-    }
-    // Ціни на пальне з Tankerkönig (2026-11-21): місце пошуку заправок і радіус; ключ API — окремо в pf_tk_key
-    const PF_TK_RADII = [2, 5, 10, 15, 25];
-    const PF_TK_HOME = { place: 'Wiesbaden', lat: 50.0782, lng: 8.2398 };
-    function pfTkValidLatLng(lat, lng) {
-        return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 47 && lat <= 55.2 && lng >= 5.5 && lng <= 15.5;
-    }
-    function pfNormFuel(f) {
-        const o = f && typeof f === 'object' ? f : {};
-        const lat = Number(o.lat), lng = Number(o.lng);
-        const ok = pfTkValidLatLng(lat, lng);
-        const rad = PF_TK_RADII.includes(Number(o.rad)) ? Number(o.rad) : 5;
-        return { place: ok ? String(o.place == null ? '' : o.place).slice(0, 40) : PF_TK_HOME.place, lat: ok ? lat : PF_TK_HOME.lat, lng: ok ? lng : PF_TK_HOME.lng, rad, rev: Number(o.rev) || 0 };
-    }
     function pfSettingsDefaults() {
-        return { v: 1, num: { decimals: 0, compact: false }, privacyOnStart: false, cards: null, assets: null, assetsHideZero: false, region: { land: 'HE', extra: [] }, fuel: pfNormFuel(null) };
+        return { v: 1, num: { decimals: 0, compact: false }, privacyOnStart: false, cards: null, assets: null, assetsHideZero: false };
     }
     function pfNormalizeSettings(raw) {
         const d = pfSettingsDefaults();
@@ -150,9 +117,7 @@
             privacyOnStart: s.privacyOnStart === true,
             cards: Array.isArray(s.cards) ? s.cards.filter(c => c && typeof c === 'object' && String(c.account || '').trim()).slice(0, PF_CARDS_MAX) : d.cards,
             assets: Array.isArray(s.assets) ? s.assets.filter(a => a && typeof a === 'object' && a.id).slice(0, PF_ASSETS_MAX) : d.assets,
-            assetsHideZero: s.assetsHideZero === true,
-            region: pfNormRegion(s.region),
-            fuel: pfNormFuel(s.fuel)
+            assetsHideZero: s.assetsHideZero === true
         };
     }
     function pfReadSettings() {
@@ -325,14 +290,7 @@
         return d ? { bg: `linear-gradient(135deg,${d.c1},${d.c2})`, text: d.text, line1: d.line1, line2: d.line2 } : null;
     }
     function pfAccKey(name) {
-        const s = String(name || '').trim().toLowerCase();
-        if (isMonobankAccountName(s))
-            return 'monobank';
-        if (s === 'dkb (a)' || s === 'dkb (а)')
-            return 'dkb (а)';
-        if (s === 'dkb (л.)')
-            return 'dkb (л)';
-        return s;
+        return String(name || '').trim().toLowerCase();
     }
     /** Net movement of an account in its original currency (Balance rows ignored, as everywhere) */
     function pfNetInCcy(rows, account, ccy) {
@@ -346,126 +304,22 @@
         }
         return s;
     }
-    /** The three cards the dashboard always showed, as editable configs */
+    /** Default bank cards: PFinance card and bank accounts */
     function pfDefaultCards() {
-        if (PF_PUBLIC) {
+        {
             // Card and bank accounts of PFinance (up to three), in PFinance order
             const designs = ['blue', 'green', 'silver'];
             return pfCloudAccounts().filter(a => a.kind === 'card' || a.kind === 'bank' || a.kind === 'credit').slice(0, 3)
                 .map((a, i) => ({ id: 'c-pf-' + a.id, account: a.name, title: a.name, subtitle: '', ccy: '', design: designs[i % 3], show: true }));
         }
-        return [
-            { id: 'c-mono', account: 'monobank', title: 'monobank', subtitle: 'Universal Bank', ccy: '', design: 'silver', show: true },
-            { id: 'c-dkbl', account: 'DKB (Л)', title: 'DKB (Л)', subtitle: 'Das kann Bank', ccy: '', design: 'blue', show: true },
-            { id: 'c-dkba', account: 'DKB (А)', title: 'DKB (А)', subtitle: 'Das kann Bank', ccy: '', design: 'green', show: true }
-        ];
     }
     const PF_CARD_CCYS = ['EUR', 'USD', 'UAH', 'PLN', 'GBP', 'CHF', 'CZK'];
-
-    /* ---------- Fuel prices from Tankerkönig (2026-11-21) ---------- */
-    // Офіційні дані MTS-K через безкоштовне API Tankerkönig (CC BY 4.0). Потрібен особистий ключ;
-    // він зберігається лише в цьому браузері (pf_tk_key) і не потрапляє в експорт налаштувань.
-    // Умови сервісу: не частіше ніж раз на хвилину (тут: не частіше ніж раз на 15 хв, крім кнопки ⟳), дані не передавати іншим.
-    const PF_TK_KEY_LS = 'pf_tk_key';
-    const PF_TK_LAST_LS = 'pf_tk_lastReq';
-    const PF_TK_CACHE_LS = 'pf_fuelPrices_tk';
-    const PF_TK_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const PF_TK_FRESH_MS = 15 * 60 * 1000;
-    function pfTkKey() {
-        try {
-            const k = String(localStorage.getItem(PF_TK_KEY_LS) || '').trim();
-            return PF_TK_UUID.test(k) ? k : '';
-        }
-        catch (e) {
-            return '';
-        }
-    }
-    function pfSetTkKey(k) {
-        try {
-            if (k)
-                localStorage.setItem(PF_TK_KEY_LS, k);
-            else {
-                localStorage.removeItem(PF_TK_KEY_LS);
-                localStorage.removeItem(PF_TK_CACHE_LS);
-            }
-        }
-        catch (e) { }
-        // rev змушує дашборд перечитати ключ і оновити ціни
-        pfSetSettings(prev => ({ ...prev, fuel: { ...pfNormFuel(prev.fuel), rev: Date.now() } }));
-    }
-    /** Cached Tankerkönig prices for the given search spot, or null */
-    function pfTkReadCache(f) {
-        try {
-            const c = JSON.parse(localStorage.getItem(PF_TK_CACHE_LS) || 'null');
-            if (!c || !c.tk || !Number(c.updated))
-                return null;
-            if (f && (c.lat !== f.lat || c.lng !== f.lng || c.rad !== f.rad))
-                return null;
-            return ['diesel', 'e5', 'e10'].some(k => typeof c[k] === 'number') ? c : null;
-        }
-        catch (e) {
-            return null;
-        }
-    }
-    /** Average of open stations (all stations if none is open) and the cheapest station for each fuel */
-    function pfTkSummarize(stations) {
-        const list = (Array.isArray(stations) ? stations : []).filter(x => x && typeof x === 'object');
-        const open = list.filter(x => x.isOpen === true);
-        const base = open.length ? open : list;
-        const out = { diesel: null, e5: null, e10: null, best: {}, n: {}, stations: list.length, open: open.length };
-        for (const k of ['diesel', 'e5', 'e10']) {
-            const ps = base.filter(x => typeof x[k] === 'number' && x[k] > 0.5 && x[k] < 4);
-            out.n[k] = ps.length;
-            if (!ps.length)
-                continue;
-            out[k] = Math.round(ps.reduce((a, x) => a + x[k], 0) / ps.length * 1000) / 1000;
-            const b = ps.reduce((m, x) => (x[k] < m[k] || (x[k] === m[k] && (Number(x.dist) || 0) < (Number(m.dist) || 0))) ? x : m);
-            out.best[k] = {
-                p: b[k], name: String(b.brand || b.name || '').trim(),
-                street: [b.street, b.houseNumber].filter(Boolean).join(' ').trim(), place: String(b.place || '').trim(),
-                dist: Number.isFinite(Number(b.dist)) ? Number(b.dist) : null, lat: Number(b.lat), lng: Number(b.lng)
-            };
-        }
-        return out;
-    }
-    let __pfTkInflight = null;
-    /** One list.php request for the spot from the settings. Rejects with code 'nokey', 'rate' or an API/network message. */
-    function pfFetchTankerkoenig(fuelCfg) {
-        if (__pfTkInflight)
-            return __pfTkInflight;
-        const key = pfTkKey();
-        if (!key)
-            return Promise.reject(Object.assign(new Error('no key'), { code: 'nokey' }));
-        const f = pfNormFuel(fuelCfg || (window.__pfSettings && window.__pfSettings.fuel));
-        try {
-            const last = Number(localStorage.getItem(PF_TK_LAST_LS)) || 0;
-            if (Date.now() - last < 60 * 1000 && Date.now() >= last)
-                return Promise.reject(Object.assign(new Error('rate'), { code: 'rate' }));
-            localStorage.setItem(PF_TK_LAST_LS, String(Date.now()));
-        }
-        catch (e) { }
-        const url = `https://creativecommons.tankerkoenig.de/json/list.php?lat=${f.lat}&lng=${f.lng}&rad=${f.rad}&sort=dist&type=all&apikey=${encodeURIComponent(key)}`;
-        const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) { } }, 12000);
-        __pfTkInflight = fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(j => {
-                if (!j || j.ok !== true)
-                    throw new Error(String((j && j.message) || 'API error'));
-                const sum = pfTkSummarize(j.stations);
-                const res = { ...sum, updated: Date.now(), source: 'Tankerkönig', isEstimate: false, tk: true, place: f.place, lat: f.lat, lng: f.lng, rad: f.rad };
-                try { localStorage.setItem(PF_TK_CACHE_LS, JSON.stringify(res)); } catch (e) { }
-                return res;
-            })
-            .finally(() => { clearTimeout(timer); __pfTkInflight = null; });
-        return __pfTkInflight;
-    }
 
     /* ---------- UI ---------- */
     const PF_SET_TEXT = {
         uk: {
-            title: 'Налаштування', sub: 'Картки, активи, регіон, відображення сум, приватність', close: 'Закрити', toc: 'Розділи',
-            sCards: 'Картки й рахунки', sAssets: 'Активи', sRegion: 'Регіон', regLand: 'Основна земля', regLandHint: 'Від неї залежать державні свята в календарі й середні ціни на пальне у вікні «Автомобіль».', regLandHintPub: 'Від неї залежать державні свята в календарі.', regExtra: 'Додаткові землі для календаря (до 2)', regExtraHint: 'Свята, які є тільки в цих землях, показуються в календарі блідіше, з кодом землі в підказці. Ціни на пальне іншої землі можна глянути перемикачем у вікні «Автомобіль».', sNum: 'Відображення сум', sPriv: 'Режим приватності', sBackup: 'Резервна копія налаштувань',
+            title: 'Налаштування', sub: 'Картки, активи, відображення сум, приватність', close: 'Закрити', toc: 'Розділи',
+            sCards: 'Картки й рахунки', sAssets: 'Активи', sNum: 'Відображення сум', sPriv: 'Режим приватності', sBackup: 'Резервна копія налаштувань',
             cardsHint: 'Які рахунки показувати банківськими картками праворуч, у якому порядку і як вони виглядають. Баланс картки рахується з рухів рахунку в Excel.',
             account: 'Рахунок', name: 'Назва на картці', subtitle: 'Підпис (банк)', ccy: 'Валюта рахунку', ccyBase: 'Як у дашборді', design: 'Дизайн', custom: 'Свої кольори',
             show: 'Показувати', hide: 'Приховати', up: 'Вище', down: 'Нижче', edit: 'Змінити', del: 'Видалити картку', done: 'Готово',
@@ -478,8 +332,8 @@
             impBad: 'Файл не схожий на експорт налаштувань дашборду.', resetAll: 'Скинути налаштування цієї панелі', resetConfirm: 'Повернути картки, відображення сум і приватність до стандартних?'
         },
         de: {
-            title: 'Einstellungen', sub: 'Karten, Vermögen, Region, Betragsanzeige, Privatsphäre', close: 'Schließen', toc: 'Bereiche',
-            sCards: 'Karten & Konten', sAssets: 'Vermögen', sRegion: 'Region', regLand: 'Hauptbundesland', regLandHint: 'Bestimmt die Feiertage im Kalender und die Durchschnittspreise für Kraftstoff im Fenster «Auto».', regLandHintPub: 'Bestimmt die Feiertage im Kalender.', regExtra: 'Weitere Bundesländer für den Kalender (bis 2)', regExtraHint: 'Feiertage, die nur dort gelten, erscheinen im Kalender blasser, mit Länderkürzel im Tooltip. Kraftstoffpreise eines anderen Landes zeigt der Umschalter im Fenster «Auto».', sNum: 'Betragsanzeige', sPriv: 'Privatsphäre-Modus', sBackup: 'Sicherung der Einstellungen',
+            title: 'Einstellungen', sub: 'Karten, Vermögen, Betragsanzeige, Privatsphäre', close: 'Schließen', toc: 'Bereiche',
+            sCards: 'Karten & Konten', sAssets: 'Vermögen', sNum: 'Betragsanzeige', sPriv: 'Privatsphäre-Modus', sBackup: 'Sicherung der Einstellungen',
             cardsHint: 'Welche Konten rechts als Bankkarten erscheinen, in welcher Reihenfolge und wie sie aussehen. Der Kartensaldo ergibt sich aus den Kontobewegungen in Excel.',
             account: 'Konto', name: 'Name auf der Karte', subtitle: 'Untertitel (Bank)', ccy: 'Kontowährung', ccyBase: 'Wie im Dashboard', design: 'Design', custom: 'Eigene Farben',
             show: 'Anzeigen', hide: 'Ausblenden', up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Karte löschen', done: 'Fertig',
@@ -492,8 +346,8 @@
             impBad: 'Die Datei ist kein Export der Dashboard-Einstellungen.', resetAll: 'Einstellungen dieses Fensters zurücksetzen', resetConfirm: 'Karten, Betragsanzeige und Privatsphäre auf Standard zurücksetzen?'
         },
         en: {
-            title: 'Settings', sub: 'Cards, assets, region, amount display, privacy', close: 'Close', toc: 'Sections',
-            sCards: 'Cards & accounts', sAssets: 'Assets', sRegion: 'Region', regLand: 'Main state', regLandHint: 'Sets the public holidays in the calendar and the average fuel prices in the Car window.', regLandHintPub: 'Sets the public holidays in the calendar.', regExtra: 'Extra states for the calendar (up to 2)', regExtraHint: 'Holidays that only apply there are shown fainter in the calendar, with the state code in the tooltip. Fuel prices of another state are behind the switch in the Car window.', sNum: 'Amount display', sPriv: 'Privacy mode', sBackup: 'Settings backup',
+            title: 'Settings', sub: 'Cards, assets, amount display, privacy', close: 'Close', toc: 'Sections',
+            sCards: 'Cards & accounts', sAssets: 'Assets', sNum: 'Amount display', sPriv: 'Privacy mode', sBackup: 'Settings backup',
             cardsHint: 'Which accounts appear as bank cards on the right, in what order and how they look. A card balance is computed from the account movements in Excel.',
             account: 'Account', name: 'Name on card', subtitle: 'Subtitle (bank)', ccy: 'Account currency', ccyBase: 'Same as dashboard', design: 'Design', custom: 'Custom colors',
             show: 'Show', hide: 'Hide', up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete card', done: 'Done',
@@ -506,8 +360,8 @@
             impBad: 'This file is not a dashboard settings export.', resetAll: 'Reset this panel\'s settings', resetConfirm: 'Restore cards, amount display and privacy to defaults?'
         },
         pl: {
-            title: 'Ustawienia', sub: 'Karty, aktywa, region, wyświetlanie kwot, prywatność', close: 'Zamknij', toc: 'Sekcje',
-            sCards: 'Karty i konta', sAssets: 'Aktywa', sRegion: 'Region', regLand: 'Główny land', regLandHint: 'Określa święta w kalendarzu i średnie ceny paliw w oknie Samochód.', regLandHintPub: 'Określa święta w kalendarzu.', regExtra: 'Dodatkowe landy dla kalendarza (do 2)', regExtraHint: 'Święta obowiązujące tylko tam są w kalendarzu bledsze, z kodem landu w podpowiedzi. Ceny paliw innego landu są pod przełącznikiem w oknie Samochód.', sNum: 'Wyświetlanie kwot', sPriv: 'Tryb prywatności', sBackup: 'Kopia ustawień',
+            title: 'Ustawienia', sub: 'Karty, aktywa, wyświetlanie kwot, prywatność', close: 'Zamknij', toc: 'Sekcje',
+            sCards: 'Karty i konta', sAssets: 'Aktywa', sNum: 'Wyświetlanie kwot', sPriv: 'Tryb prywatności', sBackup: 'Kopia ustawień',
             cardsHint: 'Które konta pojawiają się jako karty bankowe po prawej, w jakiej kolejności i jak wyglądają. Saldo karty liczone jest z ruchów na koncie w Excelu.',
             account: 'Konto', name: 'Nazwa na karcie', subtitle: 'Podpis (bank)', ccy: 'Waluta konta', ccyBase: 'Jak w dashboardzie', design: 'Wygląd', custom: 'Własne kolory',
             show: 'Pokaż', hide: 'Ukryj', up: 'Przenieś wyżej', down: 'Przenieś niżej', edit: 'Edytuj', del: 'Usuń kartę', done: 'Gotowe',
@@ -520,8 +374,8 @@
             impBad: 'To nie jest plik eksportu ustawień dashboardu.', resetAll: 'Zresetuj ustawienia tego panelu', resetConfirm: 'Przywrócić domyślne karty, wyświetlanie kwot i prywatność?'
         },
         es: {
-            title: 'Ajustes', sub: 'Tarjetas, activos, región, formato de importes, privacidad', close: 'Cerrar', toc: 'Secciones',
-            sCards: 'Tarjetas y cuentas', sAssets: 'Activos', sRegion: 'Región', regLand: 'Estado federado principal', regLandHint: 'Define los festivos del calendario y los precios medios del combustible en la ventana Coche.', regLandHintPub: 'Define los festivos del calendario.', regExtra: 'Estados adicionales para el calendario (hasta 2)', regExtraHint: 'Los festivos que solo rigen allí aparecen más tenues en el calendario, con el código del estado en la información emergente. Los precios del combustible de otro estado están tras el selector de la ventana Coche.', sNum: 'Formato de importes', sPriv: 'Modo privado', sBackup: 'Copia de los ajustes',
+            title: 'Ajustes', sub: 'Tarjetas, activos, formato de importes, privacidad', close: 'Cerrar', toc: 'Secciones',
+            sCards: 'Tarjetas y cuentas', sAssets: 'Activos', sNum: 'Formato de importes', sPriv: 'Modo privado', sBackup: 'Copia de los ajustes',
             cardsHint: 'Qué cuentas aparecen como tarjetas bancarias a la derecha, en qué orden y con qué aspecto. El saldo de la tarjeta se calcula a partir de los movimientos de la cuenta en Excel.',
             account: 'Cuenta', name: 'Nombre en la tarjeta', subtitle: 'Subtítulo (banco)', ccy: 'Moneda de la cuenta', ccyBase: 'Igual que el panel', design: 'Diseño', custom: 'Colores personalizados',
             show: 'Mostrar', hide: 'Ocultar', up: 'Subir', down: 'Bajar', edit: 'Editar', del: 'Eliminar tarjeta', done: 'Listo',
@@ -534,8 +388,8 @@
             impBad: 'Este archivo no es una exportación de ajustes del panel.', resetAll: 'Restablecer los ajustes de este panel', resetConfirm: '¿Restaurar las tarjetas, el formato de importes y la privacidad a los valores predeterminados?'
         },
         fr: {
-            title: 'Paramètres', sub: 'Cartes, actifs, région, affichage des montants, confidentialité', close: 'Fermer', toc: 'Sections',
-            sCards: 'Cartes et comptes', sAssets: 'Actifs', sRegion: 'Région', regLand: 'Land principal', regLandHint: 'Définit les jours fériés du calendrier et les prix moyens des carburants dans la fenêtre Voiture.', regLandHintPub: 'Définit les jours fériés du calendrier.', regExtra: 'Länder supplémentaires pour le calendrier (jusqu’à 2)', regExtraHint: 'Les jours fériés propres à ces Länder apparaissent plus pâles dans le calendrier, avec le code du Land dans l’infobulle. Les prix des carburants d’un autre Land sont derrière le sélecteur de la fenêtre Voiture.', sNum: 'Affichage des montants', sPriv: 'Mode confidentialité', sBackup: 'Sauvegarde des paramètres',
+            title: 'Paramètres', sub: 'Cartes, actifs, affichage des montants, confidentialité', close: 'Fermer', toc: 'Sections',
+            sCards: 'Cartes et comptes', sAssets: 'Actifs', sNum: 'Affichage des montants', sPriv: 'Mode confidentialité', sBackup: 'Sauvegarde des paramètres',
             cardsHint: 'Quels comptes apparaissent comme cartes bancaires à droite, dans quel ordre et avec quel aspect. Le solde d’une carte est calculé à partir des mouvements du compte dans Excel.',
             account: 'Compte', name: 'Nom sur la carte', subtitle: 'Sous-titre (banque)', ccy: 'Devise du compte', ccyBase: 'Comme le tableau de bord', design: 'Design', custom: 'Couleurs personnalisées',
             show: 'Afficher', hide: 'Masquer', up: 'Monter', down: 'Descendre', edit: 'Modifier', del: 'Supprimer la carte', done: 'Terminé',
@@ -548,8 +402,8 @@
             impBad: 'Ce fichier n’est pas un export de paramètres du tableau de bord.', resetAll: 'Réinitialiser les paramètres de ce panneau', resetConfirm: 'Rétablir les valeurs par défaut des cartes, de l’affichage des montants et de la confidentialité ?'
         },
         it: {
-            title: 'Impostazioni', sub: 'Carte, attività, regione, visualizzazione importi, privacy', close: 'Chiudi', toc: 'Sezioni',
-            sCards: 'Carte e conti', sAssets: 'Attività', sRegion: 'Regione', regLand: 'Land principale', regLandHint: 'Determina le festività nel calendario e i prezzi medi del carburante nella finestra Auto.', regLandHintPub: 'Determina le festività nel calendario.', regExtra: 'Land aggiuntivi per il calendario (fino a 2)', regExtraHint: 'Le festività valide solo lì appaiono più tenui nel calendario, con il codice del Land nel suggerimento. I prezzi del carburante di un altro Land sono dietro il selettore nella finestra Auto.', sNum: 'Visualizzazione importi', sPriv: 'Modalità privacy', sBackup: 'Backup delle impostazioni',
+            title: 'Impostazioni', sub: 'Carte, attività, visualizzazione importi, privacy', close: 'Chiudi', toc: 'Sezioni',
+            sCards: 'Carte e conti', sAssets: 'Attività', sNum: 'Visualizzazione importi', sPriv: 'Modalità privacy', sBackup: 'Backup delle impostazioni',
             cardsHint: 'Quali conti compaiono come carte bancarie a destra, in che ordine e con che aspetto. Il saldo della carta è calcolato dai movimenti del conto in Excel.',
             account: 'Conto', name: 'Nome sulla carta', subtitle: 'Sottotitolo (banca)', ccy: 'Valuta del conto', ccyBase: 'Come la dashboard', design: 'Design', custom: 'Colori personalizzati',
             show: 'Mostra', hide: 'Nascondi', up: 'Sposta su', down: 'Sposta giù', edit: 'Modifica', del: 'Elimina carta', done: 'Fatto',
@@ -563,7 +417,6 @@
         }
     };
     // Caches and live rates are not settings: they are re-fetched anyway
-    // Ключ Tankerkönig (pf_tk_key) особистий і за умовами сервісу не публікується, тож у файл теж не йде
     const PF_EXPORT_SKIP = /^pf_(fx_|mono_|monoEur|usdToEur|fuelPrices|tk_)/;
     function pfExportSettings() {
         const out = {};
@@ -688,7 +541,7 @@
             };
             fr.readAsText(file);
         };
-        const sections = [{ k: 'cards', t: T.sCards }, { k: 'assets', t: T.sAssets }, { k: 'region', t: T.sRegion }, { k: 'num', t: T.sNum }, { k: 'priv', t: T.sPriv }, { k: 'backup', t: T.sBackup }];
+        const sections = [{ k: 'cards', t: T.sCards }, { k: 'assets', t: T.sAssets }, { k: 'num', t: T.sNum }, { k: 'priv', t: T.sPriv }, { k: 'backup', t: T.sBackup }];
         const head = (k, t) => React.createElement("h3", { className: "guide-h" },
             React.createElement("span", { className: "guide-h-icon" }, React.createElement(PfIcon, { d: PF_SET_ICONS[k] })), t);
         const designName = (d) => (d.n[lang] || d.n.uk);
@@ -782,21 +635,6 @@
                         React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "assets" },
                             head('assets', T.sAssets),
                             React.createElement(PfAssetsEditor, { s, lang, accounts })),
-                        React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "region" },
-                            head('region', T.sRegion),
-                            React.createElement("div", { className: "pfs-field" },
-                                React.createElement("span", null, T.regLand),
-                                React.createElement(DashboardSelect, { className: "pfs-select", value: s.region.land, onChange: e => pfSetSettings(prev => ({ ...prev, region: pfNormRegion({ ...prev.region, land: e.target.value }) })), "aria-label": T.regLand },
-                                    PF_LANDS.map(l => React.createElement("option", { key: l[0], value: l[0] }, pfLandName(l[0], lang))))),
-                            React.createElement("p", { className: "pfs-hint" }, PF_PUBLIC ? T.regLandHintPub : T.regLandHint),
-                            React.createElement("div", { className: "pfs-field" },
-                                React.createElement("span", null, T.regExtra),
-                                React.createElement("div", { className: "pfs-chips" }, PF_LANDS.filter(l => l[0] !== s.region.land).map(l => {
-                                    const on = s.region.extra.includes(l[0]);
-                                    return React.createElement("button", { key: l[0], type: "button", className: `pfs-chip${on ? ' is-on' : ''}`, "aria-pressed": on, disabled: !on && s.region.extra.length >= 2, onClick: () => pfSetSettings(prev => ({ ...prev, region: pfNormRegion({ ...prev.region, extra: on ? prev.region.extra.filter(c => c !== l[0]) : prev.region.extra.concat([l[0]]) }) })) }, pfLandName(l[0], lang));
-                                }))),
-                            React.createElement("p", { className: "pfs-hint" }, T.regExtraHint),
-                            !window.PF_PUBLIC && React.createElement(PfFuelSource, { s, lang, locale })),
                         React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "num" },
                             head('num', T.sNum),
                             React.createElement("div", { className: "pfs-row" },
@@ -823,165 +661,6 @@
                                 React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link pfs-btn-danger", onClick: () => { if (window.confirm(T.resetConfirm)) { pfSetSettings(pfSettingsDefaults()); pfSetPrivacy(false); setEditId(null); } } }, T.resetAll)))))));
     }
 
-    /* ---------- Settings → Region → fuel prices nearby (Tankerkönig, 2026-11-21) ---------- */
-    const PF_TK_TEXT = {
-        uk: {
-            title: 'Ціни на пальне поруч (Tankerkönig)',
-            hint: 'Середні ціни по землі, як і раніше, беруться з benzinpreis-blitz.de. З ключем Tankerkönig у вікні «Автомобіль» з\'являється ще й ряд «Поруч»: середня ціна відкритих заправок у вибраному радіусі й найдешевша заправка. Це офіційні дані MTS-K.',
-            keyHint: 'Особистий безкоштовний ключ з onboarding.tankerkoenig.de. Він зберігається лише в цьому браузері, не потрапляє в резервну копію налаштувань і в GitHub. За умовами сервісу ключ і ціни не можна передавати іншим.',
-            key: 'Ключ API', keySaved: 'Ключ збережено', keyNone: 'Ключ не задано', keyBad: 'Ключ має вигляд 00000000-0000-0000-0000-000000000000.',
-            show: 'Показати', hide: 'Сховати', saveKey: 'Зберегти ключ', delKey: 'Видалити ключ', delConfirm: 'Видалити ключ Tankerkönig з цього браузера?',
-            place: 'Назва місця', lat: 'Широта', lng: 'Довгота', rad: 'Радіус, км', saveSpot: 'Зберегти місце', home: 'Вісбаден',
-            spotHint: 'Координати можна взяти в Google Maps: правий клік по місцю, перше число — широта, друге — довгота.',
-            spotBad: 'Координати мають бути в межах Німеччини.', spotSaved: 'Місце збережено',
-            test: 'Перевірити зараз', testing: 'Перевіряю…', wait: 'Зачекайте хвилину: Tankerkönig дозволяє не більше одного запиту на хвилину.',
-            ok: (n, o) => `Знайдено заправок: ${n}, відкрито зараз: ${o}.`
-        },
-        de: {
-            title: 'Kraftstoffpreise in der Nähe (Tankerkönig)',
-            hint: 'Die Landesdurchschnitte kommen wie bisher von benzinpreis-blitz.de. Mit einem Tankerkönig-Schlüssel zeigt das Fenster «Auto» zusätzlich die Zeile «In der Nähe»: Durchschnittspreis der geöffneten Tankstellen im gewählten Radius und die günstigste Tankstelle. Das sind die amtlichen MTS-K-Daten.',
-            keyHint: 'Persönlicher kostenloser Schlüssel von onboarding.tankerkoenig.de. Er bleibt nur in diesem Browser und kommt weder in die Sicherung der Einstellungen noch nach GitHub. Laut Nutzungsbedingungen dürfen Schlüssel und Preise nicht weitergegeben werden.',
-            key: 'API-Schlüssel', keySaved: 'Schlüssel gespeichert', keyNone: 'Kein Schlüssel', keyBad: 'Format: 00000000-0000-0000-0000-000000000000.',
-            show: 'Zeigen', hide: 'Verbergen', saveKey: 'Schlüssel speichern', delKey: 'Schlüssel löschen', delConfirm: 'Tankerkönig-Schlüssel aus diesem Browser löschen?',
-            place: 'Ortsname', lat: 'Breite', lng: 'Länge', rad: 'Radius, km', saveSpot: 'Ort speichern', home: 'Wiesbaden',
-            spotHint: 'Koordinaten gibt es in Google Maps: Rechtsklick auf den Ort, erste Zahl = Breite, zweite = Länge.',
-            spotBad: 'Die Koordinaten müssen in Deutschland liegen.', spotSaved: 'Ort gespeichert',
-            test: 'Jetzt prüfen', testing: 'Prüfe…', wait: 'Bitte eine Minute warten: Tankerkönig erlaubt höchstens eine Anfrage pro Minute.',
-            ok: (n, o) => `Tankstellen gefunden: ${n}, jetzt geöffnet: ${o}.`
-        },
-        en: {
-            title: 'Fuel prices nearby (Tankerkönig)',
-            hint: 'State averages still come from benzinpreis-blitz.de. With a Tankerkönig key the Car window also shows a «Nearby» row: the average price of open stations within the chosen radius and the cheapest station. This is the official MTS-K data.',
-            keyHint: 'Personal free key from onboarding.tankerkoenig.de. It stays in this browser only and goes neither into the settings backup nor to GitHub. Under the service terms the key and the prices must not be shared.',
-            key: 'API key', keySaved: 'Key saved', keyNone: 'No key set', keyBad: 'Format: 00000000-0000-0000-0000-000000000000.',
-            show: 'Show', hide: 'Hide', saveKey: 'Save key', delKey: 'Delete key', delConfirm: 'Delete the Tankerkönig key from this browser?',
-            place: 'Place name', lat: 'Latitude', lng: 'Longitude', rad: 'Radius, km', saveSpot: 'Save place', home: 'Wiesbaden',
-            spotHint: 'Get coordinates in Google Maps: right-click the place, the first number is latitude, the second longitude.',
-            spotBad: 'The coordinates must be inside Germany.', spotSaved: 'Place saved',
-            test: 'Check now', testing: 'Checking…', wait: 'Please wait a minute: Tankerkönig allows at most one request per minute.',
-            ok: (n, o) => `Stations found: ${n}, open now: ${o}.`
-        },
-        pl: {
-            title: 'Ceny paliw w pobliżu (Tankerkönig)',
-            hint: 'Średnie dla landów nadal pochodzą z benzinpreis-blitz.de. Z kluczem Tankerkönig okno Samochód pokazuje też wiersz «W pobliżu»: średnią cenę otwartych stacji w wybranym promieniu i najtańszą stację. To oficjalne dane MTS-K.',
-            keyHint: 'Osobisty darmowy klucz z onboarding.tankerkoenig.de. Zostaje tylko w tej przeglądarce i nie trafia ani do kopii ustawień, ani na GitHub. Zgodnie z warunkami usługi klucza i cen nie wolno udostępniać.',
-            key: 'Klucz API', keySaved: 'Klucz zapisany', keyNone: 'Brak klucza', keyBad: 'Format: 00000000-0000-0000-0000-000000000000.',
-            show: 'Pokaż', hide: 'Ukryj', saveKey: 'Zapisz klucz', delKey: 'Usuń klucz', delConfirm: 'Usunąć klucz Tankerkönig z tej przeglądarki?',
-            place: 'Nazwa miejsca', lat: 'Szerokość geogr.', lng: 'Długość geogr.', rad: 'Promień, km', saveSpot: 'Zapisz miejsce', home: 'Wiesbaden',
-            spotHint: 'Współrzędne z Google Maps: kliknij miejsce prawym przyciskiem, pierwsza liczba to szerokość, druga długość.',
-            spotBad: 'Współrzędne muszą leżeć w Niemczech.', spotSaved: 'Miejsce zapisane',
-            test: 'Sprawdź teraz', testing: 'Sprawdzanie…', wait: 'Poczekaj minutę: Tankerkönig pozwala na najwyżej jedno zapytanie na minutę.',
-            ok: (n, o) => `Znaleziono stacji: ${n}, otwartych teraz: ${o}.`
-        },
-        es: {
-            title: 'Precios del combustible cercanos (Tankerkönig)',
-            hint: 'Las medias por estado siguen viniendo de benzinpreis-blitz.de. Con una clave de Tankerkönig, la ventana Coche también muestra una fila «Cerca»: el precio medio de las gasolineras abiertas en el radio elegido y la más barata. Son los datos oficiales de MTS-K.',
-            keyHint: 'Clave personal gratuita de onboarding.tankerkoenig.de. Se queda solo en este navegador y no va ni a la copia de ajustes ni a GitHub. Según las condiciones del servicio, la clave y los precios no se pueden compartir.',
-            key: 'Clave API', keySaved: 'Clave guardada', keyNone: 'Sin clave', keyBad: 'Formato: 00000000-0000-0000-0000-000000000000.',
-            show: 'Mostrar', hide: 'Ocultar', saveKey: 'Guardar clave', delKey: 'Eliminar clave', delConfirm: '¿Eliminar la clave de Tankerkönig de este navegador?',
-            place: 'Nombre del lugar', lat: 'Latitud', lng: 'Longitud', rad: 'Radio, km', saveSpot: 'Guardar lugar', home: 'Wiesbaden',
-            spotHint: 'Coordenadas en Google Maps: haz clic derecho en el lugar; el primer número es la latitud y el segundo la longitud.',
-            spotBad: 'Las coordenadas deben estar dentro de Alemania.', spotSaved: 'Lugar guardado',
-            test: 'Comprobar ahora', testing: 'Comprobando…', wait: 'Espera un minuto: Tankerkönig permite como máximo una solicitud por minuto.',
-            ok: (n, o) => `Gasolineras encontradas: ${n}, abiertas ahora: ${o}.`
-        },
-        fr: {
-            title: 'Prix des carburants à proximité (Tankerkönig)',
-            hint: 'Les moyennes par Land proviennent toujours de benzinpreis-blitz.de. Avec une clé Tankerkönig, la fenêtre Voiture affiche aussi une ligne « À proximité » : le prix moyen des stations ouvertes dans le rayon choisi et la station la moins chère. Ce sont les données officielles MTS-K.',
-            keyHint: 'Clé personnelle gratuite obtenue sur onboarding.tankerkoenig.de. Elle reste uniquement dans ce navigateur et ne va ni dans la sauvegarde des paramètres ni sur GitHub. Selon les conditions du service, la clé et les prix ne doivent pas être partagés.',
-            key: 'Clé API', keySaved: 'Clé enregistrée', keyNone: 'Aucune clé', keyBad: 'Format : 00000000-0000-0000-0000-000000000000.',
-            show: 'Afficher', hide: 'Masquer', saveKey: 'Enregistrer la clé', delKey: 'Supprimer la clé', delConfirm: 'Supprimer la clé Tankerkönig de ce navigateur ?',
-            place: 'Nom du lieu', lat: 'Latitude', lng: 'Longitude', rad: 'Rayon, km', saveSpot: 'Enregistrer le lieu', home: 'Wiesbaden',
-            spotHint: 'Coordonnées dans Google Maps : clic droit sur le lieu, le premier nombre est la latitude, le second la longitude.',
-            spotBad: 'Les coordonnées doivent se trouver en Allemagne.', spotSaved: 'Lieu enregistré',
-            test: 'Vérifier maintenant', testing: 'Vérification…', wait: 'Patientez une minute : Tankerkönig autorise au plus une requête par minute.',
-            ok: (n, o) => `Stations trouvées : ${n}, ouvertes maintenant : ${o}.`
-        },
-        it: {
-            title: 'Prezzi del carburante nelle vicinanze (Tankerkönig)',
-            hint: 'Le medie per Land arrivano ancora da benzinpreis-blitz.de. Con una chiave Tankerkönig la finestra Auto mostra anche una riga «Nelle vicinanze»: il prezzo medio dei distributori aperti nel raggio scelto e il più economico. Sono i dati ufficiali MTS-K.',
-            keyHint: 'Chiave personale gratuita da onboarding.tankerkoenig.de. Resta solo in questo browser e non finisce né nel backup delle impostazioni né su GitHub. Secondo i termini del servizio, la chiave e i prezzi non vanno condivisi.',
-            key: 'Chiave API', keySaved: 'Chiave salvata', keyNone: 'Nessuna chiave', keyBad: 'Formato: 00000000-0000-0000-0000-000000000000.',
-            show: 'Mostra', hide: 'Nascondi', saveKey: 'Salva chiave', delKey: 'Elimina chiave', delConfirm: 'Eliminare la chiave Tankerkönig da questo browser?',
-            place: 'Nome del luogo', lat: 'Latitudine', lng: 'Longitudine', rad: 'Raggio, km', saveSpot: 'Salva luogo', home: 'Wiesbaden',
-            spotHint: 'Coordinate da Google Maps: clic destro sul luogo, il primo numero è la latitudine, il secondo la longitudine.',
-            spotBad: 'Le coordinate devono trovarsi in Germania.', spotSaved: 'Luogo salvato',
-            test: 'Verifica ora', testing: 'Verifica in corso…', wait: 'Attendi un minuto: Tankerkönig consente al massimo una richiesta al minuto.',
-            ok: (n, o) => `Distributori trovati: ${n}, aperti ora: ${o}.`
-        }
-    };
-    function PfFuelSource({ s, lang }) {
-        const T = PF_TK_TEXT[lang] || PF_TK_TEXT.uk;
-        const f = pfNormFuel(s.fuel);
-        const hasKey = !!pfTkKey(); // s.fuel.rev змінюється після збереження ключа, тож компонент перерендериться
-        const [keyDraft, setKeyDraft] = useState('');
-        const [showKey, setShowKey] = useState(false);
-        const [spot, setSpot] = useState({ place: f.place, lat: String(f.lat), lng: String(f.lng) });
-        const [msg, setMsg] = useState(null);
-        const [busy, setBusy] = useState(false);
-        useEffect(() => { setSpot({ place: f.place, lat: String(f.lat), lng: String(f.lng) }); }, [f.place, f.lat, f.lng]);
-        const num = (v) => Number(String(v || '').trim().replace(',', '.'));
-        const saveKey = () => {
-            const k = keyDraft.trim();
-            if (!PF_TK_UUID.test(k)) { setMsg({ bad: true, t: T.keyBad }); return; }
-            pfSetTkKey(k);
-            setKeyDraft('');
-            setShowKey(false);
-            setMsg({ t: T.keySaved });
-        };
-        const delKey = () => {
-            if (!window.confirm(T.delConfirm))
-                return;
-            pfSetTkKey('');
-            setMsg(null);
-        };
-        const saveSpot = () => {
-            const lat = num(spot.lat), lng = num(spot.lng);
-            if (!pfTkValidLatLng(lat, lng)) { setMsg({ bad: true, t: T.spotBad }); return; }
-            pfSetSettings(prev => ({ ...prev, fuel: { ...pfNormFuel(prev.fuel), place: String(spot.place || '').trim(), lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 } }));
-            setMsg({ t: T.spotSaved });
-        };
-        const setRad = (r) => pfSetSettings(prev => ({ ...prev, fuel: { ...pfNormFuel(prev.fuel), rad: r } }));
-        const test = () => {
-            setBusy(true);
-            setMsg(null);
-            pfFetchTankerkoenig(f).then(r => {
-                setMsg({ t: T.ok(r.stations, r.open) });
-                pfSetSettings(prev => ({ ...prev, fuel: { ...pfNormFuel(prev.fuel), rev: Date.now() } }));
-            }).catch(e => setMsg({ bad: true, t: e && e.code === 'rate' ? T.wait : `Tankerkönig: ${String((e && e.message) || e)}` })).finally(() => setBusy(false));
-        };
-        const spotDirty = spot.place !== f.place || num(spot.lat) !== f.lat || num(spot.lng) !== f.lng;
-        return React.createElement("div", { className: "pfs-tk" },
-            React.createElement("h4", { className: "pfs-subh" }, T.title),
-            React.createElement("p", { className: "pfs-hint" }, T.hint),
-            React.createElement("div", { className: "pfs-field" },
-                React.createElement("span", null, `${T.key} · ${hasKey ? T.keySaved : T.keyNone}`),
-                React.createElement("div", { className: "pfs-add" },
-                    React.createElement("input", { className: "pfs-input pfs-tk-key", type: showKey ? 'text' : 'password', autoComplete: 'off', spellCheck: false, value: keyDraft, placeholder: hasKey ? '••••••••-••••-••••-••••-••••••••••••' : '00000000-0000-0000-0000-000000000000', onChange: e => setKeyDraft(e.target.value), "aria-label": T.key }),
-                    React.createElement("button", { type: "button", className: "pfs-btn", onClick: () => setShowKey(v => !v), disabled: !keyDraft }, showKey ? T.hide : T.show),
-                    React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", onClick: saveKey, disabled: !keyDraft.trim() }, T.saveKey),
-                    hasKey && React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link pfs-btn-danger", onClick: delKey }, T.delKey))),
-            React.createElement("p", { className: "pfs-hint" }, T.keyHint),
-            React.createElement("div", { className: "pfs-grid pfs-tk-spot" },
-                React.createElement("label", { className: "pfs-field" },
-                    React.createElement("span", null, T.place),
-                    React.createElement("input", { className: "pfs-input", type: "text", maxLength: 40, value: spot.place, placeholder: T.home, onChange: e => setSpot({ ...spot, place: e.target.value }) })),
-                React.createElement("div", { className: "pfs-field" },
-                    React.createElement("span", null, T.rad),
-                    React.createElement("div", { className: "pfs-seg", role: "radiogroup", "aria-label": T.rad }, PF_TK_RADII.map(r => React.createElement("button", { key: r, type: "button", role: "radio", "aria-checked": f.rad === r, className: `pfs-seg-btn${f.rad === r ? ' is-on' : ''}`, onClick: () => setRad(r) }, String(r))))),
-                React.createElement("label", { className: "pfs-field" },
-                    React.createElement("span", null, T.lat),
-                    React.createElement("input", { className: "pfs-input", type: "text", inputMode: "decimal", value: spot.lat, onChange: e => setSpot({ ...spot, lat: e.target.value }) })),
-                React.createElement("label", { className: "pfs-field" },
-                    React.createElement("span", null, T.lng),
-                    React.createElement("input", { className: "pfs-input", type: "text", inputMode: "decimal", value: spot.lng, onChange: e => setSpot({ ...spot, lng: e.target.value }) }))),
-            React.createElement("p", { className: "pfs-hint" }, T.spotHint),
-            React.createElement("div", { className: "pfs-actions pfs-actions-left" },
-                React.createElement("button", { type: "button", className: "pfs-btn", onClick: saveSpot, disabled: !spotDirty }, T.saveSpot),
-                React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", onClick: test, disabled: !hasKey || busy }, busy ? T.testing : T.test)),
-            msg && React.createElement("p", { className: `pfs-msg${msg.bad ? '' : ' is-ok'}`, role: msg.bad ? 'alert' : 'status' }, msg.t));
-    }
-
     /** Small pill shown while privacy mode is on: says why amounts are blurred, click turns it off */
     function PfPrivacyPill({ lang }) {
         const on = usePfPrivacy();
@@ -997,7 +676,7 @@
     /* ---------- Settings → Assets (stage 2) ---------- */
     const PF_ASSET_TEXT = {
         uk: {
-            hint: 'Рядки картки «Активи»: які рахунки з Excel входять у кожен рядок, як він рахується і як виглядає. Прихований рядок не входить ні в суму Активів, ні в «Доступно». monobank і DKB рахуються через свої картки.',
+            hint: 'Рядки картки «Активи»: які рахунки з Excel входять у кожен рядок, як він рахується і як виглядає. Прихований рядок не входить ні в суму Активів, ні в «Доступно».',
             label: 'Назва рядка', type: 'Тип', ccy: 'Валюта рядка', accounts: 'Рахунки з Excel', url: 'Посилання (клік по рядку)', icon: 'Іконка', none: 'не вибрано',
             types: { cash: 'Готівка', bank: 'Банк', currency: 'Валюта', deposit: 'Депозит', crypto: 'Крипта (BTC)', metals: 'Метали', invest: 'Інвестиції', manual: 'Ручний актив', debt: 'Борг' },
             typeHint: { cash: 'Сума з колонки EUR.', bank: 'Сума з колонки EUR.', metals: 'Сума з колонки EUR (вартість покупки).', invest: 'Сума з колонки EUR.', currency: 'Сума в валюті рядка (рядки Excel з цією валютою), у загальну суму — за курсом.', deposit: 'Як «Валюта», але від\'ємний залишок показується як 0.', crypto: 'Кількість BTC × курс BTC/USDT. Налаштування біткоїна — кнопкою на самому рядку в Активах.', manual: 'Без рахунку в Excel: сума з останньої оцінки, мінус знецінення. Якщо оцінці більше 6 місяців, рядок попросить її оновити.', debt: 'Показується з мінусом і віднімається від суми Активів.' },
@@ -1023,7 +702,7 @@
             gross: 'Майно', debts: 'Борги', goalWithManual: 'Враховувати ручні активи й борги'
         },
         de: {
-            hint: 'Zeilen der Karte «Vermögen»: welche Excel-Konten in jede Zeile eingehen, wie sie berechnet wird und wie sie aussieht. Eine ausgeblendete Zeile zählt weder zur Summe noch zu «Verfügbar». monobank und DKB zählen über ihre Karten.',
+            hint: 'Zeilen der Karte «Vermögen»: welche Excel-Konten in jede Zeile eingehen, wie sie berechnet wird und wie sie aussieht. Eine ausgeblendete Zeile zählt weder zur Summe noch zu «Verfügbar».',
             label: 'Zeilenname', type: 'Typ', ccy: 'Zeilenwährung', accounts: 'Excel-Konten', url: 'Link (Klick auf die Zeile)', icon: 'Symbol', none: 'nichts gewählt',
             types: { cash: 'Bargeld', bank: 'Bank', currency: 'Währung', deposit: 'Festgeld', crypto: 'Krypto (BTC)', metals: 'Metalle', invest: 'Investments', manual: 'Manueller Wert', debt: 'Schuld' },
             typeHint: { cash: 'Betrag aus der EUR-Spalte.', bank: 'Betrag aus der EUR-Spalte.', metals: 'Betrag aus der EUR-Spalte (Kaufwert).', invest: 'Betrag aus der EUR-Spalte.', currency: 'Betrag in der Zeilenwährung (Excel-Zeilen in dieser Währung), in die Summe zum Kurs.', deposit: 'Wie «Währung», ein negativer Saldo wird als 0 gezeigt.', crypto: 'BTC-Menge × BTC/USDT-Kurs. Bitcoin-Einstellungen über die Taste in der Zeile.', manual: 'Ohne Excel-Konto: Betrag der letzten Bewertung, minus Wertverlust. Ist sie älter als 6 Monate, erinnert die Zeile daran.', debt: 'Wird mit Minus gezeigt und von der Vermögenssumme abgezogen.' },
@@ -1049,7 +728,7 @@
             gross: 'Vermögen', debts: 'Schulden', goalWithManual: 'Manuelle Werte und Schulden einbeziehen'
         },
         en: {
-            hint: 'Rows of the Assets card: which Excel accounts feed each row, how it is computed and how it looks. A hidden row counts neither in the Assets total nor in «Available». monobank and DKB count through their cards.',
+            hint: 'Rows of the Assets card: which Excel accounts feed each row, how it is computed and how it looks. A hidden row counts neither in the Assets total nor in «Available».',
             label: 'Row name', type: 'Type', ccy: 'Row currency', accounts: 'Excel accounts', url: 'Link (click on the row)', icon: 'Icon', none: 'none selected',
             types: { cash: 'Cash', bank: 'Bank', currency: 'Currency', deposit: 'Deposit', crypto: 'Crypto (BTC)', metals: 'Metals', invest: 'Investments', manual: 'Manual asset', debt: 'Debt' },
             typeHint: { cash: 'Amount from the EUR column.', bank: 'Amount from the EUR column.', metals: 'Amount from the EUR column (purchase value).', invest: 'Amount from the EUR column.', currency: 'Amount in the row currency (Excel rows in that currency), converted for the total.', deposit: 'Like «Currency», a negative balance is shown as 0.', crypto: 'BTC quantity × BTC/USDT. Bitcoin settings are behind the button on the row itself.', manual: 'No Excel account: amount from the latest valuation, minus depreciation. If it is older than 6 months, the row asks to update it.', debt: 'Shown with a minus and subtracted from the Assets total.' },
@@ -1075,7 +754,7 @@
             gross: 'Property', debts: 'Debts', goalWithManual: 'Include manual assets and debts'
         },
         pl: {
-            hint: 'Wiersze karty Aktywa: które konta z Excela zasilają każdy wiersz, jak jest liczony i jak wygląda. Ukryty wiersz nie liczy się ani do sumy Aktywów, ani do «Dostępne». monobank i DKB liczą się przez swoje karty.',
+            hint: 'Wiersze karty Aktywa: które konta z Excela zasilają każdy wiersz, jak jest liczony i jak wygląda. Ukryty wiersz nie liczy się ani do sumy Aktywów, ani do «Dostępne».',
             label: 'Nazwa wiersza', type: 'Typ', ccy: 'Waluta wiersza', accounts: 'Konta z Excela', url: 'Link (kliknięcie w wiersz)', icon: 'Ikona', none: 'nic nie wybrano',
             types: { cash: 'Gotówka', bank: 'Bank', currency: 'Waluta', deposit: 'Lokata', crypto: 'Krypto (BTC)', metals: 'Metale', invest: 'Inwestycje', manual: 'Ręczny składnik majątku', debt: 'Dług' },
             typeHint: { cash: 'Kwota z kolumny EUR.', bank: 'Kwota z kolumny EUR.', metals: 'Kwota z kolumny EUR (wartość zakupu).', invest: 'Kwota z kolumny EUR.', currency: 'Kwota w walucie wiersza (wiersze Excela w tej walucie), przeliczona do sumy.', deposit: 'Jak «Waluta», ujemne saldo pokazywane jest jako 0.', crypto: 'Ilość BTC × BTC/USDT. Ustawienia bitcoina są pod przyciskiem w samym wierszu.', manual: 'Bez konta w Excelu: kwota z ostatniej wyceny minus amortyzacja. Jeśli jest starsza niż 6 miesięcy, wiersz prosi o aktualizację.', debt: 'Pokazywane z minusem i odejmowane od sumy Aktywów.' },
@@ -1101,7 +780,7 @@
             gross: 'Majątek', debts: 'Długi', goalWithManual: 'Uwzględniaj ręczne aktywa i długi'
         },
         es: {
-            hint: 'Filas de la tarjeta Activos: qué cuentas de Excel alimentan cada fila, cómo se calcula y qué aspecto tiene. Una fila oculta no cuenta ni en el total de Activos ni en «Disponible». monobank y DKB cuentan a través de sus tarjetas.',
+            hint: 'Filas de la tarjeta Activos: qué cuentas de Excel alimentan cada fila, cómo se calcula y qué aspecto tiene. Una fila oculta no cuenta ni en el total de Activos ni en «Disponible».',
             label: 'Nombre de la fila', type: 'Tipo', ccy: 'Moneda de la fila', accounts: 'Cuentas de Excel', url: 'Enlace (clic en la fila)', icon: 'Icono', none: 'ninguna seleccionada',
             types: { cash: 'Efectivo', bank: 'Banco', currency: 'Moneda', deposit: 'Depósito', crypto: 'Cripto (BTC)', metals: 'Metales', invest: 'Inversiones', manual: 'Activo manual', debt: 'Deuda' },
             typeHint: { cash: 'Importe de la columna EUR.', bank: 'Importe de la columna EUR.', metals: 'Importe de la columna EUR (valor de compra).', invest: 'Importe de la columna EUR.', currency: 'Importe en la moneda de la fila (filas de Excel en esa moneda), convertido para el total.', deposit: 'Como «Moneda», un saldo negativo se muestra como 0.', crypto: 'Cantidad de BTC × BTC/USDT. Los ajustes de bitcoin están en el botón de la propia fila.', manual: 'Sin cuenta de Excel: importe de la última valoración menos la depreciación. Si tiene más de 6 meses, la fila pide actualizarla.', debt: 'Se muestra con signo menos y se resta del total de Activos.' },
@@ -1127,7 +806,7 @@
             gross: 'Bienes', debts: 'Deudas', goalWithManual: 'Incluir activos y deudas manuales'
         },
         fr: {
-            hint: 'Lignes de la carte Actifs : quels comptes Excel alimentent chaque ligne, comment elle est calculée et son apparence. Une ligne masquée ne compte ni dans le total des Actifs ni dans « Disponible ». monobank et DKB comptent via leurs cartes.',
+            hint: 'Lignes de la carte Actifs : quels comptes Excel alimentent chaque ligne, comment elle est calculée et son apparence. Une ligne masquée ne compte ni dans le total des Actifs ni dans « Disponible ».',
             label: 'Nom de la ligne', type: 'Type', ccy: 'Devise de la ligne', accounts: 'Comptes Excel', url: 'Lien (clic sur la ligne)', icon: 'Icône', none: 'aucun sélectionné',
             types: { cash: 'Espèces', bank: 'Banque', currency: 'Devise', deposit: 'Dépôt à terme', crypto: 'Crypto (BTC)', metals: 'Métaux', invest: 'Investissements', manual: 'Actif manuel', debt: 'Dette' },
             typeHint: { cash: 'Montant de la colonne EUR.', bank: 'Montant de la colonne EUR.', metals: 'Montant de la colonne EUR (valeur d’achat).', invest: 'Montant de la colonne EUR.', currency: 'Montant dans la devise de la ligne (lignes Excel dans cette devise), converti pour le total.', deposit: 'Comme « Devise », un solde négatif est affiché comme 0.', crypto: 'Quantité de BTC × BTC/USDT. Les réglages bitcoin sont derrière le bouton de la ligne elle-même.', manual: 'Sans compte Excel : montant de la dernière évaluation, moins l’amortissement. Si elle date de plus de 6 mois, la ligne demande une mise à jour.', debt: 'Affiché avec un signe moins et soustrait du total des Actifs.' },
@@ -1153,7 +832,7 @@
             gross: 'Biens', debts: 'Dettes', goalWithManual: 'Inclure les actifs et dettes manuels'
         },
         it: {
-            hint: 'Righe della scheda Attività: quali conti Excel alimentano ogni riga, come viene calcolata e che aspetto ha. Una riga nascosta non conta né nel totale delle Attività né in «Disponibile». monobank e DKB contano tramite le loro carte.',
+            hint: 'Righe della scheda Attività: quali conti Excel alimentano ogni riga, come viene calcolata e che aspetto ha. Una riga nascosta non conta né nel totale delle Attività né in «Disponibile».',
             label: 'Nome della riga', type: 'Tipo', ccy: 'Valuta della riga', accounts: 'Conti Excel', url: 'Link (clic sulla riga)', icon: 'Icona', none: 'nessuno selezionato',
             types: { cash: 'Contanti', bank: 'Banca', currency: 'Valuta', deposit: 'Deposito', crypto: 'Cripto (BTC)', metals: 'Metalli', invest: 'Investimenti', manual: 'Attività manuale', debt: 'Debito' },
             typeHint: { cash: 'Importo dalla colonna EUR.', bank: 'Importo dalla colonna EUR.', metals: 'Importo dalla colonna EUR (valore di acquisto).', invest: 'Importo dalla colonna EUR.', currency: 'Importo nella valuta della riga (righe Excel in quella valuta), convertito per il totale.', deposit: 'Come «Valuta», un saldo negativo viene mostrato come 0.', crypto: 'Quantità BTC × BTC/USDT. Le impostazioni bitcoin sono nel pulsante della riga stessa.', manual: 'Senza conto Excel: importo dell’ultima valutazione meno l’ammortamento. Se ha più di 6 mesi, la riga chiede di aggiornarla.', debt: 'Mostrato con il segno meno e sottratto dal totale delle Attività.' },
@@ -1236,7 +915,7 @@
             [out[i], out[j]] = [out[j], out[i]];
             return out;
         });
-        // Рахунки для рядків: усі з даних, крім monobank/DKB (вони рахуються через картки)
+        // Accounts for the rows: all accounts in the data
         const pool = accounts.filter(a => !pfIsCoreCardAccount(a));
         const usedBy = (acc, exceptId) => list.find(a => a.id !== exceptId && (a.accounts || []).some(x => pfAccKey(x) === pfAccKey(acc)));
         const free = pool.filter(a => !usedBy(a, null));
@@ -1383,7 +1062,7 @@
                         React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", onClick: () => setEditId(null) }, T.done))));
         };
         return React.createElement(React.Fragment, null,
-            React.createElement("p", { className: "pfs-hint" }, PF_PUBLIC ? String(AT.hint).replace(/\s*[^.]*monobank[^.]*\.\s*$/, "") : AT.hint),
+            React.createElement("p", { className: "pfs-hint" }, AT.hint),
             React.createElement("ul", { className: "pfs-card-list" }, list.map(rowLine)),
             React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: s.assetsHideZero, onChange: v => pfSetSettings(prev => ({ ...prev, assetsHideZero: v })), label: AT.hideZero })),
             React.createElement("div", { className: "pfs-add" },

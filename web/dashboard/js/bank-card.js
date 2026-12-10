@@ -1,6 +1,6 @@
 /* PF dashboard: Bank card component.
    Loaded in order by index.html after Recharts is ready; shares global scope with the other js/ files. */
-    const BankCard = React.memo(function BankCard({ title, subtitle = "Universal Bank", badgePct = 0, balance = 0, perMonth = 0, perDay = 0, seriesIncome = [], seriesExpense = [], theme, currencySymbol = '€', baseCcy = 'EUR', monobankUahBalance = null, monobankMainCurrencyBalance = null, locale, t, ensureThinSpaces, eurUahBuyFresh, eurUahSellFresh, bankAvailKey = null, bankAvailOn = false, onBankAvailToggle = null, monoMode = null, altBalance = null, altSymbol = '', numOpts = null }) {
+    const BankCard = React.memo(function BankCard({ title, subtitle = "", badgePct = 0, balance = 0, perMonth = 0, perDay = 0, seriesIncome = [], seriesExpense = [], theme, currencySymbol = '€', baseCcy = 'EUR', uahCardBalance = null, uahCardMainBalance = null, locale, t, ensureThinSpaces, eurUahBuyFresh, eurUahSellFresh, bankAvailKey = null, bankAvailOn = false, onBankAvailToggle = null, monoMode = null, altBalance = null, altSymbol = '', numOpts = null }) {
         const preset = theme || {
             bg: 'linear-gradient(135deg,#e9ecef,#dfe3e7)',
             text: '#0b1320',
@@ -13,16 +13,16 @@
         const nCompact = !!(numOpts && numOpts.compact) && typeof pfCompactNumber === 'function';
         const big = new Intl.NumberFormat(locale, { minimumFractionDigits: nDec, maximumFractionDigits: nDec });
         const fmtN = (v) => { v = Number.isFinite(v) ? v : 0; return (nCompact && Math.abs(v) >= 10000) ? pfCompactNumber(v, locale) : big.format(nDec ? v : Math.round(v)); };
-        const isMonobank = monoMode != null ? !!monoMode : String(title).toLowerCase() === 'monobank';
-        const uahBalance = Number.isFinite(monobankUahBalance) ? monobankUahBalance : 0;
-        const mainCurrencyBalance = Number.isFinite(monobankMainCurrencyBalance) ? monobankMainCurrencyBalance : null;
+        const isUahCard = monoMode != null ? !!monoMode : false;
+        const uahBalance = Number.isFinite(uahCardBalance) ? uahCardBalance : 0;
+        const mainCurrencyBalance = Number.isFinite(uahCardMainBalance) ? uahCardMainBalance : null;
         const cardRef = React.useRef(null);
         const secRef = React.useRef(null);
         const labelRef = React.useRef(null);
         const [monoLabelTop, setMonoLabelTop] = useState(null);
         const [monoLabelH, setMonoLabelH] = useState(0);
         useEffect(() => {
-            if (!isMonobank)
+            if (!isUahCard)
                 return;
             function recalc() {
                 try {
@@ -52,9 +52,9 @@
             catch (e) { }
             return () => { window.removeEventListener('resize', recalc); if (ro)
                 ro.disconnect(); };
-        }, [isMonobank, uahBalance, mainCurrencyBalance]);
+        }, [isUahCard, uahBalance, mainCurrencyBalance]);
         useEffect(() => {
-            if (!isMonobank)
+            if (!isUahCard)
                 return;
             try {
                 if (labelRef.current) {
@@ -64,7 +64,7 @@
                 }
             }
             catch (e) { }
-        }, [isMonobank, monoLabelTop, uahBalance, mainCurrencyBalance]);
+        }, [isUahCard, monoLabelTop, uahBalance, mainCurrencyBalance]);
         const bankAvailBtn = (bankAvailKey && typeof onBankAvailToggle === 'function') ? (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); onBankAvailToggle(bankAvailKey); }, title: bankAvailOn ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": !!bankAvailOn, style: {
                 position: 'absolute',
                 top: 8,
@@ -89,7 +89,7 @@
         // Шрифти масштабуються від ширини картки (cqi) і довжини тексту; на широкій картці — як раніше (макс.)
         const fitFs = (max, share, text, k = 0.6) => `min(${max}px, calc(${share}cqi / ${Math.max(1, String(text || '').length * k).toFixed(2)}))`;
         const fmtBig = (v) => ensureThinSpaces(fmtN(v));
-        if (isMonobank) {
+        if (isUahCard) {
             return (React.createElement("div", { ref: cardRef, className: "rounded-2xl", style: {
                     background: preset.bg, color: preset.text, border: '1px solid rgba(0,0,0,.08)',
                     boxShadow: '0 14px 30px rgba(0,0,0,.35)', padding: 16, position: 'relative', containerType: 'inline-size'

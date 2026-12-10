@@ -2736,7 +2736,7 @@ border:none;
     .inc-donut-center-v{font-weight:700;fill:var(--text)}
     .inc-donut-center-s{fill:var(--text);opacity:.65}
 
-    /* ===== Ряд категорій (2026-11-07): Доходи · Витрати · Непередб. та Комуналка ===== */
+    /* ===== Row of category charts (2026-11-07) ===== */
     .charts-section{container-type:inline-size;container-name:charts}
     .cat-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"exp exp" "inc radar"}
     .cat-row > .cat-inc{grid-area:inc}
@@ -3100,7 +3100,7 @@ border:none;
     @media (max-width:680px){ .salary-range-pick{ flex-wrap:wrap; } .salary-range-pick .salary-range-select{ min-width:0; flex:1 1 120px; } }
     @media (max-width:680px){ .salary-range-pick{ width:100%; flex-wrap:nowrap; } .salary-range-pick .salary-range-select{ flex:1 1 0; } }
 
-    /* Налаштування → Регіон → ціни на пальне поруч (Tankerkönig, 2026-11-21) */
+    /* Fuel prices (unused in this build) */
     .pfs-tk { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
     .pfs-tk .pfs-hint { margin: 0; }
     .pfs-subh { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }

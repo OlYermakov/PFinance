@@ -47,21 +47,9 @@
         }, [rowsByDay, selectedDate]);
         const fmtAmount = useMemo(() => new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), [locale]);
         const fmtSelectedDate = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }), [locale]);
-        // Holiday map covers the displayed year plus the previous and next year,
-        // because the month grid can spill into adjacent years (e.g. Jan 1st row).
-        // Свята основної землі з Налаштувань → «Регіон» (+ до двох додаткових земель, блідіше)
+        // Public build: no public holidays (they were German states only)
         const pfSet = usePfSettings();
-        const region = pfRegion();
-        const regionKey = region.land + '|' + region.extra.join(',');
-        const holidays = useMemo(() => {
-            const y = viewDate.getFullYear();
-            const merged = new Map();
-            [y - 1, y, y + 1].forEach(yr => {
-                const m = pfHolidays(yr, lang, region.land, region.extra);
-                m.forEach((v, k) => merged.set(k, v));
-            });
-            return merged;
-        }, [viewDate, lang, regionKey, pfSet]);
+        const holidays = useMemo(() => new Map(), []);
         const fmtMonthYear = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }), [locale]);
         const fmtMonthShort = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'short' }), [locale]);
         const weekdayLabels = useMemo(() => {
@@ -127,8 +115,7 @@
             setSelectedDate(norm);
         }, [viewDate]);
         const lblTitle = ({ uk: 'Календар', de: 'Kalender', en: 'Calendar', pl: 'Kalendarz', es: 'Calendario', fr: 'Calendrier', it: 'Calendario' })[lang] || 'Calendar';
-        const landTxt = [region.land].concat(region.extra).map(c => pfLandName(c, lang)).join(', ');
-        const lblSub = ({ uk: `Транзакції по днях · свята: ${landTxt}`, de: `Transaktionen nach Tagen · Feiertage: ${landTxt}`, en: `Transactions by day · holidays: ${landTxt}`, pl: `Transakcje według dni · święta: ${landTxt}`, es: `Transacciones por día · festivos: ${landTxt}`, fr: `Transactions par jour · jours fériés : ${landTxt}`, it: `Transazioni per giorno · festività: ${landTxt}` })[lang] || '';
+        const lblSub = ({ uk: `Транзакції по днях`, de: `Transaktionen nach Tagen`, en: `Transactions by day`, pl: `Transakcje według dni`, es: `Transacciones por día`, fr: `Transactions par jour`, it: `Transazioni per giorno` })[lang] || '';
         return (React.createElement("div", { className: `cal-overlay${isVisible ? ' is-visible' : ''}`, "aria-hidden": !isVisible, onClick: (e) => { if (e.target === e.currentTarget && onClose)
                 onClose(); } },
           React.createElement("div", { className: "cal-dashboard", role: "dialog", "aria-label": lblTitle },

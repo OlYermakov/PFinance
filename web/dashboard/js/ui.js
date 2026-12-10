@@ -4,12 +4,9 @@
     /** Public build (index.html sets window.PF_PUBLIC): the desktop version of PFinance for everyone,
      *  with neutral defaults built from the user's PFinance accounts instead of the author's own setup. */
     const PF_PUBLIC = !!window.PF_PUBLIC;
-    /** Rows that count as savings: transfers into/out of the account «Euro» (author's setup); in the public
-     *  build PFinance savings and investment accounts (starting balances, with no category, left out) */
+    /** Rows that count as savings: PFinance savings and investment accounts (starting balances, with no category, left out) */
     function pfIsSavingsRow(r) {
         const name = String(r.account || '').trim();
-        if (!PF_PUBLIC)
-            return name === 'Euro';
         if (!String(r.category || '').trim())
             return false;
         return pfCloudAccounts().some(a => (a.kind === 'savings' || a.kind === 'investment') && a.name === name);

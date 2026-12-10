@@ -56,58 +56,23 @@
         return a + (Number.isFinite(n) ? n : 0);
     }, 0);
     const accEq = (rowAcc, target) => String(rowAcc || '').trim().toLowerCase() === String(target || '').trim().toLowerCase();
-    const isDkbA = (rowAcc) => { const a = String(rowAcc || '').trim().toLowerCase(); return a === 'dkb (a)' || a === 'dkb (а)'; };
-    function isMonobankAccountName(acc) {
-        const s = String(acc || '').trim().toLowerCase();
-        return /\bmono\s*bank\b/.test(s) || s.includes('monobank') || s.includes('монобанк');
+    // Public build: no account gets special treatment because of its name
+    const isCard3 = () => false;
+    function isUahCardAccountName() {
+        return false;
     }
-    /** Джерело — банківська картка (monobank, DKB) */
-    function isBankCardSourceAccount(acc) {
-        if (isMonobankAccountName(acc))
-            return true;
-        return String(acc || '').trim().toLowerCase().includes('dkb');
+    function isBankCardSourceAccount() {
+        return false;
     }
-    /** Відповідник ключа pf_assets_avail_inc / рядка «Доступно» в Активах */
+    /** Key of pf_assets_avail_inc («Available» in Assets) for an account: its row in Settings → Assets */
     function accountNameToAvailIncKey(name) {
         const raw = String(name || '').trim();
-        if (!raw)
+        if (!raw || typeof pfAssetRowForAccount !== 'function')
             return null;
-        // Налаштування → Активи: рядок, до якого віднесено рахунок (якщо Активи вже налаштовані)
-        if (window.__pfSettings && Array.isArray(window.__pfSettings.assets) && typeof pfAssetRowForAccount === 'function') {
-            const row = pfAssetRowForAccount(raw);
-            if (row)
-                return pfAssetAvailKey(row);
-            if (isMonobankAccountName(raw))
-                return 'mono';
-            if (accEq(raw, 'DKB (Л)') || accEq(raw, 'DKB (Л.)'))
-                return 'dkbL';
-            if (isDkbA(raw))
-                return 'dkbA';
-            return null;
-        }
-        if (accEq(raw, 'Готівка'))
-            return 'cash';
-        if (accEq(raw, 'Euro') || accEq(raw, 'Євро'))
-            return 'euro';
-        if (accEq(raw, 'Dollar') || accEq(raw, 'Долар'))
-            return 'dollar';
-        if (accEq(raw, 'Депозит') || String(raw).toLowerCase().includes('депозит'))
-            return 'deposit';
-        if (accEq(raw, 'Binance') || /binance/i.test(raw))
-            return 'crypto';
-        if (accEq(raw, 'Метали'))
-            return 'metals';
-        if (accEq(raw, 'Trading'))
-            return 'trading';
-        if (isMonobankAccountName(raw))
-            return 'mono';
-        if (accEq(raw, 'DKB (Л)') || accEq(raw, 'DKB (Л.)'))
-            return 'dkbL';
-        if (isDkbA(raw))
-            return 'dkbA';
-        return null;
+        const row = pfAssetRowForAccount(raw);
+        return row ? pfAssetAvailKey(row) : null;
     }
-    const TRANSFER_DEST_BANK_CARD_KEYS = new Set(['mono', 'dkbL', 'dkbA']);
+    const TRANSFER_DEST_BANK_CARD_KEYS = new Set();
     /** Куди йде Transfer-Out: за повною назвою в кат./підкат. або за згадкою в тексті */
     function inferTransferOutDestinationAvailIncKey(row) {
         for (const f of [row.category, row.subcategory]) {
@@ -117,23 +82,6 @@
             const k = accountNameToAvailIncKey(t);
             if (k)
                 return k;
-        }
-        const h = (`${row.category || ''} ${row.subcategory || ''} ${row.note || ''}`).toLowerCase();
-        const pairs = [
-            ['dkb (л.)', 'dkbL'], ['dkb (л)', 'dkbL'], ['dkb(l)', 'dkbL'],
-            ['dkb (а)', 'dkbA'], ['dkb (a)', 'dkbA'], ['dkb(a)', 'dkbA'],
-            ['monobank', 'mono'], ['монобанк', 'mono'], ['mono bank', 'mono'],
-            ['готівка', 'cash'],
-            ['євро', 'euro'], ['euro', 'euro'],
-            ['долар', 'dollar'], ['dollar', 'dollar'],
-            ['депозит', 'deposit'],
-            ['binance', 'crypto'],
-            ['метали', 'metals'],
-            ['trading', 'trading']
-        ];
-        for (const [needle, key] of pairs) {
-            if (h.includes(needle))
-                return key;
         }
         return null;
     }
@@ -825,15 +773,6 @@
     } return map; }
     // cleaned: removed unused groupBy2
     function monthlyStats(rows) { const g = groupBy(rows, r => r.mk); return Array.from(g, ([mk, list]) => ({ mk, income: sum(list.filter(isIncome).map(r => r.amountEur)), expense: sum(list.filter(isExpense).map(r => r.amountEur)), })).sort((a, b) => a.mk.localeCompare(b.mk)); }
-    function monthlySalaryStats(rows) {
-        const g = groupBy(rows, r => r.mk);
-        return Array.from(g, ([mk, list]) => ({
-            mk,
-            salaryA: sum(list.filter(r => isIncome(r) && String(r.category || '').trim().toLowerCase() === 'зарплата' && (String(r.account || '').trim().toLowerCase() === 'dkb (а)' || String(r.account || '').trim().toLowerCase() === 'dkb (a)')).map(r => r.amountEur)),
-            salaryL: sum(list.filter(r => isIncome(r) && String(r.category || '').trim().toLowerCase() === 'зарплата' && String(r.account || '').trim().toLowerCase() === 'dkb (л)').map(r => r.amountEur)),
-            socialBenefits: sum(list.filter(r => isIncome(r) && (String(r.category || '').trim().toLowerCase().includes('соц') || String(r.category || '').trim().toLowerCase().includes('social'))).map(r => r.amountEur))
-        })).sort((a, b) => a.mk.localeCompare(b.mk));
-    }
     function rollingAvg(series, key, window = 3) { const out = []; let acc = 0; for (let i = 0; i < series.length; i++) {
         acc += series[i][key];
         if (i >= window)
@@ -1099,11 +1038,8 @@
                 });
             }
             cards.sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
-            const isCash = (n) => String(n || '').trim().toLowerCase() === 'готівка';
-            const isMono = (n) => {
-                const s = String(n || '').trim().toLowerCase();
-                return /\bmono\s*bank\b/.test(s) || s.includes('monobank') || s.includes('монобанк');
-            };
+            const isCash = () => false;
+            const isMono = () => false;
             const monoIdx = cards.findIndex(c => isMono(c.account));
             const monoCard = monoIdx >= 0 ? cards[monoIdx] : null;
             const others = cards.filter((c, i) => i !== monoIdx && !isCash(c.account));
