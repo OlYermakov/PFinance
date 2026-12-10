@@ -3093,7 +3093,7 @@
                             React.createElement("span", { className: "pf-brand-asof-date" }, lastTxDate.toLocaleDateString(locale)))),
                     React.createElement("div", { className: "flex flex-wrap items-center hdr-groups", "data-msec": "more" },
                         // Switch between this desktop dashboard and the PFinance app (same site, same tab)
-                        React.createElement("div", { className: "hdr-group" },
+                        React.createElement("div", { className: "hdr-group pf-app-switch-group" },
                             React.createElement("nav", { className: "pf-app-switch", "aria-label": "PFinance" },
                                 React.createElement("span", { className: "pf-app-switch-opt is-on", "aria-current": "page" },
                                     React.createElement("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },

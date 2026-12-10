@@ -25,7 +25,7 @@ import '../l10n/l10n.dart';
 part 'more_extra.dart';
 part 'sync_page.dart';
 
-const appVersion = 'v0.9.138';
+const appVersion = 'v0.9.139';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -59,6 +59,20 @@ class MorePage extends StatelessWidget {
               children: [
                 const PfLogo(size: 40),
                 const Spacer(),
+                // Same switch as at the top of the dashboard, so each leads to the other (wide screens only).
+                if (MediaQuery.sizeOf(context).width >= 1100) ...[
+                  SizedBox(
+                    width: 240,
+                    child: PillTabs<int>(
+                      value: 1,
+                      items: {0: tr('Дашборд'), 1: tr('Застосунок')},
+                      onChanged: (v) {
+                        if (v == 0) openDashboard();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                ],
                 Text('PFinance · $appVersion', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
               ],
             ),

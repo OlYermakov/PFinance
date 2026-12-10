@@ -37,3 +37,6 @@ String takeAuthLink() {
   web.window.history.replaceState(null, '', '${loc.pathname}${loc.search}');
   return hash.startsWith('#') ? hash.substring(1) : hash;
 }
+
+/// The desktop dashboard lives next to the app (base href /PFinance/).
+void openDashboard() => web.window.location.assign('${web.document.baseURI}dashboard/');

@@ -3141,3 +3141,5 @@ border:none;
     a.pf-app-switch-opt{opacity:.8}
     a.pf-app-switch-opt:hover{opacity:1;background:color-mix(in oklab, var(--text, #fff) 10%, transparent)}
     a.pf-app-switch-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    /* Only on wide screens, like the switch back in the app */
+    @media (max-width: 1099px){.pf-app-switch-group{display:none !important}}
