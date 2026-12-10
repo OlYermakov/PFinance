@@ -4413,7 +4413,5 @@
                                                             chart(),
                                                             forecast())))));
                                     })()));
-                            })())))),
-                React.createElement("footer", { className: "text-xs opacity-60 p-4", "data-msec": "more" },
-                    React.createElement("a", { href: "../?app", style: { color: "inherit" } }, "PFinance")))));
+                            })())))))));
     }
