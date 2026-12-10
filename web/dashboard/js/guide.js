@@ -377,6 +377,10 @@
         "t": "Дані і приватність",
         "items": [
          [
+          "Застосунок PFinance",
+          "На комп’ютері з широким екраном сайт PFinance сам відкриває цей дашборд. Посилання «PFinance» внизу сторінки відкриває сам застосунок у цій вкладці, наприклад щоб додати запис."
+         ],
+         [
           "Де зберігаються дані",
           "Тільки в цьому браузері на цьому пристрої. Нічого не відправляється на сервери, крім запитів курсів валют, курсу біткоїна і цін на пальне."
          ],
@@ -756,6 +760,10 @@
         "k": "data",
         "t": "Data and privacy",
         "items": [
+         [
+          "PFinance app",
+          "On a computer with a wide screen the PFinance site opens this dashboard by itself. The “PFinance” link at the bottom of the page opens the app itself in this tab, for example to add a record."
+         ],
          [
           "Where data lives",
           "Only in this browser on this device. Nothing is sent to servers except requests for exchange rates, the bitcoin price and fuel prices."
@@ -1137,6 +1145,10 @@
         "t": "Daten und Datenschutz",
         "items": [
          [
+          "App PFinance",
+          "Auf einem Computer mit breitem Bildschirm öffnet die PFinance-Seite von selbst dieses Dashboard. Der Link „PFinance“ unten auf der Seite öffnet die App selbst in diesem Tab, etwa um eine Buchung hinzuzufügen."
+         ],
+         [
           "Wo die Daten liegen",
           "Nur in diesem Browser auf diesem Gerät. Nichts wird an Server geschickt außer Anfragen nach Wechselkursen, dem Bitcoin-Kurs und Kraftstoffpreisen."
          ],
@@ -1516,6 +1528,10 @@
         "k": "data",
         "t": "Dane i prywatność",
         "items": [
+         [
+          "Aplikacja PFinance",
+          "Na komputerze z szerokim ekranem strona PFinance sama otwiera ten pulpit. Link „PFinance” na dole strony otwiera samą aplikację w tej karcie, np. żeby dodać zapis."
+         ],
          [
           "Gdzie są dane",
           "Tylko w tej przeglądarce na tym urządzeniu. Nic nie jest wysyłane na serwery poza zapytaniami o kursy walut, cenę bitcoina i ceny paliw."
@@ -1897,6 +1913,10 @@
         "t": "Datos y privacidad",
         "items": [
          [
+          "App PFinance",
+          "En un ordenador con pantalla ancha, el sitio de PFinance abre este panel por sí solo. El enlace «PFinance» al pie de la página abre la propia app en esta pestaña, por ejemplo para añadir un registro."
+         ],
+         [
           "Dónde están los datos",
           "Solo en este navegador de este dispositivo. No se envía nada a servidores, salvo las consultas de tipos de cambio, el precio del bitcoin y los precios del combustible."
          ],
@@ -2277,6 +2297,10 @@
         "t": "Données et confidentialité",
         "items": [
          [
+          "Application PFinance",
+          "Sur un ordinateur à grand écran, le site PFinance ouvre ce tableau de bord tout seul. Le lien « PFinance » en bas de la page ouvre l’application elle-même dans cet onglet, par exemple pour ajouter une opération."
+         ],
+         [
           "Où sont les données",
           "Uniquement dans ce navigateur sur cet appareil. Rien n’est envoyé à des serveurs, sauf les requêtes de taux de change, du prix du bitcoin et des prix des carburants."
          ],
@@ -2656,6 +2680,10 @@
         "k": "data",
         "t": "Dati e privacy",
         "items": [
+         [
+          "App PFinance",
+          "Su un computer con schermo ampio il sito di PFinance apre da solo questa dashboard. Il link «PFinance» in fondo alla pagina apre l’app stessa in questa scheda, ad esempio per aggiungere un movimento."
+         ],
          [
           "Dove sono i dati",
           "Solo in questo browser su questo dispositivo. Nulla viene inviato ai server, tranne le richieste di cambi, del prezzo del bitcoin e dei prezzi del carburante."

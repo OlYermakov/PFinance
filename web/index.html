@@ -15,6 +15,23 @@
     the `--base-href` argument provided to `flutter build`.
   -->
   <base href="$FLUTTER_BASE_HREF">
+  <script>
+    // Wide computer screen in a browser tab: open the desktop version (dashboard/).
+    // Not for phones, tablets (iPad too) or the app installed on the home screen / desktop.
+    // "?app" (the link back from the dashboard) keeps the app open in this tab.
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.has('app')) { sessionStorage.setItem('pf_stay_app', '1'); return; }
+        if (sessionStorage.getItem('pf_stay_app')) return;
+        var mm = function (m) { return window.matchMedia && window.matchMedia(m).matches; };
+        var installed = mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || mm('(display-mode: minimal-ui)') || navigator.standalone === true;
+        var ipad = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+        var wide = mm('(min-width: 1100px)') && mm('(hover: hover)') && mm('(pointer: fine)');
+        if (wide && !installed && !ipad) location.replace(new URL('dashboard/', document.baseURI).href);
+      } catch (e) { }
+    })();
+  </script>
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
