@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PFinance · Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/base.css" />
+  
+    <link rel="stylesheet" href="css/layout.css" />
+<link rel="stylesheet" href="css/liquid-glass.css" />
+<script>window.PF_PUBLIC = true; /* public build: desktop version of PFinance for everyone */</script>
+<script src="js/liquid-glass.js"></script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMjE1MjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjBDMTQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYmcpIi8+CjxjaXJjbGUgY3g9IjEyOCIgY3k9IjM4NCIgcj0iMzQiIGZpbGw9IiMwMEU1RDQiLz4KPGNpcmNsZSBjeD0iMTI4IiBjeT0iMjk5IiByPSIzNCIgZmlsbD0iI0YyRjNGOCIgZmlsbC1vcGFjaXR5PSIuMTMiLz4KPGNpcmNsZSBjeD0iMTI4IiBjeT0iMjEzIiByPSIzNCIgZmlsbD0iI0YyRjNGOCIgZmlsbC1vcGFjaXR5PSIuMTMiLz4KPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIzNCIgZmlsbD0iI0YyRjNGOCIgZmlsbC1vcGFjaXR5PSIuMTMiLz4KPGNpcmNsZSBjeD0iMjEzIiBjeT0iMzg0IiByPSIzNCIgZmlsbD0iIzAwRTVENCIvPgo8Y2lyY2xlIGN4PSIyMTMiIGN5PSIyOTkiIHI9IjM0IiBmaWxsPSIjMUZCOEU2Ii8+CjxjaXJjbGUgY3g9IjIxMyIgY3k9IjIxMyIgcj0iMzQiIGZpbGw9IiNGMkYzRjgiIGZpbGwtb3BhY2l0eT0iLjEzIi8+CjxjaXJjbGUgY3g9IjIxMyIgY3k9IjEyOCIgcj0iMzQiIGZpbGw9IiNGMkYzRjgiIGZpbGwtb3BhY2l0eT0iLjEzIi8+CjxjaXJjbGUgY3g9IjI5OSIgY3k9IjM4NCIgcj0iMzQiIGZpbGw9IiMwMEU1RDQiLz4KPGNpcmNsZSBjeD0iMjk5IiBjeT0iMjk5IiByPSIzNCIgZmlsbD0iIzFGQjhFNiIvPgo8Y2lyY2xlIGN4PSIyOTkiIGN5PSIyMTMiIHI9IjM0IiBmaWxsPSIjNEM4Q0YyIi8+CjxjaXJjbGUgY3g9IjI5OSIgY3k9IjEyOCIgcj0iMzQiIGZpbGw9IiNGMkYzRjgiIGZpbGwtb3BhY2l0eT0iLjEzIi8+CjxjaXJjbGUgY3g9IjM4NCIgY3k9IjM4NCIgcj0iMzQiIGZpbGw9IiMwMEU1RDQiLz4KPGNpcmNsZSBjeD0iMzg0IiBjeT0iMjk5IiByPSIzNCIgZmlsbD0iIzFGQjhFNiIvPgo8Y2lyY2xlIGN4PSIzODQiIGN5PSIyMTMiIHI9IjM0IiBmaWxsPSIjNEM4Q0YyIi8+CjxjaXJjbGUgY3g9IjM4NCIgY3k9IjEyOCIgcj0iMzQiIGZpbGw9IiM3QzVDRkMiLz4KPC9zdmc+" />
+<link rel="icon" type="image/png" sizes="32x32" href="icon/favicon-32.png" />
+<link rel="apple-touch-icon" href="icon/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="min-h-screen">
+  <!-- SVG-фильтр для эффекта дыма: турбулентность + смещение -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="smokeWisp" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.0085 0.013" numOctaves="2" seed="7" stitchTiles="stitch" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="1.2" result="noiseBlur"/>
+        <feDisplacementMap in="SourceGraphic" in2="noiseBlur" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="smokeWispSoft" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="3" stitchTiles="stitch" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="1.6" result="noiseBlur"/>
+        <feDisplacementMap in="SourceGraphic" in2="noiseBlur" scale="180" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+  <div id="root"></div>
+
+  <script src="./react.production.min.js"></script>
+  <script>
+    // Тексти екрана завантаження і помилок старту — мовою з pf_lang (7 мов, як у дашборді).
+    (function(){
+      var T={
+        uk:{title:'Персональні фінанси',recharts:'Recharts не завантажено за 12 секунд.',libs:'Не вдалося завантажити бібліотеки:',libsHint:'Перевір, що локальні бібліотеки лежать поруч з HTML-файлом і назви збігаються зі скриптами.',rcName:'Recharts може називатись <code>Recharts.min.js</code> — у такому випадку нічого міняти не треба.',start:'Не вдалося запустити дашборд.',unknown:'Невідома помилка',startHint:'Перевірте, що папки css/ і js/ та локальні бібліотеки лежать поруч з HTML-файлом.',notFound:'Не знайдено файл '},
+        de:{title:'Persönliche Finanzen',recharts:'Recharts wurde nicht innerhalb von 12 Sekunden geladen.',libs:'Bibliotheken konnten nicht geladen werden:',libsHint:'Prüfe, ob die lokalen Bibliotheken neben der HTML-Datei liegen und die Namen mit den Skripten übereinstimmen.',rcName:'Recharts darf <code>Recharts.min.js</code> heißen — dann muss nichts geändert werden.',start:'Das Dashboard konnte nicht gestartet werden.',unknown:'Unbekannter Fehler',startHint:'Prüfen Sie, ob die Ordner css/ und js/ sowie die lokalen Bibliotheken neben der HTML-Datei liegen.',notFound:'Datei nicht gefunden: '},
+        en:{title:'Personal finance',recharts:'Recharts did not load within 12 seconds.',libs:'Could not load libraries:',libsHint:'Check that the local libraries sit next to the HTML file and their names match the scripts.',rcName:'Recharts may be named <code>Recharts.min.js</code> — in that case nothing needs to change.',start:'The dashboard could not start.',unknown:'Unknown error',startHint:'Check that the css/ and js/ folders and the local libraries sit next to the HTML file.',notFound:'File not found: '},
+        pl:{title:'Finanse osobiste',recharts:'Recharts nie załadował się w ciągu 12 sekund.',libs:'Nie udało się załadować bibliotek:',libsHint:'Sprawdź, czy lokalne biblioteki leżą obok pliku HTML, a ich nazwy zgadzają się ze skryptami.',rcName:'Recharts może nazywać się <code>Recharts.min.js</code> — wtedy nic nie trzeba zmieniać.',start:'Nie udało się uruchomić dashboardu.',unknown:'Nieznany błąd',startHint:'Sprawdź, czy foldery css/ i js/ oraz lokalne biblioteki leżą obok pliku HTML.',notFound:'Nie znaleziono pliku '},
+        es:{title:'Finanzas personales',recharts:'Recharts no se cargó en 12 segundos.',libs:'No se pudieron cargar las bibliotecas:',libsHint:'Comprueba que las bibliotecas locales estén junto al archivo HTML y que sus nombres coincidan con los scripts.',rcName:'Recharts puede llamarse <code>Recharts.min.js</code>; en ese caso no hay que cambiar nada.',start:'No se pudo iniciar el panel.',unknown:'Error desconocido',startHint:'Comprueba que las carpetas css/ y js/ y las bibliotecas locales estén junto al archivo HTML.',notFound:'No se encontró el archivo '},
+        fr:{title:'Finances personnelles',recharts:'Recharts ne s\u2019est pas chargé en 12 secondes.',libs:'Impossible de charger les bibliothèques :',libsHint:'Vérifie que les bibliothèques locales sont à côté du fichier HTML et que leurs noms correspondent aux scripts.',rcName:'Recharts peut s\u2019appeler <code>Recharts.min.js</code> — dans ce cas, rien à changer.',start:'Impossible de démarrer le tableau de bord.',unknown:'Erreur inconnue',startHint:'Vérifiez que les dossiers css/ et js/ et les bibliothèques locales sont à côté du fichier HTML.',notFound:'Fichier introuvable : '},
+        it:{title:'Finanze personali',recharts:'Recharts non è stato caricato entro 12 secondi.',libs:'Impossibile caricare le librerie:',libsHint:'Controlla che le librerie locali siano accanto al file HTML e che i nomi corrispondano agli script.',rcName:'Recharts può chiamarsi <code>Recharts.min.js</code>: in tal caso non serve cambiare nulla.',start:'Impossibile avviare la dashboard.',unknown:'Errore sconosciuto',startHint:'Verifica che le cartelle css/ e js/ e le librerie locali siano accanto al file HTML.',notFound:'File non trovato: '}
+      };
+      var l='uk'; try{ l=localStorage.getItem('pf_lang')||'uk'; }catch(e){}
+      if(!T[l]) l='uk';
+      window.__pfBootT=T[l];
+      try{ document.documentElement.setAttribute('lang', l); document.title='PF · '+T[l].title; }catch(e){}
+    })();
+  </script>
+  <script>if(!window.React){document.write('<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>');}</script>
+  <script src="./react-dom.production.min.js"></script>
+  <script>if(!window.ReactDOM){document.write('<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>');}</script>
+  <script src="./prop-types.min.js"></script>
+  <script>if(!window.PropTypes){document.write('<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/prop-types@15.8.1/prop-types.min.js"><\/script>');}</script>
+  <script>
+    (function ensureRecharts(){
+      function have(){ return !!window.Recharts; }
+      function add(src){ var s=document.createElement('script'); s.src=src; s.async=false; if(/^https?:/i.test(src)) s.crossOrigin='anonymous'; document.head.appendChild(s); }
+      // Ensure PropTypes exists (needed by Recharts UMD)
+      if(!window.PropTypes){
+        add('./prop-types.min.js');
+        setTimeout(function(){ if(!window.PropTypes){ add('https://unpkg.com/prop-types@15.8.1/prop-types.min.js'); } }, 200);
+      }
+      // Try local Recharts filenames first
+      add('./Recharts.min.js');
+      // After short delay, if still not present, try CDN
+      setTimeout(function(){ if(!have()){ add('https://cdn.jsdelivr.net/npm/recharts@2.12.7/umd/Recharts.min.js'); } }, 400);
+      // Resolve promptly or fail visibly instead of polling forever on a broken dependency.
+      window.__waitRecharts = new Promise(function(resolve,reject){
+        var started=Date.now();
+        (function tick(){
+          if(have()){ resolve(); return; }
+          if(Date.now()-started>12000){ reject(new Error(window.__pfBootT.recharts)); return; }
+          setTimeout(tick, 100);
+        })();
+      });
+    })();
+  </script>
+  <script src="./xlsx.full.min.js"></script>
+  <script>if(!window.XLSX){document.write('<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
+  <script>
+    // Preflight: show a visible error if any vendor lib is missing
+    (function(){
+      var missing=[];
+      if(!window.React) missing.push('React');
+      if(!window.ReactDOM) missing.push('ReactDOM');
+      
+      if(!window.XLSX) missing.push('XLSX');
+      if(missing.length){
+        var el=document.getElementById('root');
+        el.style.cssText='padding:24px;font:14px system-ui;color:#f4f4f5;';
+        el.innerHTML='<div style="background:#1f1f22;border:1px solid #444;padding:16px;border-radius:12px">'+
+          '<b>'+window.__pfBootT.libs+'</b> '+ missing.join(', ') + '<br/>'+
+          window.__pfBootT.libsHint+
+          '<br/>'+window.__pfBootT.rcName+
+          '</div>';
+      }
+    })();
+  </script>
+  <!-- App code lives in js/ (precompiled React, no build step); loaded by the boot script below -->
+  <script>
+    // Boot when Recharts is ready (from local vendor or CDN fallback), then load the app files in order.
+    (function(){
+      var APP_FILES = ['js/tooltips.js', 'js/ui.js', 'js/data.js', 'js/pfinance-cloud.js', 'js/bank-card.js', 'js/holidays.js', 'js/car.js', 'js/calendar.js', 'js/guide.js', 'js/settings.js', 'js/app.js', 'js/main.js'];
+      function showBootError(err){
+        var el=document.getElementById('root');
+        if(!el) return;
+        el.style.cssText='padding:24px;font:14px system-ui;color:#f4f4f5;';
+        el.innerHTML='<div style="background:#1f1f22;border:1px solid #444;padding:16px;border-radius:12px"><b>'+window.__pfBootT.start+'</b><br/>'+String((err&&err.message)||err||window.__pfBootT.unknown)+'<br/>'+window.__pfBootT.startHint+'</div>';
+      }
+      function loadScript(src){
+        return new Promise(function(resolve,reject){
+          var s=document.createElement('script'); s.src=src; s.charset='utf-8';
+          s.onload=function(){ resolve(); };
+          s.onerror=function(){ reject(new Error(window.__pfBootT.notFound+src)); };
+          document.body.appendChild(s);
+        });
+      }
+      function go(){
+        if(!window.__waitRecharts) return;
+        window.__waitRecharts.then(function(){
+          return APP_FILES.reduce(function(p,f){ return p.then(function(){ return loadScript(f); }); }, Promise.resolve());
+        }).catch(showBootError);
+      }
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+/* =====================================================================
+   LIQUID GLASS — design system for the PF dashboard
+   Active when <html data-ds="liquid-glass">. Remove the attribute to get
+   the previous look back. Display only: no calculations are touched.
+   ===================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root[data-ds="liquid-glass"]{
+  /* light that shines through the glass */
+  --lg-aurora-1: 186 100% 50%;   /* cyan    */
+  --lg-aurora-2: 262 90% 62%;    /* violet  */
+  --lg-aurora-3: 322 85% 60%;    /* magenta */
+  --lg-aurora-4: 214 95% 58%;    /* blue    */
+  --lg-aurora-5: 158 80% 46%;    /* mint    */
+
+  /* glass levels: thin (chips), regular (cards), thick (menus, tooltips) */
+  --lg-thin-fill:    linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+  --lg-regular-fill: linear-gradient(140deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.045) 42%, rgba(255,255,255,.02) 60%, rgba(255,255,255,.08) 100%);
+  --lg-thick-fill:   linear-gradient(145deg, rgba(30,34,52,.72), rgba(14,16,28,.66));
+
+  --lg-blur-thin: 14px;
+  --lg-blur: 26px;
+  --lg-blur-thick: 40px;
+  --lg-saturate: 185%;
+
+  /* edges: bright rim on top-left, a soft one on bottom-right */
+  --lg-rim: linear-gradient(135deg, rgba(255,255,255,.70) 0%, rgba(255,255,255,.16) 22%, rgba(255,255,255,0) 48%, rgba(255,255,255,.06) 72%, rgba(255,255,255,.38) 100%);
+  --lg-inner:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(255,255,255,.07),
+    inset 0 22px 34px -24px rgba(255,255,255,.30),
+    inset 0 -18px 30px -26px rgba(120,200,255,.22);
+  --lg-drop: 0 24px 60px -18px rgba(0,0,0,.55), 0 6px 18px -8px rgba(0,0,0,.35);
+  --lg-drop-hover: 0 34px 80px -20px rgba(0,0,0,.6), 0 10px 26px -10px rgba(0,0,0,.4);
+  --lg-glow: 0 0 0 1px hsl(var(--lg-aurora-1) / .45), 0 0 26px hsl(var(--lg-aurora-1) / .35);
+
+  /* shape */
+  --lg-radius-s: 12px;
+  --lg-radius-m: 18px;
+  --lg-radius-l: 28px;
+  --lg-radius-pill: 999px;
+
+  /* motion */
+  --lg-spring: cubic-bezier(.34,1.56,.64,1);
+  --lg-ease: cubic-bezier(.22,.8,.24,1);
+
+  /* text on glass */
+  --lg-text: rgba(255,255,255,.96);
+  --lg-text-soft: rgba(235,240,255,.66);
+
+  --muted: var(--lg-text-soft);
+  --border: rgba(255,255,255,.14);
+  --tooltip-bg: var(--lg-thick-fill);
+  --tooltip-border: rgba(255,255,255,.22);
+  --tooltip-shadow: var(--lg-drop), inset 0 1px 0 rgba(255,255,255,.3);
+}
+:root[data-ds="liquid-glass"][data-theme="light"]{
+  --lg-thin-fill:    linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.34));
+  --lg-regular-fill: linear-gradient(140deg, rgba(255,255,255,.58) 0%, rgba(255,255,255,.30) 45%, rgba(255,255,255,.22) 60%, rgba(255,255,255,.44) 100%);
+  --lg-thick-fill:   linear-gradient(145deg, rgba(255,255,255,.86), rgba(244,247,255,.78));
+  --lg-rim: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,.5) 25%, rgba(255,255,255,.1) 50%, rgba(255,255,255,.3) 75%, rgba(255,255,255,.9) 100%);
+  --lg-inner:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.4),
+    inset 0 22px 34px -24px rgba(255,255,255,.9),
+    inset 0 -18px 30px -26px rgba(120,160,255,.25);
+  --lg-drop: 0 22px 50px -20px rgba(40,50,90,.35), 0 6px 16px -8px rgba(40,50,90,.18);
+  --lg-drop-hover: 0 30px 70px -22px rgba(40,50,90,.42), 0 10px 22px -10px rgba(40,50,90,.22);
+  --lg-text: hsl(232 30% 12%);
+  --lg-text-soft: hsl(232 14% 38%);
+  --border: rgba(255,255,255,.7);
+}
+
+/* ---------- 2. Backdrop: vivid aurora for the glass to refract ---------- */
+:root[data-ds="liquid-glass"] body{
+  background:
+    radial-gradient(900px 700px at 8% 6%,   hsl(var(--lg-aurora-1) / .42), transparent 62%),
+    radial-gradient(1000px 800px at 92% 4%, hsl(var(--lg-aurora-2) / .48), transparent 62%),
+    radial-gradient(900px 700px at 70% 60%, hsl(var(--lg-aurora-3) / .30), transparent 60%),
+    radial-gradient(1100px 800px at 18% 78%, hsl(var(--lg-aurora-4) / .34), transparent 62%),
+    radial-gradient(800px 600px at 50% 32%, hsl(var(--lg-aurora-5) / .20), transparent 60%),
+    linear-gradient(160deg, hsl(228 40% 7%), hsl(256 36% 9%) 50%, hsl(220 42% 7%));
+  background-attachment: fixed;
+  box-shadow: none;
+}
+:root[data-ds="liquid-glass"][data-theme="light"] body{
+  background:
+    radial-gradient(900px 700px at 8% 6%,   hsl(var(--lg-aurora-1) / .40), transparent 62%),
+    radial-gradient(1000px 800px at 92% 4%, hsl(var(--lg-aurora-2) / .34), transparent 62%),
+    radial-gradient(900px 700px at 70% 60%, hsl(var(--lg-aurora-3) / .26), transparent 60%),
+    radial-gradient(1100px 800px at 18% 78%, hsl(var(--lg-aurora-4) / .30), transparent 62%),
+    linear-gradient(160deg, hsl(210 60% 96%), hsl(270 50% 96%) 50%, hsl(195 60% 95%));
+  background-attachment: fixed;
+}
+/* slow drifting light blobs */
+:root[data-ds="liquid-glass"] body::before{
+  background:
+    radial-gradient(520px 520px at 22% 30%, hsl(var(--lg-aurora-1) / .55), transparent 70%),
+    radial-gradient(600px 600px at 78% 22%, hsl(var(--lg-aurora-2) / .55), transparent 70%),
+    radial-gradient(560px 560px at 60% 78%, hsl(var(--lg-aurora-3) / .40), transparent 70%);
+  filter: blur(70px) saturate(1.3);
+  -webkit-filter: blur(70px) saturate(1.3);
+  opacity: .75;
+  animation: lg-drift 38s ease-in-out infinite alternate;
+}
+:root[data-ds="liquid-glass"] body::after{
+  background:
+    radial-gradient(640px 640px at 30% 75%, hsl(var(--lg-aurora-4) / .45), transparent 70%),
+    radial-gradient(500px 500px at 85% 70%, hsl(var(--lg-aurora-5) / .35), transparent 70%);
+  filter: blur(80px);
+  -webkit-filter: blur(80px);
+  opacity: .7;
+  animation: lg-drift-2 46s ease-in-out infinite alternate;
+}
+:root[data-ds="liquid-glass"][data-theme="light"] body::before{
+  display: block;
+  background:
+    radial-gradient(520px 520px at 22% 30%, hsl(195 95% 65% / .8), transparent 70%),
+    radial-gradient(600px 600px at 78% 22%, hsl(268 85% 72% / .8), transparent 70%),
+    radial-gradient(560px 560px at 60% 78%, hsl(330 85% 74% / .7), transparent 70%);
+  filter: blur(70px) saturate(1.2);
+  -webkit-filter: blur(70px) saturate(1.2);
+  opacity: 1;
+  mix-blend-mode: normal; /* the old 'screen' blend makes light colours invisible on a light page */
+  animation: lg-drift 38s ease-in-out infinite alternate;
+}
+:root[data-ds="liquid-glass"][data-theme="light"] body::after{
+  display: block;
+  mix-blend-mode: normal;
+  background:
+    radial-gradient(640px 640px at 30% 75%, hsl(215 90% 70% / .7), transparent 70%),
+    radial-gradient(500px 500px at 85% 70%, hsl(158 70% 62% / .6), transparent 70%);
+  filter: blur(80px);
+  -webkit-filter: blur(80px);
+  opacity: .75;
+  animation: lg-drift-2 46s ease-in-out infinite alternate;
+}
+@keyframes lg-drift{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(4%,-3%,0) scale(1.08)}
+  100%{transform:translate3d(-3%,4%,0) scale(1.02)}
+}
+@keyframes lg-drift-2{
+  0%{transform:translate3d(0,0,0) scale(1.05)}
+  100%{transform:translate3d(-5%,-4%,0) scale(1)}
+}
+
+/* ---------- 3. Glass surfaces ---------- */
+:root[data-ds="liquid-glass"] .card,
+:root[data-ds="liquid-glass"] .bg-zinc-900,
+:root[data-ds="liquid-glass"] .assets-card{
+  position: relative;
+  isolation: isolate;
+  background: var(--lg-regular-fill) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(1.06);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(1.06);
+  border: 0 !important;
+  border-radius: var(--lg-radius-l) !important;
+  box-shadow: var(--lg-inner), var(--lg-drop) !important;
+  color: var(--lg-text);
+  transition: transform .55s var(--lg-spring), box-shadow .4s var(--lg-ease), background .4s var(--lg-ease);
+}
+/* luminous rim (gradient border) */
+:root[data-ds="liquid-glass"] .card::before,
+:root[data-ds="liquid-glass"] .bg-zinc-900::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  height: auto;
+  padding: 1.2px;
+  border-radius: inherit;
+  background: var(--lg-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 2;
+}
+/* dark theme: rim half as thick (Alex, 2026-11-06) */
+:root[data-ds="liquid-glass"]:not([data-theme="light"]) .card::before,
+:root[data-ds="liquid-glass"]:not([data-theme="light"]) .bg-zinc-900::before{ padding: .6px; }
+:root[data-ds="liquid-glass"]:not([data-theme="light"]){
+  --lg-inner:
+    inset 0 .5px 0 rgba(255,255,255,.38),
+    inset 0 -.5px 0 rgba(255,255,255,.07),
+    inset 0 22px 34px -24px rgba(255,255,255,.30),
+    inset 0 -18px 30px -26px rgba(120,200,255,.22);
+}
+/* specular highlight that follows the pointer */
+:root[data-ds="liquid-glass"] .card:not(.kpi-neon)::after,
+:root[data-ds="liquid-glass"] .bg-zinc-900::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(320px 220px at var(--lg-mx, 18%) var(--lg-my, 0%), rgba(255,255,255,.20), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.07), transparent 38%);
+  opacity: .85;
+  transition: opacity .4s var(--lg-ease);
+}
+:root[data-ds="liquid-glass"][data-theme="light"] .card:not(.kpi-neon)::after,
+:root[data-ds="liquid-glass"][data-theme="light"] .bg-zinc-900::after{
+  background:
+    radial-gradient(320px 220px at var(--lg-mx, 18%) var(--lg-my, 0%), rgba(255,255,255,.75), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.35), transparent 40%);
+}
+:root[data-ds="liquid-glass"] .card > *,
+:root[data-ds="liquid-glass"] .bg-zinc-900 > *{ position: relative; z-index: 1; }
+:root[data-ds="liquid-glass"] .card > [style*="position: absolute"],
+:root[data-ds="liquid-glass"] .bg-zinc-900 > [style*="position: absolute"],
+:root[data-ds="liquid-glass"] .card > .kpi-pct,
+:root[data-ds="liquid-glass"] .card > .kpi-daily{ position: absolute; }
+:root[data-ds="liquid-glass"] .card > .kpi-pct-inline{ position: static !important; }
+
+/* liquid hover: lifts and wobbles slightly */
+:root[data-ds="liquid-glass"] .kpi-card:hover,
+:root[data-ds="liquid-glass"] .card.glass:hover{
+  transform: translateY(-3px) scale(1.012);
+  box-shadow: var(--lg-inner), var(--lg-drop-hover) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(calc(var(--lg-saturate) + 20%)) brightness(1.1);
+  backdrop-filter: blur(var(--lg-blur)) saturate(calc(var(--lg-saturate) + 20%)) brightness(1.1);
+}
+:root[data-ds="liquid-glass"] .kpi-card:active{ transform: scale(.985); transition-duration: .15s; }
+/* large panels (charts, filters, tables, assets) float 4px above the page and
+   "sit down" on hover. Same in both themes: the old light-theme rule pinned them
+   with !important, so it is overridden here. */
+:root[data-ds="liquid-glass"] .card:not(.kpi):not(.kpi-card):not(.bank-card):not([style*="position:absolute"]),
+:root[data-ds="liquid-glass"] .bg-zinc-900:not(.kpi):not(.kpi-card):not(.bank-card):not([style*="position:absolute"]){
+  transform: translateY(-4px) !important;
+  box-shadow: var(--lg-inner), var(--lg-drop) !important;
+  transition: transform .5s var(--lg-spring), box-shadow .4s var(--lg-ease), background .4s var(--lg-ease) !important;
+}
+:root[data-ds="liquid-glass"] .card:not(.kpi):not(.kpi-card):not(.bank-card):not([style*="position:absolute"]):hover,
+:root[data-ds="liquid-glass"] .bg-zinc-900:not(.kpi):not(.kpi-card):not(.bank-card):not([style*="position:absolute"]):hover{
+  transform: translateY(0) !important;
+  box-shadow: var(--lg-inner), 0 10px 26px -14px rgba(0,0,0,.45) !important;
+}
+:root[data-ds="liquid-glass"][data-theme="light"] .card:not(.kpi):not(.kpi-card):not(.bank-card):not([style*="position:absolute"]):hover,
+:root[data-ds="liquid-glass"][data-theme="light"] .bg-zinc-900:not(.kpi):not(.kpi-card):not(.bank-card):not([style*="position:absolute"]):hover{
+  box-shadow: var(--lg-inner), 0 10px 24px -14px rgba(40,50,90,.25) !important;
+}
+
+/* dark theme: darker, smokier glass for panels (charts, filters, tables, assets);
+   KPI cards and bank cards keep the clear glass */
+:root[data-ds="liquid-glass"]:not([data-theme="light"]){
+  --lg-dark-fill: linear-gradient(140deg, rgba(10,12,22,.62) 0%, rgba(8,10,18,.70) 45%, rgba(12,14,26,.64) 100%);
+}
+:root[data-ds="liquid-glass"]:not([data-theme="light"]) .card:not(.kpi-card):not(.kpi),
+:root[data-ds="liquid-glass"]:not([data-theme="light"]) .bg-zinc-900:not(.kpi-card):not(.kpi),
+:root[data-ds="liquid-glass"]:not([data-theme="light"]) .assets-card{
+  background: var(--lg-dark-fill) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-thick)) saturate(150%);
+  backdrop-filter: blur(var(--lg-blur-thick)) saturate(150%);
+}
+:root[data-ds="liquid-glass"]:not([data-theme="light"]) .card:not(.kpi-card):not(.kpi)::after,
+:root[data-ds="liquid-glass"]:not([data-theme="light"]) .bg-zinc-900:not(.kpi-card):not(.kpi)::after{ opacity: .45; }
+
+/* ---------- 4. KPI typography ---------- */
+:root[data-ds="liquid-glass"] .kpi .label{
+  color: var(--lg-text-soft);
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+:root[data-ds="liquid-glass"] .kpi .value{
+  color: var(--lg-text);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  text-shadow: 0 1px 0 rgba(255,255,255,.12), 0 6px 22px hsl(var(--lg-aurora-1) / .35);
+}
+:root[data-ds="liquid-glass"][data-theme="light"] .kpi .value{
+  text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 6px 18px hsl(var(--lg-aurora-4) / .18);
+}
+
+/* ---------- 5. Chips, badges, pills ---------- */
+:root[data-ds="liquid-glass"] .badge,
+:root[data-ds="liquid-glass"] .kpi-pct,
+:root[data-ds="liquid-glass"] .seg-toggle{
+  background: var(--lg-thin-fill) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-thin)) saturate(var(--lg-saturate));
+  backdrop-filter: blur(var(--lg-blur-thin)) saturate(var(--lg-saturate));
+  border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: var(--lg-radius-pill) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -6px 12px -8px rgba(0,0,0,.25), 0 4px 14px -6px rgba(0,0,0,.35);
+  color: var(--lg-text);
+  transition: transform .45s var(--lg-spring), box-shadow .3s var(--lg-ease), background .3s var(--lg-ease);
+}
+:root[data-ds="liquid-glass"] .badge:hover{
+  transform: translateY(-1px) scale(1.06);
+  border-color: rgba(255,255,255,.4) !important;
+}
+:root[data-ds="liquid-glass"] .badge:active{ transform: scale(.94); }
+:root[data-ds="liquid-glass"] .badge.active{
+  background: linear-gradient(135deg, hsl(var(--lg-aurora-1) / .55), hsl(var(--lg-aurora-4) / .45)) !important;
+  border-color: hsl(var(--lg-aurora-1) / .8) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), var(--lg-glow);
+  color: #fff;
+}
+:root[data-ds="liquid-glass"][data-theme="light"] .badge,
+:root[data-ds="liquid-glass"][data-theme="light"] .kpi-pct{
+  border-color: rgba(255,255,255,.85) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 12px -6px rgba(40,50,90,.25);
+}
+
+/* ---------- 6. Inputs and selects ---------- */
+:root[data-ds="liquid-glass"] .dashboard-select-trigger,
+:root[data-ds="liquid-glass"] input.input,
+:root[data-ds="liquid-glass"] .fg-input,
+:root[data-ds="liquid-glass"] input[type="text"],
+:root[data-ds="liquid-glass"] input[type="number"]{
+  background: var(--lg-thin-fill) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-thin)) saturate(var(--lg-saturate));
+  backdrop-filter: blur(var(--lg-blur-thin)) saturate(var(--lg-saturate));
+  border: 1px solid rgba(255,255,255,.2) !important;
+  border-radius: var(--lg-radius-m) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -8px 16px -12px rgba(0,0,0,.35) !important;
+  color: var(--lg-text);
+}
+:root[data-ds="liquid-glass"] .dashboard-select-trigger:focus-visible,
+:root[data-ds="liquid-glass"] input:focus{
+  outline: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), var(--lg-glow) !important;
+}
+:root[data-ds="liquid-glass"] .dashboard-select-menu{
+  background: var(--lg-thick-fill) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-thick)) saturate(var(--lg-saturate));
+  backdrop-filter: blur(var(--lg-blur-thick)) saturate(var(--lg-saturate));
+  border: 1px solid rgba(255,255,255,.2) !important;
+  border-radius: var(--lg-radius-m) !important;
+  box-shadow: var(--lg-drop), inset 0 1px 0 rgba(255,255,255,.3) !important;
+}
+
+/* ---------- 7. Toolbar icons: unchanged (Alex asked for no glass droplets) ---------- */
+
+/* ---------- 8. Bank cards: coloured glass with a sheen ---------- */
+:root[data-ds="liquid-glass"] .bank-card{
+  border-radius: var(--lg-radius-l) !important;
+  box-shadow: var(--lg-inner), var(--lg-drop) !important;
+}
+:root[data-ds="liquid-glass"] .bank-card::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,.08) 28%, transparent 46%),
+    radial-gradient(260px 180px at var(--lg-mx, 85%) var(--lg-my, 0%), rgba(255,255,255,.35), transparent 70%);
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- 9. Tooltips ---------- */
+:root[data-ds="liquid-glass"] .pf-global-tooltip,
+:root[data-ds="liquid-glass"] .recharts-default-tooltip,
+:root[data-ds="liquid-glass"] .car-tip{
+  background: var(--lg-thick-fill) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-thick)) saturate(var(--lg-saturate));
+  backdrop-filter: blur(var(--lg-blur-thick)) saturate(var(--lg-saturate));
+  border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: var(--lg-radius-m) !important;
+  box-shadow: var(--lg-drop), inset 0 1px 0 rgba(255,255,255,.3) !important;
+}
+
+/* ---------- 10. Charts ---------- */
+:root[data-ds="liquid-glass"] .recharts-cartesian-grid line{ stroke: rgba(255,255,255,.08); }
+:root[data-ds="liquid-glass"][data-theme="light"] .recharts-cartesian-grid line{ stroke: rgba(40,50,90,.1); }
+:root[data-ds="liquid-glass"] .recharts-bar-rectangle path{ filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+
+/* ---------- 11. Accessibility ---------- */
+@media (prefers-reduced-motion: reduce){
+  :root[data-ds="liquid-glass"] body::before,
+  :root[data-ds="liquid-glass"] body::after{ animation: none; }
+  :root[data-ds="liquid-glass"] *{ transition-duration: .01ms !important; }
+}
+@media (prefers-reduced-transparency: reduce){
+  :root[data-ds="liquid-glass"] .card,
+  :root[data-ds="liquid-glass"] .bg-zinc-900{ background: var(--lg-thick-fill) !important; }
+}
+
+
+/* Dark theme: quieter glass edge (Alex, 2026-11-07) — the bright top-left rim glint and
+   inner top highlight distracted from content; keep only a faint, even edge. */
+:root[data-ds="liquid-glass"]:not([data-theme="light"]){
+  --lg-rim: linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.07) 30%, rgba(255,255,255,.04) 55%, rgba(255,255,255,.06) 80%, rgba(255,255,255,.10) 100%);
+  --lg-inner:
+    inset 0 .5px 0 rgba(255,255,255,.10),
+    inset 0 -.5px 0 rgba(255,255,255,.04),
+    inset 0 22px 34px -24px rgba(255,255,255,.07),
+    inset 0 -18px 30px -26px rgba(120,200,255,.08);
+}

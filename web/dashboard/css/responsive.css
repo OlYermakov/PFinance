@@ -1,0 +1,323 @@
+/* =====================================================================
+   PF dashboard — responsive layer (tablet + phone + narrow laptops).
+   Loaded after all other styles; layout only, no calculations.
+   ===================================================================== */
+
+/* ---------- all widths ---------- */
+.dashboard-main-column,
+.charts-section,
+.charts-section > *,
+.filters-section,
+.filters-section > *{ min-width: 0; }
+.charts-section{ grid-template-columns: minmax(0, 1fr) !important; }
+/* chart headers: title stays on one line, the legend wraps under it if needed */
+.charts-section .flex.items-center.justify-between{ flex-wrap: wrap; row-gap: 6px; column-gap: 12px; }
+.charts-section .flex.items-center.justify-between > .text-lg{ white-space: nowrap; }
+/* tables scroll inside their own card, never the page */
+.charts-section section.bg-zinc-900,
+.charts-section .overflow-auto{ overflow-x: auto; max-width: 100%; }
+
+/* ---------- narrow laptops 1024–1599: 7 KPI cards share rows evenly ---------- */
+@media (min-width: 1024px) and (max-width: 1599px){
+  .kpi-grid{ grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important; }
+}
+
+/* ---------- tablet and phone (< 1024) ---------- */
+@media (max-width: 1023px){
+  html, body{ overflow-x: clip; }  /* clip (not hidden): keeps the window as the scroll container so sticky works */
+  .dashboard-content-grid{ display: flex !important; flex-direction: column; gap: 16px; }
+  /* let KPI, bank cards, filters, charts and assets be reordered */
+  .dashboard-main-column,
+  .dashboard-right-rail{ display: contents !important; }
+  .kpi-grid{ order: 1; margin-right: 0 !important; }
+  .dashboard-right-rail > div:first-child{ order: 2; width: 100%; }
+  .filters-section{ order: 3; }
+  .charts-section{ order: 4; }
+  .dashboard-right-rail > .assets-positioned{ order: 5; position: relative !important; top: auto !important; right: auto !important; width: auto !important; }
+
+  /* toolbar: one row */
+  header > .flex{ flex-direction: row !important; flex-wrap: wrap !important; width: auto !important; gap: 8px !important; align-items: center !important; }
+  header > .flex > div{ width: auto !important; }
+
+  /* KPI: 3 per row on tablets (6 cards = 2 rows) */
+  .kpi-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .kpi-grid .kpi-card > .label{ max-width: calc(100% - 58px); }
+  .kpi-grid .kpi-card{ padding: 12px !important; padding-bottom: 62px !important; }
+  .kpi-grid .kpi-card:has(.kpi-pct-inline){ padding-bottom: 52px !important; }
+
+  /* bank cards side by side */
+  .bank-cards-container,
+  .cards-container{ position: relative !important; width: 100% !important; height: auto !important; }
+  .cards-container.cards-normal{ display: block !important; }
+  .cards-container.cards-normal > .flex-col{ display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px !important; }
+  .cards-container.cards-normal > .flex-col > *{ margin: 0 !important; min-width: 0; }
+  .cards-container.cards-normal .bank-card{ zoom: .8; }
+  /* stacked mode ("Скласти картки в стос"): one card-sized stack, centred */
+  .cards-container.cards-stacked{ max-width: 440px !important; margin: 0 auto 12px; }
+  .cards-container.cards-stacked .bank-card{ width: 100%; }
+
+  /* charts: everything one per row, full width */
+  .charts-section .xl\:col-span-4{ flex-direction: column !important; display: flex !important; gap: 16px !important; }
+  .charts-section .xl\:col-span-4 > *{ width: 100% !important; flex: none !important; min-width: 0 !important; }
+  .charts-section > .grid{ grid-template-columns: minmax(0, 1fr) !important; }
+  .charts-section > .cat-row{ grid-template-areas: "inc" "exp" "radar" !important; }
+  .charts-section > .xl\:col-span-4.grid,
+  .charts-section > div[class*="col-span-4"]{ grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* overlays (calendar, car, salary) fit the screen */
+  .cal-overlay,
+  .car-overlay,
+  .salary-overlay{ max-width: 100vw; }
+  .car-dashboard, .salary-dashboard, .cal-dashboard, .guide-dashboard{ max-width: calc(100vw - 16px); overflow-x: hidden; }
+  .salary-tabs{ overflow-x: auto; }
+}
+
+/* ---------- phone (< 640) ---------- */
+@media (max-width: 639px){
+  .min-h-screen{ padding: 8px 10px !important; }
+  header{ padding: 8px 4px !important; gap: 8px !important; }
+  header h1{ font-size: 1.15rem !important; line-height: 1.25 !important; }
+  header > .flex{ gap: 4px !important; }
+
+  /* KPI: 2 per row, compact */
+  .kpi-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .kpi-grid .kpi-card{ padding: 10px !important; padding-bottom: 12px !important; min-height: 0; }
+  .kpi-grid .kpi-card:has(.kpi-pct-inline){ padding-bottom: 50px !important; }
+  .kpi-grid .kpi-card .value{ font-size: clamp(14px, 13cqi, 20px) !important; }
+  .kpi-grid .kpi-card > div[style*="position: absolute"][style*="height: 60px"]{ display: none; }
+  .kpi-grid .kpi-card .kpi-pct,
+  .kpi-grid .kpi-card .kpi-daily{ font-size: 10px !important; top: 8px !important; right: 8px !important; padding: 1px 6px !important; }
+
+  /* bank cards: swipe horizontally */
+  .cards-container.cards-normal > .flex-col{ grid-auto-flow: column; grid-auto-columns: 86%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 22px; margin-bottom: -16px !important; }
+  /* swipe row: hide the scrollbar (swipe / trackpad / Shift+wheel still work) */
+  .cards-container.cards-normal > .flex-col{ scrollbar-width: none; -ms-overflow-style: none; }
+  .cards-container.cards-normal > .flex-col::-webkit-scrollbar{ display: none; height: 0; }
+  .cards-container.cards-normal > .flex-col > *{ scroll-snap-align: start; }
+  .cards-container.cards-normal .bank-card{ zoom: 1; }
+  /* the swipe row clips anything outside it: a short shadow that fits the row's bottom padding */
+  .cards-container.cards-normal .bank-card{ box-shadow: inset 0 .5px 0 rgba(255,255,255,.1), 0 12px 16px -10px rgba(0,0,0,.5) !important; }
+
+  /* charts: legends small, tables scroll inside */
+  .charts-section .text-xs{ font-size: 11px !important; }
+  table{ min-width: 560px; }
+}
+
+/* ---------- filters compact up to 767 (old CSS stacks them below 768) ---------- */
+@media (max-width: 767px){
+  /* filters: chips in compact rows that scroll sideways, selects in a 2-column grid */
+  .filters-section .flex-wrap{ flex-direction: row !important; }
+  .filters-section .flex.justify-between{ flex-wrap: wrap !important; }
+  .filters-section .flex.justify-between > *{ min-width: 0; }
+  .filters-section .flex.flex-wrap.gap-2:not(.justify-between){ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; max-width: 100%; }
+  .filters-section .flex.flex-wrap.gap-2:not(.justify-between)::-webkit-scrollbar{ display: none; }
+  .filters-section .flex.items-center.gap-3.flex-wrap{ width: 100% !important; row-gap: 8px !important; }
+  .filters-section .badge{ width: auto !important; flex: 0 0 auto !important; margin: 2px !important; padding: 5px 10px !important; }
+  .filters-section .flex-wrap > div{ width: auto !important; }
+  .filters-section button:not(.badge):not(.dashboard-select-trigger){ width: auto !important; margin-top: 0; }
+  .filters-section .flex.items-center.gap-2,
+  .filters-section .flex.items-center.gap-3{ flex-direction: row !important; align-items: center !important; width: auto !important; }
+
+  .filters-section .flex.items-center.gap-3.flex-wrap > .flex.items-center.gap-2{ width: 100% !important; gap: 10px !important; }
+  .filters-section .flex.items-center.gap-2 > div{ width: auto !important; flex: 1 1 auto; min-width: 0; }
+  .filters-section .flex.items-center.gap-2 > :first-child:not(.flex-wrap):not(.dashboard-select){ flex: 0 0 84px !important; white-space: nowrap; }
+  .filters-section .flex.justify-between > button{ white-space: nowrap; margin-left: auto; }
+  .filters-section .flex.items-center.gap-2 > .flex-wrap.gap-1{ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+  .filters-section .flex.items-center.gap-2 > .flex-wrap.gap-1::-webkit-scrollbar{ display: none; }
+  .filters-section .dashboard-select.input{ padding: 0 !important; }
+
+}
+
+
+/* ---------- filter panel: full at the top, compact bar while scrolling, sheet on small screens ---------- */
+.filters-bar{ display: none; grid-column: 1 / -1; align-items: center; gap: 8px; min-height: 44px; padding: 6px 6px 6px 14px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.14); color: var(--text);
+  background: linear-gradient(145deg, rgba(24,27,44,.95), rgba(12,14,26,.93));
+  -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%);
+  box-shadow: 0 12px 32px -14px rgba(0,0,0,.6); }
+:root[data-theme="light"] .filters-bar{ border-color: rgba(30,40,80,.12);
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(244,247,255,.93)); box-shadow: 0 12px 30px -16px rgba(40,50,90,.4); }
+.filters-bar-icon{ width: 18px; height: 18px; flex: none; opacity: .7; }
+.filters-bar-chips{ display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.filters-bar-chips::-webkit-scrollbar{ display: none; }
+.filters-chip{ display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 3px 3px 3px 10px; border-radius: 999px; white-space: nowrap;
+  font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--accent) 20%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.filters-chip-x{ width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .65; cursor: pointer; font-size: 11px; line-height: 20px; }
+.filters-chip-x:hover{ opacity: 1; background: rgba(127,127,127,.22); }
+.filters-bar-all{ font-size: 13px; opacity: .7; white-space: nowrap; }
+.filters-bar-reset, .filters-bar-toggle{ flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  white-space: nowrap; font-size: 12px; font-weight: 600; color: inherit; border: 1px solid rgba(127,127,127,.3); background: rgba(127,127,127,.12); }
+.filters-bar-toggle{ border-color: transparent; background: var(--accent); color: #fff; }
+.filters-bar-caret{ font-size: 10px; }
+.filters-bar .fb-ico{ display: none; width: 16px; height: 16px; flex: none; }
+/* very narrow screens: buttons become icons so the active-filter chips get the room */
+@media (max-width: 420px){
+  .filters-bar{ gap: 6px; padding-left: 10px; }
+  .filters-bar-icon{ display: none; }
+  .filters-bar .fb-txt{ display: none; }
+  .filters-bar .fb-ico{ display: block; }
+  .filters-bar-reset, .filters-bar-toggle{ padding: 7px 10px; gap: 3px; }
+}
+.filters-panel-close{ display: none; }
+.filters-backdrop{ display: none; }
+.filters-quick-chip[disabled]{ opacity: .4; cursor: not-allowed; }
+
+/* laptops and monitors: the full panel stays in place; once it scrolls away a fixed bar appears over the main column */
+@media (min-width: 1024px){
+  .filters-section.is-compact > .filters-bar{ display: flex; position: fixed; top: 10px; left: var(--fb-left); width: var(--fb-width); z-index: 45; }
+  .filters-section.is-compact.is-open > .filters-panel{ position: fixed !important; top: 64px; left: var(--fb-left); width: var(--fb-width); z-index: 44;
+    max-height: calc(100vh - 80px); overflow: auto !important; transform: none !important; margin: 0 !important; }
+  html:root .filters-section.filters-section.is-open > .bg-zinc-900.bg-zinc-900.filters-panel.filters-panel{
+    background: linear-gradient(145deg, rgba(24,27,44,.96), rgba(12,14,26,.94)) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(140%) !important; backdrop-filter: blur(28px) saturate(140%) !important;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,.7) !important; }
+  html:root[data-theme="light"] .filters-section.filters-section.is-open > .bg-zinc-900.bg-zinc-900.filters-panel.filters-panel{
+    background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(244,247,255,.94)) !important; box-shadow: 0 24px 60px -24px rgba(40,50,90,.45) !important; }
+}
+
+/* tablets and phones: only the bar is shown (sticky at the top); the full panel opens as a sheet from the bottom */
+@media (max-width: 1023px){
+  .filters-section{ position: sticky !important; top: 0; z-index: 40; padding-top: 6px; }
+  .filters-section > .filters-bar{ display: flex; }
+  .filters-section > .filters-panel{ display: none !important; }
+  .filters-section.is-open > .filters-panel{ display: block !important; position: fixed !important; left: 0; right: 0; bottom: 0; top: auto; z-index: 1001;
+    max-height: 82vh; overflow: auto !important; margin: 0 !important; transform: none !important;
+    border-radius: 22px 22px 0 0 !important; animation: pf-sheet-in .22s ease-out; }
+  html:root .filters-section.filters-section.is-open > .bg-zinc-900.bg-zinc-900.filters-panel.filters-panel{
+    background: linear-gradient(160deg, rgba(24,27,44,.98), rgba(12,14,26,.97)) !important; }
+  html:root[data-theme="light"] .filters-section.filters-section.is-open > .bg-zinc-900.bg-zinc-900.filters-panel.filters-panel{
+    background: linear-gradient(160deg, rgba(255,255,255,.99), rgba(244,247,255,.98)) !important; }
+  .filters-section.is-open .filters-panel-close{ display: grid; place-items: center; position: sticky; top: 0; margin-left: auto; margin-bottom: 4px;
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(127,127,127,.3); background: rgba(127,127,127,.15); color: inherit; cursor: pointer; z-index: 2; }
+  .filters-section.is-open > .filters-backdrop{ display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45); }
+  body:has(.filters-section.is-open){ overflow: hidden; }
+}
+@keyframes pf-sheet-in{ from{ transform: translateY(40px); opacity: .5; } to{ transform: none; opacity: 1; } }
+
+/* =====================================================================
+   Phone tabs (2026-11-08): bottom tab bar + «Огляд» screen.
+   Active only while JS sets data-mtab on .dashboard-shell (< 640 px);
+   blocks carry data-msec with the tab(s) they belong to.
+   ===================================================================== */
+.dashboard-shell[data-mtab="overview"] [data-msec]:not([data-msec~="overview"]),
+.dashboard-shell[data-mtab="spend"] [data-msec]:not([data-msec~="spend"]),
+.dashboard-shell[data-mtab="trends"] [data-msec]:not([data-msec~="trends"]),
+.dashboard-shell[data-mtab="assets"] [data-msec]:not([data-msec~="assets"]),
+.dashboard-shell[data-mtab="more"] [data-msec]:not([data-msec~="more"]){ display: none !important; }
+.dashboard-shell[data-mtab]{ padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+
+.m-tabbar{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.08);
+  background: linear-gradient(160deg, rgba(20,23,38,.93), rgba(10,12,22,.95));
+  -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%); font-family: var(--font-sans); }
+:root[data-theme="light"] .m-tabbar{ border-top-color: rgba(30,40,80,.1); background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(244,247,255,.95)); }
+.m-tabbar .m-tab{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px !important; padding: 0 !important;
+  border: 0; border-radius: 14px; background: transparent; color: var(--muted); font: 600 11px/1.1 var(--font-sans); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: color .2s ease; }
+.m-tabbar .m-tab svg{ width: 23px; height: 23px; }
+.m-tabbar .m-tab.is-active{ color: var(--accent); }
+.m-tabbar .m-tab.is-active svg{ filter: drop-shadow(0 0 8px color-mix(in oklab, var(--accent) 55%, transparent)); }
+
+.m-overview, .m-more{ order: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; width: 100%; align-self: stretch; box-sizing: border-box; }
+.m-card{ box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; min-width: 0; text-align: left;
+  padding: 14px 16px !important; min-height: 0 !important; border: 0; color: var(--text); font-family: var(--font-sans); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.m-card.m-mini, .m-card.m-last{ cursor: default; }
+.m-card > *{ position: relative; z-index: 1; }
+.m-label{ font-size: 12px; font-weight: 600; color: var(--muted); }
+.m-sub{ font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.m-sub b{ color: var(--text); font-weight: 700; }
+.m-overview .is-bad{ color: #f87171 !important; }
+.m-overview .is-good{ color: #34d399 !important; }
+:root[data-theme="light"] .m-overview .is-bad{ color: #dc2626 !important; }
+:root[data-theme="light"] .m-overview .is-good{ color: #059669 !important; }
+.m-hero-value{ font-size: 30px; font-weight: 900; letter-spacing: .2px; font-variant-numeric: tabular-nums; line-height: 1.15;
+  background: linear-gradient(135deg, #E8E8F4 0%, #00E5D4 50%, #7C5CFC 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+:root[data-theme="light"] .m-hero-value{ background: linear-gradient(135deg, #1f2937 0%, #0ea5e9 50%, #7c3aed 100%); -webkit-background-clip: text; background-clip: text; }
+.m-value{ font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+.m-value.is-exp{ color: #fca5a5; }
+.m-value.is-inc{ color: #93c5fd; }
+:root[data-theme="light"] .m-value.is-exp{ color: #dc2626; }
+:root[data-theme="light"] .m-value.is-inc{ color: #2563eb; }
+.m-card.m-spend{ flex-direction: row; align-items: center; gap: 14px; }
+.m-ring{ width: 84px !important; height: 84px !important; flex: none; }
+.m-ring-track{ fill: none; stroke: color-mix(in oklab, var(--muted) 25%, transparent); stroke-width: 8; }
+.m-ring-fill{ fill: none; stroke-width: 8; stroke-linecap: round; }
+.m-ring-pct{ fill: var(--text); font: 800 16px var(--font-sans); }
+.m-spend-body{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.m-duo{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.m-duo .m-value{ font-size: 18px; }
+.m-card-title{ display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.m-count{ font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px; color: #f87171; background: color-mix(in oklab, #f87171 20%, transparent); }
+.m-over-row{ display: flex; flex-direction: column; gap: 5px; padding: 5px 0; }
+.m-over-head{ display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.m-over-cat{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.m-over-amt{ color: #f87171; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root[data-theme="light"] .m-over-amt{ color: #dc2626; }
+.m-bar{ position: relative; display: block; height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in oklab, var(--muted) 22%, transparent); }
+.m-bar-fill{ position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
+.m-bar-fill.is-bad{ background: color-mix(in oklab, #f87171 70%, transparent); }
+.m-bar-mark{ position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .85; }
+.m-goal-pct{ color: var(--accent); font-variant-numeric: tabular-nums; }
+.m-tx-row{ display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); }
+.m-tx-date{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.m-tx-meta{ display: flex; flex-direction: column; min-width: 0; }
+.m-tx-cat{ font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-tx-sub{ font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-tx-amt{ font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m-tx-amt.is-inc{ color: hsl(150 70% 60%); }
+.m-tx-amt.is-exp{ color: hsl(0 78% 64%); }
+:root[data-theme="light"] .m-tx-amt.is-inc{ color: hsl(150 60% 36%); }
+:root[data-theme="light"] .m-tx-amt.is-exp{ color: hsl(0 70% 46%); }
+.m-link{ align-self: flex-start; margin-top: 4px; padding: 6px 0 !important; min-height: 0 !important; border: 0; background: transparent; color: var(--accent); font: 700 13px var(--font-sans); cursor: pointer; }
+.m-period{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.m-period .seg-toggle{ height: 36px; }
+.m-period .seg-toggle .seg-btn{ height: 30px; padding: 0 14px !important; font-size: 12px !important; }
+.m-period-nav{ display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 auto; justify-content: flex-end; }
+.m-nav-btn{ width: 34px; height: 34px; flex: none; min-height: 0 !important; padding: 0 !important; border-radius: 12px; border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--panel-2), transparent 30%); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+.m-period-lbl{ min-width: 0; padding: 0 4px; text-align: center; font-weight: 700; font-size: 14px; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-card.m-more-btn{ flex-direction: row; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; padding: 16px !important; }
+.m-card.m-more-btn span{ color: var(--accent); font-size: 20px; }
+.m-period .seg-toggle .seg-btn{ flex: 1 1 0; min-width: 62px; padding: 0 10px !important; }
+.m-period .seg-toggle .seg-btn:not(.is-active){ opacity: .6; }
+
+/* tablets and phones: active-filter chips shrink to fit (label gets «…», the ✕ always stays visible);
+   a tap on a chip's label shows its full text (2026-11-08) */
+@media (max-width: 1023px){
+  .filters-bar-chips{ overflow: hidden; }
+  .filters-chip{ box-sizing: border-box; flex: 0 1 auto; min-width: 44px; max-width: 100%; }
+  .filters-chip.is-full, .filters-chip.is-short{ min-width: max-content; }
+  .filters-chip.is-full .filters-chip-label{ max-width: 45vw; }
+  .filters-chip-label{ min-width: 0; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .filters-chip-x{ flex: none; width: 20px !important; min-width: 20px !important; height: 20px; min-height: 0 !important; padding: 0 !important; }
+}
+
+/* bank-card mini charts keep their 48 px height on phones: base.css forces every
+   .recharts-wrapper to ≥200 px below 768 px, which pushed the lines below the card (2026-11-08) */
+.bank-card .recharts-wrapper{ min-height: 0 !important; max-height: none !important; }
+/* cards in one row share the row height: the coloured card fills its slot instead of ending early */
+@media (max-width: 1023px){
+  .cards-container.cards-normal .bank-card > .rounded-2xl{ height: 100%; box-sizing: border-box; }
+}
+/* phone/tablet: cards with padding + width:100% overflowed the column on the right (content-box) */
+@media (max-width: 1023px){
+  .dashboard-content-grid .rounded-2xl{ box-sizing: border-box; max-width: 100%; }
+}
+/* narrow phones: column children may shrink below their content width instead of pushing past the right edge */
+@media (max-width: 1023px){
+  .dashboard-right-rail > .assets-positioned{ min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .dashboard-right-rail .assets-container{ max-width: 100%; }
+}
+/* phone: nothing may stick out of a card */
+@media (max-width: 639px){
+  .charts-section .flex.items-center.justify-between > .text-lg{ white-space: normal; }
+}
+@media (max-width: 359px){
+  .financial-goal-card .fg-view{ flex-direction: column; align-items: stretch; }
+  .financial-goal-card .fg-ring{ align-self: center; }
+}
+/* open filter sheet must sit above the phone tab bar (the sticky section is its own stacking context) */
+@media (max-width: 1023px){
+  .filters-section.is-open{ z-index: 1000 !important; }
+}

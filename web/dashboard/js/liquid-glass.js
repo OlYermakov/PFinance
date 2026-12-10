@@ -1,0 +1,4 @@
+/* Liquid Glass: on by default, pf_ds=classic switches it off */
+(function(){try{var v=localStorage.getItem('pf_ds');if(v!=='classic'){document.documentElement.setAttribute('data-ds','liquid-glass');}}catch(e){document.documentElement.setAttribute('data-ds','liquid-glass');}
+var raf=0,last=null;document.addEventListener('pointermove',function(e){last=e;if(raf)return;raf=requestAnimationFrame(function(){raf=0;var t=last&&last.target;if(!t||!t.closest)return;var c=t.closest('.card,.bg-zinc-900,.bank-card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--lg-mx',((last.clientX-r.left)/r.width*100).toFixed(1)+'%');c.style.setProperty('--lg-my',((last.clientY-r.top)/r.height*100).toFixed(1)+'%');});},{passive:true});
+window.pfSetDesign=function(name){try{localStorage.setItem('pf_ds',name);}catch(e){}if(name==='classic'){document.documentElement.removeAttribute('data-ds');}else{document.documentElement.setAttribute('data-ds','liquid-glass');}};})();
