@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../data/models.dart';
 import '../state/app_store.dart';
@@ -25,7 +26,7 @@ import '../l10n/l10n.dart';
 part 'more_extra.dart';
 part 'sync_page.dart';
 
-const appVersion = 'v0.9.137';
+const appVersion = 'v0.9.138';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
