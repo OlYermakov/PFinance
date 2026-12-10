@@ -52,7 +52,7 @@
         "items": [
          [
           "Групи кнопок",
-          "Кнопки під логотипом розбиті на групи з ширшим проміжком між ними: «Застосунок» (іконка телефона, лише на широкому екрані), оновлення курсів, календар, мова й валюта, вигляд (тема, повний екран, налаштування)."
+          "Кнопки під логотипом розбиті на групи з ширшим проміжком між ними: «Застосунок» (іконка телефона, лише на широкому екрані), оновлення курсів, календар, валюта, вигляд (тема, повний екран, налаштування)."
          ],
          [
           "Логотип",
@@ -68,7 +68,7 @@
          ],
          [
           "Мова",
-          "UA, DE, EN, PL, ES, FR або IT. Перемикає всі підписи, формат дат і чисел."
+          "Завжди та сама, що в застосунку PFinance («Більше → Мова»), і змінюється разом із нею. Від неї залежать усі підписи, формат дат і чисел."
          ],
          [
           "Валюта",
@@ -428,7 +428,7 @@
         "items": [
          [
           "Button groups",
-          "The buttons under the logo form groups with a wider gap between them: “App” (phone icon, wide screens only), refresh rates, calendar, language and currency, view (theme, full screen, settings)."
+          "The buttons under the logo form groups with a wider gap between them: “App” (phone icon, wide screens only), refresh rates, calendar, currency, view (theme, full screen, settings)."
          ],
          [
           "Logo",
@@ -444,7 +444,7 @@
          ],
          [
           "Language",
-          "UA, DE, EN, PL, ES, FR or IT. Switches all labels and the date and number format."
+          "Always the same as in the PFinance app (“More → Language”) and changes with it. It sets all labels and the date and number format."
          ],
          [
           "Currency",
@@ -804,7 +804,7 @@
         "items": [
          [
           "Tastengruppen",
-          "Die Tasten unter dem Logo bilden Gruppen mit größerem Abstand dazwischen: „App“ (Handy-Symbol, nur auf breitem Bildschirm), Kurse aktualisieren, Kalender, Sprache und Währung, Ansicht (Design, Vollbild, Einstellungen)."
+          "Die Tasten unter dem Logo bilden Gruppen mit größerem Abstand dazwischen: „App“ (Handy-Symbol, nur auf breitem Bildschirm), Kurse aktualisieren, Kalender, Währung, Ansicht (Design, Vollbild, Einstellungen)."
          ],
          [
           "Logo",
@@ -820,7 +820,7 @@
          ],
          [
           "Sprache",
-          "UA, DE, EN, PL, ES, FR oder IT. Schaltet alle Beschriftungen sowie Datums- und Zahlenformat um."
+          "Immer dieselbe wie in der PFinance-App („Mehr → Sprache“) und ändert sich mit ihr. Sie bestimmt alle Beschriftungen sowie Datums- und Zahlenformat."
          ],
          [
           "Währung",
@@ -1180,7 +1180,7 @@
         "items": [
          [
           "Grupy przycisków",
-          "Przyciski pod logo tworzą grupy z większym odstępem między nimi: „Aplikacja” (ikona telefonu, tylko na szerokim ekranie), odświeżanie kursów, kalendarz, język i waluta, widok (motyw, pełny ekran, ustawienia)."
+          "Przyciski pod logo tworzą grupy z większym odstępem między nimi: „Aplikacja” (ikona telefonu, tylko na szerokim ekranie), odświeżanie kursów, kalendarz, waluta, widok (motyw, pełny ekran, ustawienia)."
          ],
          [
           "Logo",
@@ -1196,7 +1196,7 @@
          ],
          [
           "Język",
-          "UA, DE, EN, PL, ES, FR lub IT. Przełącza wszystkie napisy oraz format dat i liczb."
+          "Zawsze ten sam co w aplikacji PFinance („Więcej → Język”) i zmienia się razem z nim. Od niego zależą wszystkie napisy oraz format dat i liczb."
          ],
          [
           "Waluta",
@@ -1556,7 +1556,7 @@
         "items": [
          [
           "Grupos de botones",
-          "Los botones bajo el logotipo forman grupos con más espacio entre ellos: «App» (icono de teléfono, solo en pantalla ancha), actualizar tipos, calendario, idioma y moneda, vista (tema, pantalla completa, ajustes)."
+          "Los botones bajo el logotipo forman grupos con más espacio entre ellos: «App» (icono de teléfono, solo en pantalla ancha), actualizar tipos, calendario, moneda, vista (tema, pantalla completa, ajustes)."
          ],
          [
           "Logotipo",
@@ -1572,7 +1572,7 @@
          ],
          [
           "Idioma",
-          "UA, DE, EN, PL, ES, FR o IT. Cambia todos los textos y el formato de fechas y números."
+          "Siempre el mismo que en la app PFinance («Más → Idioma») y cambia con él. Define todos los textos y el formato de fechas y números."
          ],
          [
           "Moneda",
@@ -1932,7 +1932,7 @@
         "items": [
          [
           "Groupes de boutons",
-          "Les boutons sous le logo forment des groupes séparés par un espace plus large : « Application » (icône de téléphone, grand écran uniquement), actualisation des taux, calendrier, langue et devise, affichage (thème, plein écran, paramètres)."
+          "Les boutons sous le logo forment des groupes séparés par un espace plus large : « Application » (icône de téléphone, grand écran uniquement), actualisation des taux, calendrier, devise, affichage (thème, plein écran, paramètres)."
          ],
          [
           "Logo",
@@ -1948,7 +1948,7 @@
          ],
          [
           "Langue",
-          "UA, DE, EN, PL, ES, FR ou IT. Change tous les libellés ainsi que le format des dates et des nombres."
+          "Toujours la même que dans l’application PFinance (« Plus → Langue ») et change avec elle. Elle fixe tous les libellés ainsi que le format des dates et des nombres."
          ],
          [
           "Devise",
@@ -2308,7 +2308,7 @@
         "items": [
          [
           "Gruppi di pulsanti",
-          "I pulsanti sotto il logo formano gruppi con uno spazio maggiore tra loro: «App» (icona del telefono, solo su schermo ampio), aggiornamento cambi, calendario, lingua e valuta, vista (tema, schermo intero, impostazioni)."
+          "I pulsanti sotto il logo formano gruppi con uno spazio maggiore tra loro: «App» (icona del telefono, solo su schermo ampio), aggiornamento cambi, calendario, valuta, vista (tema, schermo intero, impostazioni)."
          ],
          [
           "Logo",
@@ -2324,7 +2324,7 @@
          ],
          [
           "Lingua",
-          "UA, DE, EN, PL, ES, FR o IT. Cambia tutte le etichette e il formato di date e numeri."
+          "Sempre la stessa dell’app PFinance («Altro → Lingua») e cambia con essa. Determina tutte le etichette e il formato di date e numeri."
          ],
          [
           "Valuta",
