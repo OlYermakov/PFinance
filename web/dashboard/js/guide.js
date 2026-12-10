@@ -378,7 +378,7 @@
         "items": [
          [
           "Застосунок PFinance",
-          "На комп’ютері з широким екраном сайт PFinance сам відкриває цей дашборд. Посилання «PFinance» внизу сторінки відкриває сам застосунок у цій вкладці, наприклад щоб додати запис."
+          "На комп’ютері з широким екраном сайт PFinance сам відкриває цей дашборд. Перемикач «Дашборд · Застосунок» угорі сторінки відкриває сам застосунок у цій вкладці, наприклад щоб додати запис."
          ],
          [
           "Де зберігаються дані",
@@ -762,7 +762,7 @@
         "items": [
          [
           "PFinance app",
-          "On a computer with a wide screen the PFinance site opens this dashboard by itself. The “PFinance” link at the bottom of the page opens the app itself in this tab, for example to add a record."
+          "On a computer with a wide screen the PFinance site opens this dashboard by itself. The “Dashboard · App” switch at the top of the page opens the app itself in this tab, for example to add a record."
          ],
          [
           "Where data lives",
@@ -1146,7 +1146,7 @@
         "items": [
          [
           "App PFinance",
-          "Auf einem Computer mit breitem Bildschirm öffnet die PFinance-Seite von selbst dieses Dashboard. Der Link „PFinance“ unten auf der Seite öffnet die App selbst in diesem Tab, etwa um eine Buchung hinzuzufügen."
+          "Auf einem Computer mit breitem Bildschirm öffnet die PFinance-Seite von selbst dieses Dashboard. Der Umschalter „Dashboard · App“ oben auf der Seite öffnet die App selbst in diesem Tab, etwa um eine Buchung hinzuzufügen."
          ],
          [
           "Wo die Daten liegen",
@@ -1530,7 +1530,7 @@
         "items": [
          [
           "Aplikacja PFinance",
-          "Na komputerze z szerokim ekranem strona PFinance sama otwiera ten pulpit. Link „PFinance” na dole strony otwiera samą aplikację w tej karcie, np. żeby dodać zapis."
+          "Na komputerze z szerokim ekranem strona PFinance sama otwiera ten pulpit. Przełącznik „Pulpit · Aplikacja” u góry strony otwiera samą aplikację w tej karcie, np. żeby dodać zapis."
          ],
          [
           "Gdzie są dane",
@@ -1914,7 +1914,7 @@
         "items": [
          [
           "App PFinance",
-          "En un ordenador con pantalla ancha, el sitio de PFinance abre este panel por sí solo. El enlace «PFinance» al pie de la página abre la propia app en esta pestaña, por ejemplo para añadir un registro."
+          "En un ordenador con pantalla ancha, el sitio de PFinance abre este panel por sí solo. El selector «Panel · App» en la parte superior de la página abre la propia app en esta pestaña, por ejemplo para añadir un registro."
          ],
          [
           "Dónde están los datos",
@@ -2298,7 +2298,7 @@
         "items": [
          [
           "Application PFinance",
-          "Sur un ordinateur à grand écran, le site PFinance ouvre ce tableau de bord tout seul. Le lien « PFinance » en bas de la page ouvre l’application elle-même dans cet onglet, par exemple pour ajouter une opération."
+          "Sur un ordinateur à grand écran, le site PFinance ouvre ce tableau de bord tout seul. Le sélecteur « Tableau de bord · Application » en haut de la page ouvre l’application elle-même dans cet onglet, par exemple pour ajouter une opération."
          ],
          [
           "Où sont les données",
@@ -2682,7 +2682,7 @@
         "items": [
          [
           "App PFinance",
-          "Su un computer con schermo ampio il sito di PFinance apre da solo questa dashboard. Il link «PFinance» in fondo alla pagina apre l’app stessa in questa scheda, ad esempio per aggiungere un movimento."
+          "Su un computer con schermo ampio il sito di PFinance apre da solo questa dashboard. Il selettore «Dashboard · App» in alto nella pagina apre l’app stessa in questa scheda, ad esempio per aggiungere un movimento."
          ],
          [
           "Dove sono i dati",
