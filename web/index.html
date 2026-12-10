@@ -22,6 +22,8 @@
     (function () {
       try {
         var q = new URLSearchParams(location.search);
+        // The dashboard runs the app in a hidden frame to sync: never jump from there.
+        if (q.has('embed')) return;
         if (q.has('app')) { sessionStorage.setItem('pf_stay_app', '1'); return; }
         if (sessionStorage.getItem('pf_stay_app')) return;
         // Links from the account e-mails (confirm, new password) carry a code the app has to read.
