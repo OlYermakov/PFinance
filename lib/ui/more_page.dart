@@ -25,7 +25,7 @@ import '../l10n/l10n.dart';
 part 'more_extra.dart';
 part 'sync_page.dart';
 
-const appVersion = 'v0.9.138';
+const appVersion = 'v0.9.139';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -69,6 +69,8 @@ class MorePage extends StatelessWidget {
               children: [
                 _Group(
                   children: [
+                    // The desktop dashboard (wide screens only; it leads back with its «Застосунок» switch).
+                    if (MediaQuery.sizeOf(context).width >= 1100) _Item(Icons.desktop_windows_outlined, tr('Дашборд'), onTap: openDashboard),
                     _Item(
                       Icons.receipt_long_outlined,
                       tr('Налаштування записів'),

@@ -15,3 +15,6 @@ Future<bool?> persistStorage() => impl.persistStorage();
 /// Sign-in values from the link of a confirmation or password-reset e-mail
 /// ('' when the page was not opened from one). Read once, before runApp.
 String takeAuthLink() => impl.takeAuthLink();
+
+/// Opens the desktop dashboard (web/dashboard) in this tab.
+void openDashboard() => impl.openDashboard();

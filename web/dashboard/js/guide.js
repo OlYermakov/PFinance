@@ -23,7 +23,7 @@
       "toc": "Зміст",
       "quick": "Швидкий старт",
       "quickSteps": [
-       "Додавай записи в застосунку PFinance на цьому комп’ютері (перемикач «Застосунок» угорі): дашборд показує ті самі записи, рахунки, бюджети й цілі та оновлюється сам.",
+       "Додавай записи в застосунку PFinance на цьому комп’ютері (кнопка «Застосунок» угорі): дашборд показує ті самі записи, рахунки, бюджети й цілі та оновлюється сам.",
        "Відкрий «Фільтри» і вибери період: цей місяць, останні 3 місяці, рік або всі дані.",
        "Дивись картки зверху, графіки нижче і таблицю транзакцій. Клік по стовпчику або рядку відразу фільтрує дані."
       ],
@@ -42,7 +42,7 @@
          ],
          [
           "Додати чи змінити запис",
-          "Дашборд лише показує дані. Щоб додати, змінити чи видалити запис, перейди перемикачем «Застосунок» угорі сторінки."
+          "Дашборд лише показує дані. Щоб додати, змінити чи видалити запис, натисни кнопку «Застосунок» (іконка телефона) угорі сторінки."
          ]
         ]
        },
@@ -52,7 +52,7 @@
         "items": [
          [
           "Групи кнопок",
-          "Кнопки під логотипом розбиті на групи з ширшим проміжком між ними: перемикач «Дашборд · Застосунок», оновлення курсів, календар, мова й валюта, вигляд (тема, повний екран, налаштування)."
+          "Кнопки під логотипом розбиті на групи з ширшим проміжком між ними: «Застосунок» (іконка телефона, лише на широкому екрані), оновлення курсів, календар, мова й валюта, вигляд (тема, повний екран, налаштування)."
          ],
          [
           "Логотип",
@@ -370,7 +370,7 @@
         "items": [
          [
           "Застосунок PFinance",
-          "На комп’ютері з широким екраном сайт PFinance сам відкриває цей дашборд. Перемикач «Дашборд · Застосунок» угорі сторінки відкриває сам застосунок у цій вкладці, наприклад щоб додати запис."
+          "На комп’ютері з широким екраном сайт PFinance сам відкриває цей дашборд. Кнопка «Застосунок» (іконка телефона) угорі сторінки відкриває сам застосунок у цій вкладці, наприклад щоб додати запис. Назад веде пункт «Дашборд» першим у списку «Більше»."
          ],
          [
           "Де зберігаються дані",
@@ -399,7 +399,7 @@
       "toc": "Contents",
       "quick": "Quick start",
       "quickSteps": [
-       "Add records in the PFinance app on this computer (the “App” switch at the top): the dashboard shows the same records, accounts, budgets and goals and updates by itself.",
+       "Add records in the PFinance app on this computer (the “App” button at the top): the dashboard shows the same records, accounts, budgets and goals and updates by itself.",
        "Open “Filters” and choose a period: this month, last 3 months, a year or all data.",
        "Read the cards at the top, the charts below and the transaction table. Clicking a bar or a row filters the data right away."
       ],
@@ -418,7 +418,7 @@
          ],
          [
           "Add or change a record",
-          "The dashboard only shows data. To add, change or delete a record, use the “App” switch at the top of the page."
+          "The dashboard only shows data. To add, change or delete a record, click the “App” button (phone icon) at the top of the page."
          ]
         ]
        },
@@ -428,7 +428,7 @@
         "items": [
          [
           "Button groups",
-          "The buttons under the logo form groups with a wider gap between them: the “Dashboard · App” switch, refresh rates, calendar, language and currency, view (theme, full screen, settings)."
+          "The buttons under the logo form groups with a wider gap between them: “App” (phone icon, wide screens only), refresh rates, calendar, language and currency, view (theme, full screen, settings)."
          ],
          [
           "Logo",
@@ -746,7 +746,7 @@
         "items": [
          [
           "PFinance app",
-          "On a computer with a wide screen the PFinance site opens this dashboard by itself. The “Dashboard · App” switch at the top of the page opens the app itself in this tab, for example to add a record."
+          "On a computer with a wide screen the PFinance site opens this dashboard by itself. The “App” button (phone icon) at the top of the page opens the app itself in this tab, for example to add a record. The “Dashboard” item, first in the “More” list, leads back."
          ],
          [
           "Where data lives",
@@ -775,7 +775,7 @@
       "toc": "Inhalt",
       "quick": "Schnellstart",
       "quickSteps": [
-       "Erfasse Buchungen in der PFinance-App auf diesem Computer (Umschalter „App“ oben): Das Dashboard zeigt dieselben Buchungen, Konten, Budgets und Ziele und aktualisiert sich selbst.",
+       "Erfasse Buchungen in der PFinance-App auf diesem Computer (Taste „App“ oben): Das Dashboard zeigt dieselben Buchungen, Konten, Budgets und Ziele und aktualisiert sich selbst.",
        "Öffne „Filter“ und wähle einen Zeitraum: dieser Monat, letzte 3 Monate, ein Jahr oder alle Daten.",
        "Lies die Karten oben, die Diagramme darunter und die Transaktionstabelle. Ein Klick auf Balken oder Zeile filtert sofort."
       ],
@@ -794,7 +794,7 @@
          ],
          [
           "Buchung hinzufügen oder ändern",
-          "Das Dashboard zeigt die Daten nur an. Zum Hinzufügen, Ändern oder Löschen einer Buchung nutze den Umschalter „App“ oben auf der Seite."
+          "Das Dashboard zeigt die Daten nur an. Zum Hinzufügen, Ändern oder Löschen einer Buchung klicke oben auf der Seite auf die Taste „App“ (Handy-Symbol)."
          ]
         ]
        },
@@ -804,7 +804,7 @@
         "items": [
          [
           "Tastengruppen",
-          "Die Tasten unter dem Logo bilden Gruppen mit größerem Abstand dazwischen: Umschalter „Dashboard · App“, Kurse aktualisieren, Kalender, Sprache und Währung, Ansicht (Design, Vollbild, Einstellungen)."
+          "Die Tasten unter dem Logo bilden Gruppen mit größerem Abstand dazwischen: „App“ (Handy-Symbol, nur auf breitem Bildschirm), Kurse aktualisieren, Kalender, Sprache und Währung, Ansicht (Design, Vollbild, Einstellungen)."
          ],
          [
           "Logo",
@@ -1122,7 +1122,7 @@
         "items": [
          [
           "App PFinance",
-          "Auf einem Computer mit breitem Bildschirm öffnet die PFinance-Seite von selbst dieses Dashboard. Der Umschalter „Dashboard · App“ oben auf der Seite öffnet die App selbst in diesem Tab, etwa um eine Buchung hinzuzufügen."
+          "Auf einem Computer mit breitem Bildschirm öffnet die PFinance-Seite von selbst dieses Dashboard. Die Taste „App“ (Handy-Symbol) oben auf der Seite öffnet die App selbst in diesem Tab, etwa um eine Buchung hinzuzufügen. Zurück führt der Punkt „Dashboard“ ganz oben in der Liste „Mehr“."
          ],
          [
           "Wo die Daten liegen",
@@ -1151,7 +1151,7 @@
       "toc": "Spis treści",
       "quick": "Szybki start",
       "quickSteps": [
-       "Dodawaj zapisy w aplikacji PFinance na tym komputerze (przełącznik „Aplikacja” u góry): pulpit pokazuje te same zapisy, konta, budżety i cele i odświeża się sam.",
+       "Dodawaj zapisy w aplikacji PFinance na tym komputerze (przycisk „Aplikacja” u góry): pulpit pokazuje te same zapisy, konta, budżety i cele i odświeża się sam.",
        "Otwórz „Filtry” i wybierz okres: ten miesiąc, ostatnie 3 miesiące, rok lub wszystkie dane.",
        "Czytaj karty u góry, wykresy poniżej i tabelę transakcji. Kliknięcie słupka lub wiersza od razu filtruje dane."
       ],
@@ -1170,7 +1170,7 @@
          ],
          [
           "Dodaj lub zmień zapis",
-          "Pulpit tylko pokazuje dane. Aby dodać, zmienić lub usunąć zapis, użyj przełącznika „Aplikacja” u góry strony."
+          "Pulpit tylko pokazuje dane. Aby dodać, zmienić lub usunąć zapis, kliknij przycisk „Aplikacja” (ikona telefonu) u góry strony."
          ]
         ]
        },
@@ -1180,7 +1180,7 @@
         "items": [
          [
           "Grupy przycisków",
-          "Przyciski pod logo tworzą grupy z większym odstępem między nimi: przełącznik „Pulpit · Aplikacja”, odświeżanie kursów, kalendarz, język i waluta, widok (motyw, pełny ekran, ustawienia)."
+          "Przyciski pod logo tworzą grupy z większym odstępem między nimi: „Aplikacja” (ikona telefonu, tylko na szerokim ekranie), odświeżanie kursów, kalendarz, język i waluta, widok (motyw, pełny ekran, ustawienia)."
          ],
          [
           "Logo",
@@ -1498,7 +1498,7 @@
         "items": [
          [
           "Aplikacja PFinance",
-          "Na komputerze z szerokim ekranem strona PFinance sama otwiera ten pulpit. Przełącznik „Pulpit · Aplikacja” u góry strony otwiera samą aplikację w tej karcie, np. żeby dodać zapis."
+          "Na komputerze z szerokim ekranem strona PFinance sama otwiera ten pulpit. Przycisk „Aplikacja” (ikona telefonu) u góry strony otwiera samą aplikację w tej karcie, np. żeby dodać zapis. Z powrotem prowadzi pozycja „Pulpit” na początku listy „Więcej”."
          ],
          [
           "Gdzie są dane",
@@ -1527,7 +1527,7 @@
       "toc": "Contenido",
       "quick": "Inicio rápido",
       "quickSteps": [
-       "Añade registros en la app PFinance en este ordenador (el selector «App» arriba): el panel muestra los mismos registros, cuentas, presupuestos y objetivos y se actualiza solo.",
+       "Añade registros en la app PFinance en este ordenador (el botón «App» arriba): el panel muestra los mismos registros, cuentas, presupuestos y objetivos y se actualiza solo.",
        "Abre «Filtros» y elige un periodo: este mes, los últimos 3 meses, un año o todos los datos.",
        "Lee las tarjetas de arriba, los gráficos de abajo y la tabla de transacciones. Al hacer clic en una barra o una fila, los datos se filtran al instante."
       ],
@@ -1546,7 +1546,7 @@
          ],
          [
           "Añadir o cambiar un registro",
-          "El panel solo muestra los datos. Para añadir, cambiar o borrar un registro, usa el selector «App» en la parte superior de la página."
+          "El panel solo muestra los datos. Para añadir, cambiar o borrar un registro, pulsa el botón «App» (icono de teléfono) en la parte superior de la página."
          ]
         ]
        },
@@ -1556,7 +1556,7 @@
         "items": [
          [
           "Grupos de botones",
-          "Los botones bajo el logotipo forman grupos con más espacio entre ellos: el selector «Panel · App», actualizar tipos, calendario, idioma y moneda, vista (tema, pantalla completa, ajustes)."
+          "Los botones bajo el logotipo forman grupos con más espacio entre ellos: «App» (icono de teléfono, solo en pantalla ancha), actualizar tipos, calendario, idioma y moneda, vista (tema, pantalla completa, ajustes)."
          ],
          [
           "Logotipo",
@@ -1874,7 +1874,7 @@
         "items": [
          [
           "App PFinance",
-          "En un ordenador con pantalla ancha, el sitio de PFinance abre este panel por sí solo. El selector «Panel · App» en la parte superior de la página abre la propia app en esta pestaña, por ejemplo para añadir un registro."
+          "En un ordenador con pantalla ancha, el sitio de PFinance abre este panel por sí solo. El botón «App» (icono de teléfono) en la parte superior de la página abre la propia app en esta pestaña, por ejemplo para añadir un registro. Para volver, usa la opción «Panel», la primera de la lista «Más»."
          ],
          [
           "Dónde están los datos",
@@ -1903,7 +1903,7 @@
       "toc": "Sommaire",
       "quick": "Démarrage rapide",
       "quickSteps": [
-       "Ajoute les opérations dans l’application PFinance sur cet ordinateur (le sélecteur « Application » en haut) : le tableau de bord affiche les mêmes opérations, comptes, budgets et objectifs et se met à jour tout seul.",
+       "Ajoute les opérations dans l’application PFinance sur cet ordinateur (le bouton « Application » en haut) : le tableau de bord affiche les mêmes opérations, comptes, budgets et objectifs et se met à jour tout seul.",
        "Ouvrez « Filtres » et choisissez une période : ce mois-ci, les 3 derniers mois, une année ou toutes les données.",
        "Lisez les cartes en haut, les graphiques en dessous et le tableau des transactions. Un clic sur une barre ou une ligne filtre aussitôt les données."
       ],
@@ -1922,7 +1922,7 @@
          ],
          [
           "Ajouter ou modifier une opération",
-          "Le tableau de bord ne fait qu’afficher les données. Pour ajouter, modifier ou supprimer une opération, utilise le sélecteur « Application » en haut de la page."
+          "Le tableau de bord ne fait qu’afficher les données. Pour ajouter, modifier ou supprimer une opération, clique sur le bouton « Application » (icône de téléphone) en haut de la page."
          ]
         ]
        },
@@ -1932,7 +1932,7 @@
         "items": [
          [
           "Groupes de boutons",
-          "Les boutons sous le logo forment des groupes séparés par un espace plus large : le sélecteur « Tableau de bord · Application », actualisation des taux, calendrier, langue et devise, affichage (thème, plein écran, paramètres)."
+          "Les boutons sous le logo forment des groupes séparés par un espace plus large : « Application » (icône de téléphone, grand écran uniquement), actualisation des taux, calendrier, langue et devise, affichage (thème, plein écran, paramètres)."
          ],
          [
           "Logo",
@@ -2250,7 +2250,7 @@
         "items": [
          [
           "Application PFinance",
-          "Sur un ordinateur à grand écran, le site PFinance ouvre ce tableau de bord tout seul. Le sélecteur « Tableau de bord · Application » en haut de la page ouvre l’application elle-même dans cet onglet, par exemple pour ajouter une opération."
+          "Sur un ordinateur à grand écran, le site PFinance ouvre ce tableau de bord tout seul. Le bouton « Application » (icône de téléphone) en haut de la page ouvre l’application elle-même dans cet onglet, par exemple pour ajouter une opération. L’élément « Tableau de bord », en tête de la liste « Plus », ramène ici."
          ],
          [
           "Où sont les données",
@@ -2279,7 +2279,7 @@
       "toc": "Indice",
       "quick": "Avvio rapido",
       "quickSteps": [
-       "Aggiungi i movimenti nell’app PFinance su questo computer (il selettore «App» in alto): la dashboard mostra gli stessi movimenti, conti, budget e obiettivi e si aggiorna da sola.",
+       "Aggiungi i movimenti nell’app PFinance su questo computer (il pulsante «App» in alto): la dashboard mostra gli stessi movimenti, conti, budget e obiettivi e si aggiorna da sola.",
        "Apri «Filtri» e scegli un periodo: questo mese, gli ultimi 3 mesi, un anno o tutti i dati.",
        "Leggi le schede in alto, i grafici sotto e la tabella delle transazioni. Un clic su una barra o una riga filtra subito i dati."
       ],
@@ -2298,7 +2298,7 @@
          ],
          [
           "Aggiungere o modificare un movimento",
-          "La dashboard mostra soltanto i dati. Per aggiungere, modificare o eliminare un movimento usa il selettore «App» in alto nella pagina."
+          "La dashboard mostra soltanto i dati. Per aggiungere, modificare o eliminare un movimento fai clic sul pulsante «App» (icona del telefono) in alto nella pagina."
          ]
         ]
        },
@@ -2308,7 +2308,7 @@
         "items": [
          [
           "Gruppi di pulsanti",
-          "I pulsanti sotto il logo formano gruppi con uno spazio maggiore tra loro: il selettore «Dashboard · App», aggiornamento cambi, calendario, lingua e valuta, vista (tema, schermo intero, impostazioni)."
+          "I pulsanti sotto il logo formano gruppi con uno spazio maggiore tra loro: «App» (icona del telefono, solo su schermo ampio), aggiornamento cambi, calendario, lingua e valuta, vista (tema, schermo intero, impostazioni)."
          ],
          [
           "Logo",
@@ -2626,7 +2626,7 @@
         "items": [
          [
           "App PFinance",
-          "Su un computer con schermo ampio il sito di PFinance apre da solo questa dashboard. Il selettore «Dashboard · App» in alto nella pagina apre l’app stessa in questa scheda, ad esempio per aggiungere un movimento."
+          "Su un computer con schermo ampio il sito di PFinance apre da solo questa dashboard. Il pulsante «App» (icona del telefono) in alto nella pagina apre l’app stessa in questa scheda, ad esempio per aggiungere un movimento. La voce «Dashboard», la prima dell’elenco «Altro», riporta qui."
          ],
          [
           "Dove sono i dati",
