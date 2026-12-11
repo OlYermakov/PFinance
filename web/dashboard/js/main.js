@@ -2,7 +2,7 @@
    Loaded in order by index.html after Recharts is ready; shares global scope with the other js/ files. */
     if (window.__PF_ENABLE_DIAGNOSTICS__) {
         window.__pfDiagnostics = Object.freeze({
-            parseOptionalNumber, parseDate, mapExcelRow, inspectHeaderRow, parseTransactionWorkbook,
+            parseOptionalNumber, parseDate, mapExcelRow,
             accountAmountValue, netACC, accountBalanceOriginal, computeLatestBalances, computeNetByAccount,
             reviveStoredTransactionRow, schemaVersion: PF_TX_SCHEMA_VERSION
         });

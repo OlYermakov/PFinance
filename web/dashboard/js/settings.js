@@ -7,7 +7,7 @@
 
     /* ---------- Assets card rows (stage 2, 2026-11-10) ---------- */
     // Type decides how a row's amount is computed:
-    //  cash/bank/metals/invest — EUR column of the rows (as before); currency/deposit — net in the row currency,
+    //  cash/bank/metals/invest — the account balance in base (PFinance rates); currency/deposit — net in the row currency,
     //  converted to EUR; crypto — only the built-in row (BTC quantity × BTC/USDT, settings on the row).
     //  stage 3 (2026-11-11): manual — no PFinance account, value from dated valuations (− depreciation %/yr);
     //  debt — negative row: remaining by payment plan, or principal − money paid into linked PFinance accounts.
@@ -327,7 +327,7 @@
             resetCards: 'Повернути стандартні картки', ccyHint: 'Якщо валюта інша, ніж у дашборді, великою цифрою показується баланс у валюті рахунку (рядки PFinance з цією валютою), а під ним — у валюті дашборду.',
             decimals: 'Знаків після коми', compact: 'Скорочувати великі суми', compactHint: 'Від 10 000: 12,3 тис., 1,25 млн', example: 'Приклад',
             privNow: 'Розмити всі суми зараз', privStart: 'Вмикати при відкритті дашборду', privHint: 'Гаряча клавіша P вмикає і вимикає режим. Зручно, коли показуєте екран іншим.',
-            exp: 'Експортувати налаштування', expHint: 'Зберігає в один файл .json усі налаштування дашборду (цілі, бюджети, фільтри, картки, тема тощо). Транзакції у файл не входять.',
+            exp: 'Експортувати налаштування', expHint: 'Зберігає в один файл .json налаштування дашборду (фільтри, картки, активи, тема тощо). Записи, цілі й бюджети у файл не входять: вони в PFinance.',
             imp: 'Імпортувати з файлу', impConfirm: (n) => `Застосувати ${n} налаштувань з файлу? Поточні значення з тими самими назвами буде замінено, сторінка перезавантажиться.`,
             impBad: 'Файл не схожий на експорт налаштувань дашборду.', resetAll: 'Скинути налаштування цієї панелі', resetConfirm: 'Повернути картки, відображення сум і приватність до стандартних?'
         },
@@ -341,7 +341,7 @@
             resetCards: 'Standardkarten wiederherstellen', ccyHint: 'Weicht die Währung vom Dashboard ab, zeigt die große Zahl den Saldo in Kontowährung (PFinance-Zeilen in dieser Währung), darunter in Dashboard-Währung.',
             decimals: 'Nachkommastellen', compact: 'Große Beträge abkürzen', compactHint: 'Ab 10 000: 12,3 Tsd., 1,25 Mio.', example: 'Beispiel',
             privNow: 'Alle Beträge jetzt verwischen', privStart: 'Beim Öffnen einschalten', privHint: 'Taste P schaltet den Modus ein und aus. Praktisch, wenn Sie den Bildschirm zeigen.',
-            exp: 'Einstellungen exportieren', expHint: 'Speichert alle Dashboard-Einstellungen (Ziele, Budgets, Filter, Karten, Design usw.) in einer .json-Datei. Transaktionen sind nicht enthalten.',
+            exp: 'Einstellungen exportieren', expHint: 'Speichert die Dashboard-Einstellungen (Filter, Karten, Vermögen, Design usw.) in einer .json-Datei. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance.',
             imp: 'Aus Datei importieren', impConfirm: (n) => `${n} Einstellungen aus der Datei übernehmen? Gleichnamige Werte werden ersetzt, die Seite lädt neu.`,
             impBad: 'Die Datei ist kein Export der Dashboard-Einstellungen.', resetAll: 'Einstellungen dieses Fensters zurücksetzen', resetConfirm: 'Karten, Betragsanzeige und Privatsphäre auf Standard zurücksetzen?'
         },
@@ -355,7 +355,7 @@
             resetCards: 'Restore default cards', ccyHint: 'If the currency differs from the dashboard, the big number shows the balance in the account currency (PFinance rows in that currency) and the dashboard currency below it.',
             decimals: 'Decimal places', compact: 'Shorten large amounts', compactHint: 'From 10,000: 12.3k, 1.25M', example: 'Example',
             privNow: 'Blur all amounts now', privStart: 'Turn on when the dashboard opens', privHint: 'Press P to turn it on and off. Handy when you show your screen to someone.',
-            exp: 'Export settings', expHint: 'Saves all dashboard settings (goals, budgets, filters, cards, theme, etc.) to one .json file. Transactions are not included.',
+            exp: 'Export settings', expHint: 'Saves the dashboard settings (filters, cards, assets, theme, etc.) to one .json file. Records, goals and budgets are not included: they live in PFinance.',
             imp: 'Import from file', impConfirm: (n) => `Apply ${n} settings from the file? Values with the same names will be replaced and the page will reload.`,
             impBad: 'This file is not a dashboard settings export.', resetAll: 'Reset this panel\'s settings', resetConfirm: 'Restore cards, amount display and privacy to defaults?'
         },
@@ -369,7 +369,7 @@
             resetCards: 'Przywróć domyślne karty', ccyHint: 'Jeśli waluta różni się od waluty dashboardu, duża liczba pokazuje saldo w walucie konta (wiersze PFinance w tej walucie), a poniżej w walucie dashboardu.',
             decimals: 'Miejsca po przecinku', compact: 'Skracaj duże kwoty', compactHint: 'Od 10 000: 12,3 tys., 1,25 mln', example: 'Przykład',
             privNow: 'Rozmyj teraz wszystkie kwoty', privStart: 'Włączaj przy otwarciu dashboardu', privHint: 'Naciśnij P, aby włączyć lub wyłączyć. Przydatne, gdy pokazujesz komuś ekran.',
-            exp: 'Eksportuj ustawienia', expHint: 'Zapisuje wszystkie ustawienia dashboardu (cele, budżety, filtry, karty, motyw itd.) do jednego pliku .json. Transakcje nie są dołączane.',
+            exp: 'Eksportuj ustawienia', expHint: 'Zapisuje ustawienia dashboardu (filtry, karty, aktywa, motyw itd.) do jednego pliku .json. Wpisy, cele i budżety nie są dołączane: są w PFinance.',
             imp: 'Importuj z pliku', impConfirm: (n) => `Zastosować ${n} ustawień z pliku? Wartości o tych samych nazwach zostaną zastąpione, a strona się przeładuje.`,
             impBad: 'To nie jest plik eksportu ustawień dashboardu.', resetAll: 'Zresetuj ustawienia tego panelu', resetConfirm: 'Przywrócić domyślne karty, wyświetlanie kwot i prywatność?'
         },
@@ -383,7 +383,7 @@
             resetCards: 'Restaurar tarjetas predeterminadas', ccyHint: 'Si la moneda difiere de la del panel, la cifra grande muestra el saldo en la moneda de la cuenta (filas de PFinance en esa moneda) y debajo en la moneda del panel.',
             decimals: 'Decimales', compact: 'Abreviar importes grandes', compactHint: 'Desde 10 000: 12,3 mil, 1,25 M', example: 'Ejemplo',
             privNow: 'Difuminar ahora todos los importes', privStart: 'Activar al abrir el panel', privHint: 'Pulsa P para activarlo y desactivarlo. Útil cuando enseñas la pantalla a alguien.',
-            exp: 'Exportar ajustes', expHint: 'Guarda todos los ajustes del panel (objetivos, presupuestos, filtros, tarjetas, tema, etc.) en un único archivo .json. Las transacciones no se incluyen.',
+            exp: 'Exportar ajustes', expHint: 'Guarda los ajustes del panel (filtros, tarjetas, activos, tema, etc.) en un único archivo .json. Los registros, objetivos y presupuestos no se incluyen: están en PFinance.',
             imp: 'Importar desde archivo', impConfirm: (n) => `¿Aplicar ${n} ajustes del archivo? Los valores con el mismo nombre se reemplazarán y la página se recargará.`,
             impBad: 'Este archivo no es una exportación de ajustes del panel.', resetAll: 'Restablecer los ajustes de este panel', resetConfirm: '¿Restaurar las tarjetas, el formato de importes y la privacidad a los valores predeterminados?'
         },
@@ -397,7 +397,7 @@
             resetCards: 'Rétablir les cartes par défaut', ccyHint: 'Si la devise diffère de celle du tableau de bord, le grand chiffre affiche le solde dans la devise du compte (lignes PFinance dans cette devise) et, en dessous, dans la devise du tableau de bord.',
             decimals: 'Décimales', compact: 'Abréger les grands montants', compactHint: 'À partir de 10 000 : 12,3 k, 1,25 M', example: 'Exemple',
             privNow: 'Flouter tous les montants maintenant', privStart: 'Activer à l’ouverture du tableau de bord', privHint: 'Appuyez sur P pour l’activer ou le désactiver. Pratique quand vous montrez votre écran à quelqu’un.',
-            exp: 'Exporter les paramètres', expHint: 'Enregistre tous les paramètres du tableau de bord (objectifs, budgets, filtres, cartes, thème, etc.) dans un seul fichier .json. Les transactions ne sont pas incluses.',
+            exp: 'Exporter les paramètres', expHint: 'Enregistre les paramètres du tableau de bord (filtres, cartes, actifs, thème, etc.) dans un seul fichier .json. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance.',
             imp: 'Importer depuis un fichier', impConfirm: (n) => `Appliquer ${n} paramètres du fichier ? Les valeurs de même nom seront remplacées et la page sera rechargée.`,
             impBad: 'Ce fichier n’est pas un export de paramètres du tableau de bord.', resetAll: 'Réinitialiser les paramètres de ce panneau', resetConfirm: 'Rétablir les valeurs par défaut des cartes, de l’affichage des montants et de la confidentialité ?'
         },
@@ -411,13 +411,13 @@
             resetCards: 'Ripristina le carte predefinite', ccyHint: 'Se la valuta è diversa da quella della dashboard, il numero grande mostra il saldo nella valuta del conto (righe PFinance in quella valuta) e sotto nella valuta della dashboard.',
             decimals: 'Decimali', compact: 'Abbrevia gli importi grandi', compactHint: 'Da 10.000: 12,3 mila, 1,25 Mln', example: 'Esempio',
             privNow: 'Sfoca ora tutti gli importi', privStart: 'Attiva all’apertura della dashboard', privHint: 'Premi P per attivarla e disattivarla. Utile quando mostri lo schermo a qualcuno.',
-            exp: 'Esporta impostazioni', expHint: 'Salva tutte le impostazioni della dashboard (obiettivi, budget, filtri, carte, tema, ecc.) in un unico file .json. Le transazioni non sono incluse.',
+            exp: 'Esporta impostazioni', expHint: 'Salva le impostazioni della dashboard (filtri, carte, attività, tema, ecc.) in un unico file .json. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance.',
             imp: 'Importa da file', impConfirm: (n) => `Applicare ${n} impostazioni dal file? I valori con lo stesso nome verranno sostituiti e la pagina verrà ricaricata.`,
             impBad: 'Questo file non è un’esportazione delle impostazioni della dashboard.', resetAll: 'Ripristina le impostazioni di questo pannello', resetConfirm: 'Ripristinare i valori predefiniti di carte, visualizzazione importi e privacy?'
         }
     };
-    // Caches and live rates are not settings: they are re-fetched anyway
-    const PF_EXPORT_SKIP = /^pf_(fx_|mono_|monoEur|usdToEur|fuelPrices|tk_)/;
+    // Caches, live rates and what comes from PFinance (goals, budgets, language) are not dashboard settings
+    const PF_EXPORT_SKIP = /^pf_(fx_|mono_|monoEur|usdToEur|fuelPrices|tk_|cloud_|app_sig|lang$|goals|goalActive|catBudgets|expenseTarget)/;
     function pfExportSettings() {
         const out = {};
         for (let i = 0; i < localStorage.length; i++) {
@@ -525,7 +525,7 @@
                 try {
                     const j = JSON.parse(String(fr.result || ''));
                     const data = j && j.app === 'pf-dashboard' && j.data && typeof j.data === 'object' ? j.data : null;
-                    const keys = data ? Object.keys(data).filter(k => k.startsWith('pf_') && typeof data[k] === 'string') : [];
+                    const keys = data ? Object.keys(data).filter(k => k.startsWith('pf_') && !PF_EXPORT_SKIP.test(k) && typeof data[k] === 'string') : [];
                     if (!keys.length) {
                         setMsg(T.impBad);
                         return;
@@ -679,7 +679,7 @@
             hint: 'Рядки картки «Активи»: які рахунки з PFinance входять у кожен рядок, як він рахується і як виглядає. Прихований рядок не входить ні в суму Активів, ні в «Доступно».',
             label: 'Назва рядка', type: 'Тип', ccy: 'Валюта рядка', accounts: 'Рахунки з PFinance', url: 'Посилання (клік по рядку)', icon: 'Іконка', none: 'не вибрано',
             types: { cash: 'Готівка', bank: 'Банк', currency: 'Валюта', deposit: 'Депозит', crypto: 'Крипта (BTC)', metals: 'Метали', invest: 'Інвестиції', manual: 'Ручний актив', debt: 'Борг' },
-            typeHint: { cash: 'Сума з колонки EUR.', bank: 'Сума з колонки EUR.', metals: 'Сума з колонки EUR (вартість покупки).', invest: 'Сума з колонки EUR.', currency: 'Сума в валюті рядка (рядки PFinance з цією валютою), у загальну суму — за курсом.', deposit: 'Як «Валюта», але від\'ємний залишок показується як 0.', crypto: 'Кількість BTC × курс BTC/USDT. Налаштування біткоїна — кнопкою на самому рядку в Активах.', manual: 'Без рахунку в PFinance: сума з останньої оцінки, мінус знецінення. Якщо оцінці більше 6 місяців, рядок попросить її оновити.', debt: 'Показується з мінусом і віднімається від суми Активів.' },
+            typeHint: { cash: 'Залишок рахунку в PFinance.', bank: 'Залишок рахунку в PFinance.', metals: 'Залишок рахунку в PFinance (вартість покупки).', invest: 'Залишок рахунку в PFinance.', currency: 'Сума в валюті рядка (рядки PFinance з цією валютою), у загальну суму — за курсом.', deposit: 'Як «Валюта», але від\'ємний залишок показується як 0.', crypto: 'Кількість BTC × курс BTC/USDT. Налаштування біткоїна — кнопкою на самому рядку в Активах.', manual: 'Без рахунку в PFinance: сума з останньої оцінки, мінус знецінення. Якщо оцінці більше 6 місяців, рядок попросить її оновити.', debt: 'Показується з мінусом і віднімається від суми Активів.' },
             hideZero: 'Ховати рядки з нульовою сумою', add: 'Додати рядок', addPick: 'Рахунок для нового рядка…', noFree: 'Усі рахунки з даних уже розкладені по рядках.',
             reset: 'Повернути стандартні Активи', del: 'Видалити рядок', builtinNote: 'Стандартний рядок: його можна сховати, але не видалити.',
             cardInAssets: 'Входить у суму «Активів»', cardInRow: (l) => `Цей рахунок уже входить в Активи через рядок «${l}».`,
@@ -705,7 +705,7 @@
             hint: 'Zeilen der Karte «Vermögen»: welche PFinance-Konten in jede Zeile eingehen, wie sie berechnet wird und wie sie aussieht. Eine ausgeblendete Zeile zählt weder zur Summe noch zu «Verfügbar».',
             label: 'Zeilenname', type: 'Typ', ccy: 'Zeilenwährung', accounts: 'PFinance-Konten', url: 'Link (Klick auf die Zeile)', icon: 'Symbol', none: 'nichts gewählt',
             types: { cash: 'Bargeld', bank: 'Bank', currency: 'Währung', deposit: 'Festgeld', crypto: 'Krypto (BTC)', metals: 'Metalle', invest: 'Investments', manual: 'Manueller Wert', debt: 'Schuld' },
-            typeHint: { cash: 'Betrag aus der EUR-Spalte.', bank: 'Betrag aus der EUR-Spalte.', metals: 'Betrag aus der EUR-Spalte (Kaufwert).', invest: 'Betrag aus der EUR-Spalte.', currency: 'Betrag in der Zeilenwährung (PFinance-Zeilen in dieser Währung), in die Summe zum Kurs.', deposit: 'Wie «Währung», ein negativer Saldo wird als 0 gezeigt.', crypto: 'BTC-Menge × BTC/USDT-Kurs. Bitcoin-Einstellungen über die Taste in der Zeile.', manual: 'Ohne PFinance-Konto: Betrag der letzten Bewertung, minus Wertverlust. Ist sie älter als 6 Monate, erinnert die Zeile daran.', debt: 'Wird mit Minus gezeigt und von der Vermögenssumme abgezogen.' },
+            typeHint: { cash: 'Saldo des Kontos in PFinance.', bank: 'Saldo des Kontos in PFinance.', metals: 'Saldo des Kontos in PFinance (Kaufwert).', invest: 'Saldo des Kontos in PFinance.', currency: 'Betrag in der Zeilenwährung (PFinance-Zeilen in dieser Währung), in die Summe zum Kurs.', deposit: 'Wie «Währung», ein negativer Saldo wird als 0 gezeigt.', crypto: 'BTC-Menge × BTC/USDT-Kurs. Bitcoin-Einstellungen über die Taste in der Zeile.', manual: 'Ohne PFinance-Konto: Betrag der letzten Bewertung, minus Wertverlust. Ist sie älter als 6 Monate, erinnert die Zeile daran.', debt: 'Wird mit Minus gezeigt und von der Vermögenssumme abgezogen.' },
             hideZero: 'Zeilen mit Betrag 0 ausblenden', add: 'Zeile hinzufügen', addPick: 'Konto für neue Zeile…', noFree: 'Alle Konten aus den Daten sind bereits Zeilen zugeordnet.',
             reset: 'Standard-Vermögen wiederherstellen', del: 'Zeile löschen', builtinNote: 'Standardzeile: ausblendbar, aber nicht löschbar.',
             cardInAssets: 'Zählt zur Summe «Vermögen»', cardInRow: (l) => `Dieses Konto zählt bereits über die Zeile «${l}» zum Vermögen.`,
@@ -731,7 +731,7 @@
             hint: 'Rows of the Assets card: which PFinance accounts feed each row, how it is computed and how it looks. A hidden row counts neither in the Assets total nor in «Available».',
             label: 'Row name', type: 'Type', ccy: 'Row currency', accounts: 'PFinance accounts', url: 'Link (click on the row)', icon: 'Icon', none: 'none selected',
             types: { cash: 'Cash', bank: 'Bank', currency: 'Currency', deposit: 'Deposit', crypto: 'Crypto (BTC)', metals: 'Metals', invest: 'Investments', manual: 'Manual asset', debt: 'Debt' },
-            typeHint: { cash: 'Amount from the EUR column.', bank: 'Amount from the EUR column.', metals: 'Amount from the EUR column (purchase value).', invest: 'Amount from the EUR column.', currency: 'Amount in the row currency (PFinance rows in that currency), converted for the total.', deposit: 'Like «Currency», a negative balance is shown as 0.', crypto: 'BTC quantity × BTC/USDT. Bitcoin settings are behind the button on the row itself.', manual: 'No PFinance account: amount from the latest valuation, minus depreciation. If it is older than 6 months, the row asks to update it.', debt: 'Shown with a minus and subtracted from the Assets total.' },
+            typeHint: { cash: 'Balance of the account in PFinance.', bank: 'Balance of the account in PFinance.', metals: 'Balance of the account in PFinance (purchase value).', invest: 'Balance of the account in PFinance.', currency: 'Amount in the row currency (PFinance rows in that currency), converted for the total.', deposit: 'Like «Currency», a negative balance is shown as 0.', crypto: 'BTC quantity × BTC/USDT. Bitcoin settings are behind the button on the row itself.', manual: 'No PFinance account: amount from the latest valuation, minus depreciation. If it is older than 6 months, the row asks to update it.', debt: 'Shown with a minus and subtracted from the Assets total.' },
             hideZero: 'Hide rows with a zero amount', add: 'Add row', addPick: 'Account for the new row…', noFree: 'All accounts in the data are already assigned to rows.',
             reset: 'Restore default Assets', del: 'Delete row', builtinNote: 'Default row: it can be hidden, not deleted.',
             cardInAssets: 'Counts in the Assets total', cardInRow: (l) => `This account already counts in Assets through the «${l}» row.`,
@@ -757,7 +757,7 @@
             hint: 'Wiersze karty Aktywa: które konta z PFinance zasilają każdy wiersz, jak jest liczony i jak wygląda. Ukryty wiersz nie liczy się ani do sumy Aktywów, ani do «Dostępne».',
             label: 'Nazwa wiersza', type: 'Typ', ccy: 'Waluta wiersza', accounts: 'Konta z PFinance', url: 'Link (kliknięcie w wiersz)', icon: 'Ikona', none: 'nic nie wybrano',
             types: { cash: 'Gotówka', bank: 'Bank', currency: 'Waluta', deposit: 'Lokata', crypto: 'Krypto (BTC)', metals: 'Metale', invest: 'Inwestycje', manual: 'Ręczny składnik majątku', debt: 'Dług' },
-            typeHint: { cash: 'Kwota z kolumny EUR.', bank: 'Kwota z kolumny EUR.', metals: 'Kwota z kolumny EUR (wartość zakupu).', invest: 'Kwota z kolumny EUR.', currency: 'Kwota w walucie wiersza (wiersze PFinance w tej walucie), przeliczona do sumy.', deposit: 'Jak «Waluta», ujemne saldo pokazywane jest jako 0.', crypto: 'Ilość BTC × BTC/USDT. Ustawienia bitcoina są pod przyciskiem w samym wierszu.', manual: 'Bez konta w PFinance: kwota z ostatniej wyceny minus amortyzacja. Jeśli jest starsza niż 6 miesięcy, wiersz prosi o aktualizację.', debt: 'Pokazywane z minusem i odejmowane od sumy Aktywów.' },
+            typeHint: { cash: 'Saldo konta w PFinance.', bank: 'Saldo konta w PFinance.', metals: 'Saldo konta w PFinance (wartość zakupu).', invest: 'Saldo konta w PFinance.', currency: 'Kwota w walucie wiersza (wiersze PFinance w tej walucie), przeliczona do sumy.', deposit: 'Jak «Waluta», ujemne saldo pokazywane jest jako 0.', crypto: 'Ilość BTC × BTC/USDT. Ustawienia bitcoina są pod przyciskiem w samym wierszu.', manual: 'Bez konta w PFinance: kwota z ostatniej wyceny minus amortyzacja. Jeśli jest starsza niż 6 miesięcy, wiersz prosi o aktualizację.', debt: 'Pokazywane z minusem i odejmowane od sumy Aktywów.' },
             hideZero: 'Ukryj wiersze z zerową kwotą', add: 'Dodaj wiersz', addPick: 'Konto dla nowego wiersza…', noFree: 'Wszystkie konta z danych są już przypisane do wierszy.',
             reset: 'Przywróć domyślne Aktywa', del: 'Usuń wiersz', builtinNote: 'Wiersz domyślny: można go ukryć, nie usunąć.',
             cardInAssets: 'Liczy się do sumy Aktywów', cardInRow: (l) => `To konto już liczy się do Aktywów przez wiersz «${l}».`,
@@ -783,7 +783,7 @@
             hint: 'Filas de la tarjeta Activos: qué cuentas de PFinance alimentan cada fila, cómo se calcula y qué aspecto tiene. Una fila oculta no cuenta ni en el total de Activos ni en «Disponible».',
             label: 'Nombre de la fila', type: 'Tipo', ccy: 'Moneda de la fila', accounts: 'Cuentas de PFinance', url: 'Enlace (clic en la fila)', icon: 'Icono', none: 'ninguna seleccionada',
             types: { cash: 'Efectivo', bank: 'Banco', currency: 'Moneda', deposit: 'Depósito', crypto: 'Cripto (BTC)', metals: 'Metales', invest: 'Inversiones', manual: 'Activo manual', debt: 'Deuda' },
-            typeHint: { cash: 'Importe de la columna EUR.', bank: 'Importe de la columna EUR.', metals: 'Importe de la columna EUR (valor de compra).', invest: 'Importe de la columna EUR.', currency: 'Importe en la moneda de la fila (filas de PFinance en esa moneda), convertido para el total.', deposit: 'Como «Moneda», un saldo negativo se muestra como 0.', crypto: 'Cantidad de BTC × BTC/USDT. Los ajustes de bitcoin están en el botón de la propia fila.', manual: 'Sin cuenta de PFinance: importe de la última valoración menos la depreciación. Si tiene más de 6 meses, la fila pide actualizarla.', debt: 'Se muestra con signo menos y se resta del total de Activos.' },
+            typeHint: { cash: 'Saldo de la cuenta en PFinance.', bank: 'Saldo de la cuenta en PFinance.', metals: 'Saldo de la cuenta en PFinance (valor de compra).', invest: 'Saldo de la cuenta en PFinance.', currency: 'Importe en la moneda de la fila (filas de PFinance en esa moneda), convertido para el total.', deposit: 'Como «Moneda», un saldo negativo se muestra como 0.', crypto: 'Cantidad de BTC × BTC/USDT. Los ajustes de bitcoin están en el botón de la propia fila.', manual: 'Sin cuenta de PFinance: importe de la última valoración menos la depreciación. Si tiene más de 6 meses, la fila pide actualizarla.', debt: 'Se muestra con signo menos y se resta del total de Activos.' },
             hideZero: 'Ocultar filas con importe cero', add: 'Añadir fila', addPick: 'Cuenta para la nueva fila…', noFree: 'Todas las cuentas de los datos ya están asignadas a filas.',
             reset: 'Restaurar Activos predeterminados', del: 'Eliminar fila', builtinNote: 'Fila predeterminada: se puede ocultar, no eliminar.',
             cardInAssets: 'Cuenta en el total de Activos', cardInRow: (l) => `Esta cuenta ya cuenta en Activos a través de la fila «${l}».`,
@@ -809,7 +809,7 @@
             hint: 'Lignes de la carte Actifs : quels comptes PFinance alimentent chaque ligne, comment elle est calculée et son apparence. Une ligne masquée ne compte ni dans le total des Actifs ni dans « Disponible ».',
             label: 'Nom de la ligne', type: 'Type', ccy: 'Devise de la ligne', accounts: 'Comptes PFinance', url: 'Lien (clic sur la ligne)', icon: 'Icône', none: 'aucun sélectionné',
             types: { cash: 'Espèces', bank: 'Banque', currency: 'Devise', deposit: 'Dépôt à terme', crypto: 'Crypto (BTC)', metals: 'Métaux', invest: 'Investissements', manual: 'Actif manuel', debt: 'Dette' },
-            typeHint: { cash: 'Montant de la colonne EUR.', bank: 'Montant de la colonne EUR.', metals: 'Montant de la colonne EUR (valeur d’achat).', invest: 'Montant de la colonne EUR.', currency: 'Montant dans la devise de la ligne (lignes PFinance dans cette devise), converti pour le total.', deposit: 'Comme « Devise », un solde négatif est affiché comme 0.', crypto: 'Quantité de BTC × BTC/USDT. Les réglages bitcoin sont derrière le bouton de la ligne elle-même.', manual: 'Sans compte PFinance : montant de la dernière évaluation, moins l’amortissement. Si elle date de plus de 6 mois, la ligne demande une mise à jour.', debt: 'Affiché avec un signe moins et soustrait du total des Actifs.' },
+            typeHint: { cash: 'Solde du compte dans PFinance.', bank: 'Solde du compte dans PFinance.', metals: 'Solde du compte dans PFinance (valeur d’achat).', invest: 'Solde du compte dans PFinance.', currency: 'Montant dans la devise de la ligne (lignes PFinance dans cette devise), converti pour le total.', deposit: 'Comme « Devise », un solde négatif est affiché comme 0.', crypto: 'Quantité de BTC × BTC/USDT. Les réglages bitcoin sont derrière le bouton de la ligne elle-même.', manual: 'Sans compte PFinance : montant de la dernière évaluation, moins l’amortissement. Si elle date de plus de 6 mois, la ligne demande une mise à jour.', debt: 'Affiché avec un signe moins et soustrait du total des Actifs.' },
             hideZero: 'Masquer les lignes à montant nul', add: 'Ajouter une ligne', addPick: 'Compte pour la nouvelle ligne…', noFree: 'Tous les comptes des données sont déjà affectés à des lignes.',
             reset: 'Rétablir les Actifs par défaut', del: 'Supprimer la ligne', builtinNote: 'Ligne par défaut : elle peut être masquée, pas supprimée.',
             cardInAssets: 'Compte dans le total des Actifs', cardInRow: (l) => `Ce compte compte déjà dans les Actifs via la ligne « ${l} ».`,
@@ -835,7 +835,7 @@
             hint: 'Righe della scheda Attività: quali conti PFinance alimentano ogni riga, come viene calcolata e che aspetto ha. Una riga nascosta non conta né nel totale delle Attività né in «Disponibile».',
             label: 'Nome della riga', type: 'Tipo', ccy: 'Valuta della riga', accounts: 'Conti PFinance', url: 'Link (clic sulla riga)', icon: 'Icona', none: 'nessuno selezionato',
             types: { cash: 'Contanti', bank: 'Banca', currency: 'Valuta', deposit: 'Deposito', crypto: 'Cripto (BTC)', metals: 'Metalli', invest: 'Investimenti', manual: 'Attività manuale', debt: 'Debito' },
-            typeHint: { cash: 'Importo dalla colonna EUR.', bank: 'Importo dalla colonna EUR.', metals: 'Importo dalla colonna EUR (valore di acquisto).', invest: 'Importo dalla colonna EUR.', currency: 'Importo nella valuta della riga (righe PFinance in quella valuta), convertito per il totale.', deposit: 'Come «Valuta», un saldo negativo viene mostrato come 0.', crypto: 'Quantità BTC × BTC/USDT. Le impostazioni bitcoin sono nel pulsante della riga stessa.', manual: 'Senza conto PFinance: importo dell’ultima valutazione meno l’ammortamento. Se ha più di 6 mesi, la riga chiede di aggiornarla.', debt: 'Mostrato con il segno meno e sottratto dal totale delle Attività.' },
+            typeHint: { cash: 'Saldo del conto in PFinance.', bank: 'Saldo del conto in PFinance.', metals: 'Saldo del conto in PFinance (valore di acquisto).', invest: 'Saldo del conto in PFinance.', currency: 'Importo nella valuta della riga (righe PFinance in quella valuta), convertito per il totale.', deposit: 'Come «Valuta», un saldo negativo viene mostrato come 0.', crypto: 'Quantità BTC × BTC/USDT. Le impostazioni bitcoin sono nel pulsante della riga stessa.', manual: 'Senza conto PFinance: importo dell’ultima valutazione meno l’ammortamento. Se ha più di 6 mesi, la riga chiede di aggiornarla.', debt: 'Mostrato con il segno meno e sottratto dal totale delle Attività.' },
             hideZero: 'Nascondi le righe con importo zero', add: 'Aggiungi riga', addPick: 'Conto per la nuova riga…', noFree: 'Tutti i conti dei dati sono già assegnati a righe.',
             reset: 'Ripristina le Attività predefinite', del: 'Elimina riga', builtinNote: 'Riga predefinita: si può nascondere, non eliminare.',
             cardInAssets: 'Conta nel totale delle Attività', cardInRow: (l) => `Questo conto conta già nelle Attività tramite la riga «${l}».`,

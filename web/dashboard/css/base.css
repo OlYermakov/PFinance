@@ -2425,7 +2425,7 @@ border:none;
     .dcal-day.has-tx.is-selected:not(.is-today) {
       background-image: radial-gradient(circle at calc(100% - 7px) 7px, hsl(var(--accent-h) var(--accent-s) 65%) 0 1.8px, transparent 2.4px);
     }
-    /* Day with transactions but no income → expense (red) dot. */
+    /* Day with expenses but no income → expense (red) dot; transfers only keep the accent dot. */
     .dcal-day.has-tx.has-tx-no-inc {
       background-image: radial-gradient(circle at calc(100% - 7px) 7px, hsl(0 78% 64% / 0.95) 0 1.6px, transparent 2.2px);
     }

@@ -391,19 +391,19 @@
             return s;
         }, [separators]);
         const I18N = {
-            en: { pfCaption: 'PERSONAL FINANCE', pfTitle: 'PERSONAL FINANCE Dashboard', asOf: 'as of', importExcel: 'Import Excel', oled: 'Dark', light: 'Light', group: 'Group', byMonth: 'by Month', byYear: 'by Year', currency: 'Currency', refreshFx: 'Refresh FX', fx: 'FX:', language: 'Language', filters: 'Filters', resetFilters: 'Reset Filters', month: 'Month', year: 'Year', all: 'All', account: 'Account', category: 'Category', subcategory: 'Subcategory', note: 'Note', noteContains: 'contains...', incomeTotal: 'Income (total)', expenseTotal: 'Expense (total)', balance: 'Balance', savings: 'Savings', kpiAvgTitle: 'Monthly averages', kpiAvgInc: 'Income', kpiAvgExp: 'Expense', fAllData: 'All data', fReset: 'Reset', fThisMonth: 'This month', fLast3: 'Last 3 mo.', fYtd: 'Year to date', fLastYear: 'Last year', fLast3Cross: 'Spans two years — the year/month filter cannot express it in January and February', fClose: 'Close', fMonthsShort: 'mo.', savingsRate: 'Savings Rate', avgMonthlyIncome: 'Avg monthly income', avgMonthlyExpense: 'Avg monthly expense', shareOfIncome: 'Share of income', yoyChange: 'YoY change', availableBalance: 'Available Balance', netWorthTrend: 'Cumulative Cash Flow', netWorth: 'Cumulative Cash Flow', trendsTitle: 'Trends — Income/Expense & Moving Average', salaryTrendsTitle: 'Trends — Income by category', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'MA window', projectionTitle: 'Projection — linear trend', projectionHorizon: 'Horizon (months)', projectionBasis: 'Trend window (months)', projectionIncomePr: 'Income (projected)', projectionExpensePr: 'Expense (projected)', projectionNetSum: 'Cumulative net (projected)', projectionNote: 'Illustrative only — extends the linear trend from recent months.',
+            en: { pfCaption: 'PERSONAL FINANCE', pfTitle: 'PERSONAL FINANCE Dashboard', asOf: 'as of', oled: 'Dark', light: 'Light', group: 'Group', byMonth: 'by Month', byYear: 'by Year', currency: 'Currency', refreshFx: 'Refresh FX', fx: 'FX:', language: 'Language', filters: 'Filters', resetFilters: 'Reset Filters', month: 'Month', year: 'Year', all: 'All', account: 'Account', category: 'Category', subcategory: 'Subcategory', note: 'Note', noteContains: 'contains...', incomeTotal: 'Income (total)', expenseTotal: 'Expense (total)', balance: 'Balance', savings: 'Savings', kpiAvgTitle: 'Monthly averages', kpiAvgInc: 'Income', kpiAvgExp: 'Expense', fAllData: 'All data', fReset: 'Reset', fThisMonth: 'This month', fLast3: 'Last 3 mo.', fYtd: 'Year to date', fLastYear: 'Last year', fLast3Cross: 'Spans two years — the year/month filter cannot express it in January and February', fClose: 'Close', fMonthsShort: 'mo.', savingsRate: 'Savings Rate', avgMonthlyIncome: 'Avg monthly income', avgMonthlyExpense: 'Avg monthly expense', shareOfIncome: 'Share of income', yoyChange: 'YoY change', availableBalance: 'Available Balance', netWorthTrend: 'Cumulative Cash Flow', netWorth: 'Cumulative Cash Flow', trendsTitle: 'Trends — Income/Expense & Moving Average', salaryTrendsTitle: 'Trends — Income by category', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'MA window', projectionTitle: 'Projection — linear trend', projectionHorizon: 'Horizon (months)', projectionBasis: 'Trend window (months)', projectionIncomePr: 'Income (projected)', projectionExpensePr: 'Expense (projected)', projectionNetSum: 'Cumulative net (projected)', projectionNote: 'Illustrative only — extends the linear trend from recent months.',
                 projectionNeedData: 'Need at least two months in the current filter.', emergencyFund: 'Emergency fund', emergencyFundMo: 'mo. of expenses', emergencyFundHint: 'Available balance (Assets) ÷ avg monthly expense (filtered). Typical target: 3–6 months.', emergencyFundTarget: 'Target: 3–6 mo', emergencyFundNoExpense: '—', topExpensesTitle: 'Largest expenses', expenseAnomaliesTitle: 'Category outliers', topExpensesHint: 'Click a row to filter the transaction list below. Outliers: amount ≥ 3× the category average (categories need 3+ transactions in the current filter).', topExpensesEmpty: 'No expenses in the current filter.', anomaliesEmpty: 'No outliers in the current filter.', topExpensesDate: 'Date', topExpensesAmount: 'Amount', topExpensesClickHint: 'Filter transactions to this entry', anomalyRatio: 'vs cat. avg', recurringTitle: 'Recurring expenses (estimate)', recurringHint: 'Same category, subcategory and amount (to the cent) in at least two different months — indicative of subscriptions, rent, insurance, etc.', recurringColTypical: 'Typical €', recurringColMonths: 'Months', recurringColTotal: 'Total', recurringColAvgMo: '€ / mo', recurringColTx: 'Tx', recurringFixedTotal: 'Recurring total', recurringVariableTotal: 'Other expenses (approx.)', recurringShare: 'Share of expenses', recurringEmpty: 'No recurring pattern for the current filter.', recurringClickHint: 'Filter by category & subcategory', goalTitle: 'Financial goal', goalTargetEUR: 'Target €', goalTargetDate: 'Target date', goalCurrentAssets: 'Current (assets total)', goalRemaining: 'Remaining', goalProgressLabel: 'Progress', goalDaysLeft: 'Days left', goalOverdue: 'Past deadline', goalReached: 'Target reached', goalPaceNeeded: 'Indicative average (€/month) until the deadline', goalBasisHint: 'Uses total assets in € (Conservation total), same as the Assets card.', goalClear: 'Clear', goalEmptySetup: 'Set a target amount (> 0) and optional deadline to track progress.', actualTarget: 'Actual/Target', incTarget: 'Inc. target', expTarget: 'Exp. target', cashFlowWaterfall: 'Cash Flow Waterfall', incomeByCat: 'Income by category & Avg Monthly', expenseByCat: 'Expense by category & Avg Monthly', expenseBySubcat: 'Subcategories', backToCategories: '← Back', monthlyBudgets: 'Monthly budgets', transactions: 'Transactions', cardCashWithdrawn: 'Cash withdrawal', cardCashWithdrawnHint: '', unforeseenUtility: 'Subcategories', conservation: 'Assets', availableShort: 'Available', availInAvailable: 'Counts toward Available', availOutAvailable: 'Not counted in Available', availToggleAria: 'Toggle whether this category counts toward Available', cash: 'Cash', cards: 'Cards', euro: 'Euro', dollar: 'Dollar', deposit: 'Deposit', crypto: 'Cryptocurrency', metals: 'Metals', trading: 'Trading', byCategory: 'By category', budgetRealized: 'Budget Realis.', avgDaily: 'Avg Daily', actual: 'Actual', remaining: 'Remaining', totalIncome: 'Total Income', totalExpense: 'Total Expense', avgMonthly: 'Avg Monthly', incomeMA: 'Income MA', expenseMA: 'Expense MA', partialMonth: 'month in progress', txShowAll: 'Show all', txCollapse: 'Collapse' },
-            uk: { pfCaption: 'ПЕРСОНАЛЬНІ ФІНАНСИ', pfTitle: 'Панель ПЕРСОНАЛЬНИХ ФІНАНСІВ', asOf: 'станом на', importExcel: 'Імпорт Excel', oled: 'Темна', light: 'Світла', group: 'Групувати', byMonth: 'за місяцями', byYear: 'за роками', currency: 'Валюта', refreshFx: 'Оновити курси', fx: 'Курси:', language: 'Мова', filters: 'Фільтри', resetFilters: 'Скинути фільтри', month: 'Місяць', year: 'Рік', all: 'Усі', account: 'Рахунок', category: 'Категорія', subcategory: 'Підкатегорія', note: 'Примітка', noteContains: 'містить...', incomeTotal: 'Доходи (всього)', expenseTotal: 'Витрати (всього)', balance: 'Баланс', savings: 'Заощадження', kpiAvgTitle: 'Середні за місяць', kpiAvgInc: 'Дохід', kpiAvgExp: 'Витрата', fAllData: 'Усі дані', fReset: 'Скинути', fThisMonth: 'Цей місяць', fLast3: 'Останні 3 міс.', fYtd: 'З початку року', fLastYear: 'Минулий рік', fLast3Cross: 'Охоплює два роки — у січні й лютому фільтр «рік × місяць» не може це показати', fClose: 'Закрити', fMonthsShort: 'міс.', savingsRate: 'Норма заощаджень', avgMonthlyIncome: 'Середній щомісячний дохід', avgMonthlyExpense: 'Середня щомісячна витрата', shareOfIncome: 'Частка від доходу', yoyChange: 'Зміна р/р', availableBalance: 'Доступний баланс', netWorthTrend: 'Накопичений грошовий потік', netWorth: 'Накопичений грошовий потік', trendsTitle: 'Тренди — Доходи/Витрати і Середні', salaryTrendsTitle: 'Тренди — Доходи за категоріями', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Вікно MA', projectionTitle: 'Прогноз — лінійний тренд', projectionHorizon: 'Горизонт (міс.)', projectionBasis: 'Вікно тренду (міс.)', projectionIncomePr: 'Дохід (прогноз)', projectionExpensePr: 'Витрати (прогноз)', projectionNetSum: 'Накопичений чистий результат (прогноз)', projectionNote: 'Орієнтовно — продовження лінійного тренду за останніми місяцями.',
+            uk: { pfCaption: 'ПЕРСОНАЛЬНІ ФІНАНСИ', pfTitle: 'Панель ПЕРСОНАЛЬНИХ ФІНАНСІВ', asOf: 'станом на', oled: 'Темна', light: 'Світла', group: 'Групувати', byMonth: 'за місяцями', byYear: 'за роками', currency: 'Валюта', refreshFx: 'Оновити курси', fx: 'Курси:', language: 'Мова', filters: 'Фільтри', resetFilters: 'Скинути фільтри', month: 'Місяць', year: 'Рік', all: 'Усі', account: 'Рахунок', category: 'Категорія', subcategory: 'Підкатегорія', note: 'Примітка', noteContains: 'містить...', incomeTotal: 'Доходи (всього)', expenseTotal: 'Витрати (всього)', balance: 'Баланс', savings: 'Заощадження', kpiAvgTitle: 'Середні за місяць', kpiAvgInc: 'Дохід', kpiAvgExp: 'Витрата', fAllData: 'Усі дані', fReset: 'Скинути', fThisMonth: 'Цей місяць', fLast3: 'Останні 3 міс.', fYtd: 'З початку року', fLastYear: 'Минулий рік', fLast3Cross: 'Охоплює два роки — у січні й лютому фільтр «рік × місяць» не може це показати', fClose: 'Закрити', fMonthsShort: 'міс.', savingsRate: 'Норма заощаджень', avgMonthlyIncome: 'Середній щомісячний дохід', avgMonthlyExpense: 'Середня щомісячна витрата', shareOfIncome: 'Частка від доходу', yoyChange: 'Зміна р/р', availableBalance: 'Доступний баланс', netWorthTrend: 'Накопичений грошовий потік', netWorth: 'Накопичений грошовий потік', trendsTitle: 'Тренди — Доходи/Витрати і Середні', salaryTrendsTitle: 'Тренди — Доходи за категоріями', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Вікно MA', projectionTitle: 'Прогноз — лінійний тренд', projectionHorizon: 'Горизонт (міс.)', projectionBasis: 'Вікно тренду (міс.)', projectionIncomePr: 'Дохід (прогноз)', projectionExpensePr: 'Витрати (прогноз)', projectionNetSum: 'Накопичений чистий результат (прогноз)', projectionNote: 'Орієнтовно — продовження лінійного тренду за останніми місяцями.',
                 projectionNeedData: 'Потрібно щонайменше два місяці у поточному фільтрі.', emergencyFund: 'Резерв (подушка)', emergencyFundMo: 'міс. витрат', emergencyFundHint: 'Доступний баланс (Активи) ÷ середня місячна витрата (за фільтром). Зазвичай ціль — 3–6 місяців.', emergencyFundTarget: 'Ціль: 3–6 міс.', emergencyFundNoExpense: '—', topExpensesTitle: 'Найбільші витрати', expenseAnomaliesTitle: 'Аномалії за категорією', topExpensesHint: 'Клік по рядку — фільтр таблиці транзакцій. Аномалії: сума ≥ 3× від середнього в категорії (потрібно ≥3 операцій у категорії за фільтром).', topExpensesEmpty: 'Немає витрат за поточним фільтром.', anomaliesEmpty: 'Аномалій не виявлено.', topExpensesDate: 'Дата', topExpensesAmount: 'Сума', topExpensesClickHint: 'Показати цю операцію у списку', anomalyRatio: 'до сер. у кат.', recurringTitle: 'Рекуррентні витрати (оцінка)', recurringHint: 'Однакові категорія, підкатегорія та сума (до центів) щонайменше в двох різних місяцях — наближено підписки, оренда, страховки тощо.', recurringColTypical: 'Типова €', recurringColMonths: 'Міс.', recurringColTotal: 'Разом', recurringColAvgMo: '€ / міс.', recurringColTx: 'Оп.', recurringFixedTotal: 'Рекуррентні загалом', recurringVariableTotal: 'Інші витрати (орієнт.)', recurringShare: 'Частка витрат', recurringEmpty: 'За поточним фільтром патернів не знайдено.', recurringClickHint: 'Фільтр за категорією та підкатегорією', goalTitle: 'Фінансова ціль', goalTargetEUR: 'Ціль €', goalTargetDate: 'Дата цілі', goalCurrentAssets: 'Зараз (активи загалом)', goalRemaining: 'Залишилось', goalProgressLabel: 'Прогрес', goalDaysLeft: 'Днів лишилось', goalOverdue: 'Термін минув', goalReached: 'Ціль досягнуто', goalPaceNeeded: 'Орієнтир (€/міс.) до дедлайну', goalBasisHint: 'База — сума активів у € (як у картці Активи).', goalClear: 'Скинути', goalEmptySetup: 'Вкажіть суму цілі (> 0) та за бажанням дедлайн.', actualTarget: 'Факт/Ціль', incTarget: 'Ціль доходу', expTarget: 'Ціль витрат', cashFlowWaterfall: 'Грошовий потік (Waterfall)', incomeByCat: 'Доходи за категоріями і Середні', expenseByCat: 'Витрати за категоріями і Середні', expenseBySubcat: 'Підкатегорії', backToCategories: '← Назад', monthlyBudgets: 'Місячні бюджети', transactions: 'Транзакції', cardCashWithdrawn: 'Зняття готівки', cardCashWithdrawnHint: '', unforeseenUtility: 'Підкатегорії', conservation: 'Активи', availableShort: 'Доступно', availInAvailable: 'Враховується в «Доступно»', availOutAvailable: 'Не в «Доступно»', availToggleAria: 'Увімкнути або вимкнути категорію для «Доступно»', cash: 'Готівка', cards: 'Картки', euro: 'Євро', dollar: 'Долар', deposit: 'Депозит', crypto: 'Криптовалюта', metals: 'Метали', trading: 'Трейдинг', byCategory: 'За категоріями', budgetRealized: 'Освоєння бюджету', avgDaily: 'Середньодобово', actual: 'Факт', remaining: 'Залишок', totalIncome: 'Дохід (всього)', totalExpense: 'Витрати (всього)', avgMonthly: 'Середньомісячно', incomeMA: 'MA дохід', expenseMA: 'MA витрати', partialMonth: 'неповний місяць', txShowAll: 'Показати всі', txCollapse: 'Згорнути' },
-            de: { pfCaption: 'PERSÖNLICHE FINANZEN', pfTitle: 'PERSÖNLICHE FINANZEN Dashboard', asOf: 'Stand vom', importExcel: 'Excel importieren', oled: 'Dunkel', light: 'Hell', group: 'Gruppieren', byMonth: 'nach Monaten', byYear: 'nach Jahren', currency: 'Währung', refreshFx: 'Kurse aktualisieren', fx: 'Kurse:', language: 'Sprache', filters: 'Filter', resetFilters: 'Filter zurücksetzen', month: 'Monat', year: 'Jahr', all: 'Alle', account: 'Konto', category: 'Kategorie', subcategory: 'Unterkategorie', note: 'Notiz', noteContains: 'enthält...', incomeTotal: 'Einnahmen (gesamt)', expenseTotal: 'Ausgaben (gesamt)', balance: 'Saldo', savings: 'Ersparnisse', kpiAvgTitle: 'Monatsdurchschnitt', kpiAvgInc: 'Einnahmen', kpiAvgExp: 'Ausgaben', fAllData: 'Alle Daten', fReset: 'Zurücksetzen', fThisMonth: 'Dieser Monat', fLast3: 'Letzte 3 Mon.', fYtd: 'Seit Jahresbeginn', fLastYear: 'Letztes Jahr', fLast3Cross: 'Umfasst zwei Jahre — im Januar und Februar mit dem Jahr/Monat-Filter nicht darstellbar', fClose: 'Schließen', fMonthsShort: 'Mon.', savingsRate: 'Sparquote', avgMonthlyIncome: 'Durchschn. Monatseinnahmen', avgMonthlyExpense: 'Durchschn. Monatsausgaben', shareOfIncome: 'Anteil am Einkommen', yoyChange: 'Jahresvergleich', availableBalance: 'Verfügbarer Saldo', netWorthTrend: 'Kumulierter Cashflow', netWorth: 'Kumulierter Cashflow', trendsTitle: 'Trends — Einnahmen/Ausgaben & gleitender Mittelwert', salaryTrendsTitle: 'Trends — Einnahmen nach Kategorie', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'MA-Fenster', projectionTitle: 'Prognose — linearer Trend', projectionHorizon: 'Horizont (Monate)', projectionBasis: 'Trend-Fenster (Monate)', projectionIncomePr: 'Einnahmen (Prognose)', projectionExpensePr: 'Ausgaben (Prognose)', projectionNetSum: 'Kumuliertes Netto (Prognose)', projectionNote: 'Nur zur Orientierung — Fortsetzung des linearen Trends der letzten Monate.',
+            de: { pfCaption: 'PERSÖNLICHE FINANZEN', pfTitle: 'PERSÖNLICHE FINANZEN Dashboard', asOf: 'Stand vom', oled: 'Dunkel', light: 'Hell', group: 'Gruppieren', byMonth: 'nach Monaten', byYear: 'nach Jahren', currency: 'Währung', refreshFx: 'Kurse aktualisieren', fx: 'Kurse:', language: 'Sprache', filters: 'Filter', resetFilters: 'Filter zurücksetzen', month: 'Monat', year: 'Jahr', all: 'Alle', account: 'Konto', category: 'Kategorie', subcategory: 'Unterkategorie', note: 'Notiz', noteContains: 'enthält...', incomeTotal: 'Einnahmen (gesamt)', expenseTotal: 'Ausgaben (gesamt)', balance: 'Saldo', savings: 'Ersparnisse', kpiAvgTitle: 'Monatsdurchschnitt', kpiAvgInc: 'Einnahmen', kpiAvgExp: 'Ausgaben', fAllData: 'Alle Daten', fReset: 'Zurücksetzen', fThisMonth: 'Dieser Monat', fLast3: 'Letzte 3 Mon.', fYtd: 'Seit Jahresbeginn', fLastYear: 'Letztes Jahr', fLast3Cross: 'Umfasst zwei Jahre — im Januar und Februar mit dem Jahr/Monat-Filter nicht darstellbar', fClose: 'Schließen', fMonthsShort: 'Mon.', savingsRate: 'Sparquote', avgMonthlyIncome: 'Durchschn. Monatseinnahmen', avgMonthlyExpense: 'Durchschn. Monatsausgaben', shareOfIncome: 'Anteil am Einkommen', yoyChange: 'Jahresvergleich', availableBalance: 'Verfügbarer Saldo', netWorthTrend: 'Kumulierter Cashflow', netWorth: 'Kumulierter Cashflow', trendsTitle: 'Trends — Einnahmen/Ausgaben & gleitender Mittelwert', salaryTrendsTitle: 'Trends — Einnahmen nach Kategorie', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'MA-Fenster', projectionTitle: 'Prognose — linearer Trend', projectionHorizon: 'Horizont (Monate)', projectionBasis: 'Trend-Fenster (Monate)', projectionIncomePr: 'Einnahmen (Prognose)', projectionExpensePr: 'Ausgaben (Prognose)', projectionNetSum: 'Kumuliertes Netto (Prognose)', projectionNote: 'Nur zur Orientierung — Fortsetzung des linearen Trends der letzten Monate.',
                 projectionNeedData: 'Mindestens zwei Monate im aktuellen Filter nötig.', emergencyFund: 'Notgroschen', emergencyFundMo: 'Monate Ausgaben', emergencyFundHint: 'Verfügbarer Saldo (Vermögen) ÷ durchschn. Monatsausgaben (gefiltert). Üblich: 3–6 Monate.', emergencyFundTarget: 'Ziel: 3–6 Mon.', emergencyFundNoExpense: '—', topExpensesTitle: 'Größte Ausgaben', expenseAnomaliesTitle: 'Auffällige Posten', topExpensesHint: 'Zeile anklicken, um die Transaktionsliste zu filtern. Auffällig: Betrag ≥ 3× Kategoriedurchschnitt (mind. 3 Buchungen pro Kategorie im Filter).', topExpensesEmpty: 'Keine Ausgaben im aktuellen Filter.', anomaliesEmpty: 'Keine Auffälligkeiten.', topExpensesDate: 'Datum', topExpensesAmount: 'Betrag', topExpensesClickHint: 'Transaktionen auf diesen Eintrag filtern', anomalyRatio: 'Ø Kategorie', recurringTitle: 'Wiederkehrende Ausgaben (Schätzung)', recurringHint: 'Gleiche Kategorie, Unterkategorie und Betrag (auf Cent genau) in mindestens zwei verschiedenen Monaten — z. B. Abos, Miete, Versicherung.', recurringColTypical: 'Typisch €', recurringColMonths: 'Mon.', recurringColTotal: 'Summe', recurringColAvgMo: '€ / Mon.', recurringColTx: 'Buch.', recurringFixedTotal: 'Summe wiederkehrend', recurringVariableTotal: 'Übrige Ausgaben (ca.)', recurringShare: 'Anteil der Ausgaben', recurringEmpty: 'Kein wiederkehrendes Muster im aktuellen Filter.', recurringClickHint: 'Nach Kategorie & Unterkategorie filtern', goalTitle: 'Finanzielles Ziel', goalTargetEUR: 'Ziel €', goalTargetDate: 'Zieldatum', goalCurrentAssets: 'Aktuell (Vermögen gesamt)', goalRemaining: 'Verbleibend', goalProgressLabel: 'Fortschritt', goalDaysLeft: 'Tage verbleibend', goalOverdue: 'Frist überschritten', goalReached: 'Ziel erreicht', goalPaceNeeded: 'Richtwert (€/Mon.) bis zur Frist', goalBasisHint: 'Basis: Gesamtvermögen in € (wie Karte Vermögenswerte).', goalClear: 'Zurücksetzen', goalEmptySetup: 'Zielbetrag (> 0) und optional Frist eintragen.', actualTarget: 'Ist/Ziel', incTarget: 'Einnahmenziel', expTarget: 'Ausgabenziel', cashFlowWaterfall: 'Cashflow-Wasserfall', incomeByCat: 'Einnahmen nach Kategorie & Durchschnitt', expenseByCat: 'Ausgaben nach Kategorie & Durchschnitt', expenseBySubcat: 'Unterkategorien', backToCategories: '← Zurück', monthlyBudgets: 'Monatsbudgets', transactions: 'Transaktionen', cardCashWithdrawn: 'Bargeldabhebung', cardCashWithdrawnHint: '', unforeseenUtility: 'Unterkategorien', conservation: 'Vermögenswerte', availableShort: 'Verfügbar', availInAvailable: 'Zählt zu Verfügbar', availOutAvailable: 'Nicht in Verfügbar', availToggleAria: 'Verfügbar für diese Kategorie umschalten', cash: 'Bargeld', cards: 'Karten', euro: 'Euro', dollar: 'Dollar', deposit: 'Einlage', crypto: 'Kryptowährung', metals: 'Metalle', trading: 'Trading', byCategory: 'Nach Kategorie', budgetRealized: 'Budget-Ausschöpfung', avgDaily: 'Durchschnitt/Tag', actual: 'Ist', remaining: 'Rest', totalIncome: 'Einnahmen gesamt', totalExpense: 'Ausgaben gesamt', avgMonthly: 'Durchschnitt/Monat', incomeMA: 'MA Einnahmen', expenseMA: 'MA Ausgaben', partialMonth: 'laufender Monat', txShowAll: 'Alle anzeigen', txCollapse: 'Einklappen' },
-            pl: { pfCaption: 'FINANSE OSOBISTE', pfTitle: 'Panel FINANSÓW OSOBISTYCH', asOf: 'stan na', importExcel: 'Import z Excela', oled: 'Ciemny', light: 'Jasny', group: 'Grupuj', byMonth: 'według miesięcy', byYear: 'według lat', currency: 'Waluta', refreshFx: 'Odśwież kursy', fx: 'Kursy:', language: 'Język', filters: 'Filtry', resetFilters: 'Wyczyść filtry', month: 'Miesiąc', year: 'Rok', all: 'Wszystkie', account: 'Konto', category: 'Kategoria', subcategory: 'Podkategoria', note: 'Notatka', noteContains: 'zawiera...', incomeTotal: 'Przychody (razem)', expenseTotal: 'Wydatki (razem)', balance: 'Saldo', savings: 'Oszczędności', kpiAvgTitle: 'Średnie miesięczne', kpiAvgInc: 'Przychody', kpiAvgExp: 'Wydatki', fAllData: 'Wszystkie dane', fReset: 'Wyczyść', fThisMonth: 'Ten miesiąc', fLast3: 'Ostatnie 3 mies.', fYtd: 'Od początku roku', fLastYear: 'Poprzedni rok', fLast3Cross: 'Obejmuje dwa lata — w styczniu i lutym filtr rok × miesiąc nie może tego pokazać', fClose: 'Zamknij', fMonthsShort: 'mies.', savingsRate: 'Stopa oszczędności', avgMonthlyIncome: 'Śr. miesięczny przychód', avgMonthlyExpense: 'Śr. miesięczny wydatek', shareOfIncome: 'Udział w przychodach', yoyChange: 'Zmiana r/r', availableBalance: 'Dostępne saldo', netWorthTrend: 'Skumulowany przepływ pieniężny', netWorth: 'Skumulowany przepływ pieniężny', trendsTitle: 'Trendy — przychody/wydatki i średnia krocząca', salaryTrendsTitle: 'Trendy — Przychody według kategorii', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Okno MA', projectionTitle: 'Prognoza — trend liniowy', projectionHorizon: 'Horyzont (mies.)', projectionBasis: 'Okno trendu (mies.)', projectionIncomePr: 'Przychody (prognoza)', projectionExpensePr: 'Wydatki (prognoza)', projectionNetSum: 'Skumulowany wynik netto (prognoza)', projectionNote: 'Wyłącznie orientacyjnie — przedłużenie trendu liniowego z ostatnich miesięcy.',
+            pl: { pfCaption: 'FINANSE OSOBISTE', pfTitle: 'Panel FINANSÓW OSOBISTYCH', asOf: 'stan na', oled: 'Ciemny', light: 'Jasny', group: 'Grupuj', byMonth: 'według miesięcy', byYear: 'według lat', currency: 'Waluta', refreshFx: 'Odśwież kursy', fx: 'Kursy:', language: 'Język', filters: 'Filtry', resetFilters: 'Wyczyść filtry', month: 'Miesiąc', year: 'Rok', all: 'Wszystkie', account: 'Konto', category: 'Kategoria', subcategory: 'Podkategoria', note: 'Notatka', noteContains: 'zawiera...', incomeTotal: 'Przychody (razem)', expenseTotal: 'Wydatki (razem)', balance: 'Saldo', savings: 'Oszczędności', kpiAvgTitle: 'Średnie miesięczne', kpiAvgInc: 'Przychody', kpiAvgExp: 'Wydatki', fAllData: 'Wszystkie dane', fReset: 'Wyczyść', fThisMonth: 'Ten miesiąc', fLast3: 'Ostatnie 3 mies.', fYtd: 'Od początku roku', fLastYear: 'Poprzedni rok', fLast3Cross: 'Obejmuje dwa lata — w styczniu i lutym filtr rok × miesiąc nie może tego pokazać', fClose: 'Zamknij', fMonthsShort: 'mies.', savingsRate: 'Stopa oszczędności', avgMonthlyIncome: 'Śr. miesięczny przychód', avgMonthlyExpense: 'Śr. miesięczny wydatek', shareOfIncome: 'Udział w przychodach', yoyChange: 'Zmiana r/r', availableBalance: 'Dostępne saldo', netWorthTrend: 'Skumulowany przepływ pieniężny', netWorth: 'Skumulowany przepływ pieniężny', trendsTitle: 'Trendy — przychody/wydatki i średnia krocząca', salaryTrendsTitle: 'Trendy — Przychody według kategorii', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Okno MA', projectionTitle: 'Prognoza — trend liniowy', projectionHorizon: 'Horyzont (mies.)', projectionBasis: 'Okno trendu (mies.)', projectionIncomePr: 'Przychody (prognoza)', projectionExpensePr: 'Wydatki (prognoza)', projectionNetSum: 'Skumulowany wynik netto (prognoza)', projectionNote: 'Wyłącznie orientacyjnie — przedłużenie trendu liniowego z ostatnich miesięcy.',
                 projectionNeedData: 'Potrzeba co najmniej dwóch miesięcy w bieżącym filtrze.', emergencyFund: 'Poduszka finansowa', emergencyFundMo: 'mies. wydatków', emergencyFundHint: 'Dostępne saldo (Aktywa) ÷ śr. miesięczny wydatek (po filtrze). Typowy cel: 3–6 miesięcy.', emergencyFundTarget: 'Cel: 3–6 mies.', emergencyFundNoExpense: '—', topExpensesTitle: 'Największe wydatki', expenseAnomaliesTitle: 'Odstające w kategoriach', topExpensesHint: 'Kliknij wiersz, aby przefiltrować listę transakcji poniżej. Odstające: kwota ≥ 3× średnia kategorii (kategoria potrzebuje 3+ transakcji w bieżącym filtrze).', topExpensesEmpty: 'Brak wydatków w bieżącym filtrze.', anomaliesEmpty: 'Brak wartości odstających w bieżącym filtrze.', topExpensesDate: 'Data', topExpensesAmount: 'Kwota', topExpensesClickHint: 'Filtruj transakcje do tej pozycji', anomalyRatio: 'vs śr. kat.', recurringTitle: 'Wydatki cykliczne (szacunek)', recurringHint: 'Ta sama kategoria, podkategoria i kwota (co do centa) w co najmniej dwóch różnych miesiącach — wskazuje na subskrypcje, czynsz, ubezpieczenia itp.', recurringColTypical: 'Typowo €', recurringColMonths: 'Miesiące', recurringColTotal: 'Razem', recurringColAvgMo: '€ / mies.', recurringColTx: 'Tr.', recurringFixedTotal: 'Suma cyklicznych', recurringVariableTotal: 'Pozostałe wydatki (ok.)', recurringShare: 'Udział w wydatkach', recurringEmpty: 'Brak powtarzających się wzorców w bieżącym filtrze.', recurringClickHint: 'Filtruj według kategorii i podkategorii', goalTitle: 'Cel finansowy', goalTargetEUR: 'Cel €', goalTargetDate: 'Termin', goalCurrentAssets: 'Obecnie (suma aktywów)', goalRemaining: 'Pozostało', goalProgressLabel: 'Postęp', goalDaysLeft: 'Pozostało dni', goalOverdue: 'Termin minął', goalReached: 'Cel osiągnięty', goalPaceNeeded: 'Orientacyjna średnia (€/mies.) do terminu', goalBasisHint: 'Używa sumy aktywów w € (suma Conservation), tak jak karta Aktywa.', goalClear: 'Wyczyść', goalEmptySetup: 'Ustaw kwotę celu (> 0) i opcjonalny termin, aby śledzić postęp.', actualTarget: 'Faktycznie/Cel', incTarget: 'Cel przych.', expTarget: 'Cel wyd.', cashFlowWaterfall: 'Kaskada przepływów pieniężnych', incomeByCat: 'Przychody według kategorii i średnia miesięczna', expenseByCat: 'Wydatki według kategorii i średnia miesięczna', expenseBySubcat: 'Podkategorie', backToCategories: '← Wstecz', monthlyBudgets: 'Budżety miesięczne', transactions: 'Transakcje', cardCashWithdrawn: 'Wypłata gotówki', cardCashWithdrawnHint: '', unforeseenUtility: 'Podkategorie', conservation: 'Aktywa', availableShort: 'Dostępne', availInAvailable: 'Liczone do Dostępnego', availOutAvailable: 'Nie liczone do Dostępnego', availToggleAria: 'Przełącz, czy ta kategoria liczy się do Dostępnego', cash: 'Gotówka', cards: 'Karty', euro: 'Euro', dollar: 'Dolar', deposit: 'Lokata', crypto: 'Kryptowaluty', metals: 'Metale', trading: 'Trading', byCategory: 'Według kategorii', budgetRealized: 'Realizacja budżetu', avgDaily: 'Śr. dzienna', actual: 'Faktycznie', remaining: 'Pozostało', totalIncome: 'Przychody ogółem', totalExpense: 'Wydatki ogółem', avgMonthly: 'Śr. miesięczna', incomeMA: 'Przychody MA', expenseMA: 'Wydatki MA', partialMonth: 'miesiąc w toku', txShowAll: 'Pokaż wszystko', txCollapse: 'Zwiń' },
-            es: { pfCaption: 'FINANZAS PERSONALES', pfTitle: 'Panel de FINANZAS PERSONALES', asOf: 'a fecha de', importExcel: 'Importar Excel', oled: 'Oscuro', light: 'Claro', group: 'Agrupar', byMonth: 'por meses', byYear: 'por años', currency: 'Moneda', refreshFx: 'Actualizar tipos', fx: 'Tipos:', language: 'Idioma', filters: 'Filtros', resetFilters: 'Restablecer filtros', month: 'Mes', year: 'Año', all: 'Todos', account: 'Cuenta', category: 'Categoría', subcategory: 'Subcategoría', note: 'Nota', noteContains: 'contiene...', incomeTotal: 'Ingresos (total)', expenseTotal: 'Gastos (total)', balance: 'Saldo', savings: 'Ahorros', kpiAvgTitle: 'Promedios mensuales', kpiAvgInc: 'Ingresos', kpiAvgExp: 'Gastos', fAllData: 'Todos los datos', fReset: 'Restablecer', fThisMonth: 'Este mes', fLast3: 'Últimos 3 meses', fYtd: 'En lo que va de año', fLastYear: 'Año pasado', fLast3Cross: 'Abarca dos años: en enero y febrero el filtro año/mes no puede representarlo', fClose: 'Cerrar', fMonthsShort: 'meses', savingsRate: 'Tasa de ahorro', avgMonthlyIncome: 'Ingreso mensual medio', avgMonthlyExpense: 'Gasto mensual medio', shareOfIncome: 'Parte de los ingresos', yoyChange: 'Variación interanual', availableBalance: 'Saldo disponible', netWorthTrend: 'Flujo de caja acumulado', netWorth: 'Flujo de caja acumulado', trendsTitle: 'Tendencias — ingresos/gastos y media móvil', salaryTrendsTitle: 'Tendencias — Ingresos por categoría', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Ventana MA', projectionTitle: 'Proyección — tendencia lineal', projectionHorizon: 'Horizonte (meses)', projectionBasis: 'Ventana de tendencia (meses)', projectionIncomePr: 'Ingresos (proyección)', projectionExpensePr: 'Gastos (proyección)', projectionNetSum: 'Neto acumulado (proyección)', projectionNote: 'Solo orientativo: prolonga la tendencia lineal de los últimos meses.',
+            es: { pfCaption: 'FINANZAS PERSONALES', pfTitle: 'Panel de FINANZAS PERSONALES', asOf: 'a fecha de', oled: 'Oscuro', light: 'Claro', group: 'Agrupar', byMonth: 'por meses', byYear: 'por años', currency: 'Moneda', refreshFx: 'Actualizar tipos', fx: 'Tipos:', language: 'Idioma', filters: 'Filtros', resetFilters: 'Restablecer filtros', month: 'Mes', year: 'Año', all: 'Todos', account: 'Cuenta', category: 'Categoría', subcategory: 'Subcategoría', note: 'Nota', noteContains: 'contiene...', incomeTotal: 'Ingresos (total)', expenseTotal: 'Gastos (total)', balance: 'Saldo', savings: 'Ahorros', kpiAvgTitle: 'Promedios mensuales', kpiAvgInc: 'Ingresos', kpiAvgExp: 'Gastos', fAllData: 'Todos los datos', fReset: 'Restablecer', fThisMonth: 'Este mes', fLast3: 'Últimos 3 meses', fYtd: 'En lo que va de año', fLastYear: 'Año pasado', fLast3Cross: 'Abarca dos años: en enero y febrero el filtro año/mes no puede representarlo', fClose: 'Cerrar', fMonthsShort: 'meses', savingsRate: 'Tasa de ahorro', avgMonthlyIncome: 'Ingreso mensual medio', avgMonthlyExpense: 'Gasto mensual medio', shareOfIncome: 'Parte de los ingresos', yoyChange: 'Variación interanual', availableBalance: 'Saldo disponible', netWorthTrend: 'Flujo de caja acumulado', netWorth: 'Flujo de caja acumulado', trendsTitle: 'Tendencias — ingresos/gastos y media móvil', salaryTrendsTitle: 'Tendencias — Ingresos por categoría', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Ventana MA', projectionTitle: 'Proyección — tendencia lineal', projectionHorizon: 'Horizonte (meses)', projectionBasis: 'Ventana de tendencia (meses)', projectionIncomePr: 'Ingresos (proyección)', projectionExpensePr: 'Gastos (proyección)', projectionNetSum: 'Neto acumulado (proyección)', projectionNote: 'Solo orientativo: prolonga la tendencia lineal de los últimos meses.',
                 projectionNeedData: 'Se necesitan al menos dos meses en el filtro actual.', emergencyFund: 'Fondo de emergencia', emergencyFundMo: 'meses de gastos', emergencyFundHint: 'Saldo disponible (Activos) ÷ gasto mensual medio (filtrado). Objetivo habitual: 3–6 meses.', emergencyFundTarget: 'Objetivo: 3–6 meses', emergencyFundNoExpense: '—', topExpensesTitle: 'Mayores gastos', expenseAnomaliesTitle: 'Valores atípicos por categoría', topExpensesHint: 'Haz clic en una fila para filtrar la lista de transacciones de abajo. Atípicos: importe ≥ 3× la media de la categoría (la categoría necesita 3+ transacciones en el filtro actual).', topExpensesEmpty: 'No hay gastos en el filtro actual.', anomaliesEmpty: 'No hay valores atípicos en el filtro actual.', topExpensesDate: 'Fecha', topExpensesAmount: 'Importe', topExpensesClickHint: 'Filtrar transacciones por esta entrada', anomalyRatio: 'vs media cat.', recurringTitle: 'Gastos recurrentes (estimación)', recurringHint: 'Misma categoría, subcategoría e importe (al céntimo) en al menos dos meses distintos: indica suscripciones, alquiler, seguros, etc.', recurringColTypical: '€ típico', recurringColMonths: 'Meses', recurringColTotal: 'Total', recurringColAvgMo: '€ / mes', recurringColTx: 'Trans.', recurringFixedTotal: 'Total recurrente', recurringVariableTotal: 'Otros gastos (aprox.)', recurringShare: 'Parte de los gastos', recurringEmpty: 'No hay patrones recurrentes en el filtro actual.', recurringClickHint: 'Filtrar por categoría y subcategoría', goalTitle: 'Objetivo financiero', goalTargetEUR: 'Objetivo €', goalTargetDate: 'Fecha objetivo', goalCurrentAssets: 'Actual (total de activos)', goalRemaining: 'Restante', goalProgressLabel: 'Progreso', goalDaysLeft: 'Días restantes', goalOverdue: 'Plazo vencido', goalReached: 'Objetivo alcanzado', goalPaceNeeded: 'Promedio orientativo (€/mes) hasta la fecha límite', goalBasisHint: 'Usa el total de activos en € (total Conservation), igual que la tarjeta Activos.', goalClear: 'Borrar', goalEmptySetup: 'Indica un importo objetivo (> 0) y una fecha límite opcional para seguir el progreso.', actualTarget: 'Real/Objetivo', incTarget: 'Obj. ingresos', expTarget: 'Obj. gastos', cashFlowWaterfall: 'Cascada del flujo de caja', incomeByCat: 'Ingresos por categoría y promedio mensual', expenseByCat: 'Gastos por categoría y promedio mensual', expenseBySubcat: 'Subcategorías', backToCategories: '← Atrás', monthlyBudgets: 'Presupuestos mensuales', transactions: 'Transacciones', cardCashWithdrawn: 'Retirada de efectivo', cardCashWithdrawnHint: '', unforeseenUtility: 'Subcategorías', conservation: 'Activos', availableShort: 'Disponible', availInAvailable: 'Cuenta como Disponible', availOutAvailable: 'No cuenta como Disponible', availToggleAria: 'Alterna si esta categoría cuenta como Disponible', cash: 'Efectivo', cards: 'Tarjetas', euro: 'Euro', dollar: 'Dólar', deposit: 'Depósito', crypto: 'Criptomonedas', metals: 'Metales', trading: 'Trading', byCategory: 'Por categoría', budgetRealized: 'Ejecución del presup.', avgDaily: 'Media diaria', actual: 'Real', remaining: 'Restante', totalIncome: 'Ingresos totales', totalExpense: 'Gastos totales', avgMonthly: 'Media mensual', incomeMA: 'Ingresos MA', expenseMA: 'Gastos MA', partialMonth: 'mes en curso', txShowAll: 'Mostrar todo', txCollapse: 'Contraer' },
-            fr: { pfCaption: 'FINANCES PERSONNELLES', pfTitle: 'Tableau de bord FINANCES PERSONNELLES', asOf: 'au', importExcel: 'Importer Excel', oled: 'Sombre', light: 'Clair', group: 'Grouper', byMonth: 'par mois', byYear: 'par année', currency: 'Devise', refreshFx: 'Actualiser les taux', fx: 'Taux :', language: 'Langue', filters: 'Filtres', resetFilters: 'Réinitialiser les filtres', month: 'Mois', year: 'Année', all: 'Tous', account: 'Compte', category: 'Catégorie', subcategory: 'Sous-catégorie', note: 'Note', noteContains: 'contient...', incomeTotal: 'Revenus (total)', expenseTotal: 'Dépenses (total)', balance: 'Solde', savings: 'Épargne', kpiAvgTitle: 'Moyennes mensuelles', kpiAvgInc: 'Revenus', kpiAvgExp: 'Dépenses', fAllData: 'Toutes les données', fReset: 'Réinitialiser', fThisMonth: 'Ce mois-ci', fLast3: '3 derniers mois', fYtd: 'Depuis le début de l’année', fLastYear: 'Année dernière', fLast3Cross: 'Couvre deux années — en janvier et février, le filtre année/mois ne peut pas l’afficher', fClose: 'Fermer', fMonthsShort: 'mois', savingsRate: 'Taux d’épargne', avgMonthlyIncome: 'Revenu mensuel moyen', avgMonthlyExpense: 'Dépense mensuelle moyenne', shareOfIncome: 'Part des revenus', yoyChange: 'Variation sur un an', availableBalance: 'Solde disponible', netWorthTrend: 'Flux de trésorerie cumulé', netWorth: 'Flux de trésorerie cumulé', trendsTitle: 'Tendances — revenus/dépenses et moyenne mobile', salaryTrendsTitle: 'Tendances — Revenus par catégorie', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Fenêtre MM', projectionTitle: 'Projection — tendance linéaire', projectionHorizon: 'Horizon (mois)', projectionBasis: 'Fenêtre de tendance (mois)', projectionIncomePr: 'Revenus (projection)', projectionExpensePr: 'Dépenses (projection)', projectionNetSum: 'Net cumulé (projection)', projectionNote: 'À titre indicatif — prolonge la tendance linéaire des derniers mois.',
+            fr: { pfCaption: 'FINANCES PERSONNELLES', pfTitle: 'Tableau de bord FINANCES PERSONNELLES', asOf: 'au', oled: 'Sombre', light: 'Clair', group: 'Grouper', byMonth: 'par mois', byYear: 'par année', currency: 'Devise', refreshFx: 'Actualiser les taux', fx: 'Taux :', language: 'Langue', filters: 'Filtres', resetFilters: 'Réinitialiser les filtres', month: 'Mois', year: 'Année', all: 'Tous', account: 'Compte', category: 'Catégorie', subcategory: 'Sous-catégorie', note: 'Note', noteContains: 'contient...', incomeTotal: 'Revenus (total)', expenseTotal: 'Dépenses (total)', balance: 'Solde', savings: 'Épargne', kpiAvgTitle: 'Moyennes mensuelles', kpiAvgInc: 'Revenus', kpiAvgExp: 'Dépenses', fAllData: 'Toutes les données', fReset: 'Réinitialiser', fThisMonth: 'Ce mois-ci', fLast3: '3 derniers mois', fYtd: 'Depuis le début de l’année', fLastYear: 'Année dernière', fLast3Cross: 'Couvre deux années — en janvier et février, le filtre année/mois ne peut pas l’afficher', fClose: 'Fermer', fMonthsShort: 'mois', savingsRate: 'Taux d’épargne', avgMonthlyIncome: 'Revenu mensuel moyen', avgMonthlyExpense: 'Dépense mensuelle moyenne', shareOfIncome: 'Part des revenus', yoyChange: 'Variation sur un an', availableBalance: 'Solde disponible', netWorthTrend: 'Flux de trésorerie cumulé', netWorth: 'Flux de trésorerie cumulé', trendsTitle: 'Tendances — revenus/dépenses et moyenne mobile', salaryTrendsTitle: 'Tendances — Revenus par catégorie', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Fenêtre MM', projectionTitle: 'Projection — tendance linéaire', projectionHorizon: 'Horizon (mois)', projectionBasis: 'Fenêtre de tendance (mois)', projectionIncomePr: 'Revenus (projection)', projectionExpensePr: 'Dépenses (projection)', projectionNetSum: 'Net cumulé (projection)', projectionNote: 'À titre indicatif — prolonge la tendance linéaire des derniers mois.',
                 projectionNeedData: 'Il faut au moins deux mois dans le filtre actuel.', emergencyFund: 'Épargne de précaution', emergencyFundMo: 'mois de dépenses', emergencyFundHint: 'Solde disponible (Actifs) ÷ dépense mensuelle moyenne (filtrée). Objectif courant : 3 à 6 mois.', emergencyFundTarget: 'Objectif : 3–6 mois', emergencyFundNoExpense: '—', topExpensesTitle: 'Plus grosses dépenses', expenseAnomaliesTitle: 'Valeurs atypiques par catégorie', topExpensesHint: 'Cliquez sur une ligne pour filtrer la liste des transactions ci-dessous. Valeurs atypiques : montant ≥ 3× la moyenne de la catégorie (la catégorie doit avoir 3+ transactions dans le filtre actuel).', topExpensesEmpty: 'Aucune dépense dans le filtre actuel.', anomaliesEmpty: 'Aucune valeur atypique dans le filtre actuel.', topExpensesDate: 'Date', topExpensesAmount: 'Montant', topExpensesClickHint: 'Filtrer les transactions sur cette entrée', anomalyRatio: 'vs moy. cat.', recurringTitle: 'Dépenses récurrentes (estimation)', recurringHint: 'Même catégorie, sous-catégorie et montant (au centime près) sur au moins deux mois différents — signe d’abonnements, loyer, assurances, etc.', recurringColTypical: '€ typique', recurringColMonths: 'Mois', recurringColTotal: 'Total', recurringColAvgMo: '€ / mois', recurringColTx: 'Trans.', recurringFixedTotal: 'Total récurrent', recurringVariableTotal: 'Autres dépenses (env.)', recurringShare: 'Part des dépenses', recurringEmpty: 'Aucun schéma récurrent dans le filtre actuel.', recurringClickHint: 'Filtrer par catégorie et sous-catégorie', goalTitle: 'Objectif financier', goalTargetEUR: 'Objectif €', goalTargetDate: 'Date cible', goalCurrentAssets: 'Actuel (total des actifs)', goalRemaining: 'Restant', goalProgressLabel: 'Progression', goalDaysLeft: 'Jours restants', goalOverdue: 'Échéance dépassée', goalReached: 'Objectif atteint', goalPaceNeeded: 'Moyenne indicative (€/mois) jusqu’à l’échéance', goalBasisHint: 'Utilise le total des actifs en € (total Conservation), comme la carte Actifs.', goalClear: 'Effacer', goalEmptySetup: 'Définissez un montant cible (> 0) et une échéance facultative pour suivre la progression.', actualTarget: 'Réel/Objectif', incTarget: 'Obj. revenus', expTarget: 'Obj. dépenses', cashFlowWaterfall: 'Cascade des flux de trésorerie', incomeByCat: 'Revenus par catégorie et moyenne mensuelle', expenseByCat: 'Dépenses par catégorie et moyenne mensuelle', expenseBySubcat: 'Sous-catégories', backToCategories: '← Retour', monthlyBudgets: 'Budgets mensuels', transactions: 'Transactions', cardCashWithdrawn: 'Retrait d’espèces', cardCashWithdrawnHint: '', unforeseenUtility: 'Sous-catégories', conservation: 'Actifs', availableShort: 'Disponible', availInAvailable: 'Compté dans le Disponible', availOutAvailable: 'Non compté dans le Disponible', availToggleAria: 'Indiquer si cette catégorie compte dans le Disponible', cash: 'Espèces', cards: 'Cartes', euro: 'Euro', dollar: 'Dollar', deposit: 'Dépôt à terme', crypto: 'Cryptomonnaies', metals: 'Métaux', trading: 'Trading', byCategory: 'Par catégorie', budgetRealized: 'Réalisation du budget', avgDaily: 'Moy. quotidienne', actual: 'Réel', remaining: 'Restant', totalIncome: 'Revenus totaux', totalExpense: 'Dépenses totales', avgMonthly: 'Moy. mensuelle', incomeMA: 'Revenus MM', expenseMA: 'Dépenses MM', partialMonth: 'mois en cours', txShowAll: 'Tout afficher', txCollapse: 'Réduire' },
-            it: { pfCaption: 'FINANZE PERSONALI', pfTitle: 'Dashboard FINANZE PERSONALI', asOf: 'al', importExcel: 'Importa Excel', oled: 'Scuro', light: 'Chiaro', group: 'Raggruppa', byMonth: 'per mese', byYear: 'per anno', currency: 'Valuta', refreshFx: 'Aggiorna cambi', fx: 'Cambi:', language: 'Lingua', filters: 'Filtri', resetFilters: 'Azzera filtri', month: 'Mese', year: 'Anno', all: 'Tutti', account: 'Conto', category: 'Categoria', subcategory: 'Sottocategoria', note: 'Nota', noteContains: 'contiene...', incomeTotal: 'Entrate (totale)', expenseTotal: 'Uscite (totale)', balance: 'Saldo', savings: 'Risparmi', kpiAvgTitle: 'Medie mensili', kpiAvgInc: 'Entrate', kpiAvgExp: 'Uscite', fAllData: 'Tutti i dati', fReset: 'Azzera', fThisMonth: 'Questo mese', fLast3: 'Ultimi 3 mesi', fYtd: 'Da inizio anno', fLastYear: 'Anno scorso', fLast3Cross: 'Copre due anni: a gennaio e febbraio il filtro anno/mese non può rappresentarlo', fClose: 'Chiudi', fMonthsShort: 'mesi', savingsRate: 'Tasso di risparmio', avgMonthlyIncome: 'Entrata mensile media', avgMonthlyExpense: 'Uscita mensile media', shareOfIncome: 'Quota delle entrate', yoyChange: 'Variazione annua', availableBalance: 'Saldo disponibile', netWorthTrend: 'Flusso di cassa cumulato', netWorth: 'Flusso di cassa cumulato', trendsTitle: 'Tendenze — entrate/uscite e media mobile', salaryTrendsTitle: 'Tendenze — Entrate per categoria', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Finestra MM', projectionTitle: 'Previsione — tendenza lineare', projectionHorizon: 'Orizzonte (mesi)', projectionBasis: 'Finestra della tendenza (mesi)', projectionIncomePr: 'Entrate (previsione)', projectionExpensePr: 'Uscite (previsione)', projectionNetSum: 'Netto cumulato (previsione)', projectionNote: 'Solo indicativo: prolunga la tendenza lineare degli ultimi mesi.',
+            it: { pfCaption: 'FINANZE PERSONALI', pfTitle: 'Dashboard FINANZE PERSONALI', asOf: 'al', oled: 'Scuro', light: 'Chiaro', group: 'Raggruppa', byMonth: 'per mese', byYear: 'per anno', currency: 'Valuta', refreshFx: 'Aggiorna cambi', fx: 'Cambi:', language: 'Lingua', filters: 'Filtri', resetFilters: 'Azzera filtri', month: 'Mese', year: 'Anno', all: 'Tutti', account: 'Conto', category: 'Categoria', subcategory: 'Sottocategoria', note: 'Nota', noteContains: 'contiene...', incomeTotal: 'Entrate (totale)', expenseTotal: 'Uscite (totale)', balance: 'Saldo', savings: 'Risparmi', kpiAvgTitle: 'Medie mensili', kpiAvgInc: 'Entrate', kpiAvgExp: 'Uscite', fAllData: 'Tutti i dati', fReset: 'Azzera', fThisMonth: 'Questo mese', fLast3: 'Ultimi 3 mesi', fYtd: 'Da inizio anno', fLastYear: 'Anno scorso', fLast3Cross: 'Copre due anni: a gennaio e febbraio il filtro anno/mese non può rappresentarlo', fClose: 'Chiudi', fMonthsShort: 'mesi', savingsRate: 'Tasso di risparmio', avgMonthlyIncome: 'Entrata mensile media', avgMonthlyExpense: 'Uscita mensile media', shareOfIncome: 'Quota delle entrate', yoyChange: 'Variazione annua', availableBalance: 'Saldo disponibile', netWorthTrend: 'Flusso di cassa cumulato', netWorth: 'Flusso di cassa cumulato', trendsTitle: 'Tendenze — entrate/uscite e media mobile', salaryTrendsTitle: 'Tendenze — Entrate per categoria', salaryA: '', salaryL: '', socialBenefits: '', maWindow: 'Finestra MM', projectionTitle: 'Previsione — tendenza lineare', projectionHorizon: 'Orizzonte (mesi)', projectionBasis: 'Finestra della tendenza (mesi)', projectionIncomePr: 'Entrate (previsione)', projectionExpensePr: 'Uscite (previsione)', projectionNetSum: 'Netto cumulato (previsione)', projectionNote: 'Solo indicativo: prolunga la tendenza lineare degli ultimi mesi.',
                 projectionNeedData: 'Servono almeno due mesi nel filtro attuale.', emergencyFund: 'Fondo di emergenza', emergencyFundMo: 'mesi di spese', emergencyFundHint: 'Saldo disponibile (Attività) ÷ uscita mensile media (filtrata). Obiettivo tipico: 3–6 mesi.', emergencyFundTarget: 'Obiettivo: 3–6 mesi', emergencyFundNoExpense: '—', topExpensesTitle: 'Spese maggiori', expenseAnomaliesTitle: 'Anomalie per categoria', topExpensesHint: 'Fai clic su una riga per filtrare l’elenco delle transazioni qui sotto. Anomalie: importo ≥ 3× la media della categoria (la categoria deve avere 3+ transazioni nel filtro attuale).', topExpensesEmpty: 'Nessuna spesa nel filtro attuale.', anomaliesEmpty: 'Nessuna anomalia nel filtro attuale.', topExpensesDate: 'Data', topExpensesAmount: 'Importo', topExpensesClickHint: 'Filtra le transazioni su questa voce', anomalyRatio: 'vs media cat.', recurringTitle: 'Spese ricorrenti (stima)', recurringHint: 'Stessa categoria, sottocategoria e importo (al centesimo) in almeno due mesi diversi: indica abbonamenti, affitto, assicurazioni, ecc.', recurringColTypical: '€ tipico', recurringColMonths: 'Mesi', recurringColTotal: 'Totale', recurringColAvgMo: '€ / mese', recurringColTx: 'Trans.', recurringFixedTotal: 'Totale ricorrente', recurringVariableTotal: 'Altre spese (circa)', recurringShare: 'Quota delle spese', recurringEmpty: 'Nessuno schema ricorrente nel filtro attuale.', recurringClickHint: 'Filtra per categoria e sottocategoria', goalTitle: 'Obiettivo finanziario', goalTargetEUR: 'Obiettivo €', goalTargetDate: 'Data obiettivo', goalCurrentAssets: 'Attuale (totale attività)', goalRemaining: 'Rimanente', goalProgressLabel: 'Avanzamento', goalDaysLeft: 'Giorni rimanenti', goalOverdue: 'Scadenza superata', goalReached: 'Obiettivo raggiunto', goalPaceNeeded: 'Media indicativa (€/mese) fino alla scadenza', goalBasisHint: 'Usa il totale delle attività in € (totale Conservation), come la scheda Attività.', goalClear: 'Cancella', goalEmptySetup: 'Imposta un importo obiettivo (> 0) e una scadenza facoltativa per seguire l’avanzamento.', actualTarget: 'Effettivo/Obiettivo', incTarget: 'Obiett. entrate', expTarget: 'Obiett. uscite', cashFlowWaterfall: 'Cascata del flusso di cassa', incomeByCat: 'Entrate per categoria e media mensile', expenseByCat: 'Uscite per categoria e media mensile', expenseBySubcat: 'Sottocategorie', backToCategories: '← Indietro', monthlyBudgets: 'Budget mensili', transactions: 'Transazioni', cardCashWithdrawn: 'Prelievo di contanti', cardCashWithdrawnHint: '', unforeseenUtility: 'Sottocategorie', conservation: 'Attività', availableShort: 'Disponibile', availInAvailable: 'Conteggiato nel Disponibile', availOutAvailable: 'Non conteggiato nel Disponibile', availToggleAria: 'Attiva/disattiva il conteggio di questa categoria nel Disponibile', cash: 'Contanti', cards: 'Carte', euro: 'Euro', dollar: 'Dollaro', deposit: 'Deposito', crypto: 'Criptovalute', metals: 'Metalli', trading: 'Trading', byCategory: 'Per categoria', budgetRealized: 'Realizzazione budget', avgDaily: 'Media giornaliera', actual: 'Effettivo', remaining: 'Rimanente', totalIncome: 'Entrate totali', totalExpense: 'Uscite totali', avgMonthly: 'Media mensile', incomeMA: 'Entrate MM', expenseMA: 'Uscite MM', partialMonth: 'mese in corso', txShowAll: 'Mostra tutto', txCollapse: 'Comprimi' }
         };
         const t = React.useCallback((key) => (I18N[lang]?.[key] ?? I18N.en[key] ?? key), [lang]);
@@ -510,11 +510,11 @@
             setCategoryBudgets(prev => ({ ...prev, [String(name || '')]: Number.isFinite(v) && v >= 0 ? v : 0 }));
         };
         const [incomeTarget, setIncomeTarget] = useState(() => { try {
-            return Number(localStorage.getItem('pf_incomeTarget')) || 6000;
+            return Number(localStorage.getItem('pf_incomeTarget')) || 0;
         }
         catch (e) {
             console.warn('LocalStorage incomeTarget init error:', e);
-            return 6000;
+            return 0;
         } });
         const [expenseTarget, setExpenseTarget] = useState(() => { try {
             return Number(localStorage.getItem('pf_expenseTarget')) || 4000;
@@ -619,6 +619,18 @@
         catch (e) { } }, [assetsAvailInc]);
         const budgetSum = useMemo(() => cloudPlan && cloudPlan.total > 0 ? cloudPlan.total : Object.values(budgetsView || {}).reduce((a, b) => a + (Number(b) || 0), 0), [budgetsView, cloudPlan]);
         useEffect(() => { setExpenseTarget(budgetSum); }, [budgetSum]);
+        // «As of»: the newest record up to today; planned (future) records do not count.
+        const asOfDate = useMemo(() => {
+            const end = new Date();
+            end.setHours(23, 59, 59, 999);
+            let best = null;
+            for (const r of rows || []) {
+                const d = r && r.date instanceof Date ? r.date : null;
+                if (d && !Number.isNaN(d.getTime()) && d <= end && (!best || d > best))
+                    best = d;
+            }
+            return best || (lastTxDate && lastTxDate <= end ? lastTxDate : null);
+        }, [rows, lastTxDate]);
         const [maWindow, setMaWindow] = useState(3);
         const [projectionHorizon, setProjectionHorizon] = useState(6);
         const [projectionBasisMonths, setProjectionBasisMonths] = useState(6);
@@ -628,7 +640,7 @@
         // Live BTC/USDT price (public exchange API) for the crypto row
         const [btcUsdt, setBtcUsdt] = useState(null);
         // EUR/UAH: зберігаємо останній УСПІШНИЙ курс і час його отримання.
-        const [eurUahSellFresh, setEurUahSellFresh] = useState(() => {
+        const [eurUahSellNet, setEurUahSellFresh] = useState(() => {
             try {
                 const v = Number(localStorage.getItem(PF_MONO_EUR_SELL_LS));
                 return Number.isFinite(v) && v > 0 ? v : null;
@@ -656,7 +668,7 @@
             }
         });
         // USD→EUR: також тільки останній успішний курс, без умовних 1.08/1.10 тощо.
-        const [usdToEurFresh, setUsdToEurFresh] = useState(() => {
+        const [usdToEurNet, setUsdToEurFresh] = useState(() => {
             try {
                 const v = Number(localStorage.getItem(PF_USD_EUR_LS));
                 if (Number.isFinite(v) && v > 0) {
@@ -709,6 +721,8 @@
         // EUR/UAH rate from the public monobank currency API (no account involved). При помилці залишаємо останній успішний курс;
         // його timestamp НЕ оновлюємо — так UI може чесно показати «stale».
         const refreshMonoEurUah = React.useCallback(async (force = false) => {
+            if (window.PF_PUBLIC)
+                return false;
             try {
                 const COOLDOWN_DEFAULT = 15 * 60 * 1000;
                 const lastTry = Number(localStorage.getItem('pf_mono_lastFetchTs') || 0);
@@ -767,6 +781,8 @@
         useEffect(() => { refreshMonoEurUah(false); }, [refreshMonoEurUah]);
         // Fetch USD→EUR. При невдачі не вигадуємо курс і не перезаписуємо timestamp кешу.
         const refreshUsdEur = React.useCallback(async () => {
+            if (window.PF_PUBLIC)
+                return false;
             try {
                 const usdPerEur = await fetchUsdPerEurFromApis();
                 const rateUsdToEur = (Number.isFinite(usdPerEur) && usdPerEur > 0) ? (1 / usdPerEur) : null;
@@ -796,7 +812,30 @@
             console.warn('LocalStorage baseCcy init error:', e);
             return 'EUR';
         } });
-        const [fx, setFx] = useState({ base: 'EUR', rates: { EUR: 1 }, updated: null, source: '', error: '' });
+        const [fxNet, setFx] = useState({ base: 'EUR', rates: { EUR: 1 }, updated: null, source: '', error: '' });
+        // Public build: convert with PFinance's own rates (as the app counts balances and totals);
+        // the online rates only fill in a currency the app has no rate for. No bank-specific rates.
+        const appRates = cloudPlan && cloudPlan.rates && Object.keys(cloudPlan.rates).length ? cloudPlan.rates : null;
+        const fx = useMemo(() => {
+            if (!window.PF_PUBLIC || !appRates)
+                return fxNet;
+            const base = String(cloudPlan.base || 'EUR').toUpperCase();
+            const rates = { [base]: 1 };
+            const net = fxNet && fxNet.rates || {};
+            const netBase = Number(net[base]);
+            if (Number.isFinite(netBase) && netBase > 0) {
+                for (const [k, v] of Object.entries(net)) {
+                    const n = Number(v);
+                    if (Number.isFinite(n) && n > 0)
+                        rates[k] = n / netBase;
+                }
+            }
+            for (const [k, v] of Object.entries(appRates))
+                rates[k] = 1 / v;
+            return { base, rates, updated: cloudPlan.ratesUpdated || fxNet.updated || null, source: 'PFinance', error: '' };
+        }, [fxNet, appRates, cloudPlan]);
+        const usdToEurFresh = window.PF_PUBLIC ? null : usdToEurNet;
+        const eurUahSellFresh = window.PF_PUBLIC ? null : eurUahSellNet;
         const symbol = useMemo(() => CURRENCY_SYMBOL(baseCcy), [baseCcy]);
         const fmtRaw = useNumberFormatter(locale);
         const fmt = React.useCallback((n) => ensureThinSpaces(fmtRaw(n)), [fmtRaw, ensureThinSpaces]);
@@ -1642,28 +1681,39 @@
             return Array.from(map, ([year, value]) => ({ year: String(year), value })).sort((a, b) => a.year.localeCompare(b.year));
         }, [rows, baseCcy, fx]);
         const incomeByYearSeriesAll = React.useMemo(() => incomeByYearAll.map(d => ({ x: d.year, y: d.value })), [incomeByYearAll]);
-        const incomeYoYByYear = React.useMemo(() => {
+        // Year over year by the average month: a year the data starts in (or the current one) counts
+        // only its months with data up to now, so a partial year does not look like a huge jump.
+        const yoyByAvgMonth = React.useCallback((byYear) => {
             const out = new Map();
-            for (let i = 1; i < incomeByYearAll.length; i++) {
-                const prev = incomeByYearAll[i - 1].value || 0;
-                const cur = incomeByYearAll[i].value || 0;
-                if (prev > 0) {
-                    out.set(incomeByYearAll[i].year, ((cur - prev) / prev) * 100);
-                }
+            const now = new Date();
+            const nowMk = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const first = dataMonthRange ? dataMonthRange.min : null;
+            const monthsIn = (y) => {
+                const from = first && first > `${y}-01` ? first : `${y}-01`;
+                const to = nowMk < `${y}-12` ? nowMk : `${y}-12`;
+                if (from > to)
+                    return 0;
+                return (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7)) + 1;
+            };
+            for (let i = 1; i < byYear.length; i++) {
+                const pm = monthsIn(byYear[i - 1].year), cm = monthsIn(byYear[i].year);
+                if (!(pm > 0 && cm > 0))
+                    continue;
+                const prev = (byYear[i - 1].value || 0) / pm;
+                const cur = (byYear[i].value || 0) / cm;
+                if (prev > 0)
+                    out.set(byYear[i].year, ((cur - prev) / prev) * 100);
             }
             return out; // Map(year -> yoy%)
-        }, [incomeByYearAll]);
+        }, [dataMonthRange]);
+        const incomeYoYByYear = React.useMemo(() => yoyByAvgMonth(incomeByYearAll), [incomeByYearAll, yoyByAvgMonth]);
         const incomeYoYPct = React.useMemo(() => {
             const src = incomeByYearAll;
             if (!src || src.length < 2)
                 return null;
-            const n = src.length;
-            const prev = src[n - 2].value || 0;
-            const cur = src[n - 1].value || 0;
-            if (prev === 0)
-                return null;
-            return ((cur - prev) / prev) * 100;
-        }, [incomeByYearAll]);
+            const v = incomeYoYByYear.get(src[src.length - 1].year);
+            return Number.isFinite(v) ? v : null;
+        }, [incomeByYearAll, incomeYoYByYear]);
         // Expense yearly (non-filtered) for KPI mini-chart
         const expenseByYearAll = React.useMemo(() => {
             const map = new Map();
@@ -1679,17 +1729,7 @@
             return Array.from(map, ([year, value]) => ({ year: String(year), value })).sort((a, b) => a.year.localeCompare(b.year));
         }, [rows, baseCcy, fx]);
         const expenseByYearSeriesAll = React.useMemo(() => expenseByYearAll.map(d => ({ x: d.year, y: d.value })), [expenseByYearAll]);
-        const expenseYoYByYear = React.useMemo(() => {
-            const out = new Map();
-            for (let i = 1; i < expenseByYearAll.length; i++) {
-                const prev = expenseByYearAll[i - 1].value || 0;
-                const cur = expenseByYearAll[i].value || 0;
-                if (prev > 0) {
-                    out.set(expenseByYearAll[i].year, ((cur - prev) / prev) * 100);
-                }
-            }
-            return out; // Map(year -> yoy%)
-        }, [expenseByYearAll]);
+        const expenseYoYByYear = React.useMemo(() => yoyByAvgMonth(expenseByYearAll), [expenseByYearAll, yoyByAvgMonth]);
         const expByCatMonthlyAvg = useMemo(() => {
             const sums = new Map();
             for (const r of moneyFX) {
@@ -2197,6 +2237,10 @@
             return { solid, tail };
         };
         const trendSplit = useMemo(() => splitPartialMonth(monthlySeries), [monthlySeries, currentMonthKey]);
+        // Every month once and in order, so a series that starts later does not shuffle the x axis
+        const trendAxisData = useMemo(() => (monthlySeries || []).map(m => ({ mk: m.mk })), [monthlySeries]);
+        // At most ~7 month labels, so they never run into each other on a half-width card
+        const trendTickInterval = Math.max(0, Math.ceil((monthlySeries || []).length / 7) - 1);
         const salarySplit = useMemo(() => splitPartialMonth(monthlySalary), [monthlySalary, currentMonthKey]);
         const partialDot = (color) => (props) => (props && props.payload && props.payload.__partial && Number.isFinite(props.cx) && Number.isFinite(props.cy))
             ? React.createElement("circle", { key: `pd-${props.index}`, cx: props.cx, cy: props.cy, r: 3, fill: color, opacity: 0.6 })
@@ -2210,8 +2254,22 @@
         const targetAvgMonthly = useMemo(() => {
             const src = completeMonthlySeries.length ? completeMonthlySeries : (monthlySeries || []);
             const n = Math.max(src.length, 1);
-            return { income: sum(src.map(m => m.income)) / n, expense: sum(src.map(m => m.expense)) / n };
-        }, [completeMonthlySeries, monthlySeries]);
+            const avgExp = sum(src.map(m => m.expense)) / n;
+            // The expense target is the budget, so compare it as PFinance does: with an overall
+            // budget every expense, otherwise only the categories that have a budget.
+            let budgetExp = avgExp;
+            if (!(cloudPlan && cloudPlan.total > 0)) {
+                const keys = new Set(src.map(m => m.mk));
+                const lim = budgetsView || {};
+                let tot = 0;
+                for (const r of expenses) {
+                    if (keys.has(r.mk) && Number(lim[String(r.category || '').trim()]) > 0)
+                        tot += Number(r.amountEur) || 0;
+                }
+                budgetExp = tot / n;
+            }
+            return { income: sum(src.map(m => m.income)) / n, expense: avgExp, budgetExpense: budgetExp };
+        }, [completeMonthlySeries, monthlySeries, expenses, budgetsView, cloudPlan]);
         const { projectionChartData, projectionNetCumulative } = useMemo(() => {
             const all = monthlySeries || [];
             const ms = completeMonthlySeries;
@@ -2248,32 +2306,6 @@
         const lastGroup = groups[groups.length - 1];
         const actualIncome = lastGroup?.income || 0;
         const actualExpense = lastGroup?.expense || 0;
-        const exportToExcel = () => {
-            try {
-                const wb = XLSX.utils.book_new();
-                const addSheet = (name, rows) => { const ws = XLSX.utils.json_to_sheet(rows); XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31)); };
-                const canonicalEUR = (r) => Number.isFinite(r?.eurCol) ? Number(r.eurCol)
-                    : (String(r?.currency || '').toUpperCase() === 'EUR' && Number.isFinite(r?.amountRaw) ? Number(r.amountRaw) : '');
-                addSheet('KPIs', [{ incomeTotal: Number(incomeTotal || 0), expenseTotal: Number(expenseTotal || 0), net: Number(net || 0), avgMonthlyIncome: Number(avgMonthlyIncome || 0), avgMonthlyExpense: Number(avgMonthlyExpense || 0), avgDailyIncome: Number(avgDailyIncome || 0), avgDailyExpense: Number(avgDailyExpense || 0), emergencyFundMonths: (emergencyFundMonths != null && Number.isFinite(emergencyFundMonths)) ? Number(emergencyFundMonths) : '', goalAmountEUR: Number(goalAmountEUR || 0), goalDateISO: goalDateISO || '', goalProgressPct: (financialGoalMetrics && financialGoalMetrics.active) ? Number((financialGoalMetrics.pctToward || 0).toFixed(2)) : '', groupBy: groupByPeriod, baseCurrency: baseCcy, fxUpdated: (fx.updated ? new Date(fx.updated).toISOString() : ''), fxSource: fx.source, filterYears: filterYears.join(','), filterMonths: filterMonths.join(','), filterAccount, filterCategory, filterSubcategory, filterNote }]);
-                addSheet('Monthly', (monthlySeries || []).map(x => ({ month: x.mk, income: x.income, expense: x.expense })));
-                addSheet('MovingAvg', (incMA || []).map((p, i) => ({ month: p.x, incomeMA: p.value, expenseMA: (expMA?.[i]?.value ?? null) })));
-                addSheet('Inc_ByCategory', incByCategoryCombined || []);
-                addSheet('Exp_ByCategory', expByCategoryCombined || []);
-                addSheet('AvgMonthly_IncByCat', incByCatMonthlyAvg || []);
-                addSheet('AvgMonthly_ExpByCat', expByCatMonthlyAvg || []);
-                addSheet('Inc_ByAccount', incByAccount || []);
-                addSheet('Exp_ByAccount', expByAccount || []);
-                addSheet('Targets', [{ name: 'Income', actual: Number(actualIncome || 0), target: Number(incomeTarget || 0), delta: Number((actualIncome || 0) - (incomeTarget || 0)) }, { name: 'Expense', actual: Number(actualExpense || 0), target: Number(expenseTarget || 0), delta: Number((actualExpense || 0) - (expenseTarget || 0)) },]);
-                addSheet('TopExpenses', (topExpenseRows || []).map(r => ({ dateISO: r.date ? r.date.toISOString() : '', category: r.category || '', subcategory: r.subcategory || '', amountBase: Number(r.amountEur || 0), baseCurrency: baseCcy, amountEUR: canonicalEUR(r), note: r.note || '' })));
-                addSheet('ExpenseAnomalies', (expenseAnomalies || []).map(({ r, ratio, catMean }) => ({ dateISO: r.date ? r.date.toISOString() : '', category: r.category || '', subcategory: r.subcategory || '', amountBase: Number(r.amountEur || 0), categoryAvgBase: Number(catMean || 0), baseCurrency: baseCcy, amountEUR: canonicalEUR(r), ratioVsAvg: Number(ratio || 0), note: r.note || '' })));
-                addSheet('RecurringExpenses', (recurringExpenseInsights.groups || []).map(g => ({ category: g.cat, subcategory: g.sub, typicalBase: Number(g.typicalAmount || 0), monthsDistinct: g.monthCount, transactions: g.txCount, totalBase: Number(g.total || 0), avgPerMonthBase: Number(g.avgPerActiveMonth || 0), baseCurrency: baseCcy })));
-                addSheet('Transactions', (moneyFX || []).map(r => ({ dateISO: r.date ? r.date.toISOString() : '', year: r.yk, month: r.mk, type: isIncome(r) ? 'Income' : (isExpense(r) ? 'Expense' : r.type || ''), account: r.account, category: r.category, subcategory: r.subcategory, amountOriginal: Number.isFinite(r.amountRaw) ? Number(r.amountRaw) : '', originalCurrency: r.currency, amountEUR: canonicalEUR(r), amountBase: Number.isFinite(r.amountEur) ? Number(r.amountEur) : '', baseCurrency: baseCcy, note: r.note })));
-                XLSX.writeFile(wb, 'PF_Dashboard_export.xlsx');
-            }
-            catch (e) {
-                alert((({ uk: 'Не вдалося експортувати: ', de: 'Export fehlgeschlagen: ', en: 'Export failed: ', pl: 'Eksport nie powiódł się: ', es: 'La exportación falló: ', fr: 'L’export a échoué : ', it: 'Esportazione non riuscita: ' })[lang] || 'Export failed: ') + (e?.message || e));
-            }
-        };
         // Предрасчёт данных для тултипов категорий: выбранные месяцы, дни, суммы и €/d
         const selectedMonthKeys = useMemo(() => {
             const yearsSrc = (Array.isArray(filterYears) && filterYears.length > 0) ? filterYears : years;
@@ -2615,7 +2647,7 @@
             // Convert to EUR for totals/percents
             const usdToEurFn = (n) => convertUsdToEur(Number(n || 0), usdToEurFresh, fx);
             const uahToEurFn = (n) => {
-                const eurSell = Number.isFinite(eurUahSellFresh) && eurUahSellFresh > 0 ? eurUahSellFresh : Number(window.__monoEurSell);
+                const eurSell = window.PF_PUBLIC ? NaN : (Number.isFinite(eurUahSellFresh) && eurUahSellFresh > 0 ? eurUahSellFresh : Number(window.__monoEurSell));
                 if (Number.isFinite(eurSell) && eurSell > 0)
                     return Number(n || 0) / eurSell;
                 // Немає курсу — NaN (показується «—» і попередження), а не тихий 0.
@@ -2653,7 +2685,7 @@
                 else if (typeStr.includes('exp') || typeStr.includes('transfer-out'))
                     uahCardUAH -= v;
             }
-            const eurSellForMono = Number.isFinite(eurUahSellFresh) && eurUahSellFresh > 0 ? eurUahSellFresh : Number(window.__monoEurSell);
+            const eurSellForMono = window.PF_PUBLIC ? NaN : (Number.isFinite(eurUahSellFresh) && eurUahSellFresh > 0 ? eurUahSellFresh : Number(window.__monoEurSell));
             const uahCardAvailEUR = (Number.isFinite(eurSellForMono) && eurSellForMono > 0)
                 ? uahCardUAH / eurSellForMono
                 : convertFx(uahCardUAH, 'UAH', 'EUR', fx);
@@ -2760,7 +2792,26 @@
             }
             if (lacks(uahCardUAH, uahCardAvailEUR))
                 missingFx.push('UAH→EUR');
-            const totalEUR = [...assetRows.map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+            // Hidden PFinance accounts: not shown as rows, but PFinance still counts them in its total
+            let hiddenEUR = 0;
+            if (window.PF_PUBLIC && cloudPlan && Array.isArray(cloudPlan.accounts)) {
+                const shown = new Set();
+                for (const a of assetCfg)
+                    for (const n of (a.accounts || []))
+                        shown.add(pfAccKey(n));
+                for (const a of cloudPlan.accounts) {
+                    if (!a.archived || a.includeInTotal === false || shown.has(pfAccKey(a.name)))
+                        continue;
+                    const ccy = String(a.currency || 'EUR').toUpperCase();
+                    const native = netCcy(r => pfAccKey(r.account) === pfAccKey(a.name), ccy);
+                    const eur = ccyToEur(native, ccy);
+                    if (lacks(native, eur))
+                        missingFx.push(`${a.name} (${ccy}→EUR)`);
+                    else if (Number.isFinite(eur))
+                        hiddenEUR += eur;
+                }
+            }
+            const totalEUR = [...assetRows.map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR, hiddenEUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
             // Борги (етап 3): для розкладу «Майно · Борги» під загальною сумою
             const hasDebts = assetRows.some(x => x.type === 'debt');
             const debtsEUR = assetRows.filter(x => x.type === 'debt').reduce((a, x) => a + (Number.isFinite(x.eur) ? x.eur : 0), 0);
@@ -2944,11 +2995,17 @@
             const months = ovPeriod === 'year' ? (y < now.getFullYear() ? 12 : (y === now.getFullYear() ? now.getMonth() + 1 : 0)) : 1;
             const budget = (Number(budgetSum) || 0) * months;
             const over = [];
+            // As PFinance counts a budget: with an overall budget every expense, otherwise only
+            // the spending in the categories that have a budget.
+            const wholeBudget = !!(cloudPlan && cloudPlan.total > 0);
+            let budgetSpent = wholeBudget ? expense : 0;
             for (const [cat, b] of Object.entries(budgetsView || {})) {
                 const lim = (Number(b) || 0) * months;
                 if (!(lim > 0))
                     continue;
                 const spent = byCat.get(cat) || 0;
+                if (!wholeBudget)
+                    budgetSpent += spent;
                 if (spent > lim)
                     over.push({ cat, spent, lim, over: spent - lim });
             }
@@ -2957,11 +3014,11 @@
             if (ovPeriod === 'month' && isCurrent && budget > 0) {
                 const dim = new Date(y, m + 1, 0).getDate();
                 daysLeft = dim - now.getDate() + 1;
-                perDay = Math.max(0, budget - expense) / daysLeft;
+                perDay = Math.max(0, budget - budgetSpent) / daysLeft;
             }
             list.sort((a, b) => b.date.getTime() - a.date.getTime());
-            return { income, expense, savings: euroIn - euroOut, budget, over: over.slice(0, 3), overCount: over.length, perDay, daysLeft, last: list.slice(0, 5), isCurrent };
-        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView]);
+            return { income, expense, budgetSpent, savings: euroIn - euroOut, budget, over: over.slice(0, 3), overCount: over.length, perDay, daysLeft, last: list.slice(0, 5), isCurrent };
+        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView, cloudPlan]);
         const txTableCopy = ({
             uk: { date: 'Дата', type: 'Тип', amount: 'Сума', empty: 'Немає даних для відображення за поточними фільтрами.', apply: 'Фільтрувати за значенням', clear: 'Скинути цей фільтр' },
             de: { date: 'Datum', type: 'Typ', amount: 'Betrag', empty: 'Keine Daten für die aktuellen Filter.', apply: 'Nach diesem Wert filtern', clear: 'Diesen Filter zurücksetzen' },
@@ -2985,7 +3042,7 @@
             if (!o)
                 return null;
             const periodLbl = ovPeriod === 'year' ? String(ovAnchor.getFullYear()) : `${new Intl.DateTimeFormat(locale, { month: 'long' }).format(ovAnchor)} ${ovAnchor.getFullYear()}`;
-            const pct = o.budget > 0 ? (o.expense / o.budget) * 100 : null;
+            const pct = o.budget > 0 ? (o.budgetSpent / o.budget) * 100 : null;
             const overBudget = pct != null && pct > 100;
             const R = 34, C = 2 * Math.PI * R;
             const ringPct = pct == null ? 0 : Math.min(100, pct);
@@ -3017,8 +3074,8 @@
                         React.createElement("span", { className: "m-value is-exp" }, mMoney(o.expense)),
                         o.budget > 0
                             ? React.createElement("span", { className: "m-sub" }, ML({ uk: 'бюджет', de: 'Budget', en: 'budget', pl: 'budżet', es: 'presupuesto', fr: 'budget', it: 'budget' }), ' ', mMoney(o.budget), ' · ', overBudget
-                                ? React.createElement("b", { className: "is-bad" }, ML({ uk: 'понад на', de: 'darüber um', en: 'over by', pl: 'przekroczono o', es: 'excedido en', fr: 'dépassé de', it: 'superato di' }), ' ', mMoney(o.expense - o.budget))
-                                : React.createElement("b", null, ML({ uk: 'залишок', de: 'Rest', en: 'left', pl: 'zostało', es: 'restante', fr: 'restant', it: 'rimanente' }), ' ', mMoney(o.budget - o.expense)))
+                                ? React.createElement("b", { className: "is-bad" }, ML({ uk: 'понад на', de: 'darüber um', en: 'over by', pl: 'przekroczono o', es: 'excedido en', fr: 'dépassé de', it: 'superato di' }), ' ', mMoney(o.budgetSpent - o.budget))
+                                : React.createElement("b", null, ML({ uk: 'залишок', de: 'Rest', en: 'left', pl: 'zostało', es: 'restante', fr: 'restant', it: 'rimanente' }), ' ', mMoney(o.budget - o.budgetSpent)))
                             : React.createElement("span", { className: "m-sub" }, ML({ uk: 'Місячні бюджети не задані', de: 'Keine Monatsbudgets', en: 'No monthly budgets set', pl: 'Brak ustawionych budżetów miesięcznych', es: 'No hay presupuestos mensuales', fr: 'Aucun budget mensuel défini', it: 'Nessun budget mensile impostato' })),
                         o.perDay != null && React.createElement("span", { className: "m-sub" }, ML({ uk: 'можна', de: 'möglich', en: 'allowed', pl: 'dozwolone', es: 'permitido', fr: 'autorisé', it: 'consentito' }), ' ', React.createElement("b", null, mMoney(o.perDay)), ML({ uk: ' на день, ще ', de: ' pro Tag, noch ', en: ' per day, ', pl: ' dziennie, ', es: ' al día, ', fr: ' par jour, ', it: ' al giorno, ' }), o.daysLeft, ML({ uk: ' дн.', de: ' Tg.', en: ' days left', pl: ' dni zostało', es: ' días restantes', fr: ' jours restants', it: ' giorni rimanenti' })))),
                 React.createElement("div", { className: "m-duo" },
@@ -3089,13 +3146,13 @@
             window.PFinanceCloudDialog && React.createElement(window.PFinanceCloudDialog, { isVisible: showCloud, onClose: () => setShowCloud(false), lang: lang }),
             React.createElement("div", { className: "dashboard-shell min-h-screen bg-zinc-950 text-zinc-100 p-4 space-y-4", "data-mtab": isPhone ? mobileTab : undefined, style: { position: 'relative' } },
                 React.createElement("header", { className: "flex flex-col md:flex-row md:items-center md:justify-between gap-3" },
-                    React.createElement("h1", { className: "pf-brand", "aria-label": lastTxDate ? `${t('pfCaption')} — ${t('asOf')} ${lastTxDate.toLocaleDateString(locale)}` : t('pfCaption') },
+                    React.createElement("h1", { className: "pf-brand", "aria-label": asOfDate ? `${t('pfCaption')} — ${t('asOf')} ${asOfDate.toLocaleDateString(locale)}` : t('pfCaption') },
                         React.createElement("button", { type: "button", className: "pf-brand-btn", onClick: openGuide, title: ({ uk: 'Інструкція користування', de: 'Bedienungsanleitung', en: 'User guide', pl: 'Instrukcja', es: 'Guía de uso', fr: 'Guide d’utilisation', it: 'Guida' })[lang] || 'User guide', "aria-label": ({ uk: 'Відкрити інструкцію користування', de: 'Bedienungsanleitung öffnen', en: 'Open the user guide', pl: 'Otwórz instrukcję', es: 'Abrir la guía de uso', fr: 'Ouvrir le guide d’utilisation', it: 'Apri la guida' })[lang] || 'Open the user guide' },
                             React.createElement(PfLogo, { caption: t('pfCaption') })),
-                        lastTxDate && React.createElement("span", { className: "pf-brand-sep", "aria-hidden": "true" }),
-                        lastTxDate && React.createElement("span", { className: "pf-brand-asof", "aria-hidden": "true" },
+                        asOfDate && React.createElement("span", { className: "pf-brand-sep", "aria-hidden": "true" }),
+                        asOfDate && React.createElement("span", { className: "pf-brand-asof", "aria-hidden": "true" },
                             React.createElement("span", { className: "pf-brand-asof-label" }, t('asOf')),
-                            React.createElement("span", { className: "pf-brand-asof-date" }, lastTxDate.toLocaleDateString(locale)))),
+                            React.createElement("span", { className: "pf-brand-asof-date" }, asOfDate.toLocaleDateString(locale)))),
                     React.createElement("div", { className: "flex flex-wrap items-center hdr-groups", "data-msec": "more" },
                         // Opens the PFinance app in this tab (wide screens only; the app leads back with «Більше → Дашборд»).
                         React.createElement("div", { className: "hdr-group pf-app-switch-group" },
@@ -3410,9 +3467,9 @@
                                                     React.createElement("span", { style: { minWidth: 14, textAlign: 'right' } }, maWindow)))),
                                         React.createElement("div", { className: "h-56", style: { display: 'flex', alignItems: 'center' } },
                                             React.createElement(ResponsiveContainer, { width: "100%", height: "90%" },
-                                                React.createElement(LineChart, null,
+                                                React.createElement(LineChart, { data: trendAxisData, margin: { top: 5, right: 18, left: 5, bottom: 5 } },
                                                     React.createElement(CartesianGrid, { strokeDasharray: "3 3", stroke: "var(--grid)" }),
-                                                    React.createElement(XAxis, { tick: { fill: 'var(--tick)' }, dataKey: "mk", type: "category", allowDuplicatedCategory: false, tickFormatter: formatTrendAxisMonth }),
+                                                    React.createElement(XAxis, { tick: { fill: 'var(--tick)' }, dataKey: "mk", type: "category", allowDuplicatedCategory: false, tickFormatter: formatTrendAxisMonth, interval: trendTickInterval }),
                                                     React.createElement(YAxis, { tick: { fill: 'var(--tick)' }, tickFormatter: axisTickCurrency, width: 80 }),
                                                     React.createElement(Tooltip, { content: (props) => {
                                                             const { active, payload, label } = props || {};
@@ -3477,9 +3534,9 @@
                                                     salarySplit.tail.length > 0 && partialLegend))),
                                         React.createElement("div", { className: "h-56", style: { display: 'flex', alignItems: 'center' } },
                                             React.createElement(ResponsiveContainer, { width: "100%", height: "90%" },
-                                                React.createElement(LineChart, null,
+                                                React.createElement(LineChart, { data: trendAxisData, margin: { top: 5, right: 18, left: 5, bottom: 5 } },
                                                     React.createElement(CartesianGrid, { strokeDasharray: "3 3", stroke: "var(--grid)" }),
-                                                    React.createElement(XAxis, { tick: { fill: 'var(--tick)' }, dataKey: "mk", type: "category", allowDuplicatedCategory: false, tickFormatter: formatTrendAxisMonth }),
+                                                    React.createElement(XAxis, { tick: { fill: 'var(--tick)' }, dataKey: "mk", type: "category", allowDuplicatedCategory: false, tickFormatter: formatTrendAxisMonth, interval: trendTickInterval }),
                                                     React.createElement(YAxis, { tick: { fill: 'var(--tick)' }, tickFormatter: axisTickCurrency, width: 80 }),
                                                     React.createElement(Tooltip, { content: (props) => {
                                                             const { active, payload, label } = props || {};
@@ -3679,7 +3736,7 @@
                                         React.createElement(CardContent, null,
                                             React.createElement("div", { className: "expense-card-header" },
                                                 React.createElement("div", { className: "text-lg font-medium", style: { cursor: 'pointer', userSelect: 'none', borderBottom: showRecurringBlock ? '2px solid var(--accent)' : '2px solid transparent', paddingBottom: 2, transition: 'border-color .2s', display: 'inline-block' }, onClick: () => setShowRecurringBlock(v => !v), title: showRecurringBlock ? `${t('recurringTitle')} — ✕` : `${t('expenseByCat')} — ${t('recurringTitle')}` }, t('expenseByCat')),
-                                                React.createElement("div", { className: "expense-payment-split" },
+                                                Number(expenseTotal) > 0 && React.createElement("div", { className: "expense-payment-split" },
                                                     React.createElement("div", { className: "kpi-pct", style: { position: 'static' } },
                                                         t('cash'),
                                                         " ",
@@ -3725,7 +3782,10 @@
                                                     React.createElement("div", { className: "text-sm opacity-70", style: { marginBottom: 6 } }, t('monthlyBudgets')),
                                                     React.createElement("div", { style: { display: 'grid', gridTemplateColumns: '1fr 84px', gap: 6, alignItems: 'center' } }, expByCategoryCombined.map((row, i) => (React.createElement(React.Fragment, { key: row.name || i },
                                                         React.createElement("div", { className: "text-xs", style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, row.name),
-                                                        React.createElement("input", { className: "input", style: { padding: '4px 6px' }, type: "number", min: "0", step: "1", value: Number(budgetsView[row.name] || 0), readOnly: !!cloudPlan, onChange: (e) => { if (!cloudPlan) updateBudget(row.name, e.target.value); } }))))))),
+                                                        cloudPlan
+                                                            // Budgets come from PFinance and are only shown here
+                                                            ? React.createElement("div", { className: "text-xs", style: { textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', opacity: Number(budgetsView[row.name]) > 0 ? 1 : .5 } }, Number(budgetsView[row.name]) > 0 ? `€ ${fmt(Number(budgetsView[row.name]))}` : '—')
+                                                            : React.createElement("input", { className: "input", style: { padding: '4px 6px' }, type: "number", min: "0", step: "1", value: Number(budgetsView[row.name] || 0), onChange: (e) => updateBudget(row.name, e.target.value) }))))))),
                                             drillCategory && subcatBreakdown.length > 0 && (React.createElement("div", { style: { marginTop: 16, borderTop: '1px solid var(--border)', paddingTop: 12 } },
                                                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                                                     React.createElement("div", { className: "text-sm font-medium", style: { display: 'flex', alignItems: 'center', gap: 8 } },
@@ -3866,7 +3926,7 @@
                                                     React.createElement("th", { className: "p-2" }, t('note')))),
                                             React.createElement("tbody", null, (txShowAll ? txSorted : txSorted.slice(0, TX_COLLAPSED_ROWS)).map((r, i) => (React.createElement("tr", { key: i, className: "border-t " },
                                                 React.createElement("td", { className: "p-2 whitespace-nowrap" }, r.date ? r.date.toLocaleDateString(locale) : '—'),
-                                                React.createElement("td", { className: "p-2" }, isIncome(r) ? t('incomeTotal') : isExpense(r) ? t('expenseTotal') : r.type),
+                                                React.createElement("td", { className: "p-2" }, isIncome(r) ? ML({ uk: 'Дохід', de: 'Einnahme', en: 'Income', pl: 'Przychód', es: 'Ingreso', fr: 'Revenu', it: 'Entrata' }) : isExpense(r) ? ML({ uk: 'Витрата', de: 'Ausgabe', en: 'Expense', pl: 'Wydatek', es: 'Gasto', fr: 'Dépense', it: 'Uscita' }) : r.type),
                                                 React.createElement("td", { className: `p-2${r.account?.trim() ? ' td-clickable' : ''}${filterAccount === (r.account?.trim() || '') ? ' td-active' : ''}`, role: r.account?.trim() ? 'button' : undefined, tabIndex: r.account?.trim() ? 0 : undefined, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }, onClick: () => {
                                                         if (r.account && r.account.trim()) {
                                                             const accountValue = r.account.trim();
@@ -4224,7 +4284,7 @@
                                             ? new Set(filterMonths).size
                                             : 1;
                                         const actualInc = Number(targetAvgMonthly.income || 0) * monthMult;
-                                        const actualExp = Number(targetAvgMonthly.expense || 0) * monthMult;
+                                        const actualExp = Number((Number(expenseTarget) > 0 ? targetAvgMonthly.budgetExpense : targetAvgMonthly.expense) || 0) * monthMult;
                                         const rows = [
                                             { name: t('kpiAvgInc'), actual: actualInc, target: Number(incomeTarget || 0) * monthMult, color: '#60a5fa' },
                                             { name: t('kpiAvgExp'), actual: actualExp, target: Number(expenseTarget || 0) * monthMult, color: '#f87171' },

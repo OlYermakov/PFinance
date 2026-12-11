@@ -93,16 +93,13 @@
       });
     })();
   </script>
-  <script src="./xlsx.full.min.js"></script>
-  <script>if(!window.XLSX){document.write('<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
   <script>
     // Preflight: show a visible error if any vendor lib is missing
     (function(){
       var missing=[];
       if(!window.React) missing.push('React');
       if(!window.ReactDOM) missing.push('ReactDOM');
-      
-      if(!window.XLSX) missing.push('XLSX');
+
       if(missing.length){
         var el=document.getElementById('root');
         el.style.cssText='padding:24px;font:14px system-ui;color:#f4f4f5;';

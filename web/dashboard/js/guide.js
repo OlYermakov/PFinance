@@ -60,7 +60,7 @@
          ],
          [
           "Оновити курси",
-          "Підтягує свіжі курси валют. Підказка на кнопці показує, чи курси актуальні і коли їх оновлено."
+          "Курси валют дашборд бере з PFinance, тож суми збігаються із застосунком. Онлайн-курс потрібен лише для валюти, якої в застосунку немає. Підказка на кнопці показує, чи курси актуальні і коли їх оновлено."
          ],
          [
           "Календар",
@@ -110,7 +110,7 @@
          ],
          [
           "Типи рядків",
-          "Готівка, Банк, Метали, Інвестиції: сума з колонки EUR. Валюта: сума у валюті рядка, у загальну суму за курсом. Депозит: як Валюта, але від'ємний залишок показується як 0. Крипта: кількість BTC × курс BTC/USDT (налаштування біткоїна відкриваються кнопкою на самому рядку в «Активах»)."
+          "Готівка, Банк, Метали, Інвестиції: залишок рахунку в PFinance. Валюта: сума у валюті рядка, у загальну суму за курсом. Депозит: як Валюта, але від'ємний залишок показується як 0. Крипта: кількість BTC × курс BTC/USDT (налаштування біткоїна відкриваються кнопкою на самому рядку в «Активах»)."
          ],
          [
           "Ручний актив",
@@ -142,7 +142,7 @@
          ],
          [
           "Резервна копія",
-          "Експорт зберігає в один .json-файл усі налаштування: цілі, бюджети, фільтри, картки, рядки Активів, тему. Транзакції у файл не входять. Імпорт з файлу переносить налаштування на інший браузер чи пристрій."
+          "Експорт зберігає в один .json-файл налаштування дашборду: фільтри, картки, рядки Активів, тему. Записи, цілі й бюджети у файл не входять: вони в PFinance. Імпорт з файлу переносить налаштування на інший браузер чи пристрій."
          ]
         ]
        },
@@ -220,7 +220,7 @@
          ],
          [
           "Активи",
-          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Відсоток біля рядка означає його частку в майні. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
+          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Приховані в PFinance рахунки рядків не мають, але в загальну суму входять, як і в застосунку. Відсоток біля рядка означає його частку в майні. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
          ],
          [
           "Майно і борги",
@@ -436,7 +436,7 @@
          ],
          [
           "Refresh rates",
-          "Fetches the latest exchange rates. The button tooltip shows whether the rates are fresh and when they were updated."
+          "The dashboard takes exchange rates from PFinance, so the amounts match the app. An online rate is used only for a currency the app has no rate for. The button tooltip shows whether the rates are fresh and when they were updated."
          ],
          [
           "Calendar",
@@ -486,7 +486,7 @@
          ],
          [
           "Row types",
-          "Cash, Bank, Metals, Investments: amount from the EUR column. Currency: amount in the row currency, converted for the total. Deposit: like Currency, a negative balance shows as 0. Crypto: BTC quantity × BTC/USDT (bitcoin settings are behind the button on the row in Assets)."
+          "Cash, Bank, Metals, Investments: balance of the account in PFinance. Currency: amount in the row currency, converted for the total. Deposit: like Currency, a negative balance shows as 0. Crypto: BTC quantity × BTC/USDT (bitcoin settings are behind the button on the row in Assets)."
          ],
          [
           "Manual asset",
@@ -518,7 +518,7 @@
          ],
          [
           "Backup",
-          "Export saves all settings in one .json file: goals, budgets, filters, cards, Assets rows, theme. PFinance transactions are not included. Import from the file moves the settings to another browser or device."
+          "Export saves the dashboard settings in one .json file: filters, cards, Assets rows, theme. Records, goals and budgets are not included: they live in PFinance. Import from the file moves the settings to another browser or device."
          ]
         ]
        },
@@ -596,7 +596,7 @@
          ],
          [
           "Assets",
-          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. The percentage next to a row is its share of your property. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
+          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. Accounts hidden in PFinance have no row but count in the total, as in the app. The percentage next to a row is its share of your property. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
          ],
          [
           "Property and debts",
@@ -812,7 +812,7 @@
          ],
          [
           "Kurse aktualisieren",
-          "Holt die aktuellen Wechselkurse. Der Tooltip zeigt, ob die Kurse aktuell sind und wann sie aktualisiert wurden."
+          "Die Wechselkurse übernimmt das Dashboard aus PFinance, daher stimmen die Beträge mit der App überein. Ein Online-Kurs wird nur für eine Währung genutzt, für die die App keinen Kurs hat. Der Tooltip zeigt, ob die Kurse aktuell sind und wann sie aktualisiert wurden."
          ],
          [
           "Kalender",
@@ -862,7 +862,7 @@
          ],
          [
           "Zeilentypen",
-          "Bargeld, Bank, Metalle, Investments: Betrag aus der EUR-Spalte. Währung: Betrag in der Zeilenwährung, in die Summe zum Kurs. Festgeld: wie Währung, ein negativer Saldo wird als 0 gezeigt. Krypto: BTC-Menge × BTC/USDT (Bitcoin-Einstellungen über die Taste in der Zeile bei «Vermögen»)."
+          "Bargeld, Bank, Metalle, Investments: Saldo des Kontos in PFinance. Währung: Betrag in der Zeilenwährung, in die Summe zum Kurs. Festgeld: wie Währung, ein negativer Saldo wird als 0 gezeigt. Krypto: BTC-Menge × BTC/USDT (Bitcoin-Einstellungen über die Taste in der Zeile bei «Vermögen»)."
          ],
          [
           "Manueller Wert",
@@ -894,7 +894,7 @@
          ],
          [
           "Sicherung",
-          "Der Export speichert alle Einstellungen in einer .json-Datei: Ziele, Budgets, Filter, Karten, Zeilen von «Vermögen», Design. PFinance-Buchungen sind nicht enthalten. Der Import aus der Datei überträgt die Einstellungen auf einen anderen Browser oder ein anderes Gerät."
+          "Der Export speichert die Dashboard-Einstellungen in einer .json-Datei: Filter, Karten, Zeilen von «Vermögen», Design. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance. Der Import aus der Datei überträgt die Einstellungen auf einen anderen Browser oder ein anderes Gerät."
          ]
         ]
        },
@@ -972,7 +972,7 @@
          ],
          [
           "Vermögen",
-          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. Der Prozentwert neben einer Zeile ist ihr Anteil am Vermögen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
+          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. In PFinance ausgeblendete Konten haben keine Zeile, zählen aber wie in der App zur Summe. Der Prozentwert neben einer Zeile ist ihr Anteil am Vermögen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
          ],
          [
           "Vermögen und Schulden",
@@ -1188,7 +1188,7 @@
          ],
          [
           "Odśwież kursy",
-          "Pobiera najnowsze kursy walut. Podpowiedź przycisku pokazuje, czy kursy są świeże i kiedy je zaktualizowano."
+          "Kursy walut dashboard bierze z PFinance, więc kwoty zgadzają się z aplikacją. Kurs online jest używany tylko dla waluty, dla której aplikacja nie ma kursu. Podpowiedź przycisku pokazuje, czy kursy są świeże i kiedy je zaktualizowano."
          ],
          [
           "Kalendarz",
@@ -1238,7 +1238,7 @@
          ],
          [
           "Typy wierszy",
-          "Gotówka, Bank, Metale, Inwestycje: kwota z kolumny EUR. Waluta: kwota w walucie wiersza, przeliczona do sumy. Lokata: jak Waluta, ujemne saldo pokazywane jest jako 0. Krypto: ilość BTC × BTC/USDT (ustawienia bitcoina są pod przyciskiem w wierszu w Aktywach)."
+          "Gotówka, Bank, Metale, Inwestycje: saldo konta w PFinance. Waluta: kwota w walucie wiersza, przeliczona do sumy. Lokata: jak Waluta, ujemne saldo pokazywane jest jako 0. Krypto: ilość BTC × BTC/USDT (ustawienia bitcoina są pod przyciskiem w wierszu w Aktywach)."
          ],
          [
           "Ręczny składnik majątku",
@@ -1270,7 +1270,7 @@
          ],
          [
           "Kopia zapasowa",
-          "Eksport zapisuje wszystkie ustawienia w jednym pliku .json: cele, budżety, filtry, karty, wiersze Aktywów, motyw. Transakcje z PFinance nie są dołączane. Import z pliku przenosi ustawienia do innej przeglądarki lub urządzenia."
+          "Eksport zapisuje ustawienia dashboardu w jednym pliku .json: filtry, karty, wiersze Aktywów, motyw. Wpisy, cele i budżety nie są dołączane: są w PFinance. Import z pliku przenosi ustawienia do innej przeglądarki lub urządzenia."
          ]
         ]
        },
@@ -1348,7 +1348,7 @@
          ],
          [
           "Aktywa",
-          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Procent obok wiersza to jego udział w majątku. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
+          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Konta ukryte w PFinance nie mają wiersza, ale wliczają się do sumy, tak jak w aplikacji. Procent obok wiersza to jego udział w majątku. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
          ],
          [
           "Majątek i długi",
@@ -1564,7 +1564,7 @@
          ],
          [
           "Actualizar tipos",
-          "Obtiene los últimos tipos de cambio. La información del botón indica si los tipos están actualizados y cuándo se actualizaron."
+          "El panel toma los tipos de cambio de PFinance, así que los importes coinciden con la app. Un tipo en línea solo se usa para una moneda que la app no tiene. La información del botón indica si los tipos están actualizados y cuándo se actualizaron."
          ],
          [
           "Calendario",
@@ -1614,7 +1614,7 @@
          ],
          [
           "Tipos de fila",
-          "Efectivo, Banco, Metales, Inversiones: importe de la columna EUR. Moneda: importe en la moneda de la fila, convertido para el total. Depósito: como Moneda, un saldo negativo se muestra como 0. Cripto: cantidad de BTC × BTC/USDT (los ajustes de bitcoin están en el botón de la fila en Activos)."
+          "Efectivo, Banco, Metales, Inversiones: saldo de la cuenta en PFinance. Moneda: importe en la moneda de la fila, convertido para el total. Depósito: como Moneda, un saldo negativo se muestra como 0. Cripto: cantidad de BTC × BTC/USDT (los ajustes de bitcoin están en el botón de la fila en Activos)."
          ],
          [
           "Activo manual",
@@ -1646,7 +1646,7 @@
          ],
          [
           "Copia de seguridad",
-          "La exportación guarda todos los ajustes en un único archivo .json: objetivos, presupuestos, filtros, tarjetas, filas de Activos, tema. Las transacciones de PFinance no se incluyen. Importar desde el archivo lleva los ajustes a otro navegador o dispositivo."
+          "La exportación guarda los ajustes del panel en un único archivo .json: filtros, tarjetas, filas de Activos, tema. Los registros, objetivos y presupuestos no se incluyen: están en PFinance. Importar desde el archivo lleva los ajustes a otro navegador o dispositivo."
          ]
         ]
        },
@@ -1724,7 +1724,7 @@
          ],
          [
           "Activos",
-          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. El porcentaje junto a una fila es su parte de tu patrimonio. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
+          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. Las cuentas ocultas en PFinance no tienen fila, pero cuentan en el total, como en la app. El porcentaje junto a una fila es su parte de tu patrimonio. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
          ],
          [
           "Bienes y deudas",
@@ -1940,7 +1940,7 @@
          ],
          [
           "Actualiser les taux",
-          "Récupère les derniers taux de change. L’infobulle du bouton indique si les taux sont récents et quand ils ont été mis à jour."
+          "Le tableau de bord prend les taux de change dans PFinance, les montants correspondent donc à l’application. Un taux en ligne ne sert que pour une devise sans taux dans l’application. L’infobulle du bouton indique si les taux sont récents et quand ils ont été mis à jour."
          ],
          [
           "Calendrier",
@@ -1990,7 +1990,7 @@
          ],
          [
           "Types de ligne",
-          "Espèces, Banque, Métaux, Investissements : montant de la colonne EUR. Devise : montant dans la devise de la ligne, converti pour le total. Dépôt à terme : comme Devise, un solde négatif s’affiche comme 0. Crypto : quantité de BTC × BTC/USDT (les réglages bitcoin sont derrière le bouton de la ligne dans Actifs)."
+          "Espèces, Banque, Métaux, Investissements : solde du compte dans PFinance. Devise : montant dans la devise de la ligne, converti pour le total. Dépôt à terme : comme Devise, un solde négatif s’affiche comme 0. Crypto : quantité de BTC × BTC/USDT (les réglages bitcoin sont derrière le bouton de la ligne dans Actifs)."
          ],
          [
           "Actif manuel",
@@ -2022,7 +2022,7 @@
          ],
          [
           "Sauvegarde",
-          "L’export enregistre tous les paramètres dans un seul fichier .json : objectifs, budgets, filtres, cartes, lignes des Actifs, thème. Les transactions PFinance ne sont pas incluses. L’import depuis le fichier transfère les paramètres vers un autre navigateur ou appareil."
+          "L’export enregistre les paramètres du tableau de bord dans un seul fichier .json : filtres, cartes, lignes des Actifs, thème. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance. L’import depuis le fichier transfère les paramètres vers un autre navigateur ou appareil."
          ]
         ]
        },
@@ -2100,7 +2100,7 @@
          ],
          [
           "Actifs",
-          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Le pourcentage à côté d’une ligne est sa part de votre patrimoine. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
+          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Les comptes masqués dans PFinance n’ont pas de ligne mais comptent dans le total, comme dans l’application. Le pourcentage à côté d’une ligne est sa part de votre patrimoine. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
          ],
          [
           "Biens et dettes",
@@ -2316,7 +2316,7 @@
          ],
          [
           "Aggiorna cambi",
-          "Recupera gli ultimi cambi. Il suggerimento del pulsante indica se i cambi sono aggiornati e quando sono stati aggiornati."
+          "La dashboard prende i cambi da PFinance, quindi gli importi coincidono con l’app. Un cambio online serve solo per una valuta che l’app non ha. Il suggerimento del pulsante indica se i cambi sono aggiornati e quando sono stati aggiornati."
          ],
          [
           "Calendario",
@@ -2366,7 +2366,7 @@
          ],
          [
           "Tipi di riga",
-          "Contanti, Banca, Metalli, Investimenti: importo dalla colonna EUR. Valuta: importo nella valuta della riga, convertito per il totale. Deposito: come Valuta, un saldo negativo viene mostrato come 0. Cripto: quantità BTC × BTC/USDT (le impostazioni bitcoin sono nel pulsante della riga nelle Attività)."
+          "Contanti, Banca, Metalli, Investimenti: saldo del conto in PFinance. Valuta: importo nella valuta della riga, convertito per il totale. Deposito: come Valuta, un saldo negativo viene mostrato come 0. Cripto: quantità BTC × BTC/USDT (le impostazioni bitcoin sono nel pulsante della riga nelle Attività)."
          ],
          [
           "Attività manuale",
@@ -2398,7 +2398,7 @@
          ],
          [
           "Backup",
-          "L’esportazione salva tutte le impostazioni in un unico file .json: obiettivi, budget, filtri, carte, righe delle Attività, tema. Le transazioni PFinance non sono incluse. L’importazione dal file porta le impostazioni su un altro browser o dispositivo."
+          "L’esportazione salva le impostazioni della dashboard in un unico file .json: filtri, carte, righe delle Attività, tema. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance. L’importazione dal file porta le impostazioni su un altro browser o dispositivo."
          ]
         ]
        },
@@ -2476,7 +2476,7 @@
          ],
          [
           "Attività",
-          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. La percentuale accanto a una riga è la sua quota del patrimonio. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
+          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. I conti nascosti in PFinance non hanno una riga ma contano nel totale, come nell’app. La percentuale accanto a una riga è la sua quota del patrimonio. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
          ],
          [
           "Beni e debiti",
