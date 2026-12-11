@@ -101,16 +101,16 @@
           "Які рахунки показувати банківськими картками праворуч (до 6), у якому порядку, з якою назвою, підписом і дизайном (8 готових або свої кольори). Баланс картки рахується з рухів рахунку в PFinance. Якщо валюта рахунку відрізняється від валюти дашборду, великою цифрою показується баланс у валюті рахунку, а під ним у валюті дашборду."
          ],
          [
-          "Картка поза «Активами»",
-          "Якщо рахунок картки не входить у жоден рядок «Активів», у її редакторі можна ввімкнути «Входить у суму Активів». Плюс на самій картці вмикає її в «Доступно»."
+          "Картка поза «Рахунками»",
+          "Якщо рахунок картки не входить у жоден рядок «Рахунків», у її редакторі можна ввімкнути «Входить у суму Рахунків». Плюс на самій картці вмикає її в «Доступно»."
          ],
          [
-          "Рядки Активів",
-          "Для кожного рядка: назва, іконка, тип, валюта, посилання і які рахунки з PFinance у нього входять (наприклад, «Готівка» = Готівка + Гаманець). Рядки можна ховати, переставляти й додавати для будь-якого рахунку. Прихований рядок не входить ні в суму, ні в «Доступно». Стандартні рядки можна сховати, але не видалити. «Повернути стандартні Активи» скидає все. Перемикач «Ховати рядки з нульовою сумою» прибирає порожні рядки."
+          "Рядки Рахунків",
+          "Для кожного рядка: назва, іконка, тип, валюта, посилання і які рахунки з PFinance у нього входять (наприклад, «Готівка» = Готівка + Гаманець). Рядки можна ховати, переставляти й додавати для будь-якого рахунку. Прихований рядок не входить ні в суму, ні в «Доступно». Стандартні рядки можна сховати, але не видалити. «Повернути стандартні Рахунки» скидає все. Перемикач «Ховати рядки з нульовою сумою» прибирає порожні рядки."
          ],
          [
           "Типи рядків",
-          "Готівка, Банк, Метали, Інвестиції: залишок рахунку в PFinance. Валюта: сума у валюті рядка, у загальну суму за курсом. Депозит: як Валюта, але від'ємний залишок показується як 0. Крипта: кількість BTC × курс BTC/USDT (налаштування біткоїна відкриваються кнопкою на самому рядку в «Активах»)."
+          "Готівка, Банк, Метали, Інвестиції: залишок рахунку в PFinance. Валюта: сума у валюті рядка, у загальну суму за курсом. Депозит: як Валюта, але від'ємний залишок показується як 0. Крипта: кількість BTC × курс BTC/USDT (налаштування біткоїна відкриваються кнопкою на самому рядку в «Рахунках»)."
          ],
          [
           "Ручний актив",
@@ -118,7 +118,7 @@
          ],
          [
           "Борг",
-          "Кредит чи розстрочка, кнопка «+ Борг». Показується червоним з мінусом і віднімається від суми Активів. Режим «За графіком платежів»: сума, ставка, щомісячний платіж і дата початку, залишок рахується сам, під сумою видно, скільки місяців лишилось. Режим «За рахунком з PFinance»: залишок = сума боргу мінус усе, що надійшло на вибрані рахунки (твої платежі). Графік не знає про дострокові погашення, тоді краще режим з PFinance або оновити суму й дату початку."
+          "Кредит чи розстрочка, кнопка «+ Борг». Показується червоним з мінусом і віднімається від суми Рахунків. Режим «За графіком платежів»: сума, ставка, щомісячний платіж і дата початку, залишок рахується сам, під сумою видно, скільки місяців лишилось. Режим «За рахунком з PFinance»: залишок = сума боргу мінус усе, що надійшло на вибрані рахунки (твої платежі). Графік не знає про дострокові погашення, тоді краще режим з PFinance або оновити суму й дату початку."
          ],
          [
           "Метали за ринком",
@@ -142,7 +142,7 @@
          ],
          [
           "Резервна копія",
-          "Експорт зберігає в один .json-файл налаштування дашборду: фільтри, картки, рядки Активів, тему. Записи, цілі й бюджети у файл не входять: вони в PFinance. Імпорт з файлу переносить налаштування на інший браузер чи пристрій."
+          "Експорт зберігає в один .json-файл налаштування дашборду: фільтри, картки, рядки Рахунків, тему. Записи, цілі й бюджети у файл не входять: вони в PFinance. Імпорт з файлу переносить налаштування на інший браузер чи пристрій."
          ]
         ]
        },
@@ -219,8 +219,8 @@
           "Праворуч від основних карток: твої рахунки-картки й банківські рахунки з PFinance (до трьох) — залишок, середні надходження й витрати на місяць і на день та міні-графік. Які рахунки показувати і як, задається в Налаштування → Картки й рахунки."
          ],
          [
-          "Активи",
-          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Приховані в PFinance рахунки рядків не мають, але в загальну суму входять, як і в застосунку. Відсоток біля рядка означає його частку в майні. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
+          "Рахунки",
+          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Приховані в PFinance рахунки рядків не мають, але в загальну суму входять, як і в застосунку. Рахунок, який у PFinance не входить у підсумки, показано рядком зі знаком «−» праворуч: у суму й «Доступно» він не йде. Відсоток біля рядка означає його частку в майні. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
          ],
          [
           "Майно і борги",
@@ -348,7 +348,7 @@
         "items": [
          [
           "Нижня панель",
-          "Огляд, Витрати, Тренди, Активи, Ще. Кожна вкладка показує свою частину дашборду."
+          "Огляд, Витрати, Тренди, Рахунки, Ще. Кожна вкладка показує свою частину дашборду."
          ],
          [
           "Вкладка «Ще»",
@@ -477,16 +477,16 @@
           "Which accounts appear as bank cards on the right (up to 6), in which order, with which name, subtitle and design (8 presets or your own colours). The card balance comes from the account movements in PFinance. If the account currency differs from the dashboard currency, the big number is the balance in the account currency with the dashboard currency below it."
          ],
          [
-          "Card outside Assets",
-          "If a card’s account is not part of any Assets row, its editor offers “Counts in the Assets total”. The plus on the card itself adds it to “Available”."
+          "Card outside Accounts",
+          "If a card’s account is not part of any Accounts row, its editor offers “Counts in the Accounts total”. The plus on the card itself adds it to “Available”."
          ],
          [
-          "Assets rows",
-          "For each row: name, icon, type, currency, link and which PFinance accounts it includes (for example “Cash” = Cash + Wallet). Rows can be hidden, reordered and added for any account. A hidden row counts neither in the total nor in “Available”. Default rows can be hidden but not deleted. “Restore default Assets” resets everything. “Hide rows with a zero amount” removes empty rows."
+          "Accounts rows",
+          "For each row: name, icon, type, currency, link and which PFinance accounts it includes (for example “Cash” = Cash + Wallet). Rows can be hidden, reordered and added for any account. A hidden row counts neither in the total nor in “Available”. Default rows can be hidden but not deleted. “Restore default Accounts” resets everything. “Hide rows with a zero amount” removes empty rows."
          ],
          [
           "Row types",
-          "Cash, Bank, Metals, Investments: balance of the account in PFinance. Currency: amount in the row currency, converted for the total. Deposit: like Currency, a negative balance shows as 0. Crypto: BTC quantity × BTC/USDT (bitcoin settings are behind the button on the row in Assets)."
+          "Cash, Bank, Metals, Investments: balance of the account in PFinance. Currency: amount in the row currency, converted for the total. Deposit: like Currency, a negative balance shows as 0. Crypto: BTC quantity × BTC/USDT (bitcoin settings are behind the button on the row in Accounts)."
          ],
          [
           "Manual asset",
@@ -494,7 +494,7 @@
          ],
          [
           "Debt",
-          "A loan or instalment plan, “+ Debt”. Shown in red with a minus and subtracted from the Assets total. “By payment plan”: amount, rate, monthly payment and start date; the balance is computed and the months left are shown under it. “By PFinance account”: balance = loan amount minus everything paid into the selected accounts (your payments). The plan does not know about early repayments; use the PFinance mode or update the amount and start date."
+          "A loan or instalment plan, “+ Debt”. Shown in red with a minus and subtracted from the Accounts total. “By payment plan”: amount, rate, monthly payment and start date; the balance is computed and the months left are shown under it. “By PFinance account”: balance = loan amount minus everything paid into the selected accounts (your payments). The plan does not know about early repayments; use the PFinance mode or update the amount and start date."
          ],
          [
           "Metals at market price",
@@ -518,7 +518,7 @@
          ],
          [
           "Backup",
-          "Export saves the dashboard settings in one .json file: filters, cards, Assets rows, theme. Records, goals and budgets are not included: they live in PFinance. Import from the file moves the settings to another browser or device."
+          "Export saves the dashboard settings in one .json file: filters, cards, Accounts rows, theme. Records, goals and budgets are not included: they live in PFinance. Import from the file moves the settings to another browser or device."
          ]
         ]
        },
@@ -595,8 +595,8 @@
           "To the right of the main cards: your card and bank accounts from PFinance (up to three) with balance, average monthly and daily in- and outflow and a mini chart. Settings → Cards & accounts sets which accounts show and how."
          ],
          [
-          "Assets",
-          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. Accounts hidden in PFinance have no row but count in the total, as in the app. The percentage next to a row is its share of your property. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
+          "Accounts",
+          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. Accounts hidden in PFinance have no row but count in the total, as in the app. An account left out of totals in PFinance is shown as a row with «−» on the right: it counts neither in the total nor in “Available”. The percentage next to a row is its share of your property. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
          ],
          [
           "Property and debts",
@@ -724,7 +724,7 @@
         "items": [
          [
           "Bottom bar",
-          "Overview, Spending, Trends, Assets, More. Each tab shows its part of the dashboard."
+          "Overview, Spending, Trends, Accounts, More. Each tab shows its part of the dashboard."
          ],
          [
           "“More” tab",
@@ -853,16 +853,16 @@
           "Welche Konten rechts als Bankkarten erscheinen (bis zu 6), in welcher Reihenfolge, mit welchem Namen, Untertitel und Design (8 Vorlagen oder eigene Farben). Der Kartensaldo ergibt sich aus den Kontobewegungen in PFinance. Weicht die Kontowährung von der Dashboard-Währung ab, zeigt die große Zahl den Saldo in Kontowährung, darunter in Dashboard-Währung."
          ],
          [
-          "Karte außerhalb von «Vermögen»",
-          "Gehört das Konto einer Karte zu keiner Zeile von «Vermögen», bietet ihr Editor „Zählt zur Summe «Vermögen»“. Das Plus auf der Karte selbst nimmt sie in „Verfügbar“ auf."
+          "Karte außerhalb von «Konten»",
+          "Gehört das Konto einer Karte zu keiner Zeile von «Konten», bietet ihr Editor „Zählt zur Summe «Konten»“. Das Plus auf der Karte selbst nimmt sie in „Verfügbar“ auf."
          ],
          [
-          "Zeilen von «Vermögen»",
-          "Für jede Zeile: Name, Symbol, Typ, Währung, Link und welche PFinance-Konten dazugehören (z. B. „Bargeld“ = Bargeld + Geldbörse). Zeilen lassen sich ausblenden, umsortieren und für jedes Konto hinzufügen. Eine ausgeblendete Zeile zählt weder zur Summe noch zu „Verfügbar“. Standardzeilen sind ausblendbar, aber nicht löschbar. „Standard-Vermögen wiederherstellen“ setzt alles zurück. „Zeilen mit Betrag 0 ausblenden“ entfernt leere Zeilen."
+          "Zeilen von «Konten»",
+          "Für jede Zeile: Name, Symbol, Typ, Währung, Link und welche PFinance-Konten dazugehören (z. B. „Bargeld“ = Bargeld + Geldbörse). Zeilen lassen sich ausblenden, umsortieren und für jedes Konto hinzufügen. Eine ausgeblendete Zeile zählt weder zur Summe noch zu „Verfügbar“. Standardzeilen sind ausblendbar, aber nicht löschbar. „Standard-Konten wiederherstellen“ setzt alles zurück. „Zeilen mit Betrag 0 ausblenden“ entfernt leere Zeilen."
          ],
          [
           "Zeilentypen",
-          "Bargeld, Bank, Metalle, Investments: Saldo des Kontos in PFinance. Währung: Betrag in der Zeilenwährung, in die Summe zum Kurs. Festgeld: wie Währung, ein negativer Saldo wird als 0 gezeigt. Krypto: BTC-Menge × BTC/USDT (Bitcoin-Einstellungen über die Taste in der Zeile bei «Vermögen»)."
+          "Bargeld, Bank, Metalle, Investments: Saldo des Kontos in PFinance. Währung: Betrag in der Zeilenwährung, in die Summe zum Kurs. Festgeld: wie Währung, ein negativer Saldo wird als 0 gezeigt. Krypto: BTC-Menge × BTC/USDT (Bitcoin-Einstellungen über die Taste in der Zeile bei «Konten»)."
          ],
          [
           "Manueller Wert",
@@ -870,7 +870,7 @@
          ],
          [
           "Schuld",
-          "Kredit oder Ratenkauf, Taste „+ Schuld“. Wird rot mit Minus gezeigt und von der Vermögenssumme abgezogen. „Nach Tilgungsplan“: Betrag, Zins, Monatsrate und Beginn, die Restschuld wird berechnet, darunter stehen die restlichen Monate. „Nach PFinance-Konto“: Restschuld = Kreditbetrag minus alles, was auf die gewählten Konten eingegangen ist (deine Zahlungen). Der Plan kennt keine Sondertilgungen; dann besser den PFinance-Modus nutzen oder Betrag und Beginn anpassen."
+          "Kredit oder Ratenkauf, Taste „+ Schuld“. Wird rot mit Minus gezeigt und von der Summe der Konten abgezogen. „Nach Tilgungsplan“: Betrag, Zins, Monatsrate und Beginn, die Restschuld wird berechnet, darunter stehen die restlichen Monate. „Nach PFinance-Konto“: Restschuld = Kreditbetrag minus alles, was auf die gewählten Konten eingegangen ist (deine Zahlungen). Der Plan kennt keine Sondertilgungen; dann besser den PFinance-Modus nutzen oder Betrag und Beginn anpassen."
          ],
          [
           "Metalle zum Marktwert",
@@ -894,7 +894,7 @@
          ],
          [
           "Sicherung",
-          "Der Export speichert die Dashboard-Einstellungen in einer .json-Datei: Filter, Karten, Zeilen von «Vermögen», Design. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance. Der Import aus der Datei überträgt die Einstellungen auf einen anderen Browser oder ein anderes Gerät."
+          "Der Export speichert die Dashboard-Einstellungen in einer .json-Datei: Filter, Karten, Zeilen von «Konten», Design. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance. Der Import aus der Datei überträgt die Einstellungen auf einen anderen Browser oder ein anderes Gerät."
          ]
         ]
        },
@@ -971,8 +971,8 @@
           "Rechts neben den Hauptkarten: deine Karten- und Bankkonten aus PFinance (bis zu drei) mit Saldo, durchschnittlichen monatlichen und täglichen Ein- und Ausgängen und einem Mini-Diagramm. Welche Konten und wie, legst du unter Einstellungen → Karten & Konten fest."
          ],
          [
-          "Vermögen",
-          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. In PFinance ausgeblendete Konten haben keine Zeile, zählen aber wie in der App zur Summe. Der Prozentwert neben einer Zeile ist ihr Anteil am Vermögen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
+          "Konten",
+          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. In PFinance ausgeblendete Konten haben keine Zeile, zählen aber wie in der App zur Summe. Ein Konto, das in PFinance nicht in die Summen eingeht, steht als Zeile mit «−» rechts: Es zählt weder zur Summe noch zu „Verfügbar“. Der Prozentwert neben einer Zeile ist ihr Anteil am Vermögen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
          ],
          [
           "Vermögen und Schulden",
@@ -1100,7 +1100,7 @@
         "items": [
          [
           "Untere Leiste",
-          "Übersicht, Ausgaben, Trends, Vermögen, Mehr. Jeder Tab zeigt seinen Teil des Dashboards."
+          "Übersicht, Ausgaben, Trends, Konten, Mehr. Jeder Tab zeigt seinen Teil des Dashboards."
          ],
          [
           "Tab „Mehr“",
@@ -1229,16 +1229,16 @@
           "Które konta pojawiają się jako karty bankowe po prawej (do 6), w jakiej kolejności, z jaką nazwą, podpisem i wyglądem (8 gotowych wzorów lub własne kolory). Saldo karty pochodzi z ruchów na koncie w PFinance. Jeśli waluta konta różni się od waluty dashboardu, duża liczba to saldo w walucie konta, a poniżej w walucie dashboardu."
          ],
          [
-          "Karta poza Aktywami",
-          "Jeśli konto karty nie należy do żadnego wiersza Aktywów, jej edytor oferuje „Liczy się do sumy Aktywów”. Plus na samej karcie dodaje ją do „Dostępne”."
+          "Karta poza Kontami",
+          "Jeśli konto karty nie należy do żadnego wiersza Kont, jej edytor oferuje „Liczy się do sumy Kont”. Plus na samej karcie dodaje ją do „Dostępne”."
          ],
          [
-          "Wiersze Aktywów",
-          "Dla każdego wiersza: nazwa, ikona, typ, waluta, link i które konta z PFinance obejmuje (np. „Gotówka” = Gotówka + Portfel). Wiersze można ukrywać, przestawiać i dodawać dla dowolnego konta. Ukryty wiersz nie liczy się ani do sumy, ani do „Dostępne”. Wiersze domyślne można ukryć, ale nie usunąć. „Przywróć domyślne Aktywa” resetuje wszystko. „Ukryj wiersze z zerową kwotą” usuwa puste wiersze."
+          "Wiersze Kont",
+          "Dla każdego wiersza: nazwa, ikona, typ, waluta, link i które konta z PFinance obejmuje (np. „Gotówka” = Gotówka + Portfel). Wiersze można ukrywać, przestawiać i dodawać dla dowolnego konta. Ukryty wiersz nie liczy się ani do sumy, ani do „Dostępne”. Wiersze domyślne można ukryć, ale nie usunąć. „Przywróć domyślne Konta” resetuje wszystko. „Ukryj wiersze z zerową kwotą” usuwa puste wiersze."
          ],
          [
           "Typy wierszy",
-          "Gotówka, Bank, Metale, Inwestycje: saldo konta w PFinance. Waluta: kwota w walucie wiersza, przeliczona do sumy. Lokata: jak Waluta, ujemne saldo pokazywane jest jako 0. Krypto: ilość BTC × BTC/USDT (ustawienia bitcoina są pod przyciskiem w wierszu w Aktywach)."
+          "Gotówka, Bank, Metale, Inwestycje: saldo konta w PFinance. Waluta: kwota w walucie wiersza, przeliczona do sumy. Lokata: jak Waluta, ujemne saldo pokazywane jest jako 0. Krypto: ilość BTC × BTC/USDT (ustawienia bitcoina są pod przyciskiem w wierszu w Kontach)."
          ],
          [
           "Ręczny składnik majątku",
@@ -1246,7 +1246,7 @@
          ],
          [
           "Dług",
-          "Kredyt lub raty, „+ Dług”. Pokazywany na czerwono z minusem i odejmowany od sumy Aktywów. „Według harmonogramu spłat”: kwota, oprocentowanie, rata miesięczna i data początkowa; saldo jest obliczane, a pod nim widać pozostałe miesiące. „Według konta w PFinance”: saldo = kwota kredytu minus wszystko wpłacone na wybrane konta (twoje spłaty). Harmonogram nie wie o wcześniejszych spłatach; użyj trybu PFinance albo zaktualizuj kwotę i datę początkową."
+          "Kredyt lub raty, „+ Dług”. Pokazywany na czerwono z minusem i odejmowany od sumy Kont. „Według harmonogramu spłat”: kwota, oprocentowanie, rata miesięczna i data początkowa; saldo jest obliczane, a pod nim widać pozostałe miesiące. „Według konta w PFinance”: saldo = kwota kredytu minus wszystko wpłacone na wybrane konta (twoje spłaty). Harmonogram nie wie o wcześniejszych spłatach; użyj trybu PFinance albo zaktualizuj kwotę i datę początkową."
          ],
          [
           "Metale po cenie rynkowej",
@@ -1270,7 +1270,7 @@
          ],
          [
           "Kopia zapasowa",
-          "Eksport zapisuje ustawienia dashboardu w jednym pliku .json: filtry, karty, wiersze Aktywów, motyw. Wpisy, cele i budżety nie są dołączane: są w PFinance. Import z pliku przenosi ustawienia do innej przeglądarki lub urządzenia."
+          "Eksport zapisuje ustawienia dashboardu w jednym pliku .json: filtry, karty, wiersze Kont, motyw. Wpisy, cele i budżety nie są dołączane: są w PFinance. Import z pliku przenosi ustawienia do innej przeglądarki lub urządzenia."
          ]
         ]
        },
@@ -1347,8 +1347,8 @@
           "Na prawo od głównych kart: twoje konta kartowe i bankowe z PFinance (do trzech) z saldem, średnimi miesięcznymi i dziennymi wpływami i wydatkami oraz mini wykresem. Które konta i jak, ustawisz w Ustawienia → Karty i konta."
          ],
          [
-          "Aktywa",
-          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Konta ukryte w PFinance nie mają wiersza, ale wliczają się do sumy, tak jak w aplikacji. Procent obok wiersza to jego udział w majątku. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
+          "Konta",
+          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Konta ukryte w PFinance nie mają wiersza, ale wliczają się do sumy, tak jak w aplikacji. Konto wyłączone z sum w PFinance ma wiersz ze znakiem «−» po prawej: nie wlicza się ani do sumy, ani do „Dostępne”. Procent obok wiersza to jego udział w majątku. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
          ],
          [
           "Majątek i długi",
@@ -1476,7 +1476,7 @@
         "items": [
          [
           "Dolny pasek",
-          "Przegląd, Wydatki, Trendy, Aktywa, Więcej. Każda karta pokazuje swoją część dashboardu."
+          "Przegląd, Wydatki, Trendy, Konta, Więcej. Każda karta pokazuje swoją część dashboardu."
          ],
          [
           "Karta „Więcej”",
@@ -1605,16 +1605,16 @@
           "Qué cuentas aparecen como tarjetas bancarias a la derecha (hasta 6), en qué orden, con qué nombre, subtítulo y diseño (8 predefinidos o tus propios colores). El saldo de la tarjeta sale de los movimientos de la cuenta en PFinance. Si la moneda de la cuenta difiere de la del panel, la cifra grande es el saldo en la moneda de la cuenta y debajo aparece en la moneda del panel."
          ],
          [
-          "Tarjeta fuera de Activos",
-          "Si la cuenta de una tarjeta no forma parte de ninguna fila de Activos, su editor ofrece «Cuenta en el total de Activos». El signo más de la propia tarjeta la añade a «Disponible»."
+          "Tarjeta fuera de Cuentas",
+          "Si la cuenta de una tarjeta no forma parte de ninguna fila de Cuentas, su editor ofrece «Cuenta en el total de Cuentas». El signo más de la propia tarjeta la añade a «Disponible»."
          ],
          [
-          "Filas de Activos",
-          "Para cada fila: nombre, icono, tipo, moneda, enlace y qué cuentas de PFinance incluye (por ejemplo, «Efectivo» = Efectivo + Cartera). Las filas se pueden ocultar, reordenar y añadir para cualquier cuenta. Una fila oculta no cuenta ni en el total ni en «Disponible». Las filas predeterminadas se pueden ocultar, pero no eliminar. «Restaurar Activos predeterminados» lo restablece todo. «Ocultar filas con importe cero» quita las filas vacías."
+          "Filas de Cuentas",
+          "Para cada fila: nombre, icono, tipo, moneda, enlace y qué cuentas de PFinance incluye (por ejemplo, «Efectivo» = Efectivo + Cartera). Las filas se pueden ocultar, reordenar y añadir para cualquier cuenta. Una fila oculta no cuenta ni en el total ni en «Disponible». Las filas predeterminadas se pueden ocultar, pero no eliminar. «Restaurar Cuentas predeterminados» lo restablece todo. «Ocultar filas con importe cero» quita las filas vacías."
          ],
          [
           "Tipos de fila",
-          "Efectivo, Banco, Metales, Inversiones: saldo de la cuenta en PFinance. Moneda: importe en la moneda de la fila, convertido para el total. Depósito: como Moneda, un saldo negativo se muestra como 0. Cripto: cantidad de BTC × BTC/USDT (los ajustes de bitcoin están en el botón de la fila en Activos)."
+          "Efectivo, Banco, Metales, Inversiones: saldo de la cuenta en PFinance. Moneda: importe en la moneda de la fila, convertido para el total. Depósito: como Moneda, un saldo negativo se muestra como 0. Cripto: cantidad de BTC × BTC/USDT (los ajustes de bitcoin están en el botón de la fila en Cuentas)."
          ],
          [
           "Activo manual",
@@ -1622,7 +1622,7 @@
          ],
          [
           "Deuda",
-          "Un préstamo o pago a plazos, «+ Deuda». Se muestra en rojo con signo menos y se resta del total de Activos. «Según el plan de pagos»: importe, interés, cuota mensual y fecha de inicio; el saldo se calcula y debajo se muestran los meses restantes. «Según la cuenta de PFinance»: saldo = importe del préstamo menos todo lo abonado en las cuentas seleccionadas (tus pagos). El plan no conoce las amortizaciones anticipadas; usa el modo PFinance o actualiza el importe y la fecha de inicio."
+          "Un préstamo o pago a plazos, «+ Deuda». Se muestra en rojo con signo menos y se resta del total de Cuentas. «Según el plan de pagos»: importe, interés, cuota mensual y fecha de inicio; el saldo se calcula y debajo se muestran los meses restantes. «Según la cuenta de PFinance»: saldo = importe del préstamo menos todo lo abonado en las cuentas seleccionadas (tus pagos). El plan no conoce las amortizaciones anticipadas; usa el modo PFinance o actualiza el importe y la fecha de inicio."
          ],
          [
           "Metales a precio de mercado",
@@ -1646,7 +1646,7 @@
          ],
          [
           "Copia de seguridad",
-          "La exportación guarda los ajustes del panel en un único archivo .json: filtros, tarjetas, filas de Activos, tema. Los registros, objetivos y presupuestos no se incluyen: están en PFinance. Importar desde el archivo lleva los ajustes a otro navegador o dispositivo."
+          "La exportación guarda los ajustes del panel en un único archivo .json: filtros, tarjetas, filas de Cuentas, tema. Los registros, objetivos y presupuestos no se incluyen: están en PFinance. Importar desde el archivo lleva los ajustes a otro navegador o dispositivo."
          ]
         ]
        },
@@ -1723,8 +1723,8 @@
           "A la derecha de las tarjetas principales: tus cuentas de tarjeta y bancarias de PFinance (hasta tres) con saldo, entradas y salidas medias mensuales y diarias y un minigráfico. Qué cuentas y cómo se elige en Ajustes → Tarjetas y cuentas."
          ],
          [
-          "Activos",
-          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. Las cuentas ocultas en PFinance no tienen fila, pero cuentan en el total, como en la app. El porcentaje junto a una fila es su parte de tu patrimonio. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
+          "Cuentas",
+          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. Las cuentas ocultas en PFinance no tienen fila, pero cuentan en el total, como en la app. Una cuenta que en PFinance no cuenta en los totales aparece como fila con «−» a la derecha: no cuenta ni en el total ni en «Disponible». El porcentaje junto a una fila es su parte de tu patrimonio. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
          ],
          [
           "Bienes y deudas",
@@ -1852,7 +1852,7 @@
         "items": [
          [
           "Barra inferior",
-          "Resumen, Gastos, Tendencias, Activos, Más. Cada pestaña muestra su parte del panel."
+          "Resumen, Gastos, Tendencias, Cuentas, Más. Cada pestaña muestra su parte del panel."
          ],
          [
           "Pestaña «Más»",
@@ -1981,16 +1981,16 @@
           "Quels comptes apparaissent comme cartes bancaires à droite (jusqu’à 6), dans quel ordre, avec quel nom, sous-titre et design (8 modèles ou vos propres couleurs). Le solde de la carte provient des mouvements du compte dans PFinance. Si la devise du compte diffère de celle du tableau de bord, le grand chiffre est le solde dans la devise du compte, avec la devise du tableau de bord en dessous."
          ],
          [
-          "Carte hors Actifs",
-          "Si le compte d’une carte ne fait partie d’aucune ligne d’Actifs, son éditeur propose « Compte dans le total des Actifs ». Le plus sur la carte elle-même l’ajoute au « Disponible »."
+          "Carte hors Comptes",
+          "Si le compte d’une carte ne fait partie d’aucune ligne de Comptes, son éditeur propose « Compte dans le total des Comptes ». Le plus sur la carte elle-même l’ajoute au « Disponible »."
          ],
          [
-          "Lignes des Actifs",
-          "Pour chaque ligne : nom, icône, type, devise, lien et comptes PFinance inclus (par exemple « Espèces » = Espèces + Portefeuille). Les lignes peuvent être masquées, réordonnées et ajoutées pour n’importe quel compte. Une ligne masquée ne compte ni dans le total ni dans le « Disponible ». Les lignes par défaut peuvent être masquées mais pas supprimées. « Rétablir les Actifs par défaut » réinitialise tout. « Masquer les lignes à montant nul » retire les lignes vides."
+          "Lignes des Comptes",
+          "Pour chaque ligne : nom, icône, type, devise, lien et comptes PFinance inclus (par exemple « Espèces » = Espèces + Portefeuille). Les lignes peuvent être masquées, réordonnées et ajoutées pour n’importe quel compte. Une ligne masquée ne compte ni dans le total ni dans le « Disponible ». Les lignes par défaut peuvent être masquées mais pas supprimées. « Rétablir les Comptes par défaut » réinitialise tout. « Masquer les lignes à montant nul » retire les lignes vides."
          ],
          [
           "Types de ligne",
-          "Espèces, Banque, Métaux, Investissements : solde du compte dans PFinance. Devise : montant dans la devise de la ligne, converti pour le total. Dépôt à terme : comme Devise, un solde négatif s’affiche comme 0. Crypto : quantité de BTC × BTC/USDT (les réglages bitcoin sont derrière le bouton de la ligne dans Actifs)."
+          "Espèces, Banque, Métaux, Investissements : solde du compte dans PFinance. Devise : montant dans la devise de la ligne, converti pour le total. Dépôt à terme : comme Devise, un solde négatif s’affiche comme 0. Crypto : quantité de BTC × BTC/USDT (les réglages bitcoin sont derrière le bouton de la ligne dans Comptes)."
          ],
          [
           "Actif manuel",
@@ -1998,7 +1998,7 @@
          ],
          [
           "Dette",
-          "Un prêt ou un paiement échelonné, « + Dette ». Affiché en rouge avec un signe moins et soustrait du total des Actifs. « Selon l’échéancier » : montant, taux, mensualité et date de début ; le solde est calculé et les mois restants s’affichent en dessous. « Selon le compte PFinance » : solde = montant du prêt moins tout ce qui a été versé sur les comptes choisis (vos remboursements). L’échéancier ignore les remboursements anticipés ; utilisez le mode PFinance ou mettez à jour le montant et la date de début."
+          "Un prêt ou un paiement échelonné, « + Dette ». Affiché en rouge avec un signe moins et soustrait du total des Comptes. « Selon l’échéancier » : montant, taux, mensualité et date de début ; le solde est calculé et les mois restants s’affichent en dessous. « Selon le compte PFinance » : solde = montant du prêt moins tout ce qui a été versé sur les comptes choisis (vos remboursements). L’échéancier ignore les remboursements anticipés ; utilisez le mode PFinance ou mettez à jour le montant et la date de début."
          ],
          [
           "Métaux au prix du marché",
@@ -2022,7 +2022,7 @@
          ],
          [
           "Sauvegarde",
-          "L’export enregistre les paramètres du tableau de bord dans un seul fichier .json : filtres, cartes, lignes des Actifs, thème. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance. L’import depuis le fichier transfère les paramètres vers un autre navigateur ou appareil."
+          "L’export enregistre les paramètres du tableau de bord dans un seul fichier .json : filtres, cartes, lignes des Comptes, thème. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance. L’import depuis le fichier transfère les paramètres vers un autre navigateur ou appareil."
          ]
         ]
        },
@@ -2099,8 +2099,8 @@
           "À droite des cartes principales : vos comptes carte et bancaires de PFinance (jusqu’à trois) avec solde, entrées et sorties moyennes mensuelles et quotidiennes et un mini-graphique. Les comptes affichés se règlent dans Paramètres → Cartes et comptes."
          ],
          [
-          "Actifs",
-          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Les comptes masqués dans PFinance n’ont pas de ligne mais comptent dans le total, comme dans l’application. Le pourcentage à côté d’une ligne est sa part de votre patrimoine. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
+          "Comptes",
+          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Les comptes masqués dans PFinance n’ont pas de ligne mais comptent dans le total, comme dans l’application. Un compte exclu des totaux dans PFinance apparaît comme une ligne avec « − » à droite : il ne compte ni dans le total ni dans « Disponible ». Le pourcentage à côté d’une ligne est sa part de votre patrimoine. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
          ],
          [
           "Biens et dettes",
@@ -2228,7 +2228,7 @@
         "items": [
          [
           "Barre inférieure",
-          "Aperçu, Dépenses, Tendances, Actifs, Plus. Chaque onglet affiche sa partie du tableau de bord."
+          "Aperçu, Dépenses, Tendances, Comptes, Plus. Chaque onglet affiche sa partie du tableau de bord."
          ],
          [
           "Onglet « Plus »",
@@ -2357,16 +2357,16 @@
           "Quali conti compaiono come carte bancarie a destra (fino a 6), in che ordine, con quale nome, sottotitolo e design (8 modelli o colori personalizzati). Il saldo della carta deriva dai movimenti del conto in PFinance. Se la valuta del conto è diversa da quella della dashboard, il numero grande è il saldo nella valuta del conto e sotto compare nella valuta della dashboard."
          ],
          [
-          "Carta fuori dalle Attività",
-          "Se il conto di una carta non fa parte di nessuna riga delle Attività, il suo editor offre «Conta nel totale delle Attività». Il più sulla carta stessa la aggiunge a «Disponibile»."
+          "Carta fuori dai Conti",
+          "Se il conto di una carta non fa parte di nessuna riga dei Conti, il suo editor offre «Conta nel totale dei Conti». Il più sulla carta stessa la aggiunge a «Disponibile»."
          ],
          [
-          "Righe delle Attività",
-          "Per ogni riga: nome, icona, tipo, valuta, link e quali conti PFinance include (per esempio «Contanti» = Contanti + Portafoglio). Le righe si possono nascondere, riordinare e aggiungere per qualsiasi conto. Una riga nascosta non conta né nel totale né in «Disponibile». Le righe predefinite si possono nascondere ma non eliminare. «Ripristina le Attività predefinite» azzera tutto. «Nascondi le righe con importo zero» toglie le righe vuote."
+          "Righe dei Conti",
+          "Per ogni riga: nome, icona, tipo, valuta, link e quali conti PFinance include (per esempio «Contanti» = Contanti + Portafoglio). Le righe si possono nascondere, riordinare e aggiungere per qualsiasi conto. Una riga nascosta non conta né nel totale né in «Disponibile». Le righe predefinite si possono nascondere ma non eliminare. «Ripristina le Conti predefinite» azzera tutto. «Nascondi le righe con importo zero» toglie le righe vuote."
          ],
          [
           "Tipi di riga",
-          "Contanti, Banca, Metalli, Investimenti: saldo del conto in PFinance. Valuta: importo nella valuta della riga, convertito per il totale. Deposito: come Valuta, un saldo negativo viene mostrato come 0. Cripto: quantità BTC × BTC/USDT (le impostazioni bitcoin sono nel pulsante della riga nelle Attività)."
+          "Contanti, Banca, Metalli, Investimenti: saldo del conto in PFinance. Valuta: importo nella valuta della riga, convertito per il totale. Deposito: come Valuta, un saldo negativo viene mostrato come 0. Cripto: quantità BTC × BTC/USDT (le impostazioni bitcoin sono nel pulsante della riga nelle Conti)."
          ],
          [
           "Attività manuale",
@@ -2374,7 +2374,7 @@
          ],
          [
           "Debito",
-          "Un prestito o un pagamento rateale, «+ Debito». Mostrato in rosso con il segno meno e sottratto dal totale delle Attività. «Secondo il piano di rimborso»: importo, tasso, rata mensile e data di inizio; il saldo viene calcolato e sotto compaiono i mesi rimanenti. «Secondo il conto PFinance»: saldo = importo del prestito meno tutto ciò che è stato versato sui conti scelti (i tuoi pagamenti). Il piano non conosce i rimborsi anticipati; usa la modalità PFinance o aggiorna importo e data di inizio."
+          "Un prestito o un pagamento rateale, «+ Debito». Mostrato in rosso con il segno meno e sottratto dal totale dei Conti. «Secondo il piano di rimborso»: importo, tasso, rata mensile e data di inizio; il saldo viene calcolato e sotto compaiono i mesi rimanenti. «Secondo il conto PFinance»: saldo = importo del prestito meno tutto ciò che è stato versato sui conti scelti (i tuoi pagamenti). Il piano non conosce i rimborsi anticipati; usa la modalità PFinance o aggiorna importo e data di inizio."
          ],
          [
           "Metalli a prezzo di mercato",
@@ -2398,7 +2398,7 @@
          ],
          [
           "Backup",
-          "L’esportazione salva le impostazioni della dashboard in un unico file .json: filtri, carte, righe delle Attività, tema. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance. L’importazione dal file porta le impostazioni su un altro browser o dispositivo."
+          "L’esportazione salva le impostazioni della dashboard in un unico file .json: filtri, carte, righe dei Conti, tema. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance. L’importazione dal file porta le impostazioni su un altro browser o dispositivo."
          ]
         ]
        },
@@ -2475,8 +2475,8 @@
           "A destra delle schede principali: i tuoi conti carta e bancari di PFinance (fino a tre) con saldo, entrate e uscite medie mensili e giornaliere e un mini grafico. Quali conti mostrare si sceglie in Impostazioni → Carte e conti."
          ],
          [
-          "Attività",
-          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. I conti nascosti in PFinance non hanno una riga ma contano nel totale, come nell’app. La percentuale accanto a una riga è la sua quota del patrimonio. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
+          "Conti",
+          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. I conti nascosti in PFinance non hanno una riga ma contano nel totale, come nell’app. Un conto escluso dai totali in PFinance appare come riga con «−» a destra: non conta né nel totale né in «Disponibile». La percentuale accanto a una riga è la sua quota del patrimonio. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
          ],
          [
           "Beni e debiti",
@@ -2604,7 +2604,7 @@
         "items": [
          [
           "Barra inferiore",
-          "Panoramica, Spese, Tendenze, Attività, Altro. Ogni scheda mostra la sua parte della dashboard."
+          "Panoramica, Spese, Tendenze, Conti, Altro. Ogni scheda mostra la sua parte della dashboard."
          ],
          [
           "Scheda «Altro»",

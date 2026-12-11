@@ -82,7 +82,7 @@
             return pfCloudAccounts().slice(0, PF_ASSETS_MAX).map(a => {
                 const ccy = String(a.currency || 'EUR').toUpperCase();
                 const type = a.kind === 'investment' ? 'invest' : ccy !== 'EUR' ? 'currency' : a.kind === 'cash' ? 'cash' : 'bank';
-                return { id: 'pf-' + a.id, label: a.name, icon: icon[a.kind] || 'wallet', type, ccy, accounts: [a.name], url: '', show: a.includeInTotal !== false };
+                return { id: 'pf-' + a.id, label: a.name, icon: icon[a.kind] || 'wallet', type, ccy, accounts: [a.name], url: '', show: true };
             });
         }
     }
@@ -318,8 +318,8 @@
     /* ---------- UI ---------- */
     const PF_SET_TEXT = {
         uk: {
-            title: 'Налаштування', sub: 'Картки, активи, відображення сум, приватність', close: 'Закрити', toc: 'Розділи',
-            sCards: 'Картки й рахунки', sAssets: 'Активи', sNum: 'Відображення сум', sPriv: 'Режим приватності', sBackup: 'Резервна копія налаштувань',
+            title: 'Налаштування', sub: 'Картки, рахунки, відображення сум, приватність', close: 'Закрити', toc: 'Розділи',
+            sCards: 'Картки й рахунки', sAssets: 'Рахунки', sNum: 'Відображення сум', sPriv: 'Режим приватності', sBackup: 'Резервна копія налаштувань',
             cardsHint: 'Які рахунки показувати банківськими картками праворуч, у якому порядку і як вони виглядають. Баланс картки рахується з рухів рахунку в PFinance.',
             account: 'Рахунок', name: 'Назва на картці', subtitle: 'Підпис (банк)', ccy: 'Валюта рахунку', ccyBase: 'Як у дашборді', design: 'Дизайн', custom: 'Свої кольори',
             show: 'Показувати', hide: 'Приховати', up: 'Вище', down: 'Нижче', edit: 'Змінити', del: 'Видалити картку', done: 'Готово',
@@ -327,13 +327,13 @@
             resetCards: 'Повернути стандартні картки', ccyHint: 'Якщо валюта інша, ніж у дашборді, великою цифрою показується баланс у валюті рахунку (рядки PFinance з цією валютою), а під ним — у валюті дашборду.',
             decimals: 'Знаків після коми', compact: 'Скорочувати великі суми', compactHint: 'Від 10 000: 12,3 тис., 1,25 млн', example: 'Приклад',
             privNow: 'Розмити всі суми зараз', privStart: 'Вмикати при відкритті дашборду', privHint: 'Гаряча клавіша P вмикає і вимикає режим. Зручно, коли показуєте екран іншим.',
-            exp: 'Експортувати налаштування', expHint: 'Зберігає в один файл .json налаштування дашборду (фільтри, картки, активи, тема тощо). Записи, цілі й бюджети у файл не входять: вони в PFinance.',
+            exp: 'Експортувати налаштування', expHint: 'Зберігає в один файл .json налаштування дашборду (фільтри, картки, рахунки, тема тощо). Записи, цілі й бюджети у файл не входять: вони в PFinance.',
             imp: 'Імпортувати з файлу', impConfirm: (n) => `Застосувати ${n} налаштувань з файлу? Поточні значення з тими самими назвами буде замінено, сторінка перезавантажиться.`,
             impBad: 'Файл не схожий на експорт налаштувань дашборду.', resetAll: 'Скинути налаштування цієї панелі', resetConfirm: 'Повернути картки, відображення сум і приватність до стандартних?'
         },
         de: {
-            title: 'Einstellungen', sub: 'Karten, Vermögen, Betragsanzeige, Privatsphäre', close: 'Schließen', toc: 'Bereiche',
-            sCards: 'Karten & Konten', sAssets: 'Vermögen', sNum: 'Betragsanzeige', sPriv: 'Privatsphäre-Modus', sBackup: 'Sicherung der Einstellungen',
+            title: 'Einstellungen', sub: 'Karten, Konten, Betragsanzeige, Privatsphäre', close: 'Schließen', toc: 'Bereiche',
+            sCards: 'Karten & Konten', sAssets: 'Konten', sNum: 'Betragsanzeige', sPriv: 'Privatsphäre-Modus', sBackup: 'Sicherung der Einstellungen',
             cardsHint: 'Welche Konten rechts als Bankkarten erscheinen, in welcher Reihenfolge und wie sie aussehen. Der Kartensaldo ergibt sich aus den Kontobewegungen in PFinance.',
             account: 'Konto', name: 'Name auf der Karte', subtitle: 'Untertitel (Bank)', ccy: 'Kontowährung', ccyBase: 'Wie im Dashboard', design: 'Design', custom: 'Eigene Farben',
             show: 'Anzeigen', hide: 'Ausblenden', up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Karte löschen', done: 'Fertig',
@@ -341,13 +341,13 @@
             resetCards: 'Standardkarten wiederherstellen', ccyHint: 'Weicht die Währung vom Dashboard ab, zeigt die große Zahl den Saldo in Kontowährung (PFinance-Zeilen in dieser Währung), darunter in Dashboard-Währung.',
             decimals: 'Nachkommastellen', compact: 'Große Beträge abkürzen', compactHint: 'Ab 10 000: 12,3 Tsd., 1,25 Mio.', example: 'Beispiel',
             privNow: 'Alle Beträge jetzt verwischen', privStart: 'Beim Öffnen einschalten', privHint: 'Taste P schaltet den Modus ein und aus. Praktisch, wenn Sie den Bildschirm zeigen.',
-            exp: 'Einstellungen exportieren', expHint: 'Speichert die Dashboard-Einstellungen (Filter, Karten, Vermögen, Design usw.) in einer .json-Datei. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance.',
+            exp: 'Einstellungen exportieren', expHint: 'Speichert die Dashboard-Einstellungen (Filter, Karten, Konten, Design usw.) in einer .json-Datei. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance.',
             imp: 'Aus Datei importieren', impConfirm: (n) => `${n} Einstellungen aus der Datei übernehmen? Gleichnamige Werte werden ersetzt, die Seite lädt neu.`,
             impBad: 'Die Datei ist kein Export der Dashboard-Einstellungen.', resetAll: 'Einstellungen dieses Fensters zurücksetzen', resetConfirm: 'Karten, Betragsanzeige und Privatsphäre auf Standard zurücksetzen?'
         },
         en: {
-            title: 'Settings', sub: 'Cards, assets, amount display, privacy', close: 'Close', toc: 'Sections',
-            sCards: 'Cards & accounts', sAssets: 'Assets', sNum: 'Amount display', sPriv: 'Privacy mode', sBackup: 'Settings backup',
+            title: 'Settings', sub: 'Cards, accounts, amount display, privacy', close: 'Close', toc: 'Sections',
+            sCards: 'Cards & accounts', sAssets: 'Accounts', sNum: 'Amount display', sPriv: 'Privacy mode', sBackup: 'Settings backup',
             cardsHint: 'Which accounts appear as bank cards on the right, in what order and how they look. A card balance is computed from the account movements in PFinance.',
             account: 'Account', name: 'Name on card', subtitle: 'Subtitle (bank)', ccy: 'Account currency', ccyBase: 'Same as dashboard', design: 'Design', custom: 'Custom colors',
             show: 'Show', hide: 'Hide', up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete card', done: 'Done',
@@ -355,13 +355,13 @@
             resetCards: 'Restore default cards', ccyHint: 'If the currency differs from the dashboard, the big number shows the balance in the account currency (PFinance rows in that currency) and the dashboard currency below it.',
             decimals: 'Decimal places', compact: 'Shorten large amounts', compactHint: 'From 10,000: 12.3k, 1.25M', example: 'Example',
             privNow: 'Blur all amounts now', privStart: 'Turn on when the dashboard opens', privHint: 'Press P to turn it on and off. Handy when you show your screen to someone.',
-            exp: 'Export settings', expHint: 'Saves the dashboard settings (filters, cards, assets, theme, etc.) to one .json file. Records, goals and budgets are not included: they live in PFinance.',
+            exp: 'Export settings', expHint: 'Saves the dashboard settings (filters, cards, accounts, theme, etc.) to one .json file. Records, goals and budgets are not included: they live in PFinance.',
             imp: 'Import from file', impConfirm: (n) => `Apply ${n} settings from the file? Values with the same names will be replaced and the page will reload.`,
             impBad: 'This file is not a dashboard settings export.', resetAll: 'Reset this panel\'s settings', resetConfirm: 'Restore cards, amount display and privacy to defaults?'
         },
         pl: {
-            title: 'Ustawienia', sub: 'Karty, aktywa, wyświetlanie kwot, prywatność', close: 'Zamknij', toc: 'Sekcje',
-            sCards: 'Karty i konta', sAssets: 'Aktywa', sNum: 'Wyświetlanie kwot', sPriv: 'Tryb prywatności', sBackup: 'Kopia ustawień',
+            title: 'Ustawienia', sub: 'Karty, konta, wyświetlanie kwot, prywatność', close: 'Zamknij', toc: 'Sekcje',
+            sCards: 'Karty i konta', sAssets: 'Konta', sNum: 'Wyświetlanie kwot', sPriv: 'Tryb prywatności', sBackup: 'Kopia ustawień',
             cardsHint: 'Które konta pojawiają się jako karty bankowe po prawej, w jakiej kolejności i jak wyglądają. Saldo karty liczone jest z ruchów na koncie w PFinance.',
             account: 'Konto', name: 'Nazwa na karcie', subtitle: 'Podpis (bank)', ccy: 'Waluta konta', ccyBase: 'Jak w dashboardzie', design: 'Wygląd', custom: 'Własne kolory',
             show: 'Pokaż', hide: 'Ukryj', up: 'Przenieś wyżej', down: 'Przenieś niżej', edit: 'Edytuj', del: 'Usuń kartę', done: 'Gotowe',
@@ -369,13 +369,13 @@
             resetCards: 'Przywróć domyślne karty', ccyHint: 'Jeśli waluta różni się od waluty dashboardu, duża liczba pokazuje saldo w walucie konta (wiersze PFinance w tej walucie), a poniżej w walucie dashboardu.',
             decimals: 'Miejsca po przecinku', compact: 'Skracaj duże kwoty', compactHint: 'Od 10 000: 12,3 tys., 1,25 mln', example: 'Przykład',
             privNow: 'Rozmyj teraz wszystkie kwoty', privStart: 'Włączaj przy otwarciu dashboardu', privHint: 'Naciśnij P, aby włączyć lub wyłączyć. Przydatne, gdy pokazujesz komuś ekran.',
-            exp: 'Eksportuj ustawienia', expHint: 'Zapisuje ustawienia dashboardu (filtry, karty, aktywa, motyw itd.) do jednego pliku .json. Wpisy, cele i budżety nie są dołączane: są w PFinance.',
+            exp: 'Eksportuj ustawienia', expHint: 'Zapisuje ustawienia dashboardu (filtry, karty, konta, motyw itd.) do jednego pliku .json. Wpisy, cele i budżety nie są dołączane: są w PFinance.',
             imp: 'Importuj z pliku', impConfirm: (n) => `Zastosować ${n} ustawień z pliku? Wartości o tych samych nazwach zostaną zastąpione, a strona się przeładuje.`,
             impBad: 'To nie jest plik eksportu ustawień dashboardu.', resetAll: 'Zresetuj ustawienia tego panelu', resetConfirm: 'Przywrócić domyślne karty, wyświetlanie kwot i prywatność?'
         },
         es: {
-            title: 'Ajustes', sub: 'Tarjetas, activos, formato de importes, privacidad', close: 'Cerrar', toc: 'Secciones',
-            sCards: 'Tarjetas y cuentas', sAssets: 'Activos', sNum: 'Formato de importes', sPriv: 'Modo privado', sBackup: 'Copia de los ajustes',
+            title: 'Ajustes', sub: 'Tarjetas, cuentas, formato de importes, privacidad', close: 'Cerrar', toc: 'Secciones',
+            sCards: 'Tarjetas y cuentas', sAssets: 'Cuentas', sNum: 'Formato de importes', sPriv: 'Modo privado', sBackup: 'Copia de los ajustes',
             cardsHint: 'Qué cuentas aparecen como tarjetas bancarias a la derecha, en qué orden y con qué aspecto. El saldo de la tarjeta se calcula a partir de los movimientos de la cuenta en PFinance.',
             account: 'Cuenta', name: 'Nombre en la tarjeta', subtitle: 'Subtítulo (banco)', ccy: 'Moneda de la cuenta', ccyBase: 'Igual que el panel', design: 'Diseño', custom: 'Colores personalizados',
             show: 'Mostrar', hide: 'Ocultar', up: 'Subir', down: 'Bajar', edit: 'Editar', del: 'Eliminar tarjeta', done: 'Listo',
@@ -383,13 +383,13 @@
             resetCards: 'Restaurar tarjetas predeterminadas', ccyHint: 'Si la moneda difiere de la del panel, la cifra grande muestra el saldo en la moneda de la cuenta (filas de PFinance en esa moneda) y debajo en la moneda del panel.',
             decimals: 'Decimales', compact: 'Abreviar importes grandes', compactHint: 'Desde 10 000: 12,3 mil, 1,25 M', example: 'Ejemplo',
             privNow: 'Difuminar ahora todos los importes', privStart: 'Activar al abrir el panel', privHint: 'Pulsa P para activarlo y desactivarlo. Útil cuando enseñas la pantalla a alguien.',
-            exp: 'Exportar ajustes', expHint: 'Guarda los ajustes del panel (filtros, tarjetas, activos, tema, etc.) en un único archivo .json. Los registros, objetivos y presupuestos no se incluyen: están en PFinance.',
+            exp: 'Exportar ajustes', expHint: 'Guarda los ajustes del panel (filtros, tarjetas, cuentas, tema, etc.) en un único archivo .json. Los registros, objetivos y presupuestos no se incluyen: están en PFinance.',
             imp: 'Importar desde archivo', impConfirm: (n) => `¿Aplicar ${n} ajustes del archivo? Los valores con el mismo nombre se reemplazarán y la página se recargará.`,
             impBad: 'Este archivo no es una exportación de ajustes del panel.', resetAll: 'Restablecer los ajustes de este panel', resetConfirm: '¿Restaurar las tarjetas, el formato de importes y la privacidad a los valores predeterminados?'
         },
         fr: {
-            title: 'Paramètres', sub: 'Cartes, actifs, affichage des montants, confidentialité', close: 'Fermer', toc: 'Sections',
-            sCards: 'Cartes et comptes', sAssets: 'Actifs', sNum: 'Affichage des montants', sPriv: 'Mode confidentialité', sBackup: 'Sauvegarde des paramètres',
+            title: 'Paramètres', sub: 'Cartes, comptes, affichage des montants, confidentialité', close: 'Fermer', toc: 'Sections',
+            sCards: 'Cartes et comptes', sAssets: 'Comptes', sNum: 'Affichage des montants', sPriv: 'Mode confidentialité', sBackup: 'Sauvegarde des paramètres',
             cardsHint: 'Quels comptes apparaissent comme cartes bancaires à droite, dans quel ordre et avec quel aspect. Le solde d’une carte est calculé à partir des mouvements du compte dans PFinance.',
             account: 'Compte', name: 'Nom sur la carte', subtitle: 'Sous-titre (banque)', ccy: 'Devise du compte', ccyBase: 'Comme le tableau de bord', design: 'Design', custom: 'Couleurs personnalisées',
             show: 'Afficher', hide: 'Masquer', up: 'Monter', down: 'Descendre', edit: 'Modifier', del: 'Supprimer la carte', done: 'Terminé',
@@ -397,13 +397,13 @@
             resetCards: 'Rétablir les cartes par défaut', ccyHint: 'Si la devise diffère de celle du tableau de bord, le grand chiffre affiche le solde dans la devise du compte (lignes PFinance dans cette devise) et, en dessous, dans la devise du tableau de bord.',
             decimals: 'Décimales', compact: 'Abréger les grands montants', compactHint: 'À partir de 10 000 : 12,3 k, 1,25 M', example: 'Exemple',
             privNow: 'Flouter tous les montants maintenant', privStart: 'Activer à l’ouverture du tableau de bord', privHint: 'Appuyez sur P pour l’activer ou le désactiver. Pratique quand vous montrez votre écran à quelqu’un.',
-            exp: 'Exporter les paramètres', expHint: 'Enregistre les paramètres du tableau de bord (filtres, cartes, actifs, thème, etc.) dans un seul fichier .json. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance.',
+            exp: 'Exporter les paramètres', expHint: 'Enregistre les paramètres du tableau de bord (filtres, cartes, comptes, thème, etc.) dans un seul fichier .json. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance.',
             imp: 'Importer depuis un fichier', impConfirm: (n) => `Appliquer ${n} paramètres du fichier ? Les valeurs de même nom seront remplacées et la page sera rechargée.`,
             impBad: 'Ce fichier n’est pas un export de paramètres du tableau de bord.', resetAll: 'Réinitialiser les paramètres de ce panneau', resetConfirm: 'Rétablir les valeurs par défaut des cartes, de l’affichage des montants et de la confidentialité ?'
         },
         it: {
-            title: 'Impostazioni', sub: 'Carte, attività, visualizzazione importi, privacy', close: 'Chiudi', toc: 'Sezioni',
-            sCards: 'Carte e conti', sAssets: 'Attività', sNum: 'Visualizzazione importi', sPriv: 'Modalità privacy', sBackup: 'Backup delle impostazioni',
+            title: 'Impostazioni', sub: 'Carte, conti, visualizzazione importi, privacy', close: 'Chiudi', toc: 'Sezioni',
+            sCards: 'Carte e conti', sAssets: 'Conti', sNum: 'Visualizzazione importi', sPriv: 'Modalità privacy', sBackup: 'Backup delle impostazioni',
             cardsHint: 'Quali conti compaiono come carte bancarie a destra, in che ordine e con che aspetto. Il saldo della carta è calcolato dai movimenti del conto in PFinance.',
             account: 'Conto', name: 'Nome sulla carta', subtitle: 'Sottotitolo (banca)', ccy: 'Valuta del conto', ccyBase: 'Come la dashboard', design: 'Design', custom: 'Colori personalizzati',
             show: 'Mostra', hide: 'Nascondi', up: 'Sposta su', down: 'Sposta giù', edit: 'Modifica', del: 'Elimina carta', done: 'Fatto',
@@ -411,7 +411,7 @@
             resetCards: 'Ripristina le carte predefinite', ccyHint: 'Se la valuta è diversa da quella della dashboard, il numero grande mostra il saldo nella valuta del conto (righe PFinance in quella valuta) e sotto nella valuta della dashboard.',
             decimals: 'Decimali', compact: 'Abbrevia gli importi grandi', compactHint: 'Da 10.000: 12,3 mila, 1,25 Mln', example: 'Esempio',
             privNow: 'Sfoca ora tutti gli importi', privStart: 'Attiva all’apertura della dashboard', privHint: 'Premi P per attivarla e disattivarla. Utile quando mostri lo schermo a qualcuno.',
-            exp: 'Esporta impostazioni', expHint: 'Salva le impostazioni della dashboard (filtri, carte, attività, tema, ecc.) in un unico file .json. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance.',
+            exp: 'Esporta impostazioni', expHint: 'Salva le impostazioni della dashboard (filtri, carte, conti, tema, ecc.) in un unico file .json. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance.',
             imp: 'Importa da file', impConfirm: (n) => `Applicare ${n} impostazioni dal file? I valori con lo stesso nome verranno sostituiti e la pagina verrà ricaricata.`,
             impBad: 'Questo file non è un’esportazione delle impostazioni della dashboard.', resetAll: 'Ripristina le impostazioni di questo pannello', resetConfirm: 'Ripristinare i valori predefiniti di carte, visualizzazione importi e privacy?'
         }
@@ -676,13 +676,13 @@
     /* ---------- Settings → Assets (stage 2) ---------- */
     const PF_ASSET_TEXT = {
         uk: {
-            hint: 'Рядки картки «Активи»: які рахунки з PFinance входять у кожен рядок, як він рахується і як виглядає. Прихований рядок не входить ні в суму Активів, ні в «Доступно».',
+            hint: 'Рядки картки «Рахунки»: які рахунки з PFinance входять у кожен рядок, як він рахується і як виглядає. Прихований рядок не входить ні в суму Рахунків, ні в «Доступно».',
             label: 'Назва рядка', type: 'Тип', ccy: 'Валюта рядка', accounts: 'Рахунки з PFinance', url: 'Посилання (клік по рядку)', icon: 'Іконка', none: 'не вибрано',
             types: { cash: 'Готівка', bank: 'Банк', currency: 'Валюта', deposit: 'Депозит', crypto: 'Крипта (BTC)', metals: 'Метали', invest: 'Інвестиції', manual: 'Ручний актив', debt: 'Борг' },
-            typeHint: { cash: 'Залишок рахунку в PFinance.', bank: 'Залишок рахунку в PFinance.', metals: 'Залишок рахунку в PFinance (вартість покупки).', invest: 'Залишок рахунку в PFinance.', currency: 'Сума в валюті рядка (рядки PFinance з цією валютою), у загальну суму — за курсом.', deposit: 'Як «Валюта», але від\'ємний залишок показується як 0.', crypto: 'Кількість BTC × курс BTC/USDT. Налаштування біткоїна — кнопкою на самому рядку в Активах.', manual: 'Без рахунку в PFinance: сума з останньої оцінки, мінус знецінення. Якщо оцінці більше 6 місяців, рядок попросить її оновити.', debt: 'Показується з мінусом і віднімається від суми Активів.' },
+            typeHint: { cash: 'Залишок рахунку в PFinance.', bank: 'Залишок рахунку в PFinance.', metals: 'Залишок рахунку в PFinance (вартість покупки).', invest: 'Залишок рахунку в PFinance.', currency: 'Сума в валюті рядка (рядки PFinance з цією валютою), у загальну суму — за курсом.', deposit: 'Як «Валюта», але від\'ємний залишок показується як 0.', crypto: 'Кількість BTC × курс BTC/USDT. Налаштування біткоїна — кнопкою на самому рядку в Рахунках.', manual: 'Без рахунку в PFinance: сума з останньої оцінки, мінус знецінення. Якщо оцінці більше 6 місяців, рядок попросить її оновити.', debt: 'Показується з мінусом і віднімається від суми Рахунків.' },
             hideZero: 'Ховати рядки з нульовою сумою', add: 'Додати рядок', addPick: 'Рахунок для нового рядка…', noFree: 'Усі рахунки з даних уже розкладені по рядках.',
-            reset: 'Повернути стандартні Активи', del: 'Видалити рядок', builtinNote: 'Стандартний рядок: його можна сховати, але не видалити.',
-            cardInAssets: 'Входить у суму «Активів»', cardInRow: (l) => `Цей рахунок уже входить в Активи через рядок «${l}».`,
+            reset: 'Повернути стандартні Рахунки', del: 'Видалити рядок', builtinNote: 'Стандартний рядок: його можна сховати, але не видалити.',
+            cardInAssets: 'Входить у суму «Рахунків»', cardInRow: (l) => `Цей рахунок уже входить в Рахунки через рядок «${l}».`,
             addManual: 'Ручний актив', addDebt: 'Борг', newManual: 'Новий актив', newDebt: 'Кредит',
             vals: 'Оцінки (дата і сума)', addVal: '+ Оцінка', delVal: 'Видалити оцінку', depr: 'Знецінення, % на рік',
             debtMode: 'Як рахувати залишок', modePlan: 'За графіком платежів', modeAcc: 'За рахунком з PFinance',
@@ -691,7 +691,7 @@
             mkt: 'Оцінювати за ринком', grams: 'Вага, г', ppg: 'Ціна за грам', mktCcy: 'Валюта ціни',
             mktHint: 'Сума рядка = вага × ціна за грам. Сума з PFinance вважається ціною покупки, різниця показується під сумою.',
             dep: 'Нараховувати відсотки', cap: 'Капіталізація', capM: 'щомісяця', capE: 'в кінці строку', tax: 'Податок на відсотки, %',
-            depHint: 'Залишок з PFinance вважається тілом депозиту. У суму Активів іде тіло разом із відсотками, нарахованими на сьогодні (після податку). Поповнення посеред строку рахуються так, ніби лежали з дати початку, тож після поповнення краще оновити дату початку.',
+            depHint: 'Залишок з PFinance вважається тілом депозиту. У суму Рахунків іде тіло разом із відсотками, нарахованими на сьогодні (після податку). Поповнення посеред строку рахуються так, ніби лежали з дати початку, тож після поповнення краще оновити дату початку.',
             depInExcel: 'Відсотки вже записую в PFinance (не додавати ще раз)', badDates: 'Дата закінчення має бути пізніше за дату початку.',
             ppgDate: 'Дата ціни',
             sub: {
@@ -702,13 +702,13 @@
             gross: 'Майно', debts: 'Борги', goalWithManual: 'Враховувати ручні активи й борги'
         },
         de: {
-            hint: 'Zeilen der Karte «Vermögen»: welche PFinance-Konten in jede Zeile eingehen, wie sie berechnet wird und wie sie aussieht. Eine ausgeblendete Zeile zählt weder zur Summe noch zu «Verfügbar».',
+            hint: 'Zeilen der Karte «Konten»: welche PFinance-Konten in jede Zeile eingehen, wie sie berechnet wird und wie sie aussieht. Eine ausgeblendete Zeile zählt weder zur Summe noch zu «Verfügbar».',
             label: 'Zeilenname', type: 'Typ', ccy: 'Zeilenwährung', accounts: 'PFinance-Konten', url: 'Link (Klick auf die Zeile)', icon: 'Symbol', none: 'nichts gewählt',
             types: { cash: 'Bargeld', bank: 'Bank', currency: 'Währung', deposit: 'Festgeld', crypto: 'Krypto (BTC)', metals: 'Metalle', invest: 'Investments', manual: 'Manueller Wert', debt: 'Schuld' },
-            typeHint: { cash: 'Saldo des Kontos in PFinance.', bank: 'Saldo des Kontos in PFinance.', metals: 'Saldo des Kontos in PFinance (Kaufwert).', invest: 'Saldo des Kontos in PFinance.', currency: 'Betrag in der Zeilenwährung (PFinance-Zeilen in dieser Währung), in die Summe zum Kurs.', deposit: 'Wie «Währung», ein negativer Saldo wird als 0 gezeigt.', crypto: 'BTC-Menge × BTC/USDT-Kurs. Bitcoin-Einstellungen über die Taste in der Zeile.', manual: 'Ohne PFinance-Konto: Betrag der letzten Bewertung, minus Wertverlust. Ist sie älter als 6 Monate, erinnert die Zeile daran.', debt: 'Wird mit Minus gezeigt und von der Vermögenssumme abgezogen.' },
+            typeHint: { cash: 'Saldo des Kontos in PFinance.', bank: 'Saldo des Kontos in PFinance.', metals: 'Saldo des Kontos in PFinance (Kaufwert).', invest: 'Saldo des Kontos in PFinance.', currency: 'Betrag in der Zeilenwährung (PFinance-Zeilen in dieser Währung), in die Summe zum Kurs.', deposit: 'Wie «Währung», ein negativer Saldo wird als 0 gezeigt.', crypto: 'BTC-Menge × BTC/USDT-Kurs. Bitcoin-Einstellungen über die Taste in der Zeile.', manual: 'Ohne PFinance-Konto: Betrag der letzten Bewertung, minus Wertverlust. Ist sie älter als 6 Monate, erinnert die Zeile daran.', debt: 'Wird mit Minus gezeigt und von der Summe der Konten abgezogen.' },
             hideZero: 'Zeilen mit Betrag 0 ausblenden', add: 'Zeile hinzufügen', addPick: 'Konto für neue Zeile…', noFree: 'Alle Konten aus den Daten sind bereits Zeilen zugeordnet.',
-            reset: 'Standard-Vermögen wiederherstellen', del: 'Zeile löschen', builtinNote: 'Standardzeile: ausblendbar, aber nicht löschbar.',
-            cardInAssets: 'Zählt zur Summe «Vermögen»', cardInRow: (l) => `Dieses Konto zählt bereits über die Zeile «${l}» zum Vermögen.`,
+            reset: 'Standard-Konten wiederherstellen', del: 'Zeile löschen', builtinNote: 'Standardzeile: ausblendbar, aber nicht löschbar.',
+            cardInAssets: 'Zählt zur Summe «Konten»', cardInRow: (l) => `Dieses Konto zählt bereits über die Zeile «${l}» zu den Konten.`,
             addManual: 'Manueller Wert', addDebt: 'Schuld', newManual: 'Neuer Wert', newDebt: 'Kredit',
             vals: 'Bewertungen (Datum und Betrag)', addVal: '+ Bewertung', delVal: 'Bewertung löschen', depr: 'Wertverlust, % pro Jahr',
             debtMode: 'Restschuld berechnen', modePlan: 'Nach Tilgungsplan', modeAcc: 'Nach PFinance-Konto',
@@ -717,7 +717,7 @@
             mkt: 'Zum Marktwert bewerten', grams: 'Gewicht, g', ppg: 'Preis pro Gramm', mktCcy: 'Preiswährung',
             mktHint: 'Zeilenbetrag = Gewicht × Preis pro Gramm. Der PFinance-Betrag gilt als Kaufpreis, die Differenz steht unter dem Betrag.',
             dep: 'Zinsen berechnen', cap: 'Zinseszins', capM: 'monatlich', capE: 'am Laufzeitende', tax: 'Steuer auf Zinsen, %',
-            depHint: 'Der PFinance-Saldo gilt als Anlagebetrag. In die Vermögenssumme gehen Anlage plus bis heute aufgelaufene Zinsen (nach Steuer). Einzahlungen während der Laufzeit werden so verzinst, als lägen sie ab Beginn; danach besser das Beginndatum anpassen.',
+            depHint: 'Der PFinance-Saldo gilt als Anlagebetrag. In die Summe der Konten gehen Anlage plus bis heute aufgelaufene Zinsen (nach Steuer). Einzahlungen während der Laufzeit werden so verzinst, als lägen sie ab Beginn; danach besser das Beginndatum anpassen.',
             depInExcel: 'Zinsen trage ich schon in PFinance ein (nicht doppelt zählen)', badDates: 'Das Ende muss nach dem Beginn liegen.',
             ppgDate: 'Preisdatum',
             sub: {
@@ -728,13 +728,13 @@
             gross: 'Vermögen', debts: 'Schulden', goalWithManual: 'Manuelle Werte und Schulden einbeziehen'
         },
         en: {
-            hint: 'Rows of the Assets card: which PFinance accounts feed each row, how it is computed and how it looks. A hidden row counts neither in the Assets total nor in «Available».',
+            hint: 'Rows of the Accounts card: which PFinance accounts feed each row, how it is computed and how it looks. A hidden row counts neither in the Accounts total nor in «Available».',
             label: 'Row name', type: 'Type', ccy: 'Row currency', accounts: 'PFinance accounts', url: 'Link (click on the row)', icon: 'Icon', none: 'none selected',
             types: { cash: 'Cash', bank: 'Bank', currency: 'Currency', deposit: 'Deposit', crypto: 'Crypto (BTC)', metals: 'Metals', invest: 'Investments', manual: 'Manual asset', debt: 'Debt' },
-            typeHint: { cash: 'Balance of the account in PFinance.', bank: 'Balance of the account in PFinance.', metals: 'Balance of the account in PFinance (purchase value).', invest: 'Balance of the account in PFinance.', currency: 'Amount in the row currency (PFinance rows in that currency), converted for the total.', deposit: 'Like «Currency», a negative balance is shown as 0.', crypto: 'BTC quantity × BTC/USDT. Bitcoin settings are behind the button on the row itself.', manual: 'No PFinance account: amount from the latest valuation, minus depreciation. If it is older than 6 months, the row asks to update it.', debt: 'Shown with a minus and subtracted from the Assets total.' },
+            typeHint: { cash: 'Balance of the account in PFinance.', bank: 'Balance of the account in PFinance.', metals: 'Balance of the account in PFinance (purchase value).', invest: 'Balance of the account in PFinance.', currency: 'Amount in the row currency (PFinance rows in that currency), converted for the total.', deposit: 'Like «Currency», a negative balance is shown as 0.', crypto: 'BTC quantity × BTC/USDT. Bitcoin settings are behind the button on the row itself.', manual: 'No PFinance account: amount from the latest valuation, minus depreciation. If it is older than 6 months, the row asks to update it.', debt: 'Shown with a minus and subtracted from the Accounts total.' },
             hideZero: 'Hide rows with a zero amount', add: 'Add row', addPick: 'Account for the new row…', noFree: 'All accounts in the data are already assigned to rows.',
-            reset: 'Restore default Assets', del: 'Delete row', builtinNote: 'Default row: it can be hidden, not deleted.',
-            cardInAssets: 'Counts in the Assets total', cardInRow: (l) => `This account already counts in Assets through the «${l}» row.`,
+            reset: 'Restore default Accounts', del: 'Delete row', builtinNote: 'Default row: it can be hidden, not deleted.',
+            cardInAssets: 'Counts in the Accounts total', cardInRow: (l) => `This account already counts in Accounts through the «${l}» row.`,
             addManual: 'Manual asset', addDebt: 'Debt', newManual: 'New asset', newDebt: 'Loan',
             vals: 'Valuations (date and amount)', addVal: '+ Valuation', delVal: 'Delete valuation', depr: 'Depreciation, % per year',
             debtMode: 'How to compute the balance', modePlan: 'By payment plan', modeAcc: 'By PFinance account',
@@ -743,7 +743,7 @@
             mkt: 'Value at market price', grams: 'Weight, g', ppg: 'Price per gram', mktCcy: 'Price currency',
             mktHint: 'Row amount = weight × price per gram. The PFinance amount is treated as the purchase price; the difference is shown below the amount.',
             dep: 'Accrue interest', cap: 'Compounding', capM: 'monthly', capE: 'at maturity', tax: 'Tax on interest, %',
-            depHint: 'The PFinance balance is the deposit principal. The Assets total gets principal plus interest accrued to date (after tax). Top-ups during the term earn interest as if they were there from the start date, so update the start date after a top-up.',
+            depHint: 'The PFinance balance is the deposit principal. The Accounts total gets principal plus interest accrued to date (after tax). Top-ups during the term earn interest as if they were there from the start date, so update the start date after a top-up.',
             depInExcel: 'I already record interest in PFinance (do not add it again)', badDates: 'The end date must be after the start date.',
             ppgDate: 'Price date',
             sub: {
@@ -754,13 +754,13 @@
             gross: 'Property', debts: 'Debts', goalWithManual: 'Include manual assets and debts'
         },
         pl: {
-            hint: 'Wiersze karty Aktywa: które konta z PFinance zasilają każdy wiersz, jak jest liczony i jak wygląda. Ukryty wiersz nie liczy się ani do sumy Aktywów, ani do «Dostępne».',
+            hint: 'Wiersze karty Konta: które konta z PFinance zasilają każdy wiersz, jak jest liczony i jak wygląda. Ukryty wiersz nie liczy się ani do sumy Kont, ani do «Dostępne».',
             label: 'Nazwa wiersza', type: 'Typ', ccy: 'Waluta wiersza', accounts: 'Konta z PFinance', url: 'Link (kliknięcie w wiersz)', icon: 'Ikona', none: 'nic nie wybrano',
             types: { cash: 'Gotówka', bank: 'Bank', currency: 'Waluta', deposit: 'Lokata', crypto: 'Krypto (BTC)', metals: 'Metale', invest: 'Inwestycje', manual: 'Ręczny składnik majątku', debt: 'Dług' },
-            typeHint: { cash: 'Saldo konta w PFinance.', bank: 'Saldo konta w PFinance.', metals: 'Saldo konta w PFinance (wartość zakupu).', invest: 'Saldo konta w PFinance.', currency: 'Kwota w walucie wiersza (wiersze PFinance w tej walucie), przeliczona do sumy.', deposit: 'Jak «Waluta», ujemne saldo pokazywane jest jako 0.', crypto: 'Ilość BTC × BTC/USDT. Ustawienia bitcoina są pod przyciskiem w samym wierszu.', manual: 'Bez konta w PFinance: kwota z ostatniej wyceny minus amortyzacja. Jeśli jest starsza niż 6 miesięcy, wiersz prosi o aktualizację.', debt: 'Pokazywane z minusem i odejmowane od sumy Aktywów.' },
+            typeHint: { cash: 'Saldo konta w PFinance.', bank: 'Saldo konta w PFinance.', metals: 'Saldo konta w PFinance (wartość zakupu).', invest: 'Saldo konta w PFinance.', currency: 'Kwota w walucie wiersza (wiersze PFinance w tej walucie), przeliczona do sumy.', deposit: 'Jak «Waluta», ujemne saldo pokazywane jest jako 0.', crypto: 'Ilość BTC × BTC/USDT. Ustawienia bitcoina są pod przyciskiem w samym wierszu.', manual: 'Bez konta w PFinance: kwota z ostatniej wyceny minus amortyzacja. Jeśli jest starsza niż 6 miesięcy, wiersz prosi o aktualizację.', debt: 'Pokazywane z minusem i odejmowane od sumy Kont.' },
             hideZero: 'Ukryj wiersze z zerową kwotą', add: 'Dodaj wiersz', addPick: 'Konto dla nowego wiersza…', noFree: 'Wszystkie konta z danych są już przypisane do wierszy.',
-            reset: 'Przywróć domyślne Aktywa', del: 'Usuń wiersz', builtinNote: 'Wiersz domyślny: można go ukryć, nie usunąć.',
-            cardInAssets: 'Liczy się do sumy Aktywów', cardInRow: (l) => `To konto już liczy się do Aktywów przez wiersz «${l}».`,
+            reset: 'Przywróć domyślne Konta', del: 'Usuń wiersz', builtinNote: 'Wiersz domyślny: można go ukryć, nie usunąć.',
+            cardInAssets: 'Liczy się do sumy Kont', cardInRow: (l) => `To konto już liczy się do Kont przez wiersz «${l}».`,
             addManual: 'Ręczny składnik majątku', addDebt: 'Dług', newManual: 'Nowy składnik majątku', newDebt: 'Kredyt',
             vals: 'Wyceny (data i kwota)', addVal: '+ Wycena', delVal: 'Usuń wycenę', depr: 'Amortyzacja, % rocznie',
             debtMode: 'Jak liczyć saldo', modePlan: 'Według harmonogramu spłat', modeAcc: 'Według konta w PFinance',
@@ -769,7 +769,7 @@
             mkt: 'Wartość według ceny rynkowej', grams: 'Waga, g', ppg: 'Cena za gram', mktCcy: 'Waluta ceny',
             mktHint: 'Kwota wiersza = waga × cena za gram. Kwota z PFinance to cena zakupu; różnica jest pokazana pod kwotą.',
             dep: 'Naliczaj odsetki', cap: 'Kapitalizacja', capM: 'miesięczna', capE: 'na koniec okresu', tax: 'Podatek od odsetek, %',
-            depHint: 'Saldo z PFinance to kapitał lokaty. Do sumy Aktywów trafia kapitał plus odsetki naliczone do dziś (po podatku). Dopłaty w trakcie trwania lokaty są oprocentowane tak, jakby były od daty początkowej, więc po dopłacie zaktualizuj datę początkową.',
+            depHint: 'Saldo z PFinance to kapitał lokaty. Do sumy Kont trafia kapitał plus odsetki naliczone do dziś (po podatku). Dopłaty w trakcie trwania lokaty są oprocentowane tak, jakby były od daty początkowej, więc po dopłacie zaktualizuj datę początkową.',
             depInExcel: 'Odsetki już ujmuję w PFinance (nie doliczaj ich ponownie)', badDates: 'Data końcowa musi być późniejsza niż początkowa.',
             ppgDate: 'Data ceny',
             sub: {
@@ -780,13 +780,13 @@
             gross: 'Majątek', debts: 'Długi', goalWithManual: 'Uwzględniaj ręczne aktywa i długi'
         },
         es: {
-            hint: 'Filas de la tarjeta Activos: qué cuentas de PFinance alimentan cada fila, cómo se calcula y qué aspecto tiene. Una fila oculta no cuenta ni en el total de Activos ni en «Disponible».',
+            hint: 'Filas de la tarjeta Cuentas: qué cuentas de PFinance alimentan cada fila, cómo se calcula y qué aspecto tiene. Una fila oculta no cuenta ni en el total de Cuentas ni en «Disponible».',
             label: 'Nombre de la fila', type: 'Tipo', ccy: 'Moneda de la fila', accounts: 'Cuentas de PFinance', url: 'Enlace (clic en la fila)', icon: 'Icono', none: 'ninguna seleccionada',
             types: { cash: 'Efectivo', bank: 'Banco', currency: 'Moneda', deposit: 'Depósito', crypto: 'Cripto (BTC)', metals: 'Metales', invest: 'Inversiones', manual: 'Activo manual', debt: 'Deuda' },
-            typeHint: { cash: 'Saldo de la cuenta en PFinance.', bank: 'Saldo de la cuenta en PFinance.', metals: 'Saldo de la cuenta en PFinance (valor de compra).', invest: 'Saldo de la cuenta en PFinance.', currency: 'Importe en la moneda de la fila (filas de PFinance en esa moneda), convertido para el total.', deposit: 'Como «Moneda», un saldo negativo se muestra como 0.', crypto: 'Cantidad de BTC × BTC/USDT. Los ajustes de bitcoin están en el botón de la propia fila.', manual: 'Sin cuenta de PFinance: importe de la última valoración menos la depreciación. Si tiene más de 6 meses, la fila pide actualizarla.', debt: 'Se muestra con signo menos y se resta del total de Activos.' },
+            typeHint: { cash: 'Saldo de la cuenta en PFinance.', bank: 'Saldo de la cuenta en PFinance.', metals: 'Saldo de la cuenta en PFinance (valor de compra).', invest: 'Saldo de la cuenta en PFinance.', currency: 'Importe en la moneda de la fila (filas de PFinance en esa moneda), convertido para el total.', deposit: 'Como «Moneda», un saldo negativo se muestra como 0.', crypto: 'Cantidad de BTC × BTC/USDT. Los ajustes de bitcoin están en el botón de la propia fila.', manual: 'Sin cuenta de PFinance: importe de la última valoración menos la depreciación. Si tiene más de 6 meses, la fila pide actualizarla.', debt: 'Se muestra con signo menos y se resta del total de Cuentas.' },
             hideZero: 'Ocultar filas con importe cero', add: 'Añadir fila', addPick: 'Cuenta para la nueva fila…', noFree: 'Todas las cuentas de los datos ya están asignadas a filas.',
-            reset: 'Restaurar Activos predeterminados', del: 'Eliminar fila', builtinNote: 'Fila predeterminada: se puede ocultar, no eliminar.',
-            cardInAssets: 'Cuenta en el total de Activos', cardInRow: (l) => `Esta cuenta ya cuenta en Activos a través de la fila «${l}».`,
+            reset: 'Restaurar Cuentas predeterminadas', del: 'Eliminar fila', builtinNote: 'Fila predeterminada: se puede ocultar, no eliminar.',
+            cardInAssets: 'Cuenta en el total de Cuentas', cardInRow: (l) => `Esta cuenta ya cuenta en Cuentas a través de la fila «${l}».`,
             addManual: 'Activo manual', addDebt: 'Deuda', newManual: 'Nuevo activo', newDebt: 'Préstamo',
             vals: 'Valoraciones (fecha e importe)', addVal: '+ Valoración', delVal: 'Eliminar valoración', depr: 'Depreciación, % anual',
             debtMode: 'Cómo calcular el saldo', modePlan: 'Según el plan de pagos', modeAcc: 'Según la cuenta de PFinance',
@@ -795,7 +795,7 @@
             mkt: 'Valor a precio de mercado', grams: 'Peso, g', ppg: 'Precio por gramo', mktCcy: 'Moneda del precio',
             mktHint: 'Importe de la fila = peso × precio por gramo. El importe de PFinance se toma como precio de compra; la diferencia se muestra bajo el importe.',
             dep: 'Devengar intereses', cap: 'Capitalización', capM: 'mensual', capE: 'al vencimiento', tax: 'Impuesto sobre intereses, %',
-            depHint: 'El saldo de PFinance es el capital del depósito. Al total de Activos va el capital más los intereses devengados hasta hoy (después de impuestos). Las aportaciones durante el plazo generan intereses como si estuvieran desde la fecha de inicio, así que actualiza la fecha de inicio tras una aportación.',
+            depHint: 'El saldo de PFinance es el capital del depósito. Al total de Cuentas va el capital más los intereses devengados hasta hoy (después de impuestos). Las aportaciones durante el plazo generan intereses como si estuvieran desde la fecha de inicio, así que actualiza la fecha de inicio tras una aportación.',
             depInExcel: 'Ya registro los intereses en PFinance (no volver a sumarlos)', badDates: 'La fecha de fin debe ser posterior a la de inicio.',
             ppgDate: 'Fecha del precio',
             sub: {
@@ -806,13 +806,13 @@
             gross: 'Bienes', debts: 'Deudas', goalWithManual: 'Incluir activos y deudas manuales'
         },
         fr: {
-            hint: 'Lignes de la carte Actifs : quels comptes PFinance alimentent chaque ligne, comment elle est calculée et son apparence. Une ligne masquée ne compte ni dans le total des Actifs ni dans « Disponible ».',
+            hint: 'Lignes de la carte Comptes : quels comptes PFinance alimentent chaque ligne, comment elle est calculée et son apparence. Une ligne masquée ne compte ni dans le total des Comptes ni dans « Disponible ».',
             label: 'Nom de la ligne', type: 'Type', ccy: 'Devise de la ligne', accounts: 'Comptes PFinance', url: 'Lien (clic sur la ligne)', icon: 'Icône', none: 'aucun sélectionné',
             types: { cash: 'Espèces', bank: 'Banque', currency: 'Devise', deposit: 'Dépôt à terme', crypto: 'Crypto (BTC)', metals: 'Métaux', invest: 'Investissements', manual: 'Actif manuel', debt: 'Dette' },
-            typeHint: { cash: 'Solde du compte dans PFinance.', bank: 'Solde du compte dans PFinance.', metals: 'Solde du compte dans PFinance (valeur d’achat).', invest: 'Solde du compte dans PFinance.', currency: 'Montant dans la devise de la ligne (lignes PFinance dans cette devise), converti pour le total.', deposit: 'Comme « Devise », un solde négatif est affiché comme 0.', crypto: 'Quantité de BTC × BTC/USDT. Les réglages bitcoin sont derrière le bouton de la ligne elle-même.', manual: 'Sans compte PFinance : montant de la dernière évaluation, moins l’amortissement. Si elle date de plus de 6 mois, la ligne demande une mise à jour.', debt: 'Affiché avec un signe moins et soustrait du total des Actifs.' },
+            typeHint: { cash: 'Solde du compte dans PFinance.', bank: 'Solde du compte dans PFinance.', metals: 'Solde du compte dans PFinance (valeur d’achat).', invest: 'Solde du compte dans PFinance.', currency: 'Montant dans la devise de la ligne (lignes PFinance dans cette devise), converti pour le total.', deposit: 'Comme « Devise », un solde négatif est affiché comme 0.', crypto: 'Quantité de BTC × BTC/USDT. Les réglages bitcoin sont derrière le bouton de la ligne elle-même.', manual: 'Sans compte PFinance : montant de la dernière évaluation, moins l’amortissement. Si elle date de plus de 6 mois, la ligne demande une mise à jour.', debt: 'Affiché avec un signe moins et soustrait du total des Comptes.' },
             hideZero: 'Masquer les lignes à montant nul', add: 'Ajouter une ligne', addPick: 'Compte pour la nouvelle ligne…', noFree: 'Tous les comptes des données sont déjà affectés à des lignes.',
-            reset: 'Rétablir les Actifs par défaut', del: 'Supprimer la ligne', builtinNote: 'Ligne par défaut : elle peut être masquée, pas supprimée.',
-            cardInAssets: 'Compte dans le total des Actifs', cardInRow: (l) => `Ce compte compte déjà dans les Actifs via la ligne « ${l} ».`,
+            reset: 'Rétablir les Comptes par défaut', del: 'Supprimer la ligne', builtinNote: 'Ligne par défaut : elle peut être masquée, pas supprimée.',
+            cardInAssets: 'Compte dans le total des Comptes', cardInRow: (l) => `Ce compte compte déjà dans les Comptes via la ligne « ${l} ».`,
             addManual: 'Actif manuel', addDebt: 'Dette', newManual: 'Nouvel actif', newDebt: 'Prêt',
             vals: 'Évaluations (date et montant)', addVal: '+ Évaluation', delVal: 'Supprimer l’évaluation', depr: 'Amortissement, % par an',
             debtMode: 'Comment calculer le solde', modePlan: 'Selon l’échéancier', modeAcc: 'Selon le compte PFinance',
@@ -821,7 +821,7 @@
             mkt: 'Valeur au prix du marché', grams: 'Poids, g', ppg: 'Prix au gramme', mktCcy: 'Devise du prix',
             mktHint: 'Montant de la ligne = poids × prix au gramme. Le montant PFinance est considéré comme le prix d’achat ; l’écart est affiché sous le montant.',
             dep: 'Calculer les intérêts', cap: 'Capitalisation', capM: 'mensuelle', capE: 'à l’échéance', tax: 'Impôt sur les intérêts, %',
-            depHint: 'Le solde PFinance est le capital du dépôt. Le total des Actifs reçoit le capital plus les intérêts courus à ce jour (après impôt). Les versements en cours de terme rapportent des intérêts comme s’ils étaient là depuis la date de début ; mettez donc à jour la date de début après un versement.',
+            depHint: 'Le solde PFinance est le capital du dépôt. Le total des Comptes reçoit le capital plus les intérêts courus à ce jour (après impôt). Les versements en cours de terme rapportent des intérêts comme s’ils étaient là depuis la date de début ; mettez donc à jour la date de début après un versement.',
             depInExcel: 'J’enregistre déjà les intérêts dans PFinance (ne pas les ajouter à nouveau)', badDates: 'La date de fin doit être postérieure à la date de début.',
             ppgDate: 'Date du prix',
             sub: {
@@ -832,13 +832,13 @@
             gross: 'Biens', debts: 'Dettes', goalWithManual: 'Inclure les actifs et dettes manuels'
         },
         it: {
-            hint: 'Righe della scheda Attività: quali conti PFinance alimentano ogni riga, come viene calcolata e che aspetto ha. Una riga nascosta non conta né nel totale delle Attività né in «Disponibile».',
+            hint: 'Righe della scheda Conti: quali conti PFinance alimentano ogni riga, come viene calcolata e che aspetto ha. Una riga nascosta non conta né nel totale dei Conti né in «Disponibile».',
             label: 'Nome della riga', type: 'Tipo', ccy: 'Valuta della riga', accounts: 'Conti PFinance', url: 'Link (clic sulla riga)', icon: 'Icona', none: 'nessuno selezionato',
             types: { cash: 'Contanti', bank: 'Banca', currency: 'Valuta', deposit: 'Deposito', crypto: 'Cripto (BTC)', metals: 'Metalli', invest: 'Investimenti', manual: 'Attività manuale', debt: 'Debito' },
-            typeHint: { cash: 'Saldo del conto in PFinance.', bank: 'Saldo del conto in PFinance.', metals: 'Saldo del conto in PFinance (valore di acquisto).', invest: 'Saldo del conto in PFinance.', currency: 'Importo nella valuta della riga (righe PFinance in quella valuta), convertito per il totale.', deposit: 'Come «Valuta», un saldo negativo viene mostrato come 0.', crypto: 'Quantità BTC × BTC/USDT. Le impostazioni bitcoin sono nel pulsante della riga stessa.', manual: 'Senza conto PFinance: importo dell’ultima valutazione meno l’ammortamento. Se ha più di 6 mesi, la riga chiede di aggiornarla.', debt: 'Mostrato con il segno meno e sottratto dal totale delle Attività.' },
+            typeHint: { cash: 'Saldo del conto in PFinance.', bank: 'Saldo del conto in PFinance.', metals: 'Saldo del conto in PFinance (valore di acquisto).', invest: 'Saldo del conto in PFinance.', currency: 'Importo nella valuta della riga (righe PFinance in quella valuta), convertito per il totale.', deposit: 'Come «Valuta», un saldo negativo viene mostrato come 0.', crypto: 'Quantità BTC × BTC/USDT. Le impostazioni bitcoin sono nel pulsante della riga stessa.', manual: 'Senza conto PFinance: importo dell’ultima valutazione meno l’ammortamento. Se ha più di 6 mesi, la riga chiede di aggiornarla.', debt: 'Mostrato con il segno meno e sottratto dal totale dei Conti.' },
             hideZero: 'Nascondi le righe con importo zero', add: 'Aggiungi riga', addPick: 'Conto per la nuova riga…', noFree: 'Tutti i conti dei dati sono già assegnati a righe.',
-            reset: 'Ripristina le Attività predefinite', del: 'Elimina riga', builtinNote: 'Riga predefinita: si può nascondere, non eliminare.',
-            cardInAssets: 'Conta nel totale delle Attività', cardInRow: (l) => `Questo conto conta già nelle Attività tramite la riga «${l}».`,
+            reset: 'Ripristina i Conti predefiniti', del: 'Elimina riga', builtinNote: 'Riga predefinita: si può nascondere, non eliminare.',
+            cardInAssets: 'Conta nel totale dei Conti', cardInRow: (l) => `Questo conto conta già nei Conti tramite la riga «${l}».`,
             addManual: 'Attività manuale', addDebt: 'Debito', newManual: 'Nuova attività', newDebt: 'Prestito',
             vals: 'Valutazioni (data e importo)', addVal: '+ Valutazione', delVal: 'Elimina valutazione', depr: 'Ammortamento, % annuo',
             debtMode: 'Come calcolare il saldo', modePlan: 'Secondo il piano di rimborso', modeAcc: 'Secondo il conto PFinance',
@@ -847,7 +847,7 @@
             mkt: 'Valore a prezzo di mercato', grams: 'Peso, g', ppg: 'Prezzo al grammo', mktCcy: 'Valuta del prezzo',
             mktHint: 'Importo della riga = peso × prezzo al grammo. L’importo PFinance è considerato il prezzo di acquisto; la differenza è mostrata sotto l’importo.',
             dep: 'Matura interessi', cap: 'Capitalizzazione', capM: 'mensile', capE: 'a scadenza', tax: 'Imposta sugli interessi, %',
-            depHint: 'Il saldo PFinance è il capitale del deposito. Nel totale delle Attività entrano capitale e interessi maturati a oggi (al netto delle imposte). I versamenti durante la durata maturano interessi come se fossero presenti dalla data di inizio, quindi aggiorna la data di inizio dopo un versamento.',
+            depHint: 'Il saldo PFinance è il capitale del deposito. Nel totale dei Conti entrano capitale e interessi maturati a oggi (al netto delle imposte). I versamenti durante la durata maturano interessi come se fossero presenti dalla data di inizio, quindi aggiorna la data di inizio dopo un versamento.',
             depInExcel: 'Registro già gli interessi in PFinance (non aggiungerli di nuovo)', badDates: 'La data di fine deve essere successiva a quella di inizio.',
             ppgDate: 'Data del prezzo',
             sub: {
