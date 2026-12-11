@@ -109,6 +109,10 @@
           "Для кожного рядка: назва, іконка, тип, валюта, посилання і які рахунки з PFinance у нього входять (наприклад, «Готівка» = Готівка + Гаманець). Рядки можна ховати, переставляти й додавати для будь-якого рахунку. Прихований рядок не входить ні в суму, ні в «Доступно». Стандартні рядки можна сховати, але не видалити. «Повернути стандартні Рахунки» скидає все. Перемикач «Ховати рядки з нульовою сумою» прибирає порожні рядки."
          ],
          [
+          "Заощадження",
+          "Які рахунки рахує картка «Заощадження»: перемикач біля кожного рахунку PFinance. За замовчуванням це рахунки типу «Заощадження» та «Інвестиції»; «Повернути стандартні» скидає вибір."
+         ],
+         [
           "Типи рядків",
           "Готівка, Банк, Метали, Інвестиції: залишок рахунку в PFinance. Валюта: сума у валюті рядка, у загальну суму за курсом. Депозит: як Валюта, але від'ємний залишок показується як 0. Крипта: кількість BTC × курс BTC/USDT (налаштування біткоїна відкриваються кнопкою на самому рядку в «Рахунках»)."
          ],
@@ -198,7 +202,7 @@
          ],
          [
           "Заощадження",
-          "Скільки чистими відкладено на рахунок Euro (готівкові заощадження): перекази на нього мінус перекази з нього."
+          "Скільки чистими відкладено на рахунки заощаджень: перекази на них мінус перекази з них. Відсоток — частка від доходу. Які рахунки рахувати, вибирається в Налаштування → Заощадження (за замовчуванням рахунки типу «Заощадження» та «Інвестиції»)."
          ],
          [
           "Середні за місяць",
@@ -485,6 +489,10 @@
           "For each row: name, icon, type, currency, link and which PFinance accounts it includes (for example “Cash” = Cash + Wallet). Rows can be hidden, reordered and added for any account. A hidden row counts neither in the total nor in “Available”. Default rows can be hidden but not deleted. “Restore default Accounts” resets everything. “Hide rows with a zero amount” removes empty rows."
          ],
          [
+          "Savings",
+          "Which accounts the «Savings» card counts: a switch next to each PFinance account. By default, accounts of type «Savings» and «Investments»; «Restore default» resets the choice."
+         ],
+         [
           "Row types",
           "Cash, Bank, Metals, Investments: balance of the account in PFinance. Currency: amount in the row currency, converted for the total. Deposit: like Currency, a negative balance shows as 0. Crypto: BTC quantity × BTC/USDT (bitcoin settings are behind the button on the row in Accounts)."
          ],
@@ -574,7 +582,7 @@
          ],
          [
           "Savings",
-          "Net amount put aside on the Euro account (cash savings): transfers into it minus transfers out of it."
+          "Net amount put aside on your savings accounts: transfers into them minus transfers out of them. The percentage is the share of income. Settings → Savings chooses the accounts (by default, accounts of type «Savings» and «Investments»)."
          ],
          [
           "Monthly averages",
@@ -861,6 +869,10 @@
           "Für jede Zeile: Name, Symbol, Typ, Währung, Link und welche PFinance-Konten dazugehören (z. B. „Bargeld“ = Bargeld + Geldbörse). Zeilen lassen sich ausblenden, umsortieren und für jedes Konto hinzufügen. Eine ausgeblendete Zeile zählt weder zur Summe noch zu „Verfügbar“. Standardzeilen sind ausblendbar, aber nicht löschbar. „Standard-Konten wiederherstellen“ setzt alles zurück. „Zeilen mit Betrag 0 ausblenden“ entfernt leere Zeilen."
          ],
          [
+          "Ersparnisse",
+          "Welche Konten die Karte «Ersparnisse» zählt: ein Schalter neben jedem PFinance-Konto. Standard sind Konten vom Typ «Sparen» und «Investitionen»; «Standard wiederherstellen» setzt die Auswahl zurück."
+         ],
+         [
           "Zeilentypen",
           "Bargeld, Bank, Metalle, Investments: Saldo des Kontos in PFinance. Währung: Betrag in der Zeilenwährung, in die Summe zum Kurs. Festgeld: wie Währung, ein negativer Saldo wird als 0 gezeigt. Krypto: BTC-Menge × BTC/USDT (Bitcoin-Einstellungen über die Taste in der Zeile bei «Konten»)."
          ],
@@ -950,7 +962,7 @@
          ],
          [
           "Ersparnisse",
-          "Netto auf das Konto Euro (Bargeldersparnisse) zurückgelegt: Überträge hinein minus Überträge heraus."
+          "Netto auf die Sparkonten zurückgelegt: Überweisungen hinein minus Überweisungen heraus. Der Prozentwert ist der Anteil am Einkommen. Die Konten wählst du unter Einstellungen → Ersparnisse (Standard: Konten vom Typ «Sparen» und «Investitionen»)."
          ],
          [
           "Monatsdurchschnitt",
@@ -1237,6 +1249,10 @@
           "Dla każdego wiersza: nazwa, ikona, typ, waluta, link i które konta z PFinance obejmuje (np. „Gotówka” = Gotówka + Portfel). Wiersze można ukrywać, przestawiać i dodawać dla dowolnego konta. Ukryty wiersz nie liczy się ani do sumy, ani do „Dostępne”. Wiersze domyślne można ukryć, ale nie usunąć. „Przywróć domyślne Konta” resetuje wszystko. „Ukryj wiersze z zerową kwotą” usuwa puste wiersze."
          ],
          [
+          "Oszczędności",
+          "Które konta liczy karta «Oszczędności»: przełącznik przy każdym koncie PFinance. Domyślnie konta typu «Oszczędności» i «Inwestycje»; «Przywróć domyślne» resetuje wybór."
+         ],
+         [
           "Typy wierszy",
           "Gotówka, Bank, Metale, Inwestycje: saldo konta w PFinance. Waluta: kwota w walucie wiersza, przeliczona do sumy. Lokata: jak Waluta, ujemne saldo pokazywane jest jako 0. Krypto: ilość BTC × BTC/USDT (ustawienia bitcoina są pod przyciskiem w wierszu w Kontach)."
          ],
@@ -1326,7 +1342,7 @@
          ],
          [
           "Oszczędności",
-          "Kwota netto odłożona na koncie Euro (oszczędności gotówkowe): przelewy na nie minus przelewy z niego."
+          "Kwota netto odłożona na kontach oszczędnościowych: przelewy na nie minus przelewy z nich. Procent to udział w dochodzie. Konta wybierasz w Ustawienia → Oszczędności (domyślnie konta typu «Oszczędności» i «Inwestycje»)."
          ],
          [
           "Średnie miesięczne",
@@ -1613,6 +1629,10 @@
           "Para cada fila: nombre, icono, tipo, moneda, enlace y qué cuentas de PFinance incluye (por ejemplo, «Efectivo» = Efectivo + Cartera). Las filas se pueden ocultar, reordenar y añadir para cualquier cuenta. Una fila oculta no cuenta ni en el total ni en «Disponible». Las filas predeterminadas se pueden ocultar, pero no eliminar. «Restaurar Cuentas predeterminados» lo restablece todo. «Ocultar filas con importe cero» quita las filas vacías."
          ],
          [
+          "Ahorros",
+          "Qué cuentas cuenta la tarjeta «Ahorros»: un interruptor junto a cada cuenta de PFinance. Por defecto, las cuentas de tipo «Ahorros» e «Inversiones»; «Restablecer» deshace la selección."
+         ],
+         [
           "Tipos de fila",
           "Efectivo, Banco, Metales, Inversiones: saldo de la cuenta en PFinance. Moneda: importe en la moneda de la fila, convertido para el total. Depósito: como Moneda, un saldo negativo se muestra como 0. Cripto: cantidad de BTC × BTC/USDT (los ajustes de bitcoin están en el botón de la fila en Cuentas)."
          ],
@@ -1702,7 +1722,7 @@
          ],
          [
           "Ahorros",
-          "Importe neto apartado en la cuenta Euro (ahorro en efectivo): transferencias a ella menos transferencias desde ella."
+          "Importe neto apartado en tus cuentas de ahorro: transferencias a ellas menos transferencias desde ellas. El porcentaje es la parte de los ingresos. Las cuentas se eligen en Ajustes → Ahorros (por defecto, las de tipo «Ahorros» e «Inversiones»)."
          ],
          [
           "Promedios mensuales",
@@ -1989,6 +2009,10 @@
           "Pour chaque ligne : nom, icône, type, devise, lien et comptes PFinance inclus (par exemple « Espèces » = Espèces + Portefeuille). Les lignes peuvent être masquées, réordonnées et ajoutées pour n’importe quel compte. Une ligne masquée ne compte ni dans le total ni dans le « Disponible ». Les lignes par défaut peuvent être masquées mais pas supprimées. « Rétablir les Comptes par défaut » réinitialise tout. « Masquer les lignes à montant nul » retire les lignes vides."
          ],
          [
+          "Épargne",
+          "Quels comptes la carte « Épargne » prend en compte : un interrupteur à côté de chaque compte PFinance. Par défaut, les comptes de type « Épargne » et « Investissements » ; « Rétablir par défaut » réinitialise le choix."
+         ],
+         [
           "Types de ligne",
           "Espèces, Banque, Métaux, Investissements : solde du compte dans PFinance. Devise : montant dans la devise de la ligne, converti pour le total. Dépôt à terme : comme Devise, un solde négatif s’affiche comme 0. Crypto : quantité de BTC × BTC/USDT (les réglages bitcoin sont derrière le bouton de la ligne dans Comptes)."
          ],
@@ -2078,7 +2102,7 @@
          ],
          [
           "Épargne",
-          "Montant net mis de côté sur le compte Euro (épargne en espèces) : virements vers ce compte moins virements depuis ce compte."
+          "Montant net mis de côté sur vos comptes d’épargne : virements vers eux moins virements depuis eux. Le pourcentage est la part du revenu. Les comptes se choisissent dans Paramètres → Épargne (par défaut, ceux de type « Épargne » et « Investissements »)."
          ],
          [
           "Moyennes mensuelles",
@@ -2365,6 +2389,10 @@
           "Per ogni riga: nome, icona, tipo, valuta, link e quali conti PFinance include (per esempio «Contanti» = Contanti + Portafoglio). Le righe si possono nascondere, riordinare e aggiungere per qualsiasi conto. Una riga nascosta non conta né nel totale né in «Disponibile». Le righe predefinite si possono nascondere ma non eliminare. «Ripristina le Conti predefinite» azzera tutto. «Nascondi le righe con importo zero» toglie le righe vuote."
          ],
          [
+          "Risparmi",
+          "Quali conti conta la scheda «Risparmi»: un interruttore accanto a ogni conto PFinance. Per impostazione predefinita, i conti di tipo «Risparmi» e «Investimenti»; «Ripristina predefiniti» azzera la scelta."
+         ],
+         [
           "Tipi di riga",
           "Contanti, Banca, Metalli, Investimenti: saldo del conto in PFinance. Valuta: importo nella valuta della riga, convertito per il totale. Deposito: come Valuta, un saldo negativo viene mostrato come 0. Cripto: quantità BTC × BTC/USDT (le impostazioni bitcoin sono nel pulsante della riga nelle Conti)."
          ],
@@ -2454,7 +2482,7 @@
          ],
          [
           "Risparmi",
-          "Importo netto messo da parte sul conto Euro (risparmio in contanti): trasferimenti verso di esso meno trasferimenti da esso."
+          "Importo netto messo da parte sui conti di risparmio: trasferimenti verso di essi meno trasferimenti da essi. La percentuale è la quota del reddito. I conti si scelgono in Impostazioni → Risparmi (per impostazione predefinita, quelli di tipo «Risparmi» e «Investimenti»)."
          ],
          [
           "Medie mensili",

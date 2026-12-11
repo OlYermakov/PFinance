@@ -1548,7 +1548,7 @@
             const plus = sum((filtered || []).filter(r => isEuro(r) && isTransferIn(r)).map(r => amountInBase(r)));
             const minus = sum((filtered || []).filter(r => isEuro(r) && isTransferOut(r)).map(r => amountInBase(r)));
             return plus - minus;
-        }, [filtered, baseCcy, fx]);
+        }, [filtered, baseCcy, fx, pfSettings.savings]);
         const groups = useMemo(() => {
             const groupByFn = (list, keySel) => { const map = new Map(); for (const r of list) {
                 const k = keySel(r);
@@ -1676,7 +1676,7 @@
                     g.set(mk, cur - v);
             }
             return Array.from(g, ([mk, v]) => ({ x: mk, y: v })).sort((a, b) => a.x.localeCompare(b.x));
-        }, [filtered, amountInBase]);
+        }, [filtered, amountInBase, pfSettings.savings]);
         // Data for KPI mini chart: yearly income and YoY change
         const incomeByYear = React.useMemo(() => {
             const map = new Map();
@@ -3090,7 +3090,7 @@
             }
             list.sort((a, b) => b.date.getTime() - a.date.getTime());
             return { income, expense, budgetSpent, savings: euroIn - euroOut, budget, over: over.slice(0, 3), overCount: over.length, perDay, daysLeft, last: list.slice(0, 5), isCurrent };
-        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView, cloudPlan]);
+        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView, cloudPlan, pfSettings.savings]);
         const txTableCopy = ({
             uk: { date: 'Дата', type: 'Тип', amount: 'Сума', empty: 'Немає даних для відображення за поточними фільтрами.', apply: 'Фільтрувати за значенням', clear: 'Скинути цей фільтр' },
             de: { date: 'Datum', type: 'Typ', amount: 'Betrag', empty: 'Keine Daten für die aktuellen Filter.', apply: 'Nach diesem Wert filtern', clear: 'Diesen Filter zurücksetzen' },
