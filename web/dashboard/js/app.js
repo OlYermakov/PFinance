@@ -2801,31 +2801,35 @@
             const missingFx = [];
             const lacks = (native, eur) => Number.isFinite(Number(native)) && Number(native) !== 0 && !Number.isFinite(eur);
             for (const ar of assetRows) {
-                if (!ar.offTotal && lacks(ar.native, ar.eur))
+                if (lacks(ar.native, ar.eur))
                     missingFx.push(`${ar.label} (${ar.builtin === 'crypto' ? 'USD' : ar.ccy}→EUR)`);
             }
             if (lacks(uahCardUAH, uahCardAvailEUR))
                 missingFx.push('UAH→EUR');
-            // Hidden PFinance accounts: not shown as rows, but PFinance still counts them in its total
-            let hiddenEUR = 0;
+            // Hidden PFinance accounts: not shown as rows, but they count in the total (and, when PFinance
+            // includes them in its totals, in «Available» too)
+            let hiddenEUR = 0, hiddenAvailEUR = 0;
             if (window.PF_PUBLIC && cloudPlan && Array.isArray(cloudPlan.accounts)) {
                 const shown = new Set();
                 for (const a of assetCfg)
                     for (const n of (a.accounts || []))
                         shown.add(pfAccKey(n));
                 for (const a of cloudPlan.accounts) {
-                    if (!a.archived || a.includeInTotal === false || shown.has(pfAccKey(a.name)))
+                    if (!a.archived || shown.has(pfAccKey(a.name)))
                         continue;
                     const ccy = String(a.currency || 'EUR').toUpperCase();
                     const native = netCcy(r => pfAccKey(r.account) === pfAccKey(a.name), ccy);
                     const eur = ccyToEur(native, ccy);
                     if (lacks(native, eur))
                         missingFx.push(`${a.name} (${ccy}→EUR)`);
-                    else if (Number.isFinite(eur))
+                    else if (Number.isFinite(eur)) {
                         hiddenEUR += eur;
+                        if (a.includeInTotal !== false)
+                            hiddenAvailEUR += eur;
+                    }
                 }
             }
-            const totalEUR = [...assetRows.filter(x => !x.offTotal).map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR, hiddenEUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+            const totalEUR = [...assetRows.map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR, hiddenEUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
             // Борги (етап 3): для розкладу «Майно · Борги» під загальною сумою
             const hasDebts = assetRows.some(x => x.type === 'debt');
             const debtsEUR = assetRows.filter(x => x.type === 'debt').reduce((a, x) => a + (Number.isFinite(x.eur) ? x.eur : 0), 0);
@@ -2840,21 +2844,28 @@
                 uahCardAvailEUR,
                 dollarEUR, cryptoEUR, cryptoUSDDisplay, cryptoUsdCost, cryptoProfitUSD, depositEUR, btcAmount,
                 assetRows, extraCards, hasDebts, debtsEUR, manualEUR, grossEUR, liquidEUR, hasManualOrDebt,
-                totalEUR, missingFx, fxComplete: missingFx.length === 0
+                totalEUR, hiddenAvailEUR, missingFx, fxComplete: missingFx.length === 0
             };
         }, [rows, fx, usdToEurFresh, eurUahSellFresh, btcUsdt, cryptoSettings, t, pfSettings, cloudPlan, lang]);
         const assetsAvailableEUR = React.useMemo(() => {
             const d = assetsData;
             const inc = assetsAvailInc;
             const p = (key, v) => inc[key] ? (Number.isFinite(v) ? v : 0) : 0;
+            if (window.PF_PUBLIC && cloudPlan) {
+                // Public build: «Available» is PFinance's total, the accounts with «include in totals» on
+                let v = Number(d.hiddenAvailEUR) || 0;
+                for (const ar of d.assetRows || [])
+                    if (!ar.offTotal && Number.isFinite(ar.eur))
+                        v += ar.eur;
+                return v;
+            }
             const uahCardTerm = inc.uahCard ? (Number.isFinite(d.uahCardAvailEUR) ? d.uahCardAvailEUR : 0) : 0;
             const card2Term = inc.card2 ? (Number.isFinite(d.card2EUR) ? d.card2EUR : 0) : 0;
             const card3Term = inc.card3 ? (Number.isFinite(d.card3EUR) ? d.card3EUR : 0) : 0;
             // Рядки Активів (з налаштувань) і картки «поза Активами» з плюсиком (ключ acc:<рахунок>)
             let rowsTerm = 0;
             for (const ar of d.assetRows || [])
-                if (!ar.offTotal)
-                    rowsTerm += p(ar.availKey, ar.eur);
+                rowsTerm += p(ar.availKey, ar.eur);
             let extraTerm = 0;
             if (Array.isArray(pfSettings.cards)) {
                 const seen = new Set();
@@ -2870,7 +2881,7 @@
                 }
             }
             return rowsTerm + card2Term + card3Term + uahCardTerm + extraTerm;
-        }, [assetsData, assetsAvailInc, pfSettings, rows]);
+        }, [assetsData, assetsAvailInc, pfSettings, rows, cloudPlan]);
         // Доступні активи рахуються в EUR; для резерву переводимо їх у вибрану валюту дашборду,
         // щоб ділити суми в одній валюті. Немає курсу — NaN, а не хибне число.
         const assetsAvailableBase = React.useMemo(() => {
@@ -4106,12 +4117,13 @@
                                 // Частки рахуються від «Майна» (без боргів), щоб із боргами сума часток не перевищувала 100%
                                 const pctBase = Number.isFinite(assetsData.grossEUR) ? assetsData.grossEUR : totalEUR;
                                 const percent = (v) => {
-                                    if (!Number.isFinite(pctBase) || pctBase <= 0 || !Number.isFinite(v))
+                                    // A zero balance has no share, as in PFinance (and never shows «-0,0%»)
+                                    if (!Number.isFinite(pctBase) || pctBase <= 0 || !Number.isFinite(v) || Math.abs(v) < 0.005)
                                         return null;
                                     return v / pctBase * 100;
                                 };
                                 const fmt0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-                                const fmt0s = (n) => (n != null && Number.isFinite(Number(n))) ? fmt(Number(n)) : '—';
+                                const fmt0s = (n) => (n != null && Number.isFinite(Number(n))) ? fmt(Math.abs(Number(n)) < 0.005 ? 0 : Number(n)) : '—';
                                 const fmt1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
                                 const fmt1pct = (n) => fmt1.format(Number(n || 0));
                                 const availablePercent = percent(assetsAvailableEUR);
@@ -4153,7 +4165,7 @@
                                 const TooltipIcon = ({ label, children }) => (React.createElement("div", { style: { position: 'relative', display: 'grid', placeItems: 'center' } },
                                     React.createElement("div", { style: { width: iconBox.width, height: iconBox.height, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,.06)', border: '1px solid var(--border)', color: iconColor } }, children),
                                     React.createElement("div", { className: "conserv-tt", style: { position: 'absolute', bottom: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)', display: 'none', whiteSpace: 'nowrap', background: 'var(--tooltip-bg)', color: 'var(--tooltip-text)', border: '1px solid var(--tooltip-border)', borderRadius: 10, padding: '6px 8px', fontSize: 12, boxShadow: 'var(--tooltip-shadow)' } }, label)));
-                                const PF_OFF_TOTAL = '__offTotal';
+                                const PF_OFF_TOTAL = '__offTotal', PF_IN_TOTAL = '__inTotal';
                                 // Group header as in PFinance's Accounts tab: name, then the sum outside totals (grey) and the group sum
                                 const renderAssetGroupHead = (group, list) => {
                                     let inc = 0, exc = 0, anyInc = false, anyExc = false;
@@ -4169,14 +4181,14 @@
                                         anyInc && React.createElement("span", { className: inc < 0 ? 'value-negative' : '', style: { fontWeight: 700, whiteSpace: 'nowrap', color: inc < 0 ? undefined : 'var(--accent)' } }, `${fmt0s(inc)} €`));
                                 };
                                 const row = (icon, label, value, suffix, eurForPct, url, availKey, inlineControl = null, sub = null) => {
-                                    const onAvail = !!(availKey && availKey !== PF_OFF_TOTAL && assetsAvailInc[availKey]);
-                                    const offTotal = availKey === PF_OFF_TOTAL;
+                                    const offTotal = availKey === PF_OFF_TOTAL, inTotal = availKey === PF_IN_TOTAL;
+                                    const onAvail = !!(availKey && !offTotal && !inTotal && assetsAvailInc[availKey]);
                                     const content = (React.createElement("div", { className: "assets-card-row flex items-center justify-between rounded-xl", style: { padding: '10px 4px 10px 14px', marginTop: 12, position: 'relative' }, onMouseEnter: (e) => { const t = e.currentTarget.querySelector('.conserv-tt'); if (t)
                                             t.style.display = 'block'; }, onMouseLeave: (e) => { const t = e.currentTarget.querySelector('.conserv-tt'); if (t)
                                             t.style.display = 'none'; } },
                                         inlineControl && url && React.createElement("a", { className: "assets-row-link-overlay", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": label }),
-                                        offTotal && React.createElement("span", { className: "assets-avail-toggle is-off-total", title: (({ uk: 'Не входить у підсумки (як у PFinance)', de: 'Zählt nicht zu den Summen (wie in PFinance)', en: 'Not counted in totals (as in PFinance)', pl: 'Nie wlicza się do sum (jak w PFinance)', es: 'No cuenta en los totales (como en PFinance)', fr: 'Non compté dans les totaux (comme dans PFinance)', it: 'Non conta nei totali (come in PFinance)' })[lang]), style: { position: 'absolute', top: 6, right: 0, width: 20, height: 20, display: 'grid', placeItems: 'center', color: 'var(--muted)', fontSize: 14, fontWeight: 700, lineHeight: 1, zIndex: 2, cursor: 'help' } }, '−'),
-                                        availKey != null && !offTotal && (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); setAssetsAvailInc(prev => ({ ...prev, [availKey]: !prev[availKey] })); }, title: onAvail ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": onAvail, style: {
+                                        (offTotal || inTotal) && React.createElement("span", { className: "assets-avail-toggle is-off-total", title: inTotal ? (({ uk: 'Входить у підсумки й «Доступно» (як у PFinance)', de: 'Zählt zu den Summen und «Verfügbar» (wie in PFinance)', en: 'Counted in totals and «Available» (as in PFinance)', pl: 'Wlicza się do sum i «Dostępne» (jak w PFinance)', es: 'Cuenta en los totales y «Disponible» (como en PFinance)', fr: 'Compté dans les totaux et « Disponible » (comme dans PFinance)', it: 'Conta nei totali e in «Disponibile» (come in PFinance)' })[lang]) : (({ uk: 'Не входить у підсумки й «Доступно» (як у PFinance)', de: 'Zählt nicht zu den Summen und «Verfügbar» (wie in PFinance)', en: 'Not counted in totals and «Available» (as in PFinance)', pl: 'Nie wlicza się do sum i «Dostępne» (jak w PFinance)', es: 'No cuenta en los totales ni en «Disponible» (como en PFinance)', fr: 'Non compté dans les totaux ni « Disponible » (comme dans PFinance)', it: 'Non conta nei totali né in «Disponibile» (come in PFinance)' })[lang]), style: { position: 'absolute', top: 6, right: 0, width: 20, height: 20, display: 'grid', placeItems: 'center', color: 'var(--muted)', fontSize: 14, fontWeight: 700, lineHeight: 1, zIndex: 2, cursor: 'help' } }, inTotal ? '+' : '−'),
+                                        availKey != null && !offTotal && !inTotal && (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); setAssetsAvailInc(prev => ({ ...prev, [availKey]: !prev[availKey] })); }, title: onAvail ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": onAvail, style: {
                                                 position: 'absolute',
                                                 top: 6,
                                                 right: 0,
@@ -4201,13 +4213,13 @@
                                             React.createElement("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2, willChange: 'transform', minWidth: 0 } },
                                                 // Account name, as in PFinance's Accounts tab
                                                 label && React.createElement("div", { className: "assets-row-name text-sm font-semibold", style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' } }, label),
-                                                React.createElement("div", { className: "text-xs opacity-70" }, percent(eurForPct) == null ? '—' : `${fmt1pct(percent(eurForPct))}%`),
+                                                React.createElement("div", { className: "text-xs opacity-70" }, Number.isFinite(eurForPct) && Math.abs(eurForPct) < 0.005 ? '\u00a0' : percent(eurForPct) == null ? '—' : `${fmt1pct(percent(eurForPct))}%`),
                                                 availKey === 'crypto' && (React.createElement(React.Fragment, null,
                                                     React.createElement("div", { className: "crypto-rate-line", style: { fontSize: 11, lineHeight: '11px', color: '#fd9937', whiteSpace: 'nowrap', marginTop: 0 } },
                                                         "BTC/USDT ",
                                                         Number.isFinite(btcUsdt) ? ensureThinSpaces(new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(btcUsdt)) : '—'))))),
                                         React.createElement("div", { style: { flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.1, paddingRight: availKey != null ? 18 : 0 } },
-                                            React.createElement("div", { className: `text-lg font-semibold${Number(value) < 0 ? ' value-negative' : ''}` },
+                                            React.createElement("div", { className: `text-lg font-semibold${Number(value) <= -0.005 ? ' value-negative' : ''}` },
                                                 fmt0s(value),
                                                 " ",
                                                 suffix),
@@ -4280,7 +4292,7 @@
                                                         ": ",
                                                         assetsData.missingFx.join(', '))))),
                                             !assetsCollapsed && React.createElement(React.Fragment, null,
-                                            (() => { const shownRows = (assetsData.assetRows || []).filter(ar => !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)); return shownRows.map((ar, ri) => React.createElement(React.Fragment, { key: ar.id }, ar.group && (ri === 0 || shownRows[ri - 1].group !== ar.group) && renderAssetGroupHead(ar.group, shownRows), ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' || ar.offTotal ? null : ar.eur, ar.url || undefined, ar.offTotal ? PF_OFF_TOTAL : ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
+                                            (() => { const shownRows = (assetsData.assetRows || []).filter(ar => !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)); return shownRows.map((ar, ri) => React.createElement(React.Fragment, { key: ar.id }, ar.group && (ri === 0 || shownRows[ri - 1].group !== ar.group) && renderAssetGroupHead(ar.group, shownRows), ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' ? null : ar.eur, ar.url || undefined, (window.PF_PUBLIC && cloudPlan && ar.group) ? (ar.offTotal ? PF_OFF_TOTAL : PF_IN_TOTAL) : ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
                                             row(React.createElement(PfAssetIcon, { id: ar.icon || 'btc', size: 28 }), ar.label, cryptoUSDDisplay, '$', cryptoEUR, ar.url || undefined, 'crypto',
                                                 React.createElement("button", { type: "button", className: `crypto-settings-toggle${showCryptoSettings ? ' is-active' : ''}`, onClick: (e) => { e.preventDefault(); e.stopPropagation(); setShowCryptoSettings(open => !open); }, title: (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-label": (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-expanded": showCryptoSettings },
                                                     React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },
