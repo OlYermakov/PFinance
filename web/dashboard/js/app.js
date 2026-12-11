@@ -2706,6 +2706,18 @@
             // Рядки картки «Активи»: показані рядки з налаштувань, у кожного своя сума в EUR для загальної суми й «Доступно»
             const nowDay = new Date();
             // PFinance accounts switched off in «include in totals»: their row is shown with «−» and left out of the sums
+            // Group of a row = PFinance group of its first account (own group name, else the account kind)
+            const KIND_GROUP = { cash: { uk: 'Готівка', en: 'Cash', de: 'Bargeld', pl: 'Gotówka', es: 'Efectivo', fr: 'Espèces', it: 'Contanti' }, card: { uk: 'Картки', en: 'Cards', de: 'Karten', pl: 'Karty', es: 'Tarjetas', fr: 'Cartes', it: 'Carte' }, bank: { uk: 'Банк', en: 'Bank', de: 'Bank', pl: 'Bank', es: 'Banco', fr: 'Banque', it: 'Banca' }, savings: { uk: 'Заощадження', en: 'Savings', de: 'Ersparnisse', pl: 'Oszczędności', es: 'Ahorros', fr: 'Épargne', it: 'Risparmi' }, credit: { uk: 'Кредити', en: 'Loans', de: 'Kredite', pl: 'Kredyty', es: 'Préstamos', fr: 'Crédits', it: 'Prestiti' }, investment: { uk: 'Інвестиції', en: 'Investments', de: 'Investitionen', pl: 'Inwestycje', es: 'Inversiones', fr: 'Investissements', it: 'Investimenti' }, other: { uk: 'Інше', en: 'Other', de: 'Sonstiges', pl: 'Inne', es: 'Otros', fr: 'Autre', it: 'Altro' } };
+            const accByKey = new Map(((cloudPlan && cloudPlan.accounts) || []).map(a => [pfAccKey(a.name), a]));
+            const rowGroup = (a) => {
+                const acc = accByKey.get(pfAccKey((a.accounts || [])[0] || ''));
+                if (!acc)
+                    return null;
+                if (acc.group)
+                    return acc.group;
+                const k = KIND_GROUP[acc.kind] || KIND_GROUP.other;
+                return k[lang] || k.uk;
+            };
             const offTotalAcc = new Set(((cloudPlan && cloudPlan.accounts) || []).filter(a => a.includeInTotal === false).map(a => pfAccKey(a.name)));
             const assetRows = assetCfg.filter(a => a.show !== false).map(a => {
                 const pred = accPred(a);
@@ -2769,7 +2781,7 @@
                         info = { kind: 'metals', plEUR: Number.isFinite(eur) ? eur - cost : NaN, priceDate: pd, priceStale: !!(pd && (nowDay - pd) / 864e5 > 31) };
                     }
                 }
-                return { id: a.id, offTotal: (a.accounts || []).length > 0 && (a.accounts || []).every(n => offTotalAcc.has(pfAccKey(n))), builtin: a.builtin || null, type, icon: a.icon || 'bank', label, url: String(a.url || '').trim(), availKey: pfAssetAvailKey(a), native, display: type === 'deposit' ? Math.max(0, native) : native, sym, eur, ccy, info };
+                return { id: a.id, group: rowGroup(a), offTotal: (a.accounts || []).length > 0 && (a.accounts || []).every(n => offTotalAcc.has(pfAccKey(n))), builtin: a.builtin || null, type, icon: a.icon || 'bank', label, url: String(a.url || '').trim(), availKey: pfAssetAvailKey(a), native, display: type === 'deposit' ? Math.max(0, native) : native, sym, eur, ccy, info };
             });
             // Cards from Settings marked «counts in Assets» (accounts outside the Assets rows)
             const extraCards = [];
@@ -2830,7 +2842,7 @@
                 assetRows, extraCards, hasDebts, debtsEUR, manualEUR, grossEUR, liquidEUR, hasManualOrDebt,
                 totalEUR, missingFx, fxComplete: missingFx.length === 0
             };
-        }, [rows, fx, usdToEurFresh, eurUahSellFresh, btcUsdt, cryptoSettings, t, pfSettings, cloudPlan]);
+        }, [rows, fx, usdToEurFresh, eurUahSellFresh, btcUsdt, cryptoSettings, t, pfSettings, cloudPlan, lang]);
         const assetsAvailableEUR = React.useMemo(() => {
             const d = assetsData;
             const inc = assetsAvailInc;
@@ -4142,6 +4154,20 @@
                                     React.createElement("div", { style: { width: iconBox.width, height: iconBox.height, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,.06)', border: '1px solid var(--border)', color: iconColor } }, children),
                                     React.createElement("div", { className: "conserv-tt", style: { position: 'absolute', bottom: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)', display: 'none', whiteSpace: 'nowrap', background: 'var(--tooltip-bg)', color: 'var(--tooltip-text)', border: '1px solid var(--tooltip-border)', borderRadius: 10, padding: '6px 8px', fontSize: 12, boxShadow: 'var(--tooltip-shadow)' } }, label)));
                                 const PF_OFF_TOTAL = '__offTotal';
+                                // Group header as in PFinance's Accounts tab: name, then the sum outside totals (grey) and the group sum
+                                const renderAssetGroupHead = (group, list) => {
+                                    let inc = 0, exc = 0, anyInc = false, anyExc = false;
+                                    for (const x of list) {
+                                        if (x.group !== group || !Number.isFinite(x.eur))
+                                            continue;
+                                        if (x.offTotal) { exc += x.eur; anyExc = true; }
+                                        else { inc += x.eur; anyInc = true; }
+                                    }
+                                    return React.createElement("div", { className: "assets-group-head", style: { display: 'flex', alignItems: 'baseline', gap: 12, margin: '16px 4px 0 6px', fontSize: 14 } },
+                                        React.createElement("span", { style: { flex: '1 1 auto', minWidth: 0, color: 'var(--muted)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, group),
+                                        anyExc && React.createElement("span", { style: { color: 'var(--muted)', whiteSpace: 'nowrap' } }, `${fmt0s(exc)} €`),
+                                        anyInc && React.createElement("span", { className: inc < 0 ? 'value-negative' : '', style: { fontWeight: 700, whiteSpace: 'nowrap', color: inc < 0 ? undefined : 'var(--accent)' } }, `${fmt0s(inc)} €`));
+                                };
                                 const row = (icon, label, value, suffix, eurForPct, url, availKey, inlineControl = null, sub = null) => {
                                     const onAvail = !!(availKey && availKey !== PF_OFF_TOTAL && assetsAvailInc[availKey]);
                                     const offTotal = availKey === PF_OFF_TOTAL;
@@ -4254,7 +4280,7 @@
                                                         ": ",
                                                         assetsData.missingFx.join(', '))))),
                                             !assetsCollapsed && React.createElement(React.Fragment, null,
-                                            (assetsData.assetRows || []).filter(ar => !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)).map(ar => React.createElement(React.Fragment, { key: ar.id }, ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' || ar.offTotal ? null : ar.eur, ar.url || undefined, ar.offTotal ? PF_OFF_TOTAL : ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
+                                            (() => { const shownRows = (assetsData.assetRows || []).filter(ar => !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)); return shownRows.map((ar, ri) => React.createElement(React.Fragment, { key: ar.id }, ar.group && (ri === 0 || shownRows[ri - 1].group !== ar.group) && renderAssetGroupHead(ar.group, shownRows), ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' || ar.offTotal ? null : ar.eur, ar.url || undefined, ar.offTotal ? PF_OFF_TOTAL : ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
                                             row(React.createElement(PfAssetIcon, { id: ar.icon || 'btc', size: 28 }), ar.label, cryptoUSDDisplay, '$', cryptoEUR, ar.url || undefined, 'crypto',
                                                 React.createElement("button", { type: "button", className: `crypto-settings-toggle${showCryptoSettings ? ' is-active' : ''}`, onClick: (e) => { e.preventDefault(); e.stopPropagation(); setShowCryptoSettings(open => !open); }, title: (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-label": (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-expanded": showCryptoSettings },
                                                     React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },
@@ -4271,7 +4297,7 @@
                                                     React.createElement(Input, { type: "number", min: 0.01, step: 1, value: cryptoSettings.avgBuyPriceUSD, onChange: (e) => setCryptoSettings(prev => ({ ...prev, avgBuyPriceUSD: Math.max(0.01, Number(e.target.value) || prev.avgBuyPriceUSD) })) })),
                                                 React.createElement("label", null,
                                                     (({ uk: 'Корекція автооцінки, USD', de: 'Auto-Korrektur, USD', en: 'Auto estimate adjustment, USD', pl: 'Korekta automatycznego szacunku, USD', es: 'Ajuste de la estimación automática, USD', fr: 'Ajustement de l’estimation auto, USD', it: 'Correzione della stima automatica, USD' })[lang]),
-                                                    React.createElement(Input, { type: "number", min: 0, step: 0.01, value: cryptoSettings.adjustmentUSD, onChange: (e) => setCryptoSettings(prev => ({ ...prev, adjustmentUSD: Math.max(0, Number(e.target.value) || 0) })) }))))))))),
+                                                    React.createElement(Input, { type: "number", min: 0, step: 0.01, value: cryptoSettings.adjustmentUSD, onChange: (e) => setCryptoSettings(prev => ({ ...prev, adjustmentUSD: Math.max(0, Number(e.target.value) || 0) })) })))))); })()))),
                                     React.createElement(Card, { className: "bg-zinc-900 rounded-2xl assets-card goals-fact-card" },
                                 React.createElement(CardContent, null,
                                     React.createElement("div", { className: "flex items-center justify-between mb-2" },
