@@ -2,7 +2,8 @@
    Cards & accounts, number display, privacy mode and a backup of all pf_* settings.
    Loaded in order by index.html after Recharts is ready; shares global scope with the other js/ files. */
     const PF_SETTINGS_KEY = 'pf_settings_v1';
-    const PF_CARDS_MAX = 6;
+    // As many cards as there are accounts (Alex, 2026-12-11): the free-account list is the only limit
+    const PF_CARDS_MAX = Infinity;
     const PF_ASSETS_MAX = 16;
 
     /* ---------- Assets card rows (stage 2, 2026-11-10) ---------- */
@@ -307,10 +308,10 @@
     /** Default bank cards: PFinance card and bank accounts */
     function pfDefaultCards() {
         {
-            // Card and bank accounts of PFinance (up to three), in PFinance order
-            const designs = ['blue', 'green', 'silver'];
-            return pfCloudAccounts().filter(a => a.kind === 'card' || a.kind === 'bank' || a.kind === 'credit').slice(0, 3)
-                .map((a, i) => ({ id: 'c-pf-' + a.id, account: a.name, title: a.name, subtitle: '', ccy: '', design: designs[i % 3], show: true }));
+            // Every card, bank and credit account of PFinance, in PFinance order, in its own currency
+            const designs = ['blue', 'green', 'silver', 'violet', 'teal', 'gold', 'sunset', 'black'];
+            return pfCloudAccounts().filter(a => a.kind === 'card' || a.kind === 'bank' || a.kind === 'credit')
+                .map((a, i) => ({ id: 'c-pf-' + a.id, account: a.name, title: a.name, subtitle: '', ccy: String(a.currency || '').toUpperCase(), design: designs[i % designs.length], show: true }));
         }
     }
     const PF_CARD_CCYS = ['EUR', 'USD', 'UAH', 'PLN', 'GBP', 'CHF', 'CZK'];

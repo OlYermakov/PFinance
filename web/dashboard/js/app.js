@@ -2781,7 +2781,7 @@
                         info = { kind: 'metals', plEUR: Number.isFinite(eur) ? eur - cost : NaN, priceDate: pd, priceStale: !!(pd && (nowDay - pd) / 864e5 > 31) };
                     }
                 }
-                return { id: a.id, group: rowGroup(a), offTotal: (a.accounts || []).length > 0 && (a.accounts || []).every(n => offTotalAcc.has(pfAccKey(n))), builtin: a.builtin || null, type, icon: a.icon || 'bank', label, url: String(a.url || '').trim(), availKey: pfAssetAvailKey(a), native, display: type === 'deposit' ? Math.max(0, native) : native, sym, eur, ccy, info };
+                return { id: a.id, accounts: (a.accounts || []).slice(), group: rowGroup(a), offTotal: (a.accounts || []).length > 0 && (a.accounts || []).every(n => offTotalAcc.has(pfAccKey(n))), builtin: a.builtin || null, type, icon: a.icon || 'bank', label, url: String(a.url || '').trim(), availKey: pfAssetAvailKey(a), native, display: type === 'deposit' ? Math.max(0, native) : native, sym, eur, ccy, info };
             });
             // Cards from Settings marked «counts in Assets» (accounts outside the Assets rows)
             const extraCards = [];
@@ -2829,6 +2829,30 @@
                     }
                 }
             }
+            // PFinance accounts at the app's rates: balance in own currency and in EUR, «include in totals»;
+            // assets / liabilities as in the app's Accounts tab (accounts in totals, hidden ones too) for the shares
+            const accInfo = new Map();
+            let assetsPosEUR = 0, assetsNegEUR = 0;
+            if (window.PF_PUBLIC && cloudPlan && Array.isArray(cloudPlan.accounts)) {
+                for (const a of cloudPlan.accounts) {
+                    const k = pfAccKey(a.name);
+                    const ccy = String(a.currency || 'EUR').toUpperCase();
+                    const native = netCcy(r => pfAccKey(r.account) === k, ccy);
+                    const eur = ccyToEur(native, ccy);
+                    accInfo.set(k, { ccy, native, eur, offTotal: a.includeInTotal === false });
+                    if (a.includeInTotal === false || !Number.isFinite(eur))
+                        continue;
+                    if (eur >= 0)
+                        assetsPosEUR += eur;
+                    else
+                        assetsNegEUR += eur;
+                }
+                // Accounts shown as bank cards are not repeated in the Accounts list (Alex, 2026-12-11)
+                const cardCfgs = Array.isArray(pfSettings.cards) ? pfSettings.cards.filter(x => x && x.show !== false) : pfDefaultCards();
+                const onCard = new Set(cardCfgs.map(c => pfAccKey(c.account)));
+                for (const ar of assetRows)
+                    ar.onCard = !ar.builtin && (ar.accounts || []).length > 0 && ar.accounts.every(n => onCard.has(pfAccKey(n)));
+            }
             const totalEUR = [...assetRows.map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR, hiddenEUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
             // Борги (етап 3): для розкладу «Майно · Борги» під загальною сумою
             const hasDebts = assetRows.some(x => x.type === 'debt');
@@ -2844,7 +2868,7 @@
                 uahCardAvailEUR,
                 dollarEUR, cryptoEUR, cryptoUSDDisplay, cryptoUsdCost, cryptoProfitUSD, depositEUR, btcAmount,
                 assetRows, extraCards, hasDebts, debtsEUR, manualEUR, grossEUR, liquidEUR, hasManualOrDebt,
-                totalEUR, hiddenAvailEUR, missingFx, fxComplete: missingFx.length === 0
+                totalEUR, hiddenAvailEUR, missingFx, fxComplete: missingFx.length === 0, accInfo, assetsPosEUR, assetsNegEUR
             };
         }, [rows, fx, usdToEurFresh, eurUahSellFresh, btcUsdt, cryptoSettings, t, pfSettings, cloudPlan, lang]);
         const assetsAvailableEUR = React.useMemo(() => {
@@ -4069,7 +4093,9 @@
                                                 else {
                                                     lastThemeIdx = themes.indexOf(theme);
                                                 }
-                                                const cfgCcy = c.__cfg && c.__cfg.ccy ? String(c.__cfg.ccy).toUpperCase() : '';
+                                                // Public: a card without its own currency shows the PFinance account's currency, as the app does
+                                                const pfAcc = (window.PF_PUBLIC && assetsData.accInfo) ? assetsData.accInfo.get(pfAccKey(name)) : null;
+                                                const cfgCcy = c.__cfg && c.__cfg.ccy ? String(c.__cfg.ccy).toUpperCase() : (pfAcc ? pfAcc.ccy : '');
                                                 const isMono = isUahCardName(name) && (!cfgCcy || cfgCcy === 'UAH');
                                                 // Валюта рахунку з налаштувань: великою цифрою — баланс у валюті рахунку, під ним — у валюті дашборду
                                                 const altCcy = (!isMono && cfgCcy && cfgCcy !== String(baseCcy).toUpperCase()) ? cfgCcy : '';
@@ -4096,17 +4122,22 @@
                                                 // Проценты бейджа относительно Conservation total
                                                 const keyLower = String(titleToShow || '').trim().toLowerCase();
                                                 const valEur = eurMap.get(keyLower);
-                                                const badgePct = Number.isFinite(conservationTotalEUR) && conservationTotalEUR !== 0 && Number.isFinite(valEur)
+                                                let badgePct = Number.isFinite(conservationTotalEUR) && conservationTotalEUR !== 0 && Number.isFinite(valEur)
                                                     ? (valEur / conservationTotalEUR) * 100
                                                     : null;
+                                                if (pfAcc) {
+                                                    // As in PFinance's Accounts tab: share of assets (negative: of liabilities), none outside totals
+                                                    const whole = pfAcc.eur >= 0 ? assetsData.assetsPosEUR : assetsData.assetsNegEUR;
+                                                    badgePct = !pfAcc.offTotal && Number.isFinite(pfAcc.eur) && Math.abs(pfAcc.eur) >= 0.005 && Math.abs(whole) >= 0.005 ? pfAcc.eur / whole * 100 : null;
+                                                }
                                                 let bankAvailKey = null;
-                                                if (c.__cfg)
+                                                if (c.__cfg && !pfAcc)
                                                     // Інші рахунки: той самий перемикач, що й у рядку «Активів» (cash, euro…), або власний acc:<рахунок>
                                                     bankAvailKey = accountNameToAvailIncKey(name) || ('acc:' + pfAccKey(name));
                                                 const stackTitle = (({ uk: cardsStacked ? 'Розгорнути картки' : 'Скласти картки в стос', de: cardsStacked ? 'Karten ausklappen' : 'Karten stapeln', en: cardsStacked ? 'Expand cards' : 'Stack cards', pl: cardsStacked ? 'Rozłóż karty' : 'Złóż karty w stos', es: cardsStacked ? 'Desplegar tarjetas' : 'Apilar tarjetas', fr: cardsStacked ? 'Déplier les cartes' : 'Empiler les cartes', it: cardsStacked ? 'Espandi le carte' : 'Impila le carte' })[lang]) || 'Toggle card stack';
                                                 const toggleStack = toggleCardsStack;
                                                 return (React.createElement("div", { key: c.account, className: "bank-card", onClick: toggleStack, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleStack(); } }, role: "button", tabIndex: 0, style: { cursor: 'pointer' }, title: stackTitle, "aria-label": stackTitle },
-                                                    React.createElement(BankCard, { title: cardTitle, subtitle: cardSubtitle, monoMode: isMono, altBalance: altBalance, altSymbol: altCcy ? CURRENCY_SYMBOL(altCcy) : '', numOpts: pfSettings.num, badgePct: badgePct, balance: c.balance, perMonth: c.avgPerMonth, perDay: c.avgPerDay, seriesIncome: c.seriesIncome, seriesExpense: c.seriesExpense, theme: theme, currencySymbol: symbol, baseCcy: baseCcy, uahCardBalance: uahCardBalance, uahCardMainBalance: uahCardMainBalance, locale: locale, t: t, ensureThinSpaces: ensureThinSpaces, eurUahBuyFresh: eurUahBuyFresh, eurUahSellFresh: eurUahSellFresh, bankAvailKey: bankAvailKey, bankAvailOn: bankAvailKey ? !!assetsAvailInc[bankAvailKey] : false, onBankAvailToggle: (key) => setAssetsAvailInc(prev => ({ ...prev, [key]: !prev[key] })) })));
+                                                    React.createElement(BankCard, { title: cardTitle, subtitle: cardSubtitle, monoMode: isMono, altBalance: altBalance, altSymbol: altCcy ? CURRENCY_SYMBOL(altCcy) : '', numOpts: pfSettings.num, badgePct: badgePct, balance: c.balance, perMonth: c.avgPerMonth, perDay: c.avgPerDay, seriesIncome: c.seriesIncome, seriesExpense: c.seriesExpense, theme: theme, currencySymbol: symbol, baseCcy: baseCcy, uahCardBalance: uahCardBalance, uahCardMainBalance: uahCardMainBalance, locale: locale, t: t, ensureThinSpaces: ensureThinSpaces, eurUahBuyFresh: eurUahBuyFresh, eurUahSellFresh: eurUahSellFresh, offTotal: !!(pfAcc && pfAcc.offTotal), bankAvailKey: bankAvailKey, bankAvailOn: bankAvailKey ? !!assetsAvailInc[bankAvailKey] : false, onBankAvailToggle: (key) => setAssetsAvailInc(prev => ({ ...prev, [key]: !prev[key] })) })));
                                             });
                                         })())))));
                         })(),
@@ -4118,7 +4149,14 @@
                                 const pctBase = Number.isFinite(assetsData.grossEUR) ? assetsData.grossEUR : totalEUR;
                                 const percent = (v) => {
                                     // A zero balance has no share, as in PFinance (and never shows «-0,0%»)
-                                    if (!Number.isFinite(pctBase) || pctBase <= 0 || !Number.isFinite(v) || Math.abs(v) < 0.005)
+                                    if (!Number.isFinite(v) || Math.abs(v) < 0.005)
+                                        return null;
+                                    // As in PFinance's Accounts tab: share of assets, a negative account's share of liabilities
+                                    if (window.PF_PUBLIC && cloudPlan) {
+                                        const whole = v >= 0 ? assetsData.assetsPosEUR : assetsData.assetsNegEUR;
+                                        return Number.isFinite(whole) && Math.abs(whole) >= 0.005 ? v / whole * 100 : null;
+                                    }
+                                    if (!Number.isFinite(pctBase) || pctBase <= 0)
                                         return null;
                                     return v / pctBase * 100;
                                 };
@@ -4213,7 +4251,7 @@
                                             React.createElement("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2, willChange: 'transform', minWidth: 0 } },
                                                 // Account name, as in PFinance's Accounts tab
                                                 label && React.createElement("div", { className: "assets-row-name text-sm font-semibold", style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' } }, label),
-                                                React.createElement("div", { className: "text-xs opacity-70" }, Number.isFinite(eurForPct) && Math.abs(eurForPct) < 0.005 ? '\u00a0' : percent(eurForPct) == null ? '—' : `${fmt1pct(percent(eurForPct))}%`),
+                                                React.createElement("div", { className: "text-xs opacity-70" }, offTotal || (Number.isFinite(eurForPct) && Math.abs(eurForPct) < 0.005) ? '\u00a0' : percent(eurForPct) == null ? '—' : Math.abs(percent(eurForPct)) < 0.05 ? `<${fmt1pct(0.1)}%` : `${fmt1pct(percent(eurForPct))}%`),
                                                 availKey === 'crypto' && (React.createElement(React.Fragment, null,
                                                     React.createElement("div", { className: "crypto-rate-line", style: { fontSize: 11, lineHeight: '11px', color: '#fd9937', whiteSpace: 'nowrap', marginTop: 0 } },
                                                         "BTC/USDT ",
@@ -4292,7 +4330,7 @@
                                                         ": ",
                                                         assetsData.missingFx.join(', '))))),
                                             !assetsCollapsed && React.createElement(React.Fragment, null,
-                                            (() => { const shownRows = (assetsData.assetRows || []).filter(ar => !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)); return shownRows.map((ar, ri) => React.createElement(React.Fragment, { key: ar.id }, ar.group && (ri === 0 || shownRows[ri - 1].group !== ar.group) && renderAssetGroupHead(ar.group, shownRows), ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' ? null : ar.eur, ar.url || undefined, (window.PF_PUBLIC && cloudPlan && ar.group) ? (ar.offTotal ? PF_OFF_TOTAL : PF_IN_TOTAL) : ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
+                                            (() => { const shownRows = (assetsData.assetRows || []).filter(ar => !ar.onCard && !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)); return shownRows.map((ar, ri) => React.createElement(React.Fragment, { key: ar.id }, ar.group && (ri === 0 || shownRows[ri - 1].group !== ar.group) && renderAssetGroupHead(ar.group, shownRows), ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' ? null : ar.eur, ar.url || undefined, (window.PF_PUBLIC && cloudPlan && ar.group) ? (ar.offTotal ? PF_OFF_TOTAL : PF_IN_TOTAL) : ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
                                             row(React.createElement(PfAssetIcon, { id: ar.icon || 'btc', size: 28 }), ar.label, cryptoUSDDisplay, '$', cryptoEUR, ar.url || undefined, 'crypto',
                                                 React.createElement("button", { type: "button", className: `crypto-settings-toggle${showCryptoSettings ? ' is-active' : ''}`, onClick: (e) => { e.preventDefault(); e.stopPropagation(); setShowCryptoSettings(open => !open); }, title: (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-label": (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-expanded": showCryptoSettings },
                                                     React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },

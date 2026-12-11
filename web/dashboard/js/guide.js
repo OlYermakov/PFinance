@@ -98,11 +98,11 @@
          ],
          [
           "Картки й рахунки",
-          "Які рахунки показувати банківськими картками праворуч (до 6), у якому порядку, з якою назвою, підписом і дизайном (8 готових або свої кольори). Баланс картки рахується з рухів рахунку в PFinance. Якщо валюта рахунку відрізняється від валюти дашборду, великою цифрою показується баланс у валюті рахунку, а під ним у валюті дашборду."
+          "Які рахунки показувати банківськими картками праворуч, у якому порядку, з якою назвою, підписом і дизайном (8 готових або свої кольори). Баланс картки рахується з рухів рахунку в PFinance. Якщо валюта рахунку відрізняється від валюти дашборду, великою цифрою показується баланс у валюті рахунку, а під ним у валюті дашборду."
          ],
          [
           "Картка поза «Рахунками»",
-          "Якщо рахунок картки не входить у жоден рядок «Рахунків», у її редакторі можна ввімкнути «Входить у суму Рахунків». Плюс на самій картці вмикає її в «Доступно»."
+          "Якщо рахунок картки не входить у жоден рядок «Рахунків», у її редакторі можна ввімкнути «Входить у суму Рахунків»."
          ],
          [
           "Рядки Рахунків",
@@ -216,11 +216,11 @@
         "items": [
          [
           "Картки банків",
-          "Праворуч від основних карток: твої рахунки-картки й банківські рахунки з PFinance (до трьох) — залишок, середні надходження й витрати на місяць і на день та міні-графік. Які рахунки показувати і як, задається в Налаштування → Картки й рахунки."
+          "Праворуч від основних карток: твої рахунки-картки й банківські рахунки й кредитки з PFinance — залишок у валюті рахунку, середні надходження й витрати на місяць і на день та міні-графік. Які рахунки показувати і як, задається в Налаштування → Картки й рахунки; карток може бути стільки, скільки рахунків. Рахунок, показаний карткою, не повторюється в списку «Рахунків», але входить у загальну суму й «Доступно». Відсоток на картці рахується так само, як у застосунку."
          ],
          [
           "Рахунки",
-          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Загальна сума — це всі рахунки, разом із прихованими в PFinance (рядків у них немає). «Доступно» — це «Разом» із застосунку: лише рахунки з галочкою «Враховувати в підсумках». Знак праворуч у рядку показує цю галочку: «+» входить, «−» не входить; змінюється він у застосунку. Відсоток біля рядка означає його частку в майні. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
+          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Загальна сума — це всі рахунки, разом із прихованими в PFinance (рядків у них немає). «Доступно» — це «Разом» із застосунку: лише рахунки з галочкою «Враховувати в підсумках». Знак праворуч у рядку показує цю галочку: «+» входить, «−» не входить; змінюється він у застосунку. Відсоток біля рядка, як у застосунку: частка в Активах, а для мінусового рахунку в Пасивах; у рахунків поза підсумками його немає. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
          ],
          [
           "Майно і борги",
@@ -474,11 +474,11 @@
          ],
          [
           "Cards and accounts",
-          "Which accounts appear as bank cards on the right (up to 6), in which order, with which name, subtitle and design (8 presets or your own colours). The card balance comes from the account movements in PFinance. If the account currency differs from the dashboard currency, the big number is the balance in the account currency with the dashboard currency below it."
+          "Which accounts appear as bank cards on the right, in which order, with which name, subtitle and design (8 presets or your own colours). The card balance comes from the account movements in PFinance. If the account currency differs from the dashboard currency, the big number is the balance in the account currency with the dashboard currency below it."
          ],
          [
           "Card outside Accounts",
-          "If a card’s account is not part of any Accounts row, its editor offers “Counts in the Accounts total”. The plus on the card itself adds it to “Available”."
+          "If a card’s account is not part of any Accounts row, its editor offers “Counts in the Accounts total”."
          ],
          [
           "Accounts rows",
@@ -592,11 +592,11 @@
         "items": [
          [
           "Bank cards",
-          "To the right of the main cards: your card and bank accounts from PFinance (up to three) with balance, average monthly and daily in- and outflow and a mini chart. Settings → Cards & accounts sets which accounts show and how."
+          "To the right of the main cards: your card and bank accounts and credit cards from PFinance with the balance in the account currency, average monthly and daily in- and outflow and a mini chart. Settings → Cards & accounts sets which accounts show and how; there can be as many cards as accounts. An account shown as a card is not repeated in the Accounts list, but it still counts in the total and “Available”. The percentage on a card is worked out as in the app."
          ],
          [
           "Accounts",
-          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. The total is every account, including ones hidden in PFinance (they have no row). “Available” is the app’s “Total”: only accounts with “Include in totals” on. The sign on the right of a row shows that setting: «+» counted, «−» not; it is changed in the app. The percentage next to a row is its share of your property. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
+          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. The total is every account, including ones hidden in PFinance (they have no row). “Available” is the app’s “Total”: only accounts with “Include in totals” on. The sign on the right of a row shows that setting: «+» counted, «−» not; it is changed in the app. The percentage next to a row is worked out as in the app: its share of assets, or of liabilities for a negative account; accounts outside the totals have none. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
          ],
          [
           "Property and debts",
@@ -850,11 +850,11 @@
          ],
          [
           "Karten & Konten",
-          "Welche Konten rechts als Bankkarten erscheinen (bis zu 6), in welcher Reihenfolge, mit welchem Namen, Untertitel und Design (8 Vorlagen oder eigene Farben). Der Kartensaldo ergibt sich aus den Kontobewegungen in PFinance. Weicht die Kontowährung von der Dashboard-Währung ab, zeigt die große Zahl den Saldo in Kontowährung, darunter in Dashboard-Währung."
+          "Welche Konten rechts als Bankkarten erscheinen, in welcher Reihenfolge, mit welchem Namen, Untertitel und Design (8 Vorlagen oder eigene Farben). Der Kartensaldo ergibt sich aus den Kontobewegungen in PFinance. Weicht die Kontowährung von der Dashboard-Währung ab, zeigt die große Zahl den Saldo in Kontowährung, darunter in Dashboard-Währung."
          ],
          [
           "Karte außerhalb von «Konten»",
-          "Gehört das Konto einer Karte zu keiner Zeile von «Konten», bietet ihr Editor „Zählt zur Summe «Konten»“. Das Plus auf der Karte selbst nimmt sie in „Verfügbar“ auf."
+          "Gehört das Konto einer Karte zu keiner Zeile von «Konten», bietet ihr Editor „Zählt zur Summe «Konten»“."
          ],
          [
           "Zeilen von «Konten»",
@@ -968,11 +968,11 @@
         "items": [
          [
           "Bankkarten",
-          "Rechts neben den Hauptkarten: deine Karten- und Bankkonten aus PFinance (bis zu drei) mit Saldo, durchschnittlichen monatlichen und täglichen Ein- und Ausgängen und einem Mini-Diagramm. Welche Konten und wie, legst du unter Einstellungen → Karten & Konten fest."
+          "Rechts neben den Hauptkarten: deine Karten- und Bankkonten und Kreditkarten aus PFinance mit Saldo in Kontowährung, durchschnittlichen monatlichen und täglichen Ein- und Ausgängen und einem Mini-Diagramm. Welche Konten und wie, legst du unter Einstellungen → Karten & Konten fest; es kann so viele Karten wie Konten geben. Ein als Karte gezeigtes Konto erscheint nicht noch einmal in der Liste «Konten», zählt aber zur Summe und zu „Verfügbar“. Der Prozentwert auf der Karte wird wie in der App berechnet."
          ],
          [
           "Konten",
-          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. Die Summe umfasst alle Konten, auch die in PFinance ausgeblendeten (sie haben keine Zeile). „Verfügbar“ ist die „Summe“ der App: nur Konten mit „In Summen einbeziehen“. Das Zeichen rechts in der Zeile zeigt diese Einstellung: «+» zählt, «−» nicht; geändert wird sie in der App. Der Prozentwert neben einer Zeile ist ihr Anteil am Vermögen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
+          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. Die Summe umfasst alle Konten, auch die in PFinance ausgeblendeten (sie haben keine Zeile). „Verfügbar“ ist die „Summe“ der App: nur Konten mit „In Summen einbeziehen“. Das Zeichen rechts in der Zeile zeigt diese Einstellung: «+» zählt, «−» nicht; geändert wird sie in der App. Der Prozentwert neben einer Zeile wie in der App: Anteil an den Aktiva, bei negativem Konto an den Passiva; Konten außerhalb der Summen haben keinen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
          ],
          [
           "Vermögen und Schulden",
@@ -1226,11 +1226,11 @@
          ],
          [
           "Karty i konta",
-          "Które konta pojawiają się jako karty bankowe po prawej (do 6), w jakiej kolejności, z jaką nazwą, podpisem i wyglądem (8 gotowych wzorów lub własne kolory). Saldo karty pochodzi z ruchów na koncie w PFinance. Jeśli waluta konta różni się od waluty dashboardu, duża liczba to saldo w walucie konta, a poniżej w walucie dashboardu."
+          "Które konta pojawiają się jako karty bankowe po prawej, w jakiej kolejności, z jaką nazwą, podpisem i wyglądem (8 gotowych wzorów lub własne kolory). Saldo karty pochodzi z ruchów na koncie w PFinance. Jeśli waluta konta różni się od waluty dashboardu, duża liczba to saldo w walucie konta, a poniżej w walucie dashboardu."
          ],
          [
           "Karta poza Kontami",
-          "Jeśli konto karty nie należy do żadnego wiersza Kont, jej edytor oferuje „Liczy się do sumy Kont”. Plus na samej karcie dodaje ją do „Dostępne”."
+          "Jeśli konto karty nie należy do żadnego wiersza Kont, jej edytor oferuje „Liczy się do sumy Kont”."
          ],
          [
           "Wiersze Kont",
@@ -1344,11 +1344,11 @@
         "items": [
          [
           "Karty bankowe",
-          "Na prawo od głównych kart: twoje konta kartowe i bankowe z PFinance (do trzech) z saldem, średnimi miesięcznymi i dziennymi wpływami i wydatkami oraz mini wykresem. Które konta i jak, ustawisz w Ustawienia → Karty i konta."
+          "Na prawo od głównych kart: twoje konta kartowe i bankowe i karty kredytowe z PFinance z saldem w walucie konta, średnimi miesięcznymi i dziennymi wpływami i wydatkami oraz mini wykresem. Które konta i jak, ustawisz w Ustawienia → Karty i konta; kart może być tyle, ile kont. Konto pokazane jako karta nie powtarza się na liście Kont, ale wlicza się do sumy i „Dostępne”. Procent na karcie liczy się tak jak w aplikacji."
          ],
          [
           "Konta",
-          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Suma to wszystkie konta, także ukryte w PFinance (nie mają wiersza). „Dostępne” to „Razem” z aplikacji: tylko konta z opcją „Uwzględniaj w sumach”. Znak po prawej w wierszu pokazuje tę opcję: «+» wlicza się, «−» nie; zmienia się ją w aplikacji. Procent obok wiersza to jego udział w majątku. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
+          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Suma to wszystkie konta, także ukryte w PFinance (nie mają wiersza). „Dostępne” to „Razem” z aplikacji: tylko konta z opcją „Uwzględniaj w sumach”. Znak po prawej w wierszu pokazuje tę opcję: «+» wlicza się, «−» nie; zmienia się ją w aplikacji. Procent obok wiersza jak w aplikacji: udział w aktywach, a dla konta na minusie w pasywach; konta poza sumami go nie mają. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
          ],
          [
           "Majątek i długi",
@@ -1602,11 +1602,11 @@
          ],
          [
           "Tarjetas y cuentas",
-          "Qué cuentas aparecen como tarjetas bancarias a la derecha (hasta 6), en qué orden, con qué nombre, subtítulo y diseño (8 predefinidos o tus propios colores). El saldo de la tarjeta sale de los movimientos de la cuenta en PFinance. Si la moneda de la cuenta difiere de la del panel, la cifra grande es el saldo en la moneda de la cuenta y debajo aparece en la moneda del panel."
+          "Qué cuentas aparecen como tarjetas bancarias a la derecha, en qué orden, con qué nombre, subtítulo y diseño (8 predefinidos o tus propios colores). El saldo de la tarjeta sale de los movimientos de la cuenta en PFinance. Si la moneda de la cuenta difiere de la del panel, la cifra grande es el saldo en la moneda de la cuenta y debajo aparece en la moneda del panel."
          ],
          [
           "Tarjeta fuera de Cuentas",
-          "Si la cuenta de una tarjeta no forma parte de ninguna fila de Cuentas, su editor ofrece «Cuenta en el total de Cuentas». El signo más de la propia tarjeta la añade a «Disponible»."
+          "Si la cuenta de una tarjeta no forma parte de ninguna fila de Cuentas, su editor ofrece «Cuenta en el total de Cuentas»."
          ],
          [
           "Filas de Cuentas",
@@ -1720,11 +1720,11 @@
         "items": [
          [
           "Tarjetas bancarias",
-          "A la derecha de las tarjetas principales: tus cuentas de tarjeta y bancarias de PFinance (hasta tres) con saldo, entradas y salidas medias mensuales y diarias y un minigráfico. Qué cuentas y cómo se elige en Ajustes → Tarjetas y cuentas."
+          "A la derecha de las tarjetas principales: tus cuentas de tarjeta y bancarias y tarjetas de crédito de PFinance con saldo en la moneda de la cuenta, entradas y salidas medias mensuales y diarias y un minigráfico. Qué cuentas y cómo se elige en Ajustes → Tarjetas y cuentas; puede haber tantas tarjetas como cuentas. Una cuenta mostrada como tarjeta no se repite en la lista de Cuentas, pero cuenta en el total y en «Disponible». El porcentaje de la tarjeta se calcula como en la app."
          ],
          [
           "Cuentas",
-          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. El total son todas las cuentas, también las ocultas en PFinance (no tienen fila). «Disponible» es el «Total» de la app: solo las cuentas con «Incluir en los totales». El signo a la derecha de la fila muestra esa opción: «+» cuenta, «−» no; se cambia en la app. El porcentaje junto a una fila es su parte de tu patrimonio. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
+          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. El total son todas las cuentas, también las ocultas en PFinance (no tienen fila). «Disponible» es el «Total» de la app: solo las cuentas con «Incluir en los totales». El signo a la derecha de la fila muestra esa opción: «+» cuenta, «−» no; se cambia en la app. El porcentaje junto a una fila es como en la app: su parte de los activos, o de los pasivos si la cuenta es negativa; las cuentas fuera de los totales no lo tienen. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
          ],
          [
           "Bienes y deudas",
@@ -1978,11 +1978,11 @@
          ],
          [
           "Cartes et comptes",
-          "Quels comptes apparaissent comme cartes bancaires à droite (jusqu’à 6), dans quel ordre, avec quel nom, sous-titre et design (8 modèles ou vos propres couleurs). Le solde de la carte provient des mouvements du compte dans PFinance. Si la devise du compte diffère de celle du tableau de bord, le grand chiffre est le solde dans la devise du compte, avec la devise du tableau de bord en dessous."
+          "Quels comptes apparaissent comme cartes bancaires à droite, dans quel ordre, avec quel nom, sous-titre et design (8 modèles ou vos propres couleurs). Le solde de la carte provient des mouvements du compte dans PFinance. Si la devise du compte diffère de celle du tableau de bord, le grand chiffre est le solde dans la devise du compte, avec la devise du tableau de bord en dessous."
          ],
          [
           "Carte hors Comptes",
-          "Si le compte d’une carte ne fait partie d’aucune ligne de Comptes, son éditeur propose « Compte dans le total des Comptes ». Le plus sur la carte elle-même l’ajoute au « Disponible »."
+          "Si le compte d’une carte ne fait partie d’aucune ligne de Comptes, son éditeur propose « Compte dans le total des Comptes »."
          ],
          [
           "Lignes des Comptes",
@@ -2096,11 +2096,11 @@
         "items": [
          [
           "Cartes bancaires",
-          "À droite des cartes principales : vos comptes carte et bancaires de PFinance (jusqu’à trois) avec solde, entrées et sorties moyennes mensuelles et quotidiennes et un mini-graphique. Les comptes affichés se règlent dans Paramètres → Cartes et comptes."
+          "À droite des cartes principales : vos comptes carte et bancaires et cartes de crédit de PFinance avec solde dans la devise du compte, entrées et sorties moyennes mensuelles et quotidiennes et un mini-graphique. Les comptes affichés se règlent dans Paramètres → Cartes et comptes ; il peut y avoir autant de cartes que de comptes. Un compte affiché en carte n’est pas répété dans la liste des Comptes, mais il compte dans le total et le « Disponible ». Le pourcentage de la carte se calcule comme dans l’application."
          ],
          [
           "Comptes",
-          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Le total regroupe tous les comptes, y compris ceux masqués dans PFinance (sans ligne). « Disponible » est le « Total » de l’application : seulement les comptes avec « Inclure dans les totaux ». Le signe à droite de la ligne montre ce réglage : « + » compté, « − » non ; il se change dans l’application. Le pourcentage à côté d’une ligne est sa part de votre patrimoine. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
+          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Le total regroupe tous les comptes, y compris ceux masqués dans PFinance (sans ligne). « Disponible » est le « Total » de l’application : seulement les comptes avec « Inclure dans les totaux ». Le signe à droite de la ligne montre ce réglage : « + » compté, « − » non ; il se change dans l’application. Le pourcentage à côté d’une ligne est calculé comme dans l’application : sa part des actifs, ou des passifs pour un compte négatif ; les comptes hors totaux n’en ont pas. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
          ],
          [
           "Biens et dettes",
@@ -2354,11 +2354,11 @@
          ],
          [
           "Carte e conti",
-          "Quali conti compaiono come carte bancarie a destra (fino a 6), in che ordine, con quale nome, sottotitolo e design (8 modelli o colori personalizzati). Il saldo della carta deriva dai movimenti del conto in PFinance. Se la valuta del conto è diversa da quella della dashboard, il numero grande è il saldo nella valuta del conto e sotto compare nella valuta della dashboard."
+          "Quali conti compaiono come carte bancarie a destra, in che ordine, con quale nome, sottotitolo e design (8 modelli o colori personalizzati). Il saldo della carta deriva dai movimenti del conto in PFinance. Se la valuta del conto è diversa da quella della dashboard, il numero grande è il saldo nella valuta del conto e sotto compare nella valuta della dashboard."
          ],
          [
           "Carta fuori dai Conti",
-          "Se il conto di una carta non fa parte di nessuna riga dei Conti, il suo editor offre «Conta nel totale dei Conti». Il più sulla carta stessa la aggiunge a «Disponibile»."
+          "Se il conto di una carta non fa parte di nessuna riga dei Conti, il suo editor offre «Conta nel totale dei Conti»."
          ],
          [
           "Righe dei Conti",
@@ -2472,11 +2472,11 @@
         "items": [
          [
           "Carte bancarie",
-          "A destra delle schede principali: i tuoi conti carta e bancari di PFinance (fino a tre) con saldo, entrate e uscite medie mensili e giornaliere e un mini grafico. Quali conti mostrare si sceglie in Impostazioni → Carte e conti."
+          "A destra delle schede principali: i tuoi conti carta e bancari e carte di credito di PFinance con saldo nella valuta del conto, entrate e uscite medie mensili e giornaliere e un mini grafico. Quali conti mostrare si sceglie in Impostazioni → Carte e conti; le carte possono essere tante quanti i conti. Un conto mostrato come carta non si ripete nell’elenco dei Conti, ma conta nel totale e in «Disponibile». La percentuale sulla carta si calcola come nell’app."
          ],
          [
           "Conti",
-          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. Il totale comprende tutti i conti, anche quelli nascosti in PFinance (senza riga). «Disponibile» è il «Totale» dell’app: solo i conti con «Includi nei totali». Il segno a destra della riga mostra questa opzione: «+» conta, «−» no; si cambia nell’app. La percentuale accanto a una riga è la sua quota del patrimonio. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
+          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. Il totale comprende tutti i conti, anche quelli nascosti in PFinance (senza riga). «Disponibile» è il «Totale» dell’app: solo i conti con «Includi nei totali». Il segno a destra della riga mostra questa opzione: «+» conta, «−» no; si cambia nell’app. La percentuale accanto a una riga è come nell’app: la quota delle attività, o delle passività per un conto negativo; i conti fuori dai totali non ce l’hanno. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
          ],
          [
           "Beni e debiti",
