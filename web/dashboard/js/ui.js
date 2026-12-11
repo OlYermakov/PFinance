@@ -4,12 +4,19 @@
     /** Public build (index.html sets window.PF_PUBLIC): the desktop version of PFinance for everyone,
      *  with neutral defaults built from the user's PFinance accounts instead of the author's own setup. */
     const PF_PUBLIC = !!window.PF_PUBLIC;
-    /** Rows that count as savings: PFinance savings and investment accounts (starting balances, with no category, left out) */
+    /** Accounts of the «Savings» card: chosen in Settings, otherwise PFinance savings and investment accounts */
+    function pfSavingsAccountNames(settings) {
+        const s = settings || window.__pfSettings || {};
+        if (Array.isArray(s.savings))
+            return s.savings;
+        return pfCloudAccounts().filter(a => a.kind === 'savings' || a.kind === 'investment').map(a => a.name);
+    }
+    /** Rows that count as savings: rows of those accounts (starting balances, with no category, left out) */
     function pfIsSavingsRow(r) {
-        const name = String(r.account || '').trim();
         if (!String(r.category || '').trim())
             return false;
-        return pfCloudAccounts().some(a => (a.kind === 'savings' || a.kind === 'investment') && a.name === name);
+        const k = pfAccKey(r.account);
+        return pfSavingsAccountNames().some(n => pfAccKey(n) === k);
     }
     /** PFinance accounts of the connected user (pfinance-cloud.js keeps them in its plan), in PFinance order */
     let pfCloudAccCache = { raw: null, list: [] };
