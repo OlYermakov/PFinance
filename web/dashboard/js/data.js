@@ -1,4 +1,4 @@
-/* PF dashboard: Excel import, transaction helpers, IndexedDB storage, FX rates, account card data.
+/* PF dashboard: transaction helpers, IndexedDB storage, FX rates, account card data.
    Loaded in order by index.html after Recharts is ready; shares global scope with the other js/ files. */
     function excelSerialToDate(n) { const epoch = Date.UTC(1899, 11, 30); const d = new Date(epoch + n * 86400000); return Number.isNaN(d.getTime()) ? null : d; }
     function excelSerialToYMD(n) { const epoch = Date.UTC(1899, 11, 30); const d = new Date(epoch + n * 86400000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, day: d.getUTCDate() }; }
@@ -442,97 +442,8 @@
         }
         return { date, day, mk, mkRaw, yk, account, category, subcategory, note, type, currency, amountRaw, eurCol, amountEur, amountDuplicateRaw, duplicateAmountMismatch };
     }
-    function readFileAsArrayBuffer(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = e => resolve(e.target.result);
-            reader.onerror = () => reject(reader.error || new Error(pfT(({ uk: 'Не вдалося прочитати файл.', de: 'Die Datei konnte nicht gelesen werden.', en: 'Could not read the file.', pl: 'Nie udało się odczytać pliku.', es: 'No se pudo leer el archivo.', fr: 'Impossible de lire le fichier.', it: 'Impossibile leggere il file.' }))));
-            reader.readAsArrayBuffer(file);
-        });
-    }
-    const TX_REQUIRED_HEADERS = [
-        { key: 'date', aliases: H_DATE },
-        { key: 'account', aliases: H_ACCOUNT },
-        { key: 'type', aliases: H_TYPE },
-        { key: 'currency', aliases: H_CURRENCY },
-        { key: 'amount', aliases: H_AMOUNT },
-    ];
-    function inspectHeaderRow(cells) {
-        const set = new Set((cells || []).map(normalizeHeaderName).filter(Boolean));
-        const present = TX_REQUIRED_HEADERS.filter(g => g.aliases.some(a => set.has(normalizeHeaderName(a))));
-        return { score: present.length, missing: TX_REQUIRED_HEADERS.filter(g => !present.includes(g)).map(g => g.key) };
-    }
-    async function parseTransactionWorkbook(file) {
-        if (!file)
-            throw new Error(pfT(({ uk: 'Файл не вибрано.', de: 'Keine Datei ausgewählt.', en: 'No file selected.', pl: 'Nie wybrano pliku.', es: 'No se ha seleccionado ningún archivo.', fr: 'Aucun fichier sélectionné.', it: 'Nessun file selezionato.' })));
-        const bytes = await readFileAsArrayBuffer(file);
-        const wb = XLSX.read(bytes, { type: 'array', cellDates: true });
-        if (!wb || !Array.isArray(wb.SheetNames) || !wb.SheetNames.length)
-            throw new Error(pfT(({ uk: 'Excel-файл не містить аркушів.', de: 'Die Excel-Datei enthält keine Tabellenblätter.', en: 'The Excel file contains no sheets.', pl: 'Plik Excel nie zawiera arkuszy.', es: 'El archivo de Excel no contiene hojas.', fr: 'Le fichier Excel ne contient aucune feuille.', it: 'Il file Excel non contiene fogli.' })));
-        const report = {
-            rows: [], sheetNames: [], skippedSheets: [], totalRows: 0, rejectedRows: 0,
-            rejectedReasons: {}, unknownTypes: new Set(), duplicateAmountMismatches: 0,
-            nonEurWithoutEur: 0, headers: {}
-        };
-        for (const sheetName of wb.SheetNames) {
-            const ws = wb.Sheets[sheetName];
-            if (!ws)
-                continue;
-            const preview = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true, blankrows: true });
-            let best = null;
-            for (let i = 0; i < Math.min(preview.length, 15); i++) {
-                const inspection = inspectHeaderRow(preview[i]);
-                if (!best || inspection.score > best.score)
-                    best = { ...inspection, index: i, cells: preview[i] };
-            }
-            if (!best || best.score < TX_REQUIRED_HEADERS.length) {
-                report.skippedSheets.push({ name: sheetName, missing: best?.missing || TX_REQUIRED_HEADERS.map(x => x.key) });
-                continue;
-            }
-            const json = XLSX.utils.sheet_to_json(ws, { range: best.index, defval: '', raw: true });
-            report.sheetNames.push(sheetName);
-            report.headers[sheetName] = (best.cells || []).map(x => String(x ?? '').trim()).filter(Boolean);
-            report.totalRows += json.length;
-            for (const sourceRow of json) {
-                const row = mapExcelRow(sourceRow);
-                const issues = [];
-                if (!row.date)
-                    issues.push('invalidDate');
-                if (!row.account)
-                    issues.push('missingAccount');
-                if (!row.type)
-                    issues.push('missingType');
-                else if (!(isIncome(row) || isExpense(row) || isTransfer(row) || hasBalance(row))) {
-                    issues.push('unknownType');
-                    report.unknownTypes.add(row.type);
-                }
-                if (!/^[A-Z]{3}$/.test(row.currency))
-                    issues.push('invalidCurrency');
-                if (!Number.isFinite(row.amountRaw))
-                    issues.push('invalidAmount');
-                if (issues.length) {
-                    report.rejectedRows++;
-                    for (const issue of issues)
-                        report.rejectedReasons[issue] = (report.rejectedReasons[issue] || 0) + 1;
-                    continue;
-                }
-                if (row.duplicateAmountMismatch)
-                    report.duplicateAmountMismatches++;
-                if (row.currency !== 'EUR' && !Number.isFinite(row.eurCol))
-                    report.nonEurWithoutEur++;
-                report.rows.push(row);
-            }
-        }
-        report.unknownTypes = Array.from(report.unknownTypes);
-        if (!report.sheetNames.length)
-            throw new Error(pfT(({ uk: 'Не знайдено аркуша з обов’язковими колонками: Period/Date, Accounts/Account, Income/Expense/Type, Currency, Amount.', de: 'Kein Tabellenblatt mit den Pflichtspalten gefunden: Period/Date, Accounts/Account, Income/Expense/Type, Currency, Amount.', en: 'No sheet with the required columns was found: Period/Date, Accounts/Account, Income/Expense/Type, Currency, Amount.', pl: 'Nie znaleziono arkusza z wymaganymi kolumnami: Period/Date, Accounts/Account, Income/Expense/Type, Currency, Amount.', es: 'No se encontró ninguna hoja con las columnas obligatorias: Period/Date, Accounts/Account, Income/Expense/Type, Currency, Amount.', fr: 'Aucune feuille avec les colonnes obligatoires n’a été trouvée : Period/Date, Accounts/Account, Income/Expense/Type, Currency, Amount.', it: 'Nessun foglio con le colonne obbligatorie trovato: Period/Date, Accounts/Account, Income/Expense/Type, Currency, Amount.' })));
-        if (!report.rows.length)
-            throw new Error(pfT(({ uk: 'Імпорт зупинено: у файлі немає жодного валідного рядка транзакції. Попередні дані не змінено.', de: 'Import abgebrochen: Die Datei enthält keine gültige Transaktionszeile. Die bisherigen Daten wurden nicht geändert.', en: 'Import stopped: the file has no valid transaction row. Previous data was not changed.', pl: 'Import zatrzymany: plik nie zawiera żadnego poprawnego wiersza transakcji. Poprzednie dane nie zostały zmienione.', es: 'Importación detenida: el archivo no tiene ninguna fila de transacción válida. Los datos anteriores no se modificaron.', fr: 'Import interrompu : le fichier ne contient aucune ligne de transaction valide. Les données précédentes n’ont pas été modifiées.', it: 'Importazione interrotta: il file non contiene alcuna riga di transazione valida. I dati precedenti non sono stati modificati.' })));
-        return report;
-    }
     // ===== Persistent local transaction dataset (IndexedDB) =====
-    // Excel remains only an import source. Normalized rows are stored locally in the browser
-    // and restored automatically on the next launch.
+    // Rows built from the app's data are stored locally in the browser and restored on the next launch.
     const PF_DATA_DB_NAME = 'pf_personal_finance';
     const PF_DATA_DB_VERSION = 1;
     const PF_DATA_STORE = 'datasets';
@@ -840,6 +751,11 @@
             return null;
         if (n === 0)
             return 0;
+        if (window.PF_PUBLIC) {
+            // Public build: only the rates the dashboard was given (PFinance's own first).
+            const v = convertFx(n, 'USD', 'EUR', fx);
+            return Number.isFinite(v) ? v : null;
+        }
         const fresh = Number(usdToEurFresh);
         if (Number.isFinite(fresh) && fresh > 0)
             return n * fresh;

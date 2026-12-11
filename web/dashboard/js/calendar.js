@@ -164,6 +164,7 @@
                                 const dayRowsList = dedupeCalendarTransferRows(rowsByDay.get(ymdKey(d)) || []);
                                 const txCount = dayRowsList.length;
                                 const hasIncomeTx = txCount > 0 && dayRowsList.some(r => isIncome(r));
+                                const hasExpenseTx = txCount > 0 && dayRowsList.some(r => isExpense(r));
                                 const cls = [
                                     'dcal-day',
                                     isCurMonth(d) ? '' : 'is-other',
@@ -173,7 +174,7 @@
                                     isSameDay(d, today) ? 'is-today' : '',
                                     isSelected ? 'is-selected' : '',
                                     txCount > 0 ? 'has-tx' : '',
-                                    txCount > 0 && !hasIncomeTx ? 'has-tx-no-inc' : '',
+                                    hasExpenseTx && !hasIncomeTx ? 'has-tx-no-inc' : '',
                                 ].filter(Boolean).join(' ');
                                 return (React.createElement("div", { key: 'd' + ri + '-' + i, className: cls, title: holidayName || undefined, role: "button", tabIndex: 0, onClick: () => handleDayClick(d), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') {
                                         e.preventDefault();

@@ -127,9 +127,10 @@
         txns.sort((a, b) => (a.date || 0) - (b.date || 0));
         if (window.PF_PUBLIC) {
             // Public build: the accounts' starting balances, so balances match PFinance. A transfer
-            // in (or out) the day before the first record keeps them out of income and expenses.
+            // in (or out) keeps them out of income and expenses; it sits at the very start of the
+            // first record's day, so it adds no empty month to the averages.
             const first = txns.length ? new Date(txns[0].date) : new Date();
-            const day0 = new Date(first.getFullYear(), first.getMonth(), first.getDate() - 1, 12).getTime();
+            const day0 = new Date(first.getFullYear(), first.getMonth(), first.getDate(), 0, 0, 1).getTime();
             for (const a of accounts.values()) {
                 const v = Number(a.initialBalance) || 0;
                 if (!v || a.deleted) continue;
@@ -254,6 +255,13 @@
         plan.accounts = [...accounts.values()].sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0))
             .map(a => ({ id: a.id, name: a.name || '', kind: a.kind || 'other', currency: a.currency || base, archived: !!a.archived, includeInTotal: a.includeInTotal !== false }));
         plan.base = base;
+        // PFinance's own rates (1 unit = rate × base), so the dashboard converts as the app does.
+        plan.rates = {};
+        for (const [k, v] of Object.entries(prefs.rates || {})) {
+            const n = Number(v);
+            if (/^[A-Z]{3}$/.test(k) && Number.isFinite(n) && n > 0) plan.rates[k] = n;
+        }
+        plan.ratesUpdated = Number(prefs.ratesUpdated) || null;
         return plan;
     }
 
