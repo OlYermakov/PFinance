@@ -4106,12 +4106,13 @@
                                 // Частки рахуються від «Майна» (без боргів), щоб із боргами сума часток не перевищувала 100%
                                 const pctBase = Number.isFinite(assetsData.grossEUR) ? assetsData.grossEUR : totalEUR;
                                 const percent = (v) => {
-                                    if (!Number.isFinite(pctBase) || pctBase <= 0 || !Number.isFinite(v))
+                                    // A zero balance has no share, as in PFinance (and never shows «-0,0%»)
+                                    if (!Number.isFinite(pctBase) || pctBase <= 0 || !Number.isFinite(v) || Math.abs(v) < 0.005)
                                         return null;
                                     return v / pctBase * 100;
                                 };
                                 const fmt0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-                                const fmt0s = (n) => (n != null && Number.isFinite(Number(n))) ? fmt(Number(n)) : '—';
+                                const fmt0s = (n) => (n != null && Number.isFinite(Number(n))) ? fmt(Math.abs(Number(n)) < 0.005 ? 0 : Number(n)) : '—';
                                 const fmt1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
                                 const fmt1pct = (n) => fmt1.format(Number(n || 0));
                                 const availablePercent = percent(assetsAvailableEUR);
@@ -4201,13 +4202,13 @@
                                             React.createElement("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2, willChange: 'transform', minWidth: 0 } },
                                                 // Account name, as in PFinance's Accounts tab
                                                 label && React.createElement("div", { className: "assets-row-name text-sm font-semibold", style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' } }, label),
-                                                React.createElement("div", { className: "text-xs opacity-70" }, percent(eurForPct) == null ? '—' : `${fmt1pct(percent(eurForPct))}%`),
+                                                React.createElement("div", { className: "text-xs opacity-70" }, Number.isFinite(eurForPct) && Math.abs(eurForPct) < 0.005 ? '\u00a0' : percent(eurForPct) == null ? '—' : `${fmt1pct(percent(eurForPct))}%`),
                                                 availKey === 'crypto' && (React.createElement(React.Fragment, null,
                                                     React.createElement("div", { className: "crypto-rate-line", style: { fontSize: 11, lineHeight: '11px', color: '#fd9937', whiteSpace: 'nowrap', marginTop: 0 } },
                                                         "BTC/USDT ",
                                                         Number.isFinite(btcUsdt) ? ensureThinSpaces(new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(btcUsdt)) : '—'))))),
                                         React.createElement("div", { style: { flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.1, paddingRight: availKey != null ? 18 : 0 } },
-                                            React.createElement("div", { className: `text-lg font-semibold${Number(value) < 0 ? ' value-negative' : ''}` },
+                                            React.createElement("div", { className: `text-lg font-semibold${Number(value) <= -0.005 ? ' value-negative' : ''}` },
                                                 fmt0s(value),
                                                 " ",
                                                 suffix),
