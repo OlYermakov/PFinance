@@ -2792,7 +2792,26 @@
             }
             if (lacks(uahCardUAH, uahCardAvailEUR))
                 missingFx.push('UAH→EUR');
-            const totalEUR = [...assetRows.map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+            // Hidden PFinance accounts: not shown as rows, but PFinance still counts them in its total
+            let hiddenEUR = 0;
+            if (window.PF_PUBLIC && cloudPlan && Array.isArray(cloudPlan.accounts)) {
+                const shown = new Set();
+                for (const a of assetCfg)
+                    for (const n of (a.accounts || []))
+                        shown.add(pfAccKey(n));
+                for (const a of cloudPlan.accounts) {
+                    if (!a.archived || a.includeInTotal === false || shown.has(pfAccKey(a.name)))
+                        continue;
+                    const ccy = String(a.currency || 'EUR').toUpperCase();
+                    const native = netCcy(r => pfAccKey(r.account) === pfAccKey(a.name), ccy);
+                    const eur = ccyToEur(native, ccy);
+                    if (lacks(native, eur))
+                        missingFx.push(`${a.name} (${ccy}→EUR)`);
+                    else if (Number.isFinite(eur))
+                        hiddenEUR += eur;
+                }
+            }
+            const totalEUR = [...assetRows.map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR, hiddenEUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
             // Борги (етап 3): для розкладу «Майно · Борги» під загальною сумою
             const hasDebts = assetRows.some(x => x.type === 'debt');
             const debtsEUR = assetRows.filter(x => x.type === 'debt').reduce((a, x) => a + (Number.isFinite(x.eur) ? x.eur : 0), 0);
