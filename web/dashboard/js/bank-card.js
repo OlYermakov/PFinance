@@ -3,7 +3,7 @@
     // «/month» and «/day» after the card's averages, in the dashboard language
     const PF_PER_MONTH = () => pfT({ uk: '/міс.', de: '/Monat', en: '/mo', pl: '/mies.', es: '/mes', fr: '/mois', it: '/mese' });
     const PF_PER_DAY = () => pfT({ uk: '/день', de: '/Tag', en: '/day', pl: '/dzień', es: '/día', fr: '/jour', it: '/giorno' });
-    const BankCard = React.memo(function BankCard({ title, subtitle = "", badgePct = 0, balance = 0, perMonth = 0, perDay = 0, seriesIncome = [], seriesExpense = [], theme, currencySymbol = '€', baseCcy = 'EUR', uahCardBalance = null, uahCardMainBalance = null, locale, t, ensureThinSpaces, eurUahBuyFresh, eurUahSellFresh, bankAvailKey = null, bankAvailOn = false, onBankAvailToggle = null, monoMode = null, altBalance = null, altSymbol = '', numOpts = null, offTotal = false, totalSign = null, totalSignTitle = '' }) {
+    const BankCard = React.memo(function BankCard({ title, subtitle = "", badgePct = 0, balance = 0, perMonth = 0, perDay = 0, seriesIncome = [], seriesExpense = [], theme, currencySymbol = '€', baseCcy = 'EUR', uahCardBalance = null, uahCardMainBalance = null, locale, t, ensureThinSpaces, eurUahBuyFresh, eurUahSellFresh, bankAvailKey = null, bankAvailOn = false, onBankAvailToggle = null, monoMode = null, altBalance = null, altSymbol = '', numOpts = null, offTotal = false, totalSign = null, totalSignTitle = '', onTotalToggle = null }) {
         const preset = theme || {
             bg: 'linear-gradient(135deg,#e9ecef,#dfe3e7)',
             text: '#0b1320',
@@ -69,9 +69,9 @@
             catch (e) { }
         }, [isUahCard, monoLabelTop, uahBalance, mainCurrencyBalance]);
         // PFinance accounts: a fixed «+»/«−» showing the app's «Include in totals» setting (changed in the app)
-        const bankAvailBtn = totalSign ? React.createElement("span", { className: "assets-avail-toggle is-off-total", title: totalSignTitle, "aria-label": totalSignTitle, style: {
-                position: 'absolute', top: 8, right: 4, width: 20, height: 20, display: 'grid', placeItems: 'center',
-                color: preset.text, opacity: 0.45, fontSize: 14, fontWeight: 700, lineHeight: 1, zIndex: 3, cursor: 'default'
+        const bankAvailBtn = totalSign ? React.createElement(onTotalToggle ? "button" : "span", { type: onTotalToggle ? "button" : undefined, onClick: onTotalToggle ? (e) => { e.preventDefault(); e.stopPropagation(); onTotalToggle(); } : undefined, "aria-pressed": onTotalToggle ? totalSign === '+' : undefined, className: "assets-avail-toggle is-off-total", title: totalSignTitle, "aria-label": totalSignTitle, style: {
+                position: 'absolute', top: 8, right: 4, width: 20, height: 20, display: 'grid', placeItems: 'center', border: 'none', background: 'transparent', padding: 0, margin: 0,
+                color: preset.text, opacity: 0.45, fontSize: 14, fontWeight: 700, lineHeight: 1, zIndex: 3, cursor: onTotalToggle ? 'pointer' : 'default'
             } }, totalSign) : (bankAvailKey && typeof onBankAvailToggle === 'function') ? (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); onBankAvailToggle(bankAvailKey); }, title: bankAvailOn ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": !!bankAvailOn, style: {
                 position: 'absolute',
                 top: 8,
