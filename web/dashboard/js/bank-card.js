@@ -1,6 +1,9 @@
 /* PF dashboard: Bank card component.
    Loaded in order by index.html after Recharts is ready; shares global scope with the other js/ files. */
-    const BankCard = React.memo(function BankCard({ title, subtitle = "", badgePct = 0, balance = 0, perMonth = 0, perDay = 0, seriesIncome = [], seriesExpense = [], theme, currencySymbol = '€', baseCcy = 'EUR', uahCardBalance = null, uahCardMainBalance = null, locale, t, ensureThinSpaces, eurUahBuyFresh, eurUahSellFresh, bankAvailKey = null, bankAvailOn = false, onBankAvailToggle = null, monoMode = null, altBalance = null, altSymbol = '', numOpts = null }) {
+    // «/month» and «/day» after the card's averages, in the dashboard language
+    const PF_PER_MONTH = () => pfT({ uk: '/міс.', de: '/Monat', en: '/mo', pl: '/mies.', es: '/mes', fr: '/mois', it: '/mese' });
+    const PF_PER_DAY = () => pfT({ uk: '/день', de: '/Tag', en: '/day', pl: '/dzień', es: '/día', fr: '/jour', it: '/giorno' });
+    const BankCard = React.memo(function BankCard({ title, subtitle = "", badgePct = 0, balance = 0, perMonth = 0, perDay = 0, seriesIncome = [], seriesExpense = [], theme, currencySymbol = '€', baseCcy = 'EUR', uahCardBalance = null, uahCardMainBalance = null, locale, t, ensureThinSpaces, eurUahBuyFresh, eurUahSellFresh, bankAvailKey = null, bankAvailOn = false, onBankAvailToggle = null, monoMode = null, altBalance = null, altSymbol = '', numOpts = null, offTotal = false, totalSign = null, totalSignTitle = '', onTotalToggle = null }) {
         const preset = theme || {
             bg: 'linear-gradient(135deg,#e9ecef,#dfe3e7)',
             text: '#0b1320',
@@ -65,7 +68,11 @@
             }
             catch (e) { }
         }, [isUahCard, monoLabelTop, uahBalance, mainCurrencyBalance]);
-        const bankAvailBtn = (bankAvailKey && typeof onBankAvailToggle === 'function') ? (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); onBankAvailToggle(bankAvailKey); }, title: bankAvailOn ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": !!bankAvailOn, style: {
+        // PFinance accounts: a fixed «+»/«−» showing the app's «Include in totals» setting (changed in the app)
+        const bankAvailBtn = totalSign ? React.createElement(onTotalToggle ? "button" : "span", { type: onTotalToggle ? "button" : undefined, onClick: onTotalToggle ? (e) => { e.preventDefault(); e.stopPropagation(); onTotalToggle(); } : undefined, "aria-pressed": onTotalToggle ? totalSign === '+' : undefined, className: "assets-avail-toggle is-off-total", title: totalSignTitle, "aria-label": totalSignTitle, style: {
+                position: 'absolute', top: 8, right: 4, width: 20, height: 20, display: 'grid', placeItems: 'center', border: 'none', background: 'transparent', padding: 0, margin: 0,
+                color: preset.text, opacity: 0.45, fontSize: 14, fontWeight: 700, lineHeight: 1, zIndex: 3, cursor: onTotalToggle ? 'pointer' : 'default'
+            } }, totalSign) : (bankAvailKey && typeof onBankAvailToggle === 'function') ? (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); onBankAvailToggle(bankAvailKey); }, title: bankAvailOn ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": !!bankAvailOn, style: {
                 position: 'absolute',
                 top: 8,
                 right: 4,
@@ -95,7 +102,7 @@
                     boxShadow: '0 14px 30px rgba(0,0,0,.35)', padding: 16, position: 'relative', containerType: 'inline-size'
                 } },
                 bankAvailBtn,
-                React.createElement("div", { style: { position: 'absolute', left: 14, top: 10, fontSize: 12, opacity: .9 } }, Number.isFinite(badgePct) ? `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(badgePct)}%` : '—'),
+                React.createElement("div", { style: { position: 'absolute', left: 14, top: 10, fontSize: 12, opacity: .9 } }, offTotal ? '' : Number.isFinite(badgePct) ? `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(badgePct)}%` : '—'),
                 React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 0.85fr) minmax(0, 1.15fr)', gap: 12, alignItems: 'center' } },
                     React.createElement("div", { style: { containerType: 'inline-size', minWidth: 0 } },
                         React.createElement("div", { style: { fontSize: fitFs(28, 98, title, 0.58), fontWeight: 800, letterSpacing: .3, whiteSpace: 'nowrap' } }, title),
@@ -108,7 +115,7 @@
                                     React.createElement(Line, { type: "monotone", dataKey: "y", data: seriesIncome, stroke: preset.line1, strokeWidth: 2, dot: false }),
                                     React.createElement(Line, { type: "monotone", dataKey: "y", data: seriesExpense, stroke: preset.line2, strokeWidth: 2, dot: false }))))),
                     React.createElement("div", { style: { textAlign: 'right', paddingRight: bankAvailBtn ? 18 : 0, containerType: 'inline-size', minWidth: 0 } },
-                        React.createElement("div", { style: { fontSize: 13, opacity: .8, marginBottom: 2 } }, t('availableBalance')),
+                        React.createElement("div", { style: { fontSize: 13, opacity: .8, marginBottom: 2 } }, t(offTotal ? 'balance' : 'availableBalance')),
                         React.createElement("div", { style: { fontSize: fitFs(36, 96, fmtBig(uahBalance) + ' ₴', 0.55), fontWeight: 900, textShadow: '0 6px 16px rgba(0,0,0,.25)', whiteSpace: 'nowrap' } },
                             fmtBig(uahBalance),
                             " \u20B4"),
@@ -127,7 +134,7 @@
                 boxShadow: '0 14px 30px rgba(0,0,0,.35)', padding: 16, position: 'relative', containerType: 'inline-size'
             } },
             bankAvailBtn,
-            React.createElement("div", { style: { position: 'absolute', left: 14, top: 10, fontSize: 12, opacity: .9 } }, Number.isFinite(badgePct) ? `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(badgePct)}%` : '—'),
+            React.createElement("div", { style: { position: 'absolute', left: 14, top: 10, fontSize: 12, opacity: .9 } }, offTotal ? '' : Number.isFinite(badgePct) ? `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(badgePct)}%` : '—'),
             React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 0.85fr) minmax(0, 1.15fr)', gap: 12, alignItems: 'center' } },
                 React.createElement("div", { style: { containerType: 'inline-size', minWidth: 0 } },
                     React.createElement("div", { style: { fontSize: fitFs(28, 98, title, 0.58), fontWeight: 800, letterSpacing: .3, whiteSpace: 'nowrap' } }, title),
@@ -140,7 +147,7 @@
                                 React.createElement(Line, { type: "monotone", dataKey: "y", data: seriesIncome, stroke: preset.line1, strokeWidth: 2, dot: false }),
                                 React.createElement(Line, { type: "monotone", dataKey: "y", data: seriesExpense, stroke: preset.line2, strokeWidth: 2, dot: false }))))),
                 React.createElement("div", { style: { textAlign: 'right', paddingRight: bankAvailBtn ? 18 : 0, containerType: 'inline-size', minWidth: 0 } },
-                    React.createElement("div", { style: { fontSize: 13, opacity: .8, marginBottom: 2 } }, t('availableBalance')),
+                    React.createElement("div", { style: { fontSize: 13, opacity: .8, marginBottom: 2 } }, t(offTotal ? 'balance' : 'availableBalance')),
                     Number.isFinite(altBalance) ? React.createElement(React.Fragment, null,
                         React.createElement("div", { style: { fontSize: fitFs(36, 96, fmtBig(altBalance) + ' ' + altSymbol, 0.55), fontWeight: 900, textShadow: '0 6px 16px rgba(0,0,0,.25)', whiteSpace: 'nowrap' } },
                             fmtBig(altBalance),
@@ -153,14 +160,14 @@
                         fmtBig(balance),
                         " ",
                         currencySymbol),
-                    React.createElement("div", { style: { fontSize: fitFs(22, 96, fmtBig(Number.isFinite(perMonth) ? perMonth : 0) + ' ' + currencySymbol + '/m'), opacity: .6, fontWeight: 800, whiteSpace: 'nowrap' } },
+                    React.createElement("div", { style: { fontSize: fitFs(22, 96, fmtBig(Number.isFinite(perMonth) ? perMonth : 0) + ' ' + currencySymbol + PF_PER_MONTH()), opacity: .6, fontWeight: 800, whiteSpace: 'nowrap' } },
                         fmtBig(Number.isFinite(perMonth) ? perMonth : 0),
                         " ",
                         currencySymbol,
-                        "/m"),
+                        PF_PER_MONTH()),
                     React.createElement("div", { style: { fontSize: 14, opacity: .7, whiteSpace: 'nowrap' } },
                         fmtBig(Number.isFinite(perDay) ? perDay : 0),
                         " ",
                         currencySymbol,
-                        "/d")))));
+                        PF_PER_DAY())))));
     });
