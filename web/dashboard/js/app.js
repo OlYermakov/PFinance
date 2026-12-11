@@ -4170,10 +4170,12 @@
                                                 placeItems: 'center',
                                                 zIndex: 2
                                             } }, onAvail ? '+' : '−')),
-                                        React.createElement("div", { className: "flex items-center gap-3" },
+                                        React.createElement("div", { className: "flex items-center gap-3", style: { minWidth: 0, flex: '1 1 auto' } },
                                             React.createElement(TooltipIcon, { label: label }, icon),
-                                            React.createElement("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.1, willChange: 'transform' } },
-                                                React.createElement("div", { className: "text-sm opacity-70" }, percent(eurForPct) == null ? '—' : `${fmt1pct(percent(eurForPct))}%`),
+                                            React.createElement("div", { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2, willChange: 'transform', minWidth: 0 } },
+                                                // Account name, as in PFinance's Accounts tab
+                                                label && React.createElement("div", { className: "assets-row-name text-sm font-semibold", style: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' } }, label),
+                                                React.createElement("div", { className: "text-xs opacity-70" }, percent(eurForPct) == null ? '—' : `${fmt1pct(percent(eurForPct))}%`),
                                                 availKey === 'crypto' && (React.createElement(React.Fragment, null,
                                                     React.createElement("div", { className: "crypto-rate-line", style: { fontSize: 11, lineHeight: '11px', color: '#fd9937', whiteSpace: 'nowrap', marginTop: 0 } },
                                                         "BTC/USDT ",

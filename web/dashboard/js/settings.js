@@ -81,7 +81,7 @@
             const icon = { cash: 'cash', card: 'card', bank: 'bank', savings: 'piggy', credit: 'loan', investment: 'invest', other: 'wallet' };
             return pfCloudAccounts().slice(0, PF_ASSETS_MAX).map(a => {
                 const ccy = String(a.currency || 'EUR').toUpperCase();
-                const type = a.kind === 'investment' ? 'invest' : ccy !== 'EUR' ? 'currency' : a.kind === 'cash' ? 'cash' : 'bank';
+                const type = ccy !== 'EUR' ? 'currency' : a.kind === 'investment' ? 'invest' : a.kind === 'cash' ? 'cash' : 'bank';
                 return { id: 'pf-' + a.id, label: a.name, icon: icon[a.kind] || 'wallet', type, ccy, accounts: [a.name], url: '', show: true };
             });
         }
