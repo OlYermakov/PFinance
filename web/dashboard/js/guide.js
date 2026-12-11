@@ -216,7 +216,7 @@
         "items": [
          [
           "Картки банків",
-          "Праворуч від основних карток: твої рахунки-картки й банківські рахунки й кредитки з PFinance — залишок у валюті рахунку, середні надходження й витрати на місяць і на день та міні-графік. Які рахунки показувати і як, задається в Налаштування → Картки й рахунки; карток може бути стільки, скільки рахунків. Рахунок, показаний карткою, не повторюється в списку «Рахунків», але входить у загальну суму й «Доступно». Відсоток на картці рахується так само, як у застосунку."
+          "Праворуч від основних карток: твої рахунки-картки й банківські рахунки й кредитки з PFinance — залишок у валюті рахунку, середні надходження й витрати на місяць і на день та міні-графік. Які рахунки показувати і як, задається в Налаштування → Картки й рахунки; карток може бути стільки, скільки рахунків. Рахунок, показаний карткою, не повторюється в списку «Рахунків», але входить у загальну суму й «Доступно». Відсоток на картці рахується так само, як у застосунку. Знак у кутку картки, як і в рядках, показує галочку «Враховувати в підсумках»: «+» входить, «−» не входить."
          ],
          [
           "Рахунки",
@@ -592,7 +592,7 @@
         "items": [
          [
           "Bank cards",
-          "To the right of the main cards: your card and bank accounts and credit cards from PFinance with the balance in the account currency, average monthly and daily in- and outflow and a mini chart. Settings → Cards & accounts sets which accounts show and how; there can be as many cards as accounts. An account shown as a card is not repeated in the Accounts list, but it still counts in the total and “Available”. The percentage on a card is worked out as in the app."
+          "To the right of the main cards: your card and bank accounts and credit cards from PFinance with the balance in the account currency, average monthly and daily in- and outflow and a mini chart. Settings → Cards & accounts sets which accounts show and how; there can be as many cards as accounts. An account shown as a card is not repeated in the Accounts list, but it still counts in the total and “Available”. The percentage on a card is worked out as in the app. The sign in the card’s corner, as in the rows, shows “Include in totals”: «+» counted, «−» not."
          ],
          [
           "Accounts",
@@ -968,7 +968,7 @@
         "items": [
          [
           "Bankkarten",
-          "Rechts neben den Hauptkarten: deine Karten- und Bankkonten und Kreditkarten aus PFinance mit Saldo in Kontowährung, durchschnittlichen monatlichen und täglichen Ein- und Ausgängen und einem Mini-Diagramm. Welche Konten und wie, legst du unter Einstellungen → Karten & Konten fest; es kann so viele Karten wie Konten geben. Ein als Karte gezeigtes Konto erscheint nicht noch einmal in der Liste «Konten», zählt aber zur Summe und zu „Verfügbar“. Der Prozentwert auf der Karte wird wie in der App berechnet."
+          "Rechts neben den Hauptkarten: deine Karten- und Bankkonten und Kreditkarten aus PFinance mit Saldo in Kontowährung, durchschnittlichen monatlichen und täglichen Ein- und Ausgängen und einem Mini-Diagramm. Welche Konten und wie, legst du unter Einstellungen → Karten & Konten fest; es kann so viele Karten wie Konten geben. Ein als Karte gezeigtes Konto erscheint nicht noch einmal in der Liste «Konten», zählt aber zur Summe und zu „Verfügbar“. Der Prozentwert auf der Karte wird wie in der App berechnet. Das Zeichen in der Kartenecke zeigt wie in den Zeilen „In Summen einbeziehen“: «+» zählt, «−» nicht."
          ],
          [
           "Konten",
@@ -1344,7 +1344,7 @@
         "items": [
          [
           "Karty bankowe",
-          "Na prawo od głównych kart: twoje konta kartowe i bankowe i karty kredytowe z PFinance z saldem w walucie konta, średnimi miesięcznymi i dziennymi wpływami i wydatkami oraz mini wykresem. Które konta i jak, ustawisz w Ustawienia → Karty i konta; kart może być tyle, ile kont. Konto pokazane jako karta nie powtarza się na liście Kont, ale wlicza się do sumy i „Dostępne”. Procent na karcie liczy się tak jak w aplikacji."
+          "Na prawo od głównych kart: twoje konta kartowe i bankowe i karty kredytowe z PFinance z saldem w walucie konta, średnimi miesięcznymi i dziennymi wpływami i wydatkami oraz mini wykresem. Które konta i jak, ustawisz w Ustawienia → Karty i konta; kart może być tyle, ile kont. Konto pokazane jako karta nie powtarza się na liście Kont, ale wlicza się do sumy i „Dostępne”. Procent na karcie liczy się tak jak w aplikacji. Znak w rogu karty, jak w wierszach, pokazuje „Uwzględniaj w sumach”: «+» wlicza się, «−» nie."
          ],
          [
           "Konta",
@@ -1720,7 +1720,7 @@
         "items": [
          [
           "Tarjetas bancarias",
-          "A la derecha de las tarjetas principales: tus cuentas de tarjeta y bancarias y tarjetas de crédito de PFinance con saldo en la moneda de la cuenta, entradas y salidas medias mensuales y diarias y un minigráfico. Qué cuentas y cómo se elige en Ajustes → Tarjetas y cuentas; puede haber tantas tarjetas como cuentas. Una cuenta mostrada como tarjeta no se repite en la lista de Cuentas, pero cuenta en el total y en «Disponible». El porcentaje de la tarjeta se calcula como en la app."
+          "A la derecha de las tarjetas principales: tus cuentas de tarjeta y bancarias y tarjetas de crédito de PFinance con saldo en la moneda de la cuenta, entradas y salidas medias mensuales y diarias y un minigráfico. Qué cuentas y cómo se elige en Ajustes → Tarjetas y cuentas; puede haber tantas tarjetas como cuentas. Una cuenta mostrada como tarjeta no se repite en la lista de Cuentas, pero cuenta en el total y en «Disponible». El porcentaje de la tarjeta se calcula como en la app. El signo en la esquina de la tarjeta, como en las filas, muestra «Incluir en los totales»: «+» cuenta, «−» no."
          ],
          [
           "Cuentas",
@@ -2096,7 +2096,7 @@
         "items": [
          [
           "Cartes bancaires",
-          "À droite des cartes principales : vos comptes carte et bancaires et cartes de crédit de PFinance avec solde dans la devise du compte, entrées et sorties moyennes mensuelles et quotidiennes et un mini-graphique. Les comptes affichés se règlent dans Paramètres → Cartes et comptes ; il peut y avoir autant de cartes que de comptes. Un compte affiché en carte n’est pas répété dans la liste des Comptes, mais il compte dans le total et le « Disponible ». Le pourcentage de la carte se calcule comme dans l’application."
+          "À droite des cartes principales : vos comptes carte et bancaires et cartes de crédit de PFinance avec solde dans la devise du compte, entrées et sorties moyennes mensuelles et quotidiennes et un mini-graphique. Les comptes affichés se règlent dans Paramètres → Cartes et comptes ; il peut y avoir autant de cartes que de comptes. Un compte affiché en carte n’est pas répété dans la liste des Comptes, mais il compte dans le total et le « Disponible ». Le pourcentage de la carte se calcule comme dans l’application. Le signe dans le coin de la carte, comme dans les lignes, montre « Inclure dans les totaux » : « + » compté, « − » non."
          ],
          [
           "Comptes",
@@ -2472,7 +2472,7 @@
         "items": [
          [
           "Carte bancarie",
-          "A destra delle schede principali: i tuoi conti carta e bancari e carte di credito di PFinance con saldo nella valuta del conto, entrate e uscite medie mensili e giornaliere e un mini grafico. Quali conti mostrare si sceglie in Impostazioni → Carte e conti; le carte possono essere tante quanti i conti. Un conto mostrato come carta non si ripete nell’elenco dei Conti, ma conta nel totale e in «Disponibile». La percentuale sulla carta si calcola come nell’app."
+          "A destra delle schede principali: i tuoi conti carta e bancari e carte di credito di PFinance con saldo nella valuta del conto, entrate e uscite medie mensili e giornaliere e un mini grafico. Quali conti mostrare si sceglie in Impostazioni → Carte e conti; le carte possono essere tante quanti i conti. Un conto mostrato come carta non si ripete nell’elenco dei Conti, ma conta nel totale e in «Disponibile». La percentuale sulla carta si calcola come nell’app. Il segno nell’angolo della carta, come nelle righe, mostra «Includi nei totali»: «+» conta, «−» no."
          ],
          [
           "Conti",
