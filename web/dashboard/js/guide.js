@@ -220,7 +220,7 @@
          ],
          [
           "Рахунки",
-          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Приховані в PFinance рахунки рядків не мають, але в загальну суму входять, як і в застосунку. Відсоток біля рядка означає його частку в майні. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
+          "Рядки з сумою в кожній групі: готівка, євро, долар, депозит, криптовалюта, метали, трейдинг і ті, що ти додаси сам. Угорі загальна сума, нижче «Доступно». Приховані в PFinance рахунки рядків не мають, але в загальну суму входять, як і в застосунку. Рахунок, який у PFinance не входить у підсумки, показано рядком зі знаком «−» праворуч: у суму й «Доступно» він не йде. Відсоток біля рядка означає його частку в майні. Склад і вигляд рядків змінюються в Налаштуваннях. Стрілка біля заголовка згортає картку, клік по заголовку показує графік."
          ],
          [
           "Майно і борги",
@@ -596,7 +596,7 @@
          ],
          [
           "Accounts",
-          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. Accounts hidden in PFinance have no row but count in the total, as in the app. The percentage next to a row is its share of your property. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
+          "Rows with the amount in each group: cash, euro, dollar, deposit, crypto, metals, trading and any you add. The total is at the top with “Available” below it. Accounts hidden in PFinance have no row but count in the total, as in the app. An account left out of totals in PFinance is shown as a row with «−» on the right: it counts neither in the total nor in “Available”. The percentage next to a row is its share of your property. Rows are changed in Settings. The arrow next to the title collapses the card; clicking the title shows the chart."
          ],
          [
           "Property and debts",
@@ -972,7 +972,7 @@
          ],
          [
           "Konten",
-          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. In PFinance ausgeblendete Konten haben keine Zeile, zählen aber wie in der App zur Summe. Der Prozentwert neben einer Zeile ist ihr Anteil am Vermögen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
+          "Zeilen mit dem Betrag jeder Gruppe: Bargeld, Euro, Dollar, Festgeld, Krypto, Metalle, Trading und eigene Zeilen. Oben steht die Summe, darunter „Verfügbar“. In PFinance ausgeblendete Konten haben keine Zeile, zählen aber wie in der App zur Summe. Ein Konto, das in PFinance nicht in die Summen eingeht, steht als Zeile mit «−» rechts: Es zählt weder zur Summe noch zu „Verfügbar“. Der Prozentwert neben einer Zeile ist ihr Anteil am Vermögen. Die Zeilen werden in den Einstellungen geändert. Der Pfeil neben dem Titel klappt die Karte ein, ein Klick auf den Titel zeigt das Diagramm."
          ],
          [
           "Vermögen und Schulden",
@@ -1348,7 +1348,7 @@
          ],
          [
           "Konta",
-          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Konta ukryte w PFinance nie mają wiersza, ale wliczają się do sumy, tak jak w aplikacji. Procent obok wiersza to jego udział w majątku. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
+          "Wiersze z kwotą w każdej grupie: gotówka, euro, dolar, lokata, krypto, metale, trading i dowolne dodane. Suma jest u góry, a pod nią „Dostępne”. Konta ukryte w PFinance nie mają wiersza, ale wliczają się do sumy, tak jak w aplikacji. Konto wyłączone z sum w PFinance ma wiersz ze znakiem «−» po prawej: nie wlicza się ani do sumy, ani do „Dostępne”. Procent obok wiersza to jego udział w majątku. Wiersze zmienia się w Ustawieniach. Strzałka obok tytułu zwija kartę; kliknięcie tytułu pokazuje wykres."
          ],
          [
           "Majątek i długi",
@@ -1724,7 +1724,7 @@
          ],
          [
           "Cuentas",
-          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. Las cuentas ocultas en PFinance no tienen fila, pero cuentan en el total, como en la app. El porcentaje junto a una fila es su parte de tu patrimonio. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
+          "Filas con el importe de cada grupo: efectivo, euro, dólar, depósito, cripto, metales, trading y las que añadas. El total está arriba con «Disponible» debajo. Las cuentas ocultas en PFinance no tienen fila, pero cuentan en el total, como en la app. Una cuenta que en PFinance no cuenta en los totales aparece como fila con «−» a la derecha: no cuenta ni en el total ni en «Disponible». El porcentaje junto a una fila es su parte de tu patrimonio. Las filas se cambian en Ajustes. La flecha junto al título contrae la tarjeta; al hacer clic en el título se muestra el gráfico."
          ],
          [
           "Bienes y deudas",
@@ -2100,7 +2100,7 @@
          ],
          [
           "Comptes",
-          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Les comptes masqués dans PFinance n’ont pas de ligne mais comptent dans le total, comme dans l’application. Le pourcentage à côté d’une ligne est sa part de votre patrimoine. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
+          "Lignes avec le montant de chaque groupe : espèces, euro, dollar, dépôt, crypto, métaux, trading et celles que vous ajoutez. Le total est en haut avec « Disponible » en dessous. Les comptes masqués dans PFinance n’ont pas de ligne mais comptent dans le total, comme dans l’application. Un compte exclu des totaux dans PFinance apparaît comme une ligne avec « − » à droite : il ne compte ni dans le total ni dans « Disponible ». Le pourcentage à côté d’une ligne est sa part de votre patrimoine. Les lignes se modifient dans les Paramètres. La flèche à côté du titre replie la carte ; un clic sur le titre affiche le graphique."
          ],
          [
           "Biens et dettes",
@@ -2476,7 +2476,7 @@
          ],
          [
           "Conti",
-          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. I conti nascosti in PFinance non hanno una riga ma contano nel totale, come nell’app. La percentuale accanto a una riga è la sua quota del patrimonio. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
+          "Righe con l’importo di ogni gruppo: contanti, euro, dollaro, deposito, cripto, metalli, trading e quelle che aggiungi. Il totale è in alto con «Disponibile» sotto. I conti nascosti in PFinance non hanno una riga ma contano nel totale, come nell’app. Un conto escluso dai totali in PFinance appare come riga con «−» a destra: non conta né nel totale né in «Disponibile». La percentuale accanto a una riga è la sua quota del patrimonio. Le righe si modificano nelle Impostazioni. La freccia accanto al titolo comprime la scheda; un clic sul titolo mostra il grafico."
          ],
          [
           "Beni e debiti",

@@ -2705,6 +2705,8 @@
             } return v; };
             // Рядки картки «Активи»: показані рядки з налаштувань, у кожного своя сума в EUR для загальної суми й «Доступно»
             const nowDay = new Date();
+            // PFinance accounts switched off in «include in totals»: their row is shown with «−» and left out of the sums
+            const offTotalAcc = new Set(((cloudPlan && cloudPlan.accounts) || []).filter(a => a.includeInTotal === false).map(a => pfAccKey(a.name)));
             const assetRows = assetCfg.filter(a => a.show !== false).map(a => {
                 const pred = accPred(a);
                 let info = null;
@@ -2767,7 +2769,7 @@
                         info = { kind: 'metals', plEUR: Number.isFinite(eur) ? eur - cost : NaN, priceDate: pd, priceStale: !!(pd && (nowDay - pd) / 864e5 > 31) };
                     }
                 }
-                return { id: a.id, builtin: a.builtin || null, type, icon: a.icon || 'bank', label, url: String(a.url || '').trim(), availKey: pfAssetAvailKey(a), native, display: type === 'deposit' ? Math.max(0, native) : native, sym, eur, ccy, info };
+                return { id: a.id, offTotal: (a.accounts || []).length > 0 && (a.accounts || []).every(n => offTotalAcc.has(pfAccKey(n))), builtin: a.builtin || null, type, icon: a.icon || 'bank', label, url: String(a.url || '').trim(), availKey: pfAssetAvailKey(a), native, display: type === 'deposit' ? Math.max(0, native) : native, sym, eur, ccy, info };
             });
             // Cards from Settings marked «counts in Assets» (accounts outside the Assets rows)
             const extraCards = [];
@@ -2787,7 +2789,7 @@
             const missingFx = [];
             const lacks = (native, eur) => Number.isFinite(Number(native)) && Number(native) !== 0 && !Number.isFinite(eur);
             for (const ar of assetRows) {
-                if (lacks(ar.native, ar.eur))
+                if (!ar.offTotal && lacks(ar.native, ar.eur))
                     missingFx.push(`${ar.label} (${ar.builtin === 'crypto' ? 'USD' : ar.ccy}→EUR)`);
             }
             if (lacks(uahCardUAH, uahCardAvailEUR))
@@ -2811,7 +2813,7 @@
                         hiddenEUR += eur;
                 }
             }
-            const totalEUR = [...assetRows.map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR, hiddenEUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+            const totalEUR = [...assetRows.filter(x => !x.offTotal).map(x => x.eur), ...extraCards.map(x => x.eur), uahCardAvailEUR, card2EUR, card3EUR, hiddenEUR].reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
             // Борги (етап 3): для розкладу «Майно · Борги» під загальною сумою
             const hasDebts = assetRows.some(x => x.type === 'debt');
             const debtsEUR = assetRows.filter(x => x.type === 'debt').reduce((a, x) => a + (Number.isFinite(x.eur) ? x.eur : 0), 0);
@@ -2839,7 +2841,8 @@
             // Рядки Активів (з налаштувань) і картки «поза Активами» з плюсиком (ключ acc:<рахунок>)
             let rowsTerm = 0;
             for (const ar of d.assetRows || [])
-                rowsTerm += p(ar.availKey, ar.eur);
+                if (!ar.offTotal)
+                    rowsTerm += p(ar.availKey, ar.eur);
             let extraTerm = 0;
             if (Array.isArray(pfSettings.cards)) {
                 const seen = new Set();
@@ -4138,13 +4141,16 @@
                                 const TooltipIcon = ({ label, children }) => (React.createElement("div", { style: { position: 'relative', display: 'grid', placeItems: 'center' } },
                                     React.createElement("div", { style: { width: iconBox.width, height: iconBox.height, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,.06)', border: '1px solid var(--border)', color: iconColor } }, children),
                                     React.createElement("div", { className: "conserv-tt", style: { position: 'absolute', bottom: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)', display: 'none', whiteSpace: 'nowrap', background: 'var(--tooltip-bg)', color: 'var(--tooltip-text)', border: '1px solid var(--tooltip-border)', borderRadius: 10, padding: '6px 8px', fontSize: 12, boxShadow: 'var(--tooltip-shadow)' } }, label)));
+                                const PF_OFF_TOTAL = '__offTotal';
                                 const row = (icon, label, value, suffix, eurForPct, url, availKey, inlineControl = null, sub = null) => {
-                                    const onAvail = !!(availKey && assetsAvailInc[availKey]);
+                                    const onAvail = !!(availKey && availKey !== PF_OFF_TOTAL && assetsAvailInc[availKey]);
+                                    const offTotal = availKey === PF_OFF_TOTAL;
                                     const content = (React.createElement("div", { className: "assets-card-row flex items-center justify-between rounded-xl", style: { padding: '10px 4px 10px 14px', marginTop: 12, position: 'relative' }, onMouseEnter: (e) => { const t = e.currentTarget.querySelector('.conserv-tt'); if (t)
                                             t.style.display = 'block'; }, onMouseLeave: (e) => { const t = e.currentTarget.querySelector('.conserv-tt'); if (t)
                                             t.style.display = 'none'; } },
                                         inlineControl && url && React.createElement("a", { className: "assets-row-link-overlay", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": label }),
-                                        availKey != null && (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); setAssetsAvailInc(prev => ({ ...prev, [availKey]: !prev[availKey] })); }, title: onAvail ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": onAvail, style: {
+                                        offTotal && React.createElement("span", { className: "assets-avail-toggle is-off-total", title: (({ uk: 'Не входить у підсумки (як у PFinance)', de: 'Zählt nicht zu den Summen (wie in PFinance)', en: 'Not counted in totals (as in PFinance)', pl: 'Nie wlicza się do sum (jak w PFinance)', es: 'No cuenta en los totales (como en PFinance)', fr: 'Non compté dans les totaux (comme dans PFinance)', it: 'Non conta nei totali (come in PFinance)' })[lang]), style: { position: 'absolute', top: 6, right: 0, width: 20, height: 20, display: 'grid', placeItems: 'center', color: 'var(--muted)', fontSize: 14, fontWeight: 700, lineHeight: 1, zIndex: 2, cursor: 'help' } }, '−'),
+                                        availKey != null && !offTotal && (React.createElement("button", { type: "button", className: "assets-avail-toggle", onClick: (e) => { e.preventDefault(); e.stopPropagation(); setAssetsAvailInc(prev => ({ ...prev, [availKey]: !prev[availKey] })); }, title: onAvail ? t('availInAvailable') : t('availOutAvailable'), "aria-label": t('availToggleAria'), "aria-pressed": onAvail, style: {
                                                 position: 'absolute',
                                                 top: 6,
                                                 right: 0,
@@ -4246,7 +4252,7 @@
                                                         ": ",
                                                         assetsData.missingFx.join(', '))))),
                                             !assetsCollapsed && React.createElement(React.Fragment, null,
-                                            (assetsData.assetRows || []).filter(ar => !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)).map(ar => React.createElement(React.Fragment, { key: ar.id }, ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' ? null : ar.eur, ar.url || undefined, ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
+                                            (assetsData.assetRows || []).filter(ar => !(pfSettings.assetsHideZero && Math.abs(Number(ar.display) || 0) < 0.5)).map(ar => React.createElement(React.Fragment, { key: ar.id }, ar.builtin !== 'crypto' ? row(React.createElement(PfAssetIcon, { id: ar.icon, size: 28 }), ar.label, ar.display, ar.sym, ar.type === 'debt' || ar.offTotal ? null : ar.eur, ar.url || undefined, ar.offTotal ? PF_OFF_TOTAL : ar.availKey, null, rowSub(ar)) : React.createElement(React.Fragment, null,
                                             row(React.createElement(PfAssetIcon, { id: ar.icon || 'btc', size: 28 }), ar.label, cryptoUSDDisplay, '$', cryptoEUR, ar.url || undefined, 'crypto',
                                                 React.createElement("button", { type: "button", className: `crypto-settings-toggle${showCryptoSettings ? ' is-active' : ''}`, onClick: (e) => { e.preventDefault(); e.stopPropagation(); setShowCryptoSettings(open => !open); }, title: (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-label": (({ uk: 'Налаштування криптовалюти', de: 'Krypto-Einstellungen', en: 'Crypto settings', pl: 'Ustawienia kryptowalut', es: 'Ajustes de cripto', fr: 'Paramètres crypto', it: 'Impostazioni cripto' })[lang]), "aria-expanded": showCryptoSettings },
                                                     React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },

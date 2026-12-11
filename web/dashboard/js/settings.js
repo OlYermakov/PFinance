@@ -82,7 +82,7 @@
             return pfCloudAccounts().slice(0, PF_ASSETS_MAX).map(a => {
                 const ccy = String(a.currency || 'EUR').toUpperCase();
                 const type = a.kind === 'investment' ? 'invest' : ccy !== 'EUR' ? 'currency' : a.kind === 'cash' ? 'cash' : 'bank';
-                return { id: 'pf-' + a.id, label: a.name, icon: icon[a.kind] || 'wallet', type, ccy, accounts: [a.name], url: '', show: a.includeInTotal !== false };
+                return { id: 'pf-' + a.id, label: a.name, icon: icon[a.kind] || 'wallet', type, ccy, accounts: [a.name], url: '', show: true };
             });
         }
     }
