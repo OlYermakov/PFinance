@@ -252,8 +252,13 @@
             });
         }
         plan.goals.sort((a, b) => (a.achieved ? 1 : 0) - (b.achieved ? 1 : 0));
-        plan.accounts = [...accounts.values()].sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0))
-            .map(a => ({ id: a.id, name: a.name || '', kind: a.kind || 'other', currency: a.currency || base, archived: !!a.archived, includeInTotal: a.includeInTotal !== false }));
+        // In the order of PFinance's Accounts tab: groups in the order they first appear, accounts by sort inside
+        const bySort = [...accounts.values()].sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
+        const groupOf = (a) => (String(a.group || '').trim() || 'kind:' + (a.kind || 'other'));
+        const groupRank = new Map();
+        for (const a of bySort) if (!a.archived && !groupRank.has(groupOf(a))) groupRank.set(groupOf(a), groupRank.size);
+        plan.accounts = bySort.map((a, i) => ({ a, i })).sort((x, y) => ((groupRank.get(groupOf(x.a)) ?? 999) - (groupRank.get(groupOf(y.a)) ?? 999)) || (x.i - y.i)).map(x => x.a)
+            .map(a => ({ id: a.id, name: a.name || '', kind: a.kind || 'other', group: String(a.group || '').trim(), currency: a.currency || base, archived: !!a.archived, includeInTotal: a.includeInTotal !== false }));
         plan.base = base;
         // PFinance's own rates (1 unit = rate × base), so the dashboard converts as the app does.
         plan.rates = {};
