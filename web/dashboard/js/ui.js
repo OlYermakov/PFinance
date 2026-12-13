@@ -4,19 +4,35 @@
     /** Public build (index.html sets window.PF_PUBLIC): the desktop version of PFinance for everyone,
      *  with neutral defaults built from the user's PFinance accounts instead of the author's own setup. */
     const PF_PUBLIC = !!window.PF_PUBLIC;
-    /** Accounts of the «Savings» card: chosen in Settings, otherwise PFinance savings and investment accounts */
-    function pfSavingsAccountNames(settings) {
+    /** The «Savings» card is shown only when switched on in Settings → «Savings» */
+    function pfSavingsOn(settings) {
         const s = settings || window.__pfSettings || {};
-        if (Array.isArray(s.savings))
-            return s.savings;
-        return pfCloudAccounts().filter(a => a.kind === 'savings' || a.kind === 'investment').map(a => a.name);
+        return s.savingsShow === true && pfSavingsTerms(s).length > 0;
     }
-    /** Rows that count as savings: rows of those accounts (starting balances, with no category, left out) */
+    /** Words and #tags that mark a record as savings (Settings → «Savings»), lower case */
+    function pfSavingsTerms(settings) {
+        const s = settings || window.__pfSettings || {};
+        return String(s.savingsTerms || '').split(/[,;\n]+/).map(x => x.trim().toLowerCase()).filter(x => x && x !== '#');
+    }
+    const PF_TAG_RE = /#([\p{L}\p{N}_-]+)/gu; // the same tags as PFinance (app_store.dart tags())
+    /** Whether a record's note or description carries one of the savings words or tags */
     function pfIsSavingsRow(r) {
-        if (!String(r.category || '').trim())
+        const terms = pfSavingsTerms();
+        if (!terms.length)
             return false;
-        const k = pfAccKey(r.account);
-        return pfSavingsAccountNames().some(n => pfAccKey(n) === k);
+        const text = `${r.note || ''} ${r.memo || ''}`.toLowerCase();
+        let tags = null;
+        for (const t of terms) {
+            if (t.startsWith('#')) {
+                if (!tags)
+                    tags = new Set(Array.from(text.matchAll(PF_TAG_RE), m => m[1]));
+                if (tags.has(t.slice(1)))
+                    return true;
+            }
+            else if (text.includes(t))
+                return true;
+        }
+        return false;
     }
     /** PFinance accounts of the connected user (pfinance-cloud.js keeps them in its plan), in PFinance order */
     let pfCloudAccCache = { raw: null, list: [] };

@@ -105,7 +105,7 @@
         return pfAssetRowsConfig(settings).find(a => a.show !== false && (a.accounts || []).some(x => pfAccKey(x) === k)) || null;
     }
     function pfSettingsDefaults() {
-        return { v: 1, num: { decimals: 0, compact: false }, privacyOnStart: false, cards: null, assets: null, assetsHideZero: false, savings: null };
+        return { v: 1, num: { decimals: 0, compact: false }, privacyOnStart: false, cards: null, assets: null, assetsHideZero: false, savingsShow: false, savingsTerms: '' };
     }
     function pfNormalizeSettings(raw) {
         const d = pfSettingsDefaults();
@@ -119,8 +119,9 @@
             cards: Array.isArray(s.cards) ? s.cards.filter(c => c && typeof c === 'object' && String(c.account || '').trim()).slice(0, PF_CARDS_MAX) : d.cards,
             assets: Array.isArray(s.assets) ? s.assets.filter(a => a && typeof a === 'object' && a.id).slice(0, PF_ASSETS_MAX) : d.assets,
             assetsHideZero: s.assetsHideZero === true,
-            // Accounts of the «Savings» card (names); null = PFinance savings and investment accounts
-            savings: Array.isArray(s.savings) ? s.savings.filter(x => typeof x === 'string' && x.trim()) : d.savings
+            // «Savings» card: hidden by default; counts records whose note or memo has one of these words or #tags
+            savingsShow: s.savingsShow === true,
+            savingsTerms: typeof s.savingsTerms === 'string' ? s.savingsTerms.slice(0, 200) : d.savingsTerms
         };
     }
     function pfReadSettings() {
@@ -327,7 +328,7 @@
     const PF_SET_TEXT = {
         uk: {
             title: 'Налаштування', sub: 'Картки, рахунки, відображення сум, приватність', close: 'Закрити', toc: 'Розділи',
-            sCards: 'Картки й рахунки', sSavings: 'Заощадження', savingsHint: 'Рахунки, за якими рахується картка «Заощадження» і її графік: перекази на ці рахунки мінус перекази з них. За замовчуванням це рахунки PFinance типу «Заощадження» та «Інвестиції».', savingsReset: 'Повернути стандартні', savingsNone: 'Немає рахунків PFinance.', sAssets: 'Рахунки', sNum: 'Відображення сум', sPriv: 'Режим приватності', sBackup: 'Резервна копія налаштувань',
+            sCards: 'Картки й рахунки', sSavings: 'Заощадження', savingsHint: 'Картка «Заощадження» рахує записи, у нотатці чи описі яких є ваше слово або тег. Позначені витрата чи переказ додаються, позначений дохід віднімається. Кілька слів чи тегів — через кому.', savingsShow: 'Показувати картку', savingsTerms: 'Слово або тег', savingsTermsPh: 'напр. відклав, #заощадження', savingsNoTerms: 'Вкажіть слово або тег, інакше картка не з’явиться.', sAssets: 'Рахунки', sNum: 'Відображення сум', sPriv: 'Режим приватності', sBackup: 'Резервна копія налаштувань',
             cardsHint: 'Які рахунки показувати банківськими картками праворуч, у якому порядку і як вони виглядають. Баланс картки рахується з рухів рахунку в PFinance.',
             account: 'Рахунок', name: 'Назва на картці', subtitle: 'Підпис (банк)', ccy: 'Валюта рахунку', ccyBase: 'Як у дашборді', design: 'Дизайн', custom: 'Свої кольори',
             show: 'Показувати', hide: 'Приховати', up: 'Вище', down: 'Нижче', edit: 'Змінити', del: 'Видалити картку', done: 'Готово',
@@ -341,7 +342,7 @@
         },
         de: {
             title: 'Einstellungen', sub: 'Karten, Konten, Betragsanzeige, Privatsphäre', close: 'Schließen', toc: 'Bereiche',
-            sCards: 'Karten & Konten', sSavings: 'Ersparnisse', savingsHint: 'Konten, nach denen die Karte «Ersparnisse» und ihr Diagramm rechnen: Überweisungen auf diese Konten minus Überweisungen von ihnen. Standard sind die PFinance-Konten vom Typ «Sparen» und «Investitionen».', savingsReset: 'Standard wiederherstellen', savingsNone: 'Keine PFinance-Konten.', sAssets: 'Konten', sNum: 'Betragsanzeige', sPriv: 'Privatsphäre-Modus', sBackup: 'Sicherung der Einstellungen',
+            sCards: 'Karten & Konten', sSavings: 'Ersparnisse', savingsHint: 'Die Karte «Ersparnisse» zählt Buchungen, deren Notiz oder Beschreibung Ihr Wort oder Tag enthält. Markierte Ausgaben und Überweisungen werden addiert, markierte Einnahmen abgezogen. Mehrere Wörter oder Tags mit Komma trennen.', savingsShow: 'Karte anzeigen', savingsTerms: 'Wort oder Tag', savingsTermsPh: 'z. B. gespart, #sparen', savingsNoTerms: 'Geben Sie ein Wort oder einen Tag an, sonst erscheint die Karte nicht.', sAssets: 'Konten', sNum: 'Betragsanzeige', sPriv: 'Privatsphäre-Modus', sBackup: 'Sicherung der Einstellungen',
             cardsHint: 'Welche Konten rechts als Bankkarten erscheinen, in welcher Reihenfolge und wie sie aussehen. Der Kartensaldo ergibt sich aus den Kontobewegungen in PFinance.',
             account: 'Konto', name: 'Name auf der Karte', subtitle: 'Untertitel (Bank)', ccy: 'Kontowährung', ccyBase: 'Wie im Dashboard', design: 'Design', custom: 'Eigene Farben',
             show: 'Anzeigen', hide: 'Ausblenden', up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Karte löschen', done: 'Fertig',
@@ -355,7 +356,7 @@
         },
         en: {
             title: 'Settings', sub: 'Cards, accounts, amount display, privacy', close: 'Close', toc: 'Sections',
-            sCards: 'Cards & accounts', sSavings: 'Savings', savingsHint: 'Accounts the «Savings» card and its chart are based on: transfers to these accounts minus transfers from them. By default, the PFinance accounts of type «Savings» and «Investments».', savingsReset: 'Restore default', savingsNone: 'No PFinance accounts.', sAssets: 'Accounts', sNum: 'Amount display', sPriv: 'Privacy mode', sBackup: 'Settings backup',
+            sCards: 'Cards & accounts', sSavings: 'Savings', savingsHint: 'The «Savings» card counts records whose note or description contains your word or tag. A marked expense or transfer is added, a marked income is subtracted. Separate several words or tags with commas.', savingsShow: 'Show the card', savingsTerms: 'Word or tag', savingsTermsPh: 'e.g. saved, #savings', savingsNoTerms: 'Enter a word or tag, otherwise the card won’t appear.', sAssets: 'Accounts', sNum: 'Amount display', sPriv: 'Privacy mode', sBackup: 'Settings backup',
             cardsHint: 'Which accounts appear as bank cards on the right, in what order and how they look. A card balance is computed from the account movements in PFinance.',
             account: 'Account', name: 'Name on card', subtitle: 'Subtitle (bank)', ccy: 'Account currency', ccyBase: 'Same as dashboard', design: 'Design', custom: 'Custom colors',
             show: 'Show', hide: 'Hide', up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete card', done: 'Done',
@@ -369,7 +370,7 @@
         },
         pl: {
             title: 'Ustawienia', sub: 'Karty, konta, wyświetlanie kwot, prywatność', close: 'Zamknij', toc: 'Sekcje',
-            sCards: 'Karty i konta', sSavings: 'Oszczędności', savingsHint: 'Konta, według których liczy się karta «Oszczędności» i jej wykres: przelewy na te konta minus przelewy z nich. Domyślnie konta PFinance typu «Oszczędności» i «Inwestycje».', savingsReset: 'Przywróć domyślne', savingsNone: 'Brak kont PFinance.', sAssets: 'Konta', sNum: 'Wyświetlanie kwot', sPriv: 'Tryb prywatności', sBackup: 'Kopia ustawień',
+            sCards: 'Karty i konta', sSavings: 'Oszczędności', savingsHint: 'Karta «Oszczędności» liczy zapisy, których notatka lub opis zawiera Twoje słowo lub tag. Oznaczony wydatek lub przelew jest dodawany, oznaczony przychód odejmowany. Kilka słów lub tagów oddziel przecinkami.', savingsShow: 'Pokaż kartę', savingsTerms: 'Słowo lub tag', savingsTermsPh: 'np. odłożone, #oszczędności', savingsNoTerms: 'Podaj słowo lub tag, inaczej karta się nie pojawi.', sAssets: 'Konta', sNum: 'Wyświetlanie kwot', sPriv: 'Tryb prywatności', sBackup: 'Kopia ustawień',
             cardsHint: 'Które konta pojawiają się jako karty bankowe po prawej, w jakiej kolejności i jak wyglądają. Saldo karty liczone jest z ruchów na koncie w PFinance.',
             account: 'Konto', name: 'Nazwa na karcie', subtitle: 'Podpis (bank)', ccy: 'Waluta konta', ccyBase: 'Jak w dashboardzie', design: 'Wygląd', custom: 'Własne kolory',
             show: 'Pokaż', hide: 'Ukryj', up: 'Przenieś wyżej', down: 'Przenieś niżej', edit: 'Edytuj', del: 'Usuń kartę', done: 'Gotowe',
@@ -383,7 +384,7 @@
         },
         es: {
             title: 'Ajustes', sub: 'Tarjetas, cuentas, formato de importes, privacidad', close: 'Cerrar', toc: 'Secciones',
-            sCards: 'Tarjetas y cuentas', sSavings: 'Ahorros', savingsHint: 'Cuentas en las que se basan la tarjeta «Ahorros» y su gráfico: transferencias a estas cuentas menos transferencias desde ellas. Por defecto, las cuentas de PFinance de tipo «Ahorros» e «Inversiones».', savingsReset: 'Restablecer', savingsNone: 'No hay cuentas de PFinance.', sAssets: 'Cuentas', sNum: 'Formato de importes', sPriv: 'Modo privado', sBackup: 'Copia de los ajustes',
+            sCards: 'Tarjetas y cuentas', sSavings: 'Ahorros', savingsHint: 'La tarjeta «Ahorros» cuenta los registros cuya nota o descripción contiene tu palabra o etiqueta. Un gasto o transferencia marcado se suma, un ingreso marcado se resta. Separa varias palabras o etiquetas con comas.', savingsShow: 'Mostrar la tarjeta', savingsTerms: 'Palabra o etiqueta', savingsTermsPh: 'p. ej. ahorrado, #ahorro', savingsNoTerms: 'Indica una palabra o etiqueta; si no, la tarjeta no aparecerá.', sAssets: 'Cuentas', sNum: 'Formato de importes', sPriv: 'Modo privado', sBackup: 'Copia de los ajustes',
             cardsHint: 'Qué cuentas aparecen como tarjetas bancarias a la derecha, en qué orden y con qué aspecto. El saldo de la tarjeta se calcula a partir de los movimientos de la cuenta en PFinance.',
             account: 'Cuenta', name: 'Nombre en la tarjeta', subtitle: 'Subtítulo (banco)', ccy: 'Moneda de la cuenta', ccyBase: 'Igual que el panel', design: 'Diseño', custom: 'Colores personalizados',
             show: 'Mostrar', hide: 'Ocultar', up: 'Subir', down: 'Bajar', edit: 'Editar', del: 'Eliminar tarjeta', done: 'Listo',
@@ -397,7 +398,7 @@
         },
         fr: {
             title: 'Paramètres', sub: 'Cartes, comptes, affichage des montants, confidentialité', close: 'Fermer', toc: 'Sections',
-            sCards: 'Cartes et comptes', sSavings: 'Épargne', savingsHint: 'Comptes sur lesquels reposent la carte « Épargne » et son graphique : virements vers ces comptes moins virements depuis eux. Par défaut, les comptes PFinance de type « Épargne » et « Investissements ».', savingsReset: 'Rétablir par défaut', savingsNone: 'Aucun compte PFinance.', sAssets: 'Comptes', sNum: 'Affichage des montants', sPriv: 'Mode confidentialité', sBackup: 'Sauvegarde des paramètres',
+            sCards: 'Cartes et comptes', sSavings: 'Épargne', savingsHint: 'La carte « Épargne » compte les opérations dont la note ou la description contient votre mot ou tag. Une dépense ou un virement marqué est ajouté, un revenu marqué est soustrait. Séparez plusieurs mots ou tags par des virgules.', savingsShow: 'Afficher la carte', savingsTerms: 'Mot ou tag', savingsTermsPh: 'p. ex. épargné, #épargne', savingsNoTerms: 'Indiquez un mot ou un tag, sinon la carte n’apparaîtra pas.', sAssets: 'Comptes', sNum: 'Affichage des montants', sPriv: 'Mode confidentialité', sBackup: 'Sauvegarde des paramètres',
             cardsHint: 'Quels comptes apparaissent comme cartes bancaires à droite, dans quel ordre et avec quel aspect. Le solde d’une carte est calculé à partir des mouvements du compte dans PFinance.',
             account: 'Compte', name: 'Nom sur la carte', subtitle: 'Sous-titre (banque)', ccy: 'Devise du compte', ccyBase: 'Comme le tableau de bord', design: 'Design', custom: 'Couleurs personnalisées',
             show: 'Afficher', hide: 'Masquer', up: 'Monter', down: 'Descendre', edit: 'Modifier', del: 'Supprimer la carte', done: 'Terminé',
@@ -411,7 +412,7 @@
         },
         it: {
             title: 'Impostazioni', sub: 'Carte, conti, visualizzazione importi, privacy', close: 'Chiudi', toc: 'Sezioni',
-            sCards: 'Carte e conti', sSavings: 'Risparmi', savingsHint: 'Conti su cui si basano la scheda «Risparmi» e il suo grafico: trasferimenti verso questi conti meno trasferimenti da essi. Per impostazione predefinita, i conti PFinance di tipo «Risparmi» e «Investimenti».', savingsReset: 'Ripristina predefiniti', savingsNone: 'Nessun conto PFinance.', sAssets: 'Conti', sNum: 'Visualizzazione importi', sPriv: 'Modalità privacy', sBackup: 'Backup delle impostazioni',
+            sCards: 'Carte e conti', sSavings: 'Risparmi', savingsHint: 'La scheda «Risparmi» conta i movimenti la cui nota o descrizione contiene la tua parola o tag. Una spesa o un trasferimento marcato viene sommato, un’entrata marcata viene sottratta. Separa più parole o tag con virgole.', savingsShow: 'Mostra la scheda', savingsTerms: 'Parola o tag', savingsTermsPh: 'es. risparmiato, #risparmio', savingsNoTerms: 'Inserisci una parola o un tag, altrimenti la scheda non appare.', sAssets: 'Conti', sNum: 'Visualizzazione importi', sPriv: 'Modalità privacy', sBackup: 'Backup delle impostazioni',
             cardsHint: 'Quali conti compaiono come carte bancarie a destra, in che ordine e con che aspetto. Il saldo della carta è calcolato dai movimenti del conto in PFinance.',
             account: 'Conto', name: 'Nome sulla carta', subtitle: 'Sottotitolo (banca)', ccy: 'Valuta del conto', ccyBase: 'Come la dashboard', design: 'Design', custom: 'Colori personalizzati',
             show: 'Mostra', hide: 'Nascondi', up: 'Sposta su', down: 'Sposta giù', edit: 'Modifica', del: 'Elimina carta', done: 'Fatto',
@@ -642,21 +643,12 @@
                         React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "savings" },
                             head('savings', T.sSavings),
                             React.createElement("p", { className: "pfs-hint" }, T.savingsHint),
-                            (() => {
-                                const accs = pfCloudAccounts();
-                                if (!accs.length)
-                                    return React.createElement("p", { className: "pfs-hint" }, T.savingsNone);
-                                const chosen = new Set(pfSavingsAccountNames(s).map(pfAccKey));
-                                const toggle = (name, on) => pfSetSettings(prev => {
-                                    const cur = pfSavingsAccountNames(prev).filter(n => accs.some(a => pfAccKey(a.name) === pfAccKey(n)));
-                                    const next = on ? cur.concat([name]) : cur.filter(n => pfAccKey(n) !== pfAccKey(name));
-                                    return { ...prev, savings: next };
-                                });
-                                return React.createElement(React.Fragment, null,
-                                    accs.map(a => React.createElement("div", { key: a.id || a.name, className: "pfs-row" },
-                                        React.createElement(PfSwitch, { checked: chosen.has(pfAccKey(a.name)), onChange: v => toggle(a.name, v), label: a.name }))),
-                                    Array.isArray(s.savings) && React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link", onClick: () => pfSetSettings(prev => ({ ...prev, savings: null })) }, T.savingsReset));
-                            })()),
+                            React.createElement("div", { className: "pfs-row" },
+                                React.createElement(PfSwitch, { checked: s.savingsShow === true, onChange: v => pfSetSettings(prev => ({ ...prev, savingsShow: v })), label: T.savingsShow })),
+                            React.createElement("label", { className: "pfs-field" },
+                                React.createElement("span", null, T.savingsTerms),
+                                React.createElement("input", { className: "pfs-input", type: "text", maxLength: 200, value: s.savingsTerms || '', placeholder: T.savingsTermsPh, onChange: e => pfSetSettings(prev => ({ ...prev, savingsTerms: e.target.value })) })),
+                            s.savingsShow === true && !pfSavingsTerms(s).length && React.createElement("p", { className: "pfs-hint" }, T.savingsNoTerms)),
                         React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "num" },
                             head('num', T.sNum),
                             React.createElement("div", { className: "pfs-row" },
