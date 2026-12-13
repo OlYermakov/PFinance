@@ -3140,3 +3140,9 @@ border:none;
     .pf-app-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     /* App button: wide screens only, like «Більше → Дашборд» in the app */
     @media (max-width: 1099px){.pf-app-switch-group{display:none !important}}
+
+    /* Stacked bank cards: all cards share one grid cell, so every card in the stack is as tall as the
+       tallest one and the block reserves that height; a taller card never peeks out under the front one. */
+    .cards-stacked > .flex-col { display: grid !important; padding-bottom: 20px; }
+    .cards-stacked > .flex-col > .bank-card { position: relative !important; grid-area: 1 / 1; top: auto; left: auto; }
+    .cards-stacked > .flex-col > .bank-card > .rounded-2xl { height: 100%; }
