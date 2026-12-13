@@ -1535,13 +1535,20 @@
         }, [filtered, assetsAvailInc, amountInBase]);
         const cashExpensePct = useMemo(() => (expenseTotal > 0 ? (cashExpenseTotal / expenseTotal) * 100 : 0), [cashExpenseTotal, expenseTotal]);
         const net = useMemo(() => incomeTotal - expenseTotal, [incomeTotal, expenseTotal]);
-        const savingsTotal = useMemo(() => {
-            // Savings = all transfers to account "Euro" minus all transfers from account "Euro"
-            const isEuro = (r) => pfIsSavingsRow(r);
-            const plus = sum((filtered || []).filter(r => isEuro(r) && isTransferIn(r)).map(r => amountInBase(r)));
-            const minus = sum((filtered || []).filter(r => isEuro(r) && isTransferOut(r)).map(r => amountInBase(r)));
-            return plus - minus;
-        }, [filtered, baseCcy, fx, pfSettings.savings]);
+        // Savings: records marked with a savings word or #tag (Settings → «Savings»). A marked expense or
+        // transfer adds to it (a transfer once, by its outgoing side), a marked income takes from it.
+        const savingsDelta = (r) => {
+            if (!pfIsSavingsRow(r))
+                return 0;
+            const v = Math.abs(Number(amountInBase(r)) || 0);
+            if (isExpense(r) || isTransferOut(r))
+                return v;
+            if (isIncome(r))
+                return -v;
+            return 0;
+        };
+        const savingsOn = pfSavingsOn(pfSettings);
+        const savingsTotal = useMemo(() => sum((filtered || []).map(savingsDelta)), [filtered, baseCcy, fx, pfSettings.savingsTerms]);
         const groups = useMemo(() => {
             const groupByFn = (list, keySel) => { const map = new Map(); for (const r of list) {
                 const k = keySel(r);
@@ -1655,21 +1662,13 @@
         const savingsMonthlySeries = useMemo(() => {
             const g = new Map();
             for (const r of filtered) {
-                const isEuro = pfIsSavingsRow(r);
-                if (!isEuro)
+                const v = savingsDelta(r);
+                if (!v || !r.mk)
                     continue;
-                const mk = r.mk;
-                if (!mk)
-                    continue;
-                const v = amountInBase(r);
-                const cur = g.get(mk) || 0;
-                if (isTransferIn(r))
-                    g.set(mk, cur + v);
-                else if (isTransferOut(r))
-                    g.set(mk, cur - v);
+                g.set(r.mk, (g.get(r.mk) || 0) + v);
             }
             return Array.from(g, ([mk, v]) => ({ x: mk, y: v })).sort((a, b) => a.x.localeCompare(b.x));
-        }, [filtered, amountInBase, pfSettings.savings]);
+        }, [filtered, amountInBase, pfSettings.savingsTerms]);
         // Data for KPI mini chart: yearly income and YoY change
         const incomeByYear = React.useMemo(() => {
             const map = new Map();
@@ -3049,12 +3048,7 @@
                         byCat.set(c, (byCat.get(c) || 0) + v);
                     }
                 }
-                else if (pfIsSavingsRow(r)) {
-                    if (isTransferIn(r))
-                        euroIn += Number(amountInBase(r)) || 0;
-                    else if (isTransferOut(r))
-                        euroOut += Number(amountInBase(r)) || 0;
-                }
+                euroIn += savingsDelta(r);
             }
             const isCurrent = ovPeriod === 'year' ? y === now.getFullYear() : (y === now.getFullYear() && m === now.getMonth());
             const months = ovPeriod === 'year' ? (y < now.getFullYear() ? 12 : (y === now.getFullYear() ? now.getMonth() + 1 : 0)) : 1;
@@ -3083,7 +3077,7 @@
             }
             list.sort((a, b) => b.date.getTime() - a.date.getTime());
             return { income, expense, budgetSpent, savings: euroIn - euroOut, budget, over: over.slice(0, 3), overCount: over.length, perDay, daysLeft, last: list.slice(0, 5), isCurrent };
-        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView, cloudPlan, pfSettings.savings]);
+        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView, cloudPlan, pfSettings.savingsTerms]);
         const txTableCopy = ({
             uk: { date: 'Дата', type: 'Тип', amount: 'Сума', empty: 'Немає даних для відображення за поточними фільтрами.', apply: 'Фільтрувати за значенням', clear: 'Скинути цей фільтр' },
             de: { date: 'Datum', type: 'Typ', amount: 'Betrag', empty: 'Keine Daten für die aktuellen Filter.', apply: 'Nach diesem Wert filtern', clear: 'Diesen Filter zurücksetzen' },
@@ -3143,11 +3137,11 @@
                                 : React.createElement("b", null, ML({ uk: 'залишок', de: 'Rest', en: 'left', pl: 'zostało', es: 'restante', fr: 'restant', it: 'rimanente' }), ' ', mMoney(o.budget - o.budgetSpent)))
                             : React.createElement("span", { className: "m-sub" }, ML({ uk: 'Місячні бюджети не задані', de: 'Keine Monatsbudgets', en: 'No monthly budgets set', pl: 'Brak ustawionych budżetów miesięcznych', es: 'No hay presupuestos mensuales', fr: 'Aucun budget mensuel défini', it: 'Nessun budget mensile impostato' })),
                         o.perDay != null && React.createElement("span", { className: "m-sub" }, ML({ uk: 'можна', de: 'möglich', en: 'allowed', pl: 'dozwolone', es: 'permitido', fr: 'autorisé', it: 'consentito' }), ' ', React.createElement("b", null, mMoney(o.perDay)), ML({ uk: ' на день, ще ', de: ' pro Tag, noch ', en: ' per day, ', pl: ' dziennie, ', es: ' al día, ', fr: ' par jour, ', it: ' al giorno, ' }), o.daysLeft, ML({ uk: ' дн.', de: ' Tg.', en: ' days left', pl: ' dni zostało', es: ' días restantes', fr: ' jours restants', it: ' giorni rimanenti' })))),
-                React.createElement("div", { className: "m-duo" },
+                React.createElement("div", { className: "m-duo", style: savingsOn ? undefined : { gridTemplateColumns: "minmax(0, 1fr)" } },
                     React.createElement("div", { className: "m-card m-mini bg-zinc-900 rounded-2xl" },
                         React.createElement("span", { className: "m-label" }, ML({ uk: 'Дохід', de: 'Einnahmen', en: 'Income', pl: 'Przychody', es: 'Ingresos', fr: 'Revenus', it: 'Entrate' })),
                         React.createElement("span", { className: "m-value is-inc" }, mMoney(o.income))),
-                    React.createElement("div", { className: "m-card m-mini bg-zinc-900 rounded-2xl" },
+                    savingsOn && React.createElement("div", { className: "m-card m-mini bg-zinc-900 rounded-2xl" },
                         React.createElement("span", { className: "m-label" }, t('savings')),
                         React.createElement("span", { className: "m-value" }, mMoney(o.savings)))),
                 o.budget > 0 && React.createElement("button", { type: "button", className: "m-card m-over bg-zinc-900 rounded-2xl", onClick: () => setMobileTab('spend') },
@@ -3351,7 +3345,7 @@
                                             React.createElement(Area, { type: "monotone", dataKey: "y", stroke: "#60a5fa", strokeWidth: 2, fill: "url(#balGrad)", dot: false }),
                                             React.createElement(ReferenceLine, { y: 0, stroke: "var(--grid)", strokeDasharray: "3 3" })))),
                                 ),
-                            React.createElement("div", { "data-msec": "trends", className: "card glass kpi kpi-card", style: { gridColumn: 'span 1', position: 'relative', paddingRight: 12, paddingBottom: 62 } },
+                            savingsOn && React.createElement("div", { "data-msec": "trends", className: "card glass kpi kpi-card", style: { gridColumn: 'span 1', position: 'relative', paddingRight: 12, paddingBottom: 62 } },
                                 React.createElement("div", { className: "label" }, t('savings')),
                                 React.createElement("div", { className: "value" },
                                     symbol,

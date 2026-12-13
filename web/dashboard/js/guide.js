@@ -110,7 +110,7 @@
          ],
          [
           "Заощадження",
-          "Які рахунки рахує картка «Заощадження»: перемикач біля кожного рахунку PFinance. За замовчуванням це рахунки типу «Заощадження» та «Інвестиції»; «Повернути стандартні» скидає вибір."
+          "Картка «Заощадження» за замовчуванням прихована. Увімкніть «Показувати картку» і вкажіть слово або тег (кілька — через кому, напр. відклав, #заощадження). Рахуються записи, у нотатці чи описі яких є це слово або тег."
          ],
          [
           "Типи рядків",
@@ -202,7 +202,7 @@
          ],
          [
           "Заощадження",
-          "Скільки чистими відкладено на рахунки заощаджень: перекази на них мінус перекази з них. Відсоток — частка від доходу. Які рахунки рахувати, вибирається в Налаштування → Заощадження (за замовчуванням рахунки типу «Заощадження» та «Інвестиції»)."
+          "Скільки ви відклали за обраний період: записи, у нотатці чи описі яких є ваше слово або тег. Позначена витрата чи переказ додається, позначений дохід віднімається. Відсоток — частка від доходу. Картка з’являється, лише якщо її увімкнено в Налаштування → Заощадження."
          ],
          [
           "Середні за місяць",
@@ -490,7 +490,7 @@
          ],
          [
           "Savings",
-          "Which accounts the «Savings» card counts: a switch next to each PFinance account. By default, accounts of type «Savings» and «Investments»; «Restore default» resets the choice."
+          "The «Savings» card is hidden by default. Turn on «Show the card» and enter a word or tag (several separated by commas, e.g. saved, #savings). Records whose note or description contains that word or tag are counted."
          ],
          [
           "Row types",
@@ -582,7 +582,7 @@
          ],
          [
           "Savings",
-          "Net amount put aside on your savings accounts: transfers into them minus transfers out of them. The percentage is the share of income. Settings → Savings chooses the accounts (by default, accounts of type «Savings» and «Investments»)."
+          "How much you put aside in the selected period: records whose note or description contains your word or tag. A marked expense or transfer is added, a marked income is subtracted. The percentage is the share of income. The card appears only when turned on in Settings → Savings."
          ],
          [
           "Monthly averages",
@@ -870,7 +870,7 @@
          ],
          [
           "Ersparnisse",
-          "Welche Konten die Karte «Ersparnisse» zählt: ein Schalter neben jedem PFinance-Konto. Standard sind Konten vom Typ «Sparen» und «Investitionen»; «Standard wiederherstellen» setzt die Auswahl zurück."
+          "Die Karte «Ersparnisse» ist standardmäßig ausgeblendet. Schalten Sie «Karte anzeigen» ein und geben Sie ein Wort oder einen Tag an (mehrere mit Komma, z. B. gespart, #sparen). Gezählt werden Buchungen, deren Notiz oder Beschreibung dieses Wort oder diesen Tag enthält."
          ],
          [
           "Zeilentypen",
@@ -962,7 +962,7 @@
          ],
          [
           "Ersparnisse",
-          "Netto auf die Sparkonten zurückgelegt: Überweisungen hinein minus Überweisungen heraus. Der Prozentwert ist der Anteil am Einkommen. Die Konten wählst du unter Einstellungen → Ersparnisse (Standard: Konten vom Typ «Sparen» und «Investitionen»)."
+          "Wie viel Sie im gewählten Zeitraum zurückgelegt haben: Buchungen, deren Notiz oder Beschreibung Ihr Wort oder Tag enthält. Markierte Ausgaben oder Überweisungen werden addiert, markierte Einnahmen abgezogen. Der Prozentsatz ist der Anteil am Einkommen. Die Karte erscheint nur, wenn sie unter Einstellungen → Ersparnisse eingeschaltet ist."
          ],
          [
           "Monatsdurchschnitt",
@@ -1250,7 +1250,7 @@
          ],
          [
           "Oszczędności",
-          "Które konta liczy karta «Oszczędności»: przełącznik przy każdym koncie PFinance. Domyślnie konta typu «Oszczędności» i «Inwestycje»; «Przywróć domyślne» resetuje wybór."
+          "Karta «Oszczędności» jest domyślnie ukryta. Włącz «Pokaż kartę» i podaj słowo lub tag (kilka oddziel przecinkami, np. odłożone, #oszczędności). Liczone są zapisy, których notatka lub opis zawiera to słowo lub tag."
          ],
          [
           "Typy wierszy",
@@ -1342,7 +1342,7 @@
          ],
          [
           "Oszczędności",
-          "Kwota netto odłożona na kontach oszczędnościowych: przelewy na nie minus przelewy z nich. Procent to udział w dochodzie. Konta wybierasz w Ustawienia → Oszczędności (domyślnie konta typu «Oszczędności» i «Inwestycje»)."
+          "Ile odłożono w wybranym okresie: zapisy, których notatka lub opis zawiera Twoje słowo lub tag. Oznaczony wydatek lub przelew jest dodawany, oznaczony przychód odejmowany. Procent to udział w przychodach. Karta pojawia się tylko po włączeniu w Ustawienia → Oszczędności."
          ],
          [
           "Średnie miesięczne",
@@ -1630,7 +1630,7 @@
          ],
          [
           "Ahorros",
-          "Qué cuentas cuenta la tarjeta «Ahorros»: un interruptor junto a cada cuenta de PFinance. Por defecto, las cuentas de tipo «Ahorros» e «Inversiones»; «Restablecer» deshace la selección."
+          "La tarjeta «Ahorros» está oculta por defecto. Activa «Mostrar la tarjeta» e indica una palabra o etiqueta (varias separadas por comas, p. ej. ahorrado, #ahorro). Se cuentan los registros cuya nota o descripción contiene esa palabra o etiqueta."
          ],
          [
           "Tipos de fila",
@@ -1722,7 +1722,7 @@
          ],
          [
           "Ahorros",
-          "Importe neto apartado en tus cuentas de ahorro: transferencias a ellas menos transferencias desde ellas. El porcentaje es la parte de los ingresos. Las cuentas se eligen en Ajustes → Ahorros (por defecto, las de tipo «Ahorros» e «Inversiones»)."
+          "Cuánto apartaste en el período elegido: registros cuya nota o descripción contiene tu palabra o etiqueta. Un gasto o transferencia marcado se suma, un ingreso marcado se resta. El porcentaje es la parte de los ingresos. La tarjeta solo aparece si está activada en Ajustes → Ahorros."
          ],
          [
           "Promedios mensuales",
@@ -2010,7 +2010,7 @@
          ],
          [
           "Épargne",
-          "Quels comptes la carte « Épargne » prend en compte : un interrupteur à côté de chaque compte PFinance. Par défaut, les comptes de type « Épargne » et « Investissements » ; « Rétablir par défaut » réinitialise le choix."
+          "La carte « Épargne » est masquée par défaut. Activez « Afficher la carte » et indiquez un mot ou un tag (plusieurs séparés par des virgules, p. ex. épargné, #épargne). Les opérations dont la note ou la description contient ce mot ou ce tag sont comptées."
          ],
          [
           "Types de ligne",
@@ -2102,7 +2102,7 @@
          ],
          [
           "Épargne",
-          "Montant net mis de côté sur vos comptes d’épargne : virements vers eux moins virements depuis eux. Le pourcentage est la part du revenu. Les comptes se choisissent dans Paramètres → Épargne (par défaut, ceux de type « Épargne » et « Investissements »)."
+          "Combien vous avez mis de côté sur la période choisie : opérations dont la note ou la description contient votre mot ou tag. Une dépense ou un virement marqué est ajouté, un revenu marqué est soustrait. Le pourcentage est la part du revenu. La carte n’apparaît que si elle est activée dans Paramètres → Épargne."
          ],
          [
           "Moyennes mensuelles",
@@ -2390,7 +2390,7 @@
          ],
          [
           "Risparmi",
-          "Quali conti conta la scheda «Risparmi»: un interruttore accanto a ogni conto PFinance. Per impostazione predefinita, i conti di tipo «Risparmi» e «Investimenti»; «Ripristina predefiniti» azzera la scelta."
+          "La scheda «Risparmi» è nascosta per impostazione predefinita. Attiva «Mostra la scheda» e inserisci una parola o un tag (più voci separate da virgole, es. risparmiato, #risparmio). Vengono contati i movimenti la cui nota o descrizione contiene quella parola o tag."
          ],
          [
           "Tipi di riga",
@@ -2482,7 +2482,7 @@
          ],
          [
           "Risparmi",
-          "Importo netto messo da parte sui conti di risparmio: trasferimenti verso di essi meno trasferimenti da essi. La percentuale è la quota del reddito. I conti si scelgono in Impostazioni → Risparmi (per impostazione predefinita, quelli di tipo «Risparmi» e «Investimenti»)."
+          "Quanto hai messo da parte nel periodo scelto: movimenti la cui nota o descrizione contiene la tua parola o tag. Una spesa o un trasferimento marcato viene sommato, un’entrata marcata viene sottratta. La percentuale è la quota sulle entrate. La scheda appare solo se attivata in Impostazioni → Risparmi."
          ],
          [
           "Medie mensili",

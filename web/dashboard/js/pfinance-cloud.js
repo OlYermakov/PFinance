@@ -125,6 +125,7 @@
         const add = (date, acc, cat, sub, note, type, minor, cur, t) => rows.push({
             Period: new Date(date), Accounts: acc, Category: cat, Subcategory: sub, Note: note,
             EUR: eur(minor, cur, t), 'Income/Expense': type, Amount: minor / UNIT(cur), Currency: cur,
+            __memo: t && t.memo ? String(t.memo) : '',
         });
         txns.sort((a, b) => (a.date || 0) - (b.date || 0));
         if (window.PF_PUBLIC) {
@@ -145,7 +146,7 @@
             if (t.type === 'transfer') {
                 const dst = accounts.get(t.toAccountId);
                 add(t.date, acc ? acc.name : '', dst ? dst.name : '', '', t.note || '', 'Transfer-Out', t.amount, cur, t);
-                add(t.date, dst ? dst.name : '', acc ? acc.name : '', '', t.note || '', 'Transfer-In', t.toAmount != null ? t.toAmount : t.amount, (dst && dst.currency) || cur, null);
+                add(t.date, dst ? dst.name : '', acc ? acc.name : '', '', t.note || '', 'Transfer-In', t.toAmount != null ? t.toAmount : t.amount, (dst && dst.currency) || cur, { memo: t.memo });
             } else {
                 const c = categories.get(t.categoryId);
                 const top = c && c.parentId ? categories.get(c.parentId) : c;
@@ -154,7 +155,8 @@
                     t.type === 'income' ? 'Income' : 'Exp.', t.amount, cur, t);
             }
         }
-        const mapped = rows.map(mapRow).filter(r => r.date && r.account && r.type && /^[A-Z]{3}$/.test(r.currency) && Number.isFinite(r.amountRaw));
+        // The record's description (memo) rides along: tags (#word) can stand in the note or the description
+        const mapped = rows.map(r => { const m = mapRow(r); if (m && typeof m === 'object') m.memo = r.__memo || ''; return m; }).filter(r => r.date && r.account && r.type && /^[A-Z]{3}$/.test(r.currency) && Number.isFinite(r.amountRaw));
         return { rows: mapped, records: txns.length, signature: `${items.length}|${newest}` };
     }
 
