@@ -54,9 +54,7 @@ class SyncSession {
     return SyncSession(
       accessToken: access,
       refreshToken: refresh,
-      expiresAt: expiresAt != null
-          ? DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000)
-          : DateTime.now().add(Duration(seconds: expiresIn ?? 3600)),
+      expiresAt: expiresAt != null ? DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000) : DateTime.now().add(Duration(seconds: expiresIn ?? 3600)),
       userId: (user is Map ? user['id'] as String? : null) ?? claims['sub'] as String? ?? '',
       email: (user is Map ? user['email'] as String? : null) ?? claims['email'] as String? ?? '',
     );
@@ -85,14 +83,7 @@ class RemoteItem {
 
   String get key => '$kind/$id';
 
-  Map<String, Object?> toJson(String userId) => {
-    'user_id': userId,
-    'kind': kind,
-    'id': id,
-    'data': data,
-    'updated_at': updatedAt,
-    'deleted': deleted,
-  };
+  Map<String, Object?> toJson(String userId) => {'user_id': userId, 'kind': kind, 'id': id, 'data': data, 'updated_at': updatedAt, 'deleted': deleted};
 
   static RemoteItem fromJson(Map<String, Object?> j) => RemoteItem(
     kind: j['kind'] as String,
@@ -102,6 +93,30 @@ class RemoteItem {
     deleted: j['deleted'] == true,
     serverAt: j['server_at'] as String?,
   );
+}
+
+/// Who works in the signed-in user's data set (supabase/002_shared.sql):
+/// the owner of the data and the members who joined it by invite code.
+class LedgerInfo {
+  LedgerInfo({required this.ledger, required this.ownerEmail, required this.members});
+
+  /// The owner's user id: the rows of this data set carry it.
+  final String ledger;
+  final String ownerEmail;
+  final List<({String id, String email})> members;
+
+  static LedgerInfo? fromJson(Object? j) {
+    if (j is! Map || j['ledger'] is! String) return null;
+    final owner = j['owner'] is Map ? j['owner'] as Map : const {};
+    return LedgerInfo(
+      ledger: j['ledger'] as String,
+      ownerEmail: owner['email'] as String? ?? '',
+      members: [
+        for (final m in j['members'] as List? ?? const [])
+          if (m is Map && m['id'] is String) (id: m['id'] as String, email: m['email'] as String? ?? ''),
+      ],
+    );
+  }
 }
 
 /// A failed request. [code] is GoTrue's error_code when there is one
@@ -185,6 +200,26 @@ class SyncApi {
   /// Deletes the user and, through the database cascade, all their rows.
   Future<void> deleteAccount(String token) => _send('POST', '/rest/v1/rpc/delete_my_account', token: token, body: const {});
 
+  /// The data set the user works in; null when the server has no shared
+  /// accounting yet (002_shared.sql not run): then it is the user's own.
+  Future<LedgerInfo?> ledger(String token) async {
+    try {
+      return LedgerInfo.fromJson(await _send('POST', '/rest/v1/rpc/ledger_info', token: token, body: const {}));
+    } on SyncException catch (e) {
+      if (e.status == 404 || e.code == 'PGRST202') return null;
+      rethrow;
+    }
+  }
+
+  /// A one-day, one-use code that lets someone join this user's data.
+  Future<String> createInvite(String token) async => '${await _send('POST', '/rest/v1/rpc/create_invite', token: token, body: const {})}';
+
+  Future<void> joinLedger(String token, String code) => _send('POST', '/rest/v1/rpc/join_ledger', token: token, body: {'invite': code});
+
+  Future<void> leaveLedger(String token) => _send('POST', '/rest/v1/rpc/leave_ledger', token: token, body: const {});
+
+  Future<void> removeMember(String token, String userId) => _send('POST', '/rest/v1/rpc/remove_member', token: token, body: {'who': userId});
+
   /// Rows that reached the server at or after [since] (all when null).
   Future<List<RemoteItem>> pull(String token, {String? since, int offset = 0, int limit = 1000}) async {
     final j = await _send(
@@ -206,7 +241,12 @@ class SyncApi {
   Future<Set<String>> keys(String token) async {
     final out = <String>{};
     for (var offset = 0; ; offset += 1000) {
-      final j = await _send('GET', '/rest/v1/items', token: token, query: {'select': 'kind,id', 'order': 'kind.asc,id.asc', 'offset': '$offset', 'limit': '1000'});
+      final j = await _send(
+        'GET',
+        '/rest/v1/items',
+        token: token,
+        query: {'select': 'kind,id', 'order': 'kind.asc,id.asc', 'offset': '$offset', 'limit': '1000'},
+      );
       final rows = j as List;
       for (final r in rows) {
         out.add('${(r as Map)['kind']}/${r['id']}');
