@@ -117,6 +117,8 @@
       left: 0;
       top: 0;
       z-index: 2147483646;
+      /* Own width from the text (not from the space left to the screen edge), capped */
+      width: max-content;
       max-width: min(340px, calc(100vw - 24px));
       padding: 8px 11px;
       box-sizing: border-box;
@@ -130,7 +132,7 @@
       font: 500 12.5px/1.42 var(--font-sans);
       letter-spacing: .01em;
       white-space: pre-line;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       text-align: left;
       pointer-events: none;
       opacity: 0;
