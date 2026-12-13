@@ -15,6 +15,47 @@ import 'package:money_app/state/app_store.dart';
 class FakeSupabase {
   final users = <String, ({String id, String password})>{};
   final rows = <String, Map<String, Object?>>{}; // "user/kind/id"
+  // supabase/002_shared.sql: member → owner, invite code → owner.
+  final members = <String, String>{};
+  final invites = <String, String>{};
+  bool shared = true; // false: a server without 002_shared.sql
+  // supabase/003_permissions.sql: member → {role, accounts}, also per invite.
+  bool rights = true; // false: a server without 003_permissions.sql
+  final access = <String, Map<String, Object?>>{};
+  final inviteAccess = <String, Map<String, Object?>>{};
+  Map<String, Object?> accessOf(String user) => members.containsKey(user) ? access[user] ?? {'role': 'edit', 'accounts': null} : {'role': 'owner', 'accounts': null};
+  // item_readable / item_writable of 003.
+  bool readable(String user, Map<String, Object?> row) {
+    final a = accessOf(user);
+    final accs = (a['accounts'] as List?)?.cast<String>();
+    if (!rights || a['role'] == 'owner' || accs == null) return true;
+    final d = row['data'] as Map? ?? const {};
+    return switch (row['kind']) {
+      'account' => accs.contains(row['id']),
+      'txn' => accs.contains(d['accountId']) || accs.contains(d['toAccountId']),
+      'category' => true,
+      'setting' => row['id'] == 'prefs',
+      _ => false,
+    };
+  }
+
+  // An existing row the user may not change (the update policy's using clause).
+  bool _hidden(String user, Map<String, Object?>? old) => old != null && (!writable(user, old) || !readable(user, old));
+
+  bool writable(String user, Map<String, Object?> row) {
+    final a = accessOf(user);
+    final accs = (a['accounts'] as List?)?.cast<String>();
+    if (!rights || a['role'] == 'owner') return true;
+    if (a['role'] != 'edit') return false;
+    if (accs == null) return true;
+    final d = row['data'] as Map? ?? const {};
+    final to = '${d['toAccountId'] ?? ''}';
+    return row['kind'] == 'txn' && accs.contains(d['accountId']) && (to.isEmpty || accs.contains(to));
+  }
+
+  String ledgerOf(String user) => members[user] ?? user;
+  String emailOf(String id) => users.entries.firstWhere((e) => e.value.id == id).key;
+  http.Response _raise(String m) => _json({'code': 'P0001', 'message': m}, 400);
   var _clock = DateTime.utc(2026, 12, 9);
   var _n = 0;
 
@@ -25,7 +66,12 @@ class FakeSupabase {
 
   Map<String, Object?> _session(String email) {
     final u = users[email]!;
-    return {'access_token': _token(u.id, email), 'refresh_token': 'r-${u.id}', 'expires_in': 3600, 'user': {'id': u.id, 'email': email}};
+    return {
+      'access_token': _token(u.id, email),
+      'refresh_token': 'r-${u.id}',
+      'expires_in': 3600,
+      'user': {'id': u.id, 'email': email},
+    };
   }
 
   String? _user(http.Request r) {
@@ -65,27 +111,82 @@ class FakeSupabase {
     if (path == '/rest/v1/rpc/delete_my_account') {
       users.removeWhere((_, u) => u.id == user);
       rows.removeWhere((k, _) => k.startsWith('$user/'));
+      members.removeWhere((m, o) => m == user || o == user);
+      return http.Response('', 204);
+    }
+    if (path.startsWith('/rest/v1/rpc/') && !shared && path != '/rest/v1/rpc/delete_my_account') {
+      return _json({'code': 'PGRST202', 'message': 'Could not find the function'}, 404);
+    }
+    if (path == '/rest/v1/rpc/ledger_info') {
+      final l = ledgerOf(user);
+      return _json({
+        'ledger': l,
+        if (rights) ...accessOf(user),
+        'owner': {'id': l, 'email': emailOf(l)},
+        'members': [
+          for (final e in members.entries)
+            if (e.value == l) {'id': e.key, 'email': emailOf(e.key), if (rights) ...accessOf(e.key)},
+        ],
+      });
+    }
+    if (path == '/rest/v1/rpc/create_invite') {
+      if (members.containsKey(user)) return _raise('not_owner');
+      invites.removeWhere((_, o) => o == user);
+      final code = 'C${invites.length + 1}${user.toUpperCase()}X';
+      invites[code] = user;
+      if (rights) inviteAccess[code] = {'role': body?['role'] ?? 'edit', 'accounts': body?['accounts']};
+      return _json(code);
+    }
+    if (path == '/rest/v1/rpc/join_ledger') {
+      final code = (body['invite'] as String).trim().toUpperCase();
+      final o = invites[code];
+      if (o == null) return _raise('invite_invalid');
+      if (o == user) return _raise('invite_own');
+      if (members.containsValue(user)) return _raise('has_members');
+      members[user] = o;
+      access[user] = inviteAccess.remove(code) ?? {'role': 'edit', 'accounts': null};
+      invites.remove(code);
+      return _json(o);
+    }
+    if (path == '/rest/v1/rpc/leave_ledger') {
+      members.remove(user);
+      return http.Response('', 204);
+    }
+    if (path == '/rest/v1/rpc/set_member_access') {
+      if (!rights) return _json({'code': 'PGRST202', 'message': 'Could not find the function'}, 404);
+      if (!['view', 'edit'].contains(body['role'])) return _raise('bad_role');
+      if (members[body['who']] == user) access[body['who'] as String] = {'role': body['role'], 'accounts': body['accounts']};
+      return http.Response('', 204);
+    }
+    if (path == '/rest/v1/rpc/remove_member') {
+      if (members[body['who']] == user) members.remove(body['who']);
       return http.Response('', 204);
     }
     if (path == '/rest/v1/items' && r.method == 'POST') {
       // One request is one transaction: all rows get the same server time.
       _clock = _clock.add(const Duration(seconds: 1));
-      for (final row in body as List) {
-        final k = '$user/${row['kind']}/${row['id']}';
+      final l = ledgerOf(user);
+      if ((body as List).any((row) => row['user_id'] != l || !writable(user, row as Map<String, Object?>) || _hidden(user, rows['$l/${row['kind']}/${row['id']}']))) return _json({'code': '42501', 'message': 'new row violates row-level security policy'}, 403);
+      for (final row in body) {
+        final k = '$l/${row['kind']}/${row['id']}';
         final old = rows[k];
         if (old != null && (row['updated_at'] as int) < (old['updated_at'] as int)) continue;
-        rows[k] = {...row as Map<String, Object?>, 'user_id': user, 'server_at': _clock.toIso8601String(), 'n': _n++};
+        rows[k] = {...row as Map<String, Object?>, 'user_id': l, 'server_at': _clock.toIso8601String(), 'n': _n++};
       }
       return http.Response('', 201);
     }
     if (path == '/rest/v1/items' && r.method == 'GET') {
-      var list = rows.entries.where((e) => e.key.startsWith('$user/')).map((e) => e.value).toList();
+      var list = rows.entries.where((e) => e.key.startsWith('${ledgerOf(user)}/') && readable(user, e.value)).map((e) => e.value).toList();
       final since = q['server_at'];
       if (since != null) {
         final t = DateTime.parse(since.substring(4));
         list = list.where((x) => !DateTime.parse(x['server_at'] as String).isBefore(t)).toList();
       }
-      list.sort((a, b) => (a['server_at'] as String).compareTo(b['server_at'] as String) != 0 ? (a['server_at'] as String).compareTo(b['server_at'] as String) : (a['n'] as int).compareTo(b['n'] as int));
+      list.sort(
+        (a, b) => (a['server_at'] as String).compareTo(b['server_at'] as String) != 0
+            ? (a['server_at'] as String).compareTo(b['server_at'] as String)
+            : (a['n'] as int).compareTo(b['n'] as int),
+      );
       final offset = int.parse(q['offset'] ?? '0');
       final limit = int.parse(q['limit'] ?? '1000');
       final cols = q['select']!.split(',');
@@ -218,10 +319,24 @@ void main() {
     await a.sync.signUp('rep@example.com', 'secret1');
     final b = await device(server);
     await b.sync.signIn('rep@example.com', 'secret1');
-    await a.saveRepeat(RepeatRule(id: 'rule', template: Txn(type: TxType.expense, amount: 50, accountId: acc.id, date: start, note: 'кава'), every: RepeatEvery.day, start: start));
+    await a.saveRepeat(
+      RepeatRule(
+        id: 'rule',
+        template: Txn(type: TxType.expense, amount: 50, accountId: acc.id, date: start, note: 'кава'),
+        every: RepeatEvery.day,
+        start: start,
+      ),
+    );
     // B gets the rule before A's records, then both run it.
     final rule = (await a.repo.getSetting('repeats'))!;
-    await b.repo.setSetting('repeats', rule is List ? [for (final r in rule) {...(r as Map).cast<String, Object?>(), 'lastDone': null}] : rule);
+    await b.repo.setSetting(
+      'repeats',
+      rule is List
+          ? [
+              for (final r in rule) {...(r as Map).cast<String, Object?>(), 'lastDone': null},
+            ]
+          : rule,
+    );
     await b.reloadData();
     await b.runRepeats();
     await a.sync.syncNow();
@@ -261,5 +376,171 @@ void main() {
     await a.sync.takeLink('error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid');
     expect(a.sync.signedIn, isFalse);
     expect(a.sync.lastError, isNotNull);
+  });
+
+  test('shared accounting: invite, join, both edit, remove, leave', () async {
+    final server = FakeSupabase();
+    final alex = await device(server);
+    final acc = alex.accounts.first;
+    await alex.saveTxn(Txn(type: TxType.expense, amount: 1000, accountId: acc.id, date: DateTime(2026, 12, 1), note: 'Alex'));
+    await alex.sync.signUp('alex@example.com', 'secret1');
+    expect(alex.sync.ledger!.members, isEmpty);
+    expect(alex.sync.isMember, isFalse);
+
+    // The partner has their own data first.
+    final anna = await device(server);
+    await anna.saveTxn(Txn(type: TxType.expense, amount: 700, accountId: anna.accounts.first.id, date: DateTime(2026, 12, 2), note: 'Anna own'));
+    await anna.sync.signUp('anna@example.com', 'secret2');
+    await anna.saveTxn(Txn(type: TxType.expense, amount: 800, accountId: anna.accounts.first.id, date: DateTime(2026, 12, 3), note: 'Anna unsent'));
+
+    // Wrong and own codes.
+    final code = await alex.sync.createInvite();
+    await expectLater(anna.sync.joinLedger('NOPE'), throwsA(isA<SyncException>().having((e) => e.message, 'message', 'invite_invalid')));
+    await expectLater(alex.sync.joinLedger(code), throwsA(isA<SyncException>().having((e) => e.message, 'message', 'invite_own')));
+
+    await anna.sync.joinLedger(code.toLowerCase());
+    expect(anna.sync.isMember, isTrue);
+    expect(anna.sync.ledger!.ownerEmail, 'alex@example.com');
+    expect(anna.txns.map((t) => t.note).toSet(), {'Alex'}, reason: 'the shared data replaces hers on the device');
+    expect(server.rows.values.where((r) => r['user_id'] == 'u2').map((r) => (r['data'] as Map)['note']).whereType<String>().toSet(), {
+      'Anna own',
+      'Anna unsent',
+    }, reason: 'her own data, with the change made before joining, stays on the server');
+    expect(alex.sync.createInvite, returnsNormally);
+    await expectLater(anna.sync.createInvite(), throwsA(isA<SyncException>().having((e) => e.message, 'message', 'not_owner')));
+
+    // Both write into the same data.
+    await tick();
+    await anna.saveTxn(Txn(type: TxType.expense, amount: 500, accountId: acc.id, date: DateTime(2026, 12, 4), note: 'Anna shared'));
+    await anna.sync.syncNow();
+    await alex.sync.syncNow();
+    expect(alex.txns.map((t) => t.note).toSet(), {'Alex', 'Anna shared'});
+    expect(alex.sync.ledger!.members.map((m) => m.email), ['anna@example.com']);
+    await alex.saveTxn(Txn(type: TxType.income, amount: 9000, accountId: acc.id, date: DateTime(2026, 12, 5), note: 'Salary'));
+    await alex.sync.syncNow();
+    await anna.sync.syncNow();
+    expect(anna.txns.map((t) => t.note).toSet(), {'Alex', 'Anna shared', 'Salary'});
+
+    // A second device of the partner signs in: it gets the shared data.
+    final annaPc = await device(server);
+    await annaPc.sync.signIn('anna@example.com', 'secret2');
+    expect(annaPc.txns.map((t) => t.note).toSet(), {'Alex', 'Anna shared', 'Salary'});
+    expect(annaPc.sync.isMember, isTrue);
+
+    // The owner with a member cannot join someone else.
+    final other = await device(server);
+    await other.sync.signUp('o@example.com', 'secret3');
+    await expectLater(alex.sync.joinLedger(await other.sync.createInvite()), throwsA(isA<SyncException>().having((e) => e.message, 'message', 'has_members')));
+
+    // Removed: her devices go back to her own data.
+    await alex.sync.removeMember(anna.sync.session!.userId);
+    expect(alex.sync.ledger!.members, isEmpty);
+    await anna.sync.syncNow();
+    expect(anna.sync.isMember, isFalse);
+    expect(anna.txns.map((t) => t.note).toSet(), {'Anna own', 'Anna unsent'});
+    await annaPc.sync.syncNow();
+    expect(annaPc.txns.map((t) => t.note).toSet(), {'Anna own', 'Anna unsent'});
+    expect(alex.txns.map((t) => t.note).toSet(), {'Alex', 'Anna shared', 'Salary'}, reason: 'the shared data stays with the owner');
+
+    // Join again, then leave by herself.
+    await anna.sync.joinLedger(await alex.sync.createInvite());
+    expect(anna.txns.map((t) => t.note).toSet(), {'Alex', 'Anna shared', 'Salary'});
+    await anna.sync.leaveLedger();
+    expect(anna.sync.isMember, isFalse);
+    expect(anna.txns.map((t) => t.note).toSet(), {'Anna own', 'Anna unsent'});
+    expect(anna.sync.lastError, isNull);
+  });
+
+  test('a server without shared accounting still syncs', () async {
+    final server = FakeSupabase()..shared = false;
+    final a = await device(server);
+    await a.saveTxn(Txn(type: TxType.expense, amount: 1, accountId: a.accounts.first.id, date: DateTime(2026, 12, 1), note: 'x'));
+    await a.sync.signUp('n@example.com', 'secret1');
+    expect(a.sync.lastError, isNull);
+    expect(a.sync.ledger, isNull);
+    expect(server.count('txn'), 1);
+  });
+  test('shared accounting rights: chosen accounts, view only, full', () async {
+    final server = FakeSupabase();
+    final alex = await device(server);
+    final a1 = alex.accounts[0], a2 = alex.accounts[1];
+    await alex.saveTxn(Txn(type: TxType.expense, amount: 100, accountId: a1.id, date: DateTime(2026, 12, 1), note: 'on a1'));
+    await alex.saveTxn(Txn(type: TxType.expense, amount: 200, accountId: a2.id, date: DateTime(2026, 12, 1), note: 'on a2'));
+    await alex.saveTxn(Txn(type: TxType.transfer, amount: 300, accountId: a2.id, toAccountId: a1.id, date: DateTime(2026, 12, 1), note: 'a2 to a1'));
+    await alex.saveGoal(Goal(name: 'Trip', amount: 100000, currency: 'EUR'));
+    await alex.saveCategory(Category(name: 'Food', type: TxType.expense));
+    await alex.sync.signUp('alex@example.com', 'secret1');
+    expect(alex.sync.ledger!.hasRights, isTrue);
+
+    // Anna may edit the records of a1 only.
+    final anna = await device(server);
+    await anna.sync.signUp('anna@example.com', 'secret2');
+    await anna.sync.joinLedger(await alex.sync.createInvite(access: Access('edit', [a1.id])));
+    expect(anna.access, Access('edit', [a1.id]));
+    expect(anna.accounts.map((a) => a.id), [a1.id]);
+    expect(anna.txns.map((t) => t.note).toSet(), {'on a1', 'a2 to a1'});
+    expect(anna.goals, isEmpty);
+    expect(anna.canEditSetup, isFalse);
+    expect(anna.canAddTxn, isTrue);
+    final transfer = anna.txns.firstWhere((t) => t.note == 'a2 to a1');
+    expect(anna.canWriteTxn(transfer), isFalse);
+    expect(anna.account(a2.id)?.name, 'Інший рахунок');
+
+    // What she may not change stays as it is; her own record travels.
+    await tick();
+    await anna.saveTxn(transfer.copyWith(deleted: true));
+    await anna.saveAccount(anna.accounts.first.copyWith(name: 'Mine'));
+    final cat = anna.categoriesOf(TxType.expense).first;
+    await anna.saveCategory(cat.copyWith(name: 'Renamed'));
+    await anna.saveTxn(Txn(type: TxType.expense, amount: 50, accountId: a1.id, date: DateTime(2026, 12, 2), note: 'Anna'));
+    await anna.sync.syncNow();
+    expect(anna.sync.lastError, isNull);
+    await alex.sync.syncNow();
+    expect(alex.txns.map((t) => t.note).toSet(), {'on a1', 'on a2', 'a2 to a1', 'Anna'});
+    expect(alex.accounts.first.name, a1.name);
+    expect(alex.categoriesOf(TxType.expense).first.name, cat.name);
+    expect(alex.sync.ledger!.members.single.access, Access('edit', [a1.id]));
+
+    // The owner makes her view-only for all accounts: her device takes the data anew.
+    await alex.sync.setMemberAccess(anna.sync.session!.userId, const Access('view'));
+    await anna.sync.syncNow();
+    expect(anna.readOnly, isTrue);
+    expect(anna.canAddTxn, isFalse);
+    expect(anna.accounts.length, alex.accounts.length);
+    expect(anna.txns.length, alex.txns.length);
+    expect(anna.goals.length, 1);
+    await anna.saveTxn(Txn(type: TxType.expense, amount: 1, accountId: a1.id, date: DateTime(2026, 12, 3), note: 'view'));
+    expect(anna.txns.any((t) => t.note == 'view'), isFalse);
+
+    // Narrowed again: the rows she no longer may see leave her device.
+    await alex.sync.setMemberAccess(anna.sync.session!.userId, Access('view', [a2.id]));
+    await anna.sync.syncNow();
+    expect(anna.accounts.map((a) => a.id), [a2.id]);
+    expect(anna.txns.map((t) => t.note).toSet(), {'on a2', 'a2 to a1'});
+    expect(anna.goals, isEmpty);
+
+    // Full rights: she changes everything.
+    await alex.sync.setMemberAccess(anna.sync.session!.userId, const Access('edit'));
+    await anna.sync.syncNow();
+    expect(anna.canEditSetup, isTrue);
+    await tick();
+    await anna.saveAccount(anna.accounts.first.copyWith(name: 'Shared'));
+    await anna.sync.syncNow();
+    await alex.sync.syncNow();
+    expect(alex.accounts.first.name, 'Shared');
+    expect(anna.sync.lastError, isNull);
+  });
+
+  test('a server without access rights keeps full shared editing', () async {
+    final server = FakeSupabase()..rights = false;
+    final alex = await device(server);
+    await alex.sync.signUp('alex@example.com', 'secret1');
+    expect(alex.sync.ledger!.hasRights, isFalse);
+    final anna = await device(server);
+    await anna.sync.signUp('anna@example.com', 'secret2');
+    await anna.sync.joinLedger(await alex.sync.createInvite(access: const Access('view')));
+    expect(anna.canEditSetup, isTrue);
+    await alex.sync.syncNow();
+    expect(alex.sync.ledger!.members.single.access, const Access('edit'));
   });
 }

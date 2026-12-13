@@ -23,6 +23,13 @@ class Syncer {
   String? lastError;
   bool busy = false;
 
+  /// Who shares this data (null before the first exchange, or when the
+  /// server has no shared accounting).
+  LedgerInfo? ledger;
+
+  /// Whether this user works in someone else's data.
+  bool get isMember => ledger != null && session != null && ledger!.ledger != session!.userId;
+
   /// Signed in through a password-reset link: ask for a new password.
   bool needsNewPassword = false;
 
@@ -75,7 +82,7 @@ class Syncer {
 
   Future<void> signIn(String email, String password) async {
     await _setSession(await api.signIn(email.trim(), password));
-    await repo.setMeta('cursor', null); // a full exchange on the first sync
+    await _newAccount(); // a full exchange on the first sync
     _notify();
     await syncNow();
   }
@@ -86,7 +93,7 @@ class Syncer {
     final s = await api.signUp(email.trim(), password);
     if (s == null) return false;
     await _setSession(s);
-    await repo.setMeta('cursor', null);
+    await _newAccount();
     _notify();
     await syncNow();
     return true;
@@ -96,7 +103,7 @@ class Syncer {
   Future<void> signOut() async {
     final s = session;
     await _setSession(null);
-    await repo.setMeta('cursor', null);
+    await _newAccount();
     lastError = null;
     _notify();
     if (s != null) {
@@ -112,12 +119,68 @@ class Syncer {
     await _fresh();
     await api.deleteAccount(session!.accessToken);
     await _setSession(null);
-    await repo.setMeta('cursor', null);
+    await _newAccount();
     lastError = null;
     _notify();
   }
 
+  Future<void> _newAccount() async {
+    await repo.setMeta('cursor', null);
+    await repo.setMeta('ledger', null);
+    await repo.setMeta('access', null);
+    ledger = null;
+    store.setAccess(Access.owner);
+  }
+
   Future<void> recover(String email) => api.recover(email.trim());
+
+  // ---- Shared accounting ------------------------------------------------------
+
+  /// Waits for a running exchange, then runs one.
+  Future<void> _syncSettled() async {
+    while (busy) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    await syncNow();
+  }
+
+  /// A code for someone to join this data (valid one day, used once),
+  /// giving [access] when the server has access rights.
+  Future<String> createInvite({Access? access}) async {
+    await _fresh();
+    final rights = access != null && (ledger?.hasRights ?? false);
+    return api.createInvite(session!.accessToken, role: rights ? access.role : null, accounts: rights ? access.accounts : null);
+  }
+
+  /// The owner changes what [userId] may do.
+  Future<void> setMemberAccess(String userId, Access access) async {
+    await _fresh();
+    await api.setMemberAccess(session!.accessToken, userId, access);
+    await _syncSettled();
+  }
+
+  /// Joins the data of [code]'s owner: this device's changes go to the own
+  /// data first, then the device takes the shared data.
+  Future<void> joinLedger(String code) async {
+    await _syncSettled();
+    await _fresh();
+    await api.joinLedger(session!.accessToken, code.trim().toUpperCase());
+    await _syncSettled();
+  }
+
+  /// Back to the own data (it is still on the server as it was).
+  Future<void> leaveLedger() async {
+    await _syncSettled();
+    await _fresh();
+    await api.leaveLedger(session!.accessToken);
+    await _syncSettled();
+  }
+
+  Future<void> removeMember(String userId) async {
+    await _fresh();
+    await api.removeMember(session!.accessToken, userId);
+    await _syncSettled();
+  }
 
   Future<void> setPassword(String password) async {
     await _fresh();
@@ -140,7 +203,7 @@ class Syncer {
     final s = SyncSession.fromTokens(q);
     if (s == null) return false;
     await _setSession(s);
-    await repo.setMeta('cursor', null);
+    await _newAccount();
     needsNewPassword = q['type'] == 'recovery';
     _notify();
     unawaited(syncNow());
@@ -158,6 +221,10 @@ class Syncer {
       'weak_password' => tr('Пароль надто простий: щонайменше 6 символів.'),
       'validation_failed' || 'email_address_invalid' => tr('Перевір email.'),
       'over_email_send_rate_limit' || 'over_request_rate_limit' => tr('Забагато спроб. Спробуй за кілька хвилин.'),
+      _ when e.message == 'invite_invalid' => tr('Код не підходить або вже не діє. Попроси новий.'),
+      _ when e.message == 'invite_own' => tr('Це твій власний код. Його вводить інша людина.'),
+      _ when e.message == 'has_members' => tr('До твоїх даних уже приєдналися інші. Щоб приєднатися до чужих, спершу прибери їх.'),
+      _ when e.message == 'not_owner' => tr('Запрошувати може лише власник спільних даних.'),
       _ => e.message.isEmpty ? e.code : e.message,
     };
   }
@@ -174,7 +241,7 @@ class Syncer {
       if (e.status >= 400 && e.status < 500) {
         // The sign-in has ended (password changed, account deleted…).
         await _setSession(null);
-        await repo.setMeta('cursor', null);
+        await _newAccount();
         lastError = tr('Увійди знову.');
       }
       rethrow;
@@ -229,9 +296,30 @@ class Syncer {
   Future<void> _exchange() async {
     await _fresh();
     final s = session!;
-    final cursor = await repo.getMeta('cursor') as String?;
     var changed = false;
-    if (cursor == null) {
+    // Whose data: the own, or the shared data the user joined.
+    final info = await api.ledger(s.accessToken);
+    ledger = info;
+    final ledgerId = info?.ledger ?? s.userId;
+    // What this user may do there (003_permissions.sql).
+    final access = info == null || ledgerId == s.userId ? Access.owner : info.access;
+    final was = await repo.getMeta('ledger') as String?;
+    final wasAccess = await repo.getMeta('access');
+    final accessChanged = wasAccess != null && Access.fromJson(wasAccess) != access;
+    store.setAccess(access);
+    await repo.setMeta('access', access.toJson());
+    var cursor = await repo.getMeta('cursor') as String?;
+    if ((was != null && was != ledgerId) || accessChanged || (cursor == null && !access.full) || (!access.full && await repo.getMeta('replace') == true)) {
+      // Joined, left, was removed or got other rights: this device takes the
+      // data as the server gives it now (its unsent changes belonged to the
+      // data it worked in before). A member with limited rights always
+      // takes the shared data as it is.
+      await repo.wipeForSync();
+      await repo.setMeta('cursor', null);
+      await repo.setMeta('replace', null);
+      cursor = null;
+      changed = true;
+    } else if (cursor == null) {
       // First exchange on this device for this account.
       if (await api.hasAny(s.accessToken) && !await repo.hasOwnRecords()) {
         await repo.wipeForSync(); // a fresh device: take the account's data
@@ -262,14 +350,20 @@ class Syncer {
       newest = rows.last.serverAt ?? newest;
       if (rows.length < 1000) break;
     }
-
-    // Push.
-    final out = await repo.pending();
+    // Push only what these rights allow; the rest stays on this device.
+    final all = await repo.pending();
+    final out = [for (final r in all) if (access.canWrite(r)) r];
+    if (out.length < all.length) await repo.clearDirty([for (final r in all) if (!access.canWrite(r)) r]);
     for (var i = 0; i < out.length; i += 500) {
       final part = out.sublist(i, i + 500 > out.length ? out.length : i + 500);
-      await api.push(s.accessToken, s.userId, part);
+      await api.push(s.accessToken, ledgerId, part);
       await repo.clearDirty(part);
     }
+    // Chosen accounts: what is no longer shared (a record moved to another
+    // account) does not come as a change, so drop what the server no
+    // longer gives. After the push, so this device's new records stay.
+    if (access.limited && await repo.dropMissing(await api.keys(s.accessToken))) changed = true;
+    await repo.setMeta('ledger', ledgerId);
     await repo.setMeta('cursor', newest ?? DateTime.utc(1970).toIso8601String());
     if (changed) await store.reloadData();
   }

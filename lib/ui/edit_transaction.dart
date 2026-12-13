@@ -12,14 +12,19 @@ import '../l10n/l10n.dart';
 
 /// Opens the full-screen record editor (Money Manager layout: labelled rows on
 /// top, a picker panel at the bottom).
-Future<void> openTxnEditor(BuildContext context, {Txn? existing, DateTime? date, int? amount, RepeatRule? repeat, String? accountId}) => Navigator.of(context)
-    .push(
-      AppRoute<void>(
-        builder: (_) => AuroraBackground(
-          child: TxnEditor(existing: existing, date: date, amount: amount, repeat: repeat, accountId: accountId),
-        ),
+Future<void> openTxnEditor(BuildContext context, {Txn? existing, DateTime? date, int? amount, RepeatRule? repeat, String? accountId}) async {
+  // Shared accounting with limited rights: an existing record opens to look
+  // at; adding one or changing a recurring rule may be not allowed.
+  if (existing == null && await denyChange(context, record: repeat == null)) return;
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    AppRoute<void>(
+      builder: (_) => AuroraBackground(
+        child: TxnEditor(existing: existing, date: date, amount: amount, repeat: repeat, accountId: accountId),
       ),
-    );
+    ),
+  );
+}
 
 enum _Field { date, time, account, toAccount, category, amount, toAmount, fee, part }
 
@@ -989,6 +994,9 @@ class _TxnEditorState extends State<TxnEditor> {
       );
     }
 
+    // A record this member may not change opens only to look at.
+    final locked = (widget.existing != null && !store.canWriteTxn(widget.existing!)) || (_isRule && !store.canEditSetup);
+    if (locked) _panel = null;
     _autoScroll();
     final form = ListView(
       controller: _scroll,
@@ -1223,6 +1231,12 @@ class _TxnEditorState extends State<TxnEditor> {
             child: Text(tr('Збережено записів: {0}', [_savedInSeries]), style: TextStyle(color: scheme.onSurfaceVariant)),
           ),
         const SizedBox(height: 18),
+        if (locked)
+          Text(
+            store.readOnly ? tr('Лише перегляд: змінювати записи не можна.') : tr('Цей запис може змінити лише власник даних: у ньому є рахунок, до якого в тебе немає доступу.'),
+            style: TextStyle(color: scheme.onSurfaceVariant),
+          )
+        else
         Row(
           children: [
             if (!_isNew) ...[
@@ -1287,13 +1301,13 @@ class _TxnEditorState extends State<TxnEditor> {
           child: Text(title, key: ValueKey(title)),
         ),
         centerTitle: true,
-        actions: [IconButton(tooltip: tr('Шаблони'), icon: const Icon(Icons.star_outline_rounded), onPressed: _templates)],
+        actions: [if (!locked && store.canEditSetup) IconButton(tooltip: tr('Шаблони'), icon: const Icon(Icons.star_outline_rounded), onPressed: _templates)],
       ),
       body: SafeArea(
         top: false,
         child: Column(
           children: [
-            Expanded(child: form),
+            Expanded(child: locked ? _LockedForm(child: form) : form),
             AnimatedSize(
               duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
@@ -2358,5 +2372,22 @@ Widget _highlight(String text, String query, Color color) {
     ),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
+  );
+}
+
+/// The editor of a record that cannot be changed: it scrolls, but its
+/// fields do not react.
+class _LockedForm extends StatelessWidget {
+  const _LockedForm({required this.child});
+  final ListView child;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    controller: child.controller,
+    padding: child.padding,
+    children: [
+      for (final w in (child.childrenDelegate as SliverChildListDelegate).children)
+        if (w is Text) w else IgnorePointer(child: w),
+    ],
   );
 }

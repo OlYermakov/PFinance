@@ -56,8 +56,13 @@ class Account implements Entity {
     this.note = '',
     DateTime? updatedAt,
     this.deleted = false,
+    this.placeholder = false,
   }) : id = id ?? newId(),
        updatedAt = updatedAt ?? DateTime.now();
+
+  /// Stands for an account that is not shared with this member (the other
+  /// side of a transfer): shown as «Інший рахунок», never saved or listed.
+  final bool placeholder;
 
   /// User-named account group ("Банк", "Гаманець"…); null = by kind.
   final String? group;

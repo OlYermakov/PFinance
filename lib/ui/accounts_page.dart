@@ -1383,12 +1383,15 @@ class _EditAccountsPageState extends State<EditAccountsPage> {
 
 // ---- Account form (MM: Додати) ------------------------------------------------------------
 
-Future<void> editAccount(BuildContext context, {Account? existing}) => Navigator.push(
-  context,
-  AppRoute<void>(
-    builder: (_) => AuroraBackground(child: _AccountForm(existing: existing)),
-  ),
-);
+Future<void> editAccount(BuildContext context, {Account? existing}) async {
+  if (await denyChange(context) || !context.mounted) return;
+  await Navigator.push(
+    context,
+    AppRoute<void>(
+      builder: (_) => AuroraBackground(child: _AccountForm(existing: existing)),
+    ),
+  );
+}
 
 class _AccountForm extends StatefulWidget {
   const _AccountForm({this.existing});

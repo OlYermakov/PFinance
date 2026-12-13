@@ -432,13 +432,16 @@ class _RingPainter extends CustomPainter {
 
 // ---- New / edit goal (bottom panel) -------------------------------------------------
 
-Future<void> editGoal(BuildContext context, {Goal? existing}) => showModalBottomSheet<void>(
-  context: context,
-  showDragHandle: true,
-  isScrollControlled: true,
-  constraints: const BoxConstraints(maxWidth: 520),
-  builder: (_) => _GoalSheet(existing: existing),
-);
+Future<void> editGoal(BuildContext context, {Goal? existing}) async {
+  if (await denyChange(context) || !context.mounted) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 520),
+    builder: (_) => _GoalSheet(existing: existing),
+  );
+}
 
 class _GoalSheet extends StatefulWidget {
   const _GoalSheet({this.existing});

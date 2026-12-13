@@ -273,6 +273,31 @@ class _AddButtonState extends State<AddButton> {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
+    // «Лише перегляд» in shared accounting: an eye instead of «+»; a tap
+    // says why nothing can be added.
+    if (!StoreScope.of(context).canAddTxn) {
+      final scheme = Theme.of(context).colorScheme;
+      return Semantics(
+        button: true,
+        label: tr('Лише перегляд'),
+        child: Tooltip(
+          message: tr('Лише перегляд'),
+          child: GestureDetector(
+            onTap: () => denyChange(context, record: true),
+            child: Container(
+              width: widget.size,
+              height: widget.size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: scheme.surfaceContainerHighest,
+                border: Border.all(color: scheme.onSurfaceVariant.withValues(alpha: 0.35)),
+              ),
+              child: Icon(Icons.visibility_outlined, color: scheme.onSurfaceVariant, size: 28),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       label: tr('Додати запис'),

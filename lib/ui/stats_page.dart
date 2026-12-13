@@ -1830,6 +1830,7 @@ class CategoryRow extends StatelessWidget {
 }
 
 Future<void> editBudget(BuildContext context, {required String currency, Budget? existing}) async {
+  if (await denyChange(context) || !context.mounted) return;
   final store = StoreScope.read(context);
   String? catId = existing?.categoryId;
   final ctrl = TextEditingController(text: existing == null ? '' : minorToInput(existing.amountAt(store.currentPeriod), currency));

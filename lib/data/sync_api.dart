@@ -54,9 +54,7 @@ class SyncSession {
     return SyncSession(
       accessToken: access,
       refreshToken: refresh,
-      expiresAt: expiresAt != null
-          ? DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000)
-          : DateTime.now().add(Duration(seconds: expiresIn ?? 3600)),
+      expiresAt: expiresAt != null ? DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000) : DateTime.now().add(Duration(seconds: expiresIn ?? 3600)),
       userId: (user is Map ? user['id'] as String? : null) ?? claims['sub'] as String? ?? '',
       email: (user is Map ? user['email'] as String? : null) ?? claims['email'] as String? ?? '',
     );
@@ -85,14 +83,7 @@ class RemoteItem {
 
   String get key => '$kind/$id';
 
-  Map<String, Object?> toJson(String userId) => {
-    'user_id': userId,
-    'kind': kind,
-    'id': id,
-    'data': data,
-    'updated_at': updatedAt,
-    'deleted': deleted,
-  };
+  Map<String, Object?> toJson(String userId) => {'user_id': userId, 'kind': kind, 'id': id, 'data': data, 'updated_at': updatedAt, 'deleted': deleted};
 
   static RemoteItem fromJson(Map<String, Object?> j) => RemoteItem(
     kind: j['kind'] as String,
@@ -102,6 +93,101 @@ class RemoteItem {
     deleted: j['deleted'] == true,
     serverAt: j['server_at'] as String?,
   );
+}
+
+/// What a user may do in a shared data set (supabase/003_permissions.sql).
+/// [role] is 'owner' (their own data), 'edit' or 'view'; [accounts] are the
+/// ids of the accounts a member gets, null for all. The server enforces it;
+/// the app mirrors the same rules to show and send only what is allowed.
+class Access {
+  const Access(this.role, [this.accounts]);
+
+  static const owner = Access('owner');
+
+  final String role;
+  final List<String>? accounts;
+
+  bool get isOwner => role == 'owner';
+
+  /// «Лише перегляд»: nothing can be changed.
+  bool get readOnly => role == 'view';
+
+  /// Only some accounts (and their records) are shared with this member.
+  bool get limited => !isOwner && accounts != null;
+
+  /// May change everything: accounts, categories, budgets, goals, settings.
+  bool get full => isOwner || (role == 'edit' && accounts == null);
+
+  bool canWriteTxn(String accountId, String? toAccountId) {
+    if (isOwner) return true;
+    if (role != 'edit') return false;
+    final a = accounts;
+    if (a == null) return true;
+    return a.contains(accountId) && (toAccountId == null || toAccountId.isEmpty || a.contains(toAccountId));
+  }
+
+  /// Whether the server takes [r] from this user (item_writable in 003).
+  bool canWrite(RemoteItem r) {
+    if (r.kind == 'txn') {
+      return canWriteTxn('${r.data['accountId'] ?? ''}', r.data['toAccountId'] as String?);
+    }
+    return full;
+  }
+
+  /// Changes when the rights change (then the device takes the data anew).
+  String get signature => '$role|${accounts == null ? '*' : ([...accounts!]..sort()).join(',')}';
+
+  Map<String, Object?> toJson() => {'role': role, 'accounts': accounts};
+
+  static Access fromJson(Object? j) {
+    if (j is! Map || j['role'] is! String) return owner;
+    final a = j['accounts'];
+    return Access(j['role'] as String, a is List ? [for (final x in a) '$x'] : null);
+  }
+
+  @override
+  bool operator ==(Object other) => other is Access && other.signature == signature;
+
+  @override
+  int get hashCode => signature.hashCode;
+}
+
+/// A member of a shared data set and their rights.
+typedef LedgerMember = ({String id, String email, Access access});
+
+/// Who works in the signed-in user's data set (supabase/002_shared.sql):
+/// the owner of the data and the members who joined it by invite code.
+class LedgerInfo {
+  LedgerInfo({required this.ledger, required this.ownerEmail, required this.members, this.access = Access.owner, this.hasRights = false});
+
+  /// The owner's user id: the rows of this data set carry it.
+  final String ledger;
+  final String ownerEmail;
+  final List<LedgerMember> members;
+
+  /// The signed-in user's rights.
+  final Access access;
+
+  /// The server has access rights (003_permissions.sql was run).
+  final bool hasRights;
+
+  static LedgerInfo? fromJson(Object? j) {
+    if (j is! Map || j['ledger'] is! String) return null;
+    final owner = j['owner'] is Map ? j['owner'] as Map : const {};
+    final hasRights = j['role'] is String;
+    return LedgerInfo(
+      ledger: j['ledger'] as String,
+      ownerEmail: owner['email'] as String? ?? '',
+      members: [
+        for (final m in j['members'] as List? ?? const [])
+          if (m is Map && m['id'] is String)
+            (id: m['id'] as String, email: m['email'] as String? ?? '', access: m['role'] is String ? Access.fromJson(m) : const Access('edit')),
+      ],
+      // Before 003 a member could change everything.
+      access: hasRights ? Access.fromJson(j) : const Access('edit'),
+      hasRights: hasRights,
+    );
+  }
 }
 
 /// A failed request. [code] is GoTrue's error_code when there is one
@@ -185,6 +271,35 @@ class SyncApi {
   /// Deletes the user and, through the database cascade, all their rows.
   Future<void> deleteAccount(String token) => _send('POST', '/rest/v1/rpc/delete_my_account', token: token, body: const {});
 
+  /// The data set the user works in; null when the server has no shared
+  /// accounting yet (002_shared.sql not run): then it is the user's own.
+  Future<LedgerInfo?> ledger(String token) async {
+    try {
+      return LedgerInfo.fromJson(await _send('POST', '/rest/v1/rpc/ledger_info', token: token, body: const {}));
+    } on SyncException catch (e) {
+      if (e.status == 404 || e.code == 'PGRST202') return null;
+      rethrow;
+    }
+  }
+
+  /// A one-day, one-use code that lets someone join this user's data.
+  /// With [role] / [accounts] (003_permissions.sql) the code gives those
+  /// rights; without them, full access.
+  Future<String> createInvite(String token, {String? role, List<String>? accounts}) async => '${await _send('POST', '/rest/v1/rpc/create_invite', token: token, body: {
+    'role': ?role,
+    if (role != null) 'accounts': accounts,
+  })}';
+
+  /// The owner changes a member's rights.
+  Future<void> setMemberAccess(String token, String userId, Access access) =>
+      _send('POST', '/rest/v1/rpc/set_member_access', token: token, body: {'who': userId, 'role': access.role, 'accounts': access.accounts});
+
+  Future<void> joinLedger(String token, String code) => _send('POST', '/rest/v1/rpc/join_ledger', token: token, body: {'invite': code});
+
+  Future<void> leaveLedger(String token) => _send('POST', '/rest/v1/rpc/leave_ledger', token: token, body: const {});
+
+  Future<void> removeMember(String token, String userId) => _send('POST', '/rest/v1/rpc/remove_member', token: token, body: {'who': userId});
+
   /// Rows that reached the server at or after [since] (all when null).
   Future<List<RemoteItem>> pull(String token, {String? since, int offset = 0, int limit = 1000}) async {
     final j = await _send(
@@ -206,7 +321,12 @@ class SyncApi {
   Future<Set<String>> keys(String token) async {
     final out = <String>{};
     for (var offset = 0; ; offset += 1000) {
-      final j = await _send('GET', '/rest/v1/items', token: token, query: {'select': 'kind,id', 'order': 'kind.asc,id.asc', 'offset': '$offset', 'limit': '1000'});
+      final j = await _send(
+        'GET',
+        '/rest/v1/items',
+        token: token,
+        query: {'select': 'kind,id', 'order': 'kind.asc,id.asc', 'offset': '$offset', 'limit': '1000'},
+      );
       final rows = j as List;
       for (final r in rows) {
         out.add('${(r as Map)['kind']}/${r['id']}');
