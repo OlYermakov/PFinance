@@ -52,15 +52,15 @@
         "items": [
          [
           "Групи кнопок",
-          "Кнопки під логотипом розбиті на групи з ширшим проміжком між ними: «Застосунок» (іконка телефона, лише на широкому екрані), оновлення курсів, календар, валюта, вигляд (тема, повний екран, налаштування)."
+          "Кнопки під логотипом розбиті на групи з ширшим проміжком між ними: «Застосунок» (іконка телефона, лише на широкому екрані), календар, валюта, вигляд (тема, повний екран, налаштування)."
          ],
          [
           "Логотип",
           "Відкриває цю інструкцію. Праворуч від нього дата останньої операції («станом на»)."
          ],
          [
-          "Оновити курси",
-          "Курси валют дашборд бере з PFinance, тож суми збігаються із застосунком. Онлайн-курс потрібен лише для валюти, якої в застосунку немає. Підказка на кнопці показує, чи курси актуальні і коли їх оновлено."
+          "Курси валют",
+          "Курси валют дашборд бере з PFinance («Більше → Додаткові валюти»), тож суми збігаються із застосунком, а оновлені в застосунку курси дашборд підхоплює сам. Онлайн-курс потрібен лише для валюти, якої в застосунку немає."
          ],
          [
           "Календар",
@@ -240,7 +240,7 @@
          ],
          [
           "Сума неповна",
-          "Якщо для якоїсь валюти немає курсу, під сумою з'являється попередження з переліком рядків. Допомагає «Оновити курси»."
+          "Якщо для якоїсь валюти немає курсу, під сумою з'являється попередження з переліком рядків. Додай курс цієї валюти в застосунку: «Більше → Додаткові валюти»."
          ]
         ]
        },
@@ -432,15 +432,15 @@
         "items": [
          [
           "Button groups",
-          "The buttons under the logo form groups with a wider gap between them: “App” (phone icon, wide screens only), refresh rates, calendar, currency, view (theme, full screen, settings)."
+          "The buttons under the logo form groups with a wider gap between them: “App” (phone icon, wide screens only), calendar, currency, view (theme, full screen, settings)."
          ],
          [
           "Logo",
           "Opens this guide. Next to it is the date of the latest transaction (“as of”)."
          ],
          [
-          "Refresh rates",
-          "The dashboard takes exchange rates from PFinance, so the amounts match the app. An online rate is used only for a currency the app has no rate for. The button tooltip shows whether the rates are fresh and when they were updated."
+          "Exchange rates",
+          "The dashboard takes exchange rates from PFinance (“More → Extra currencies”), so the amounts match the app, and it picks up rates updated in the app by itself. An online rate is used only for a currency the app has no rate for."
          ],
          [
           "Calendar",
@@ -620,7 +620,7 @@
          ],
          [
           "Total incomplete",
-          "If a currency has no exchange rate, a warning with the affected rows appears under the total. “Refresh rates” helps."
+          "If a currency has no exchange rate, a warning with the affected rows appears under the total. Add a rate for that currency in the app: “More → Extra currencies”."
          ]
         ]
        },
@@ -812,15 +812,15 @@
         "items": [
          [
           "Tastengruppen",
-          "Die Tasten unter dem Logo bilden Gruppen mit größerem Abstand dazwischen: „App“ (Handy-Symbol, nur auf breitem Bildschirm), Kurse aktualisieren, Kalender, Währung, Ansicht (Design, Vollbild, Einstellungen)."
+          "Die Tasten unter dem Logo bilden Gruppen mit größerem Abstand dazwischen: „App“ (Handy-Symbol, nur auf breitem Bildschirm), Kalender, Währung, Ansicht (Design, Vollbild, Einstellungen)."
          ],
          [
           "Logo",
           "Öffnet diese Anleitung. Daneben steht das Datum der letzten Buchung („Stand vom“)."
          ],
          [
-          "Kurse aktualisieren",
-          "Die Wechselkurse übernimmt das Dashboard aus PFinance, daher stimmen die Beträge mit der App überein. Ein Online-Kurs wird nur für eine Währung genutzt, für die die App keinen Kurs hat. Der Tooltip zeigt, ob die Kurse aktuell sind und wann sie aktualisiert wurden."
+          "Wechselkurse",
+          "Die Wechselkurse übernimmt das Dashboard aus PFinance („Mehr → Weitere Währungen“), daher stimmen die Beträge mit der App überein; in der App aktualisierte Kurse übernimmt es von selbst. Ein Online-Kurs wird nur für eine Währung genutzt, für die die App keinen Kurs hat."
          ],
          [
           "Kalender",
@@ -1000,7 +1000,7 @@
          ],
          [
           "Summe unvollständig",
-          "Fehlt für eine Währung der Kurs, erscheint unter der Summe ein Hinweis mit den betroffenen Zeilen. „Kurse aktualisieren“ hilft."
+          "Fehlt für eine Währung der Kurs, erscheint unter der Summe ein Hinweis mit den betroffenen Zeilen. Trage in der App einen Kurs für diese Währung ein: „Mehr → Weitere Währungen“."
          ]
         ]
        },
@@ -1192,15 +1192,15 @@
         "items": [
          [
           "Grupy przycisków",
-          "Przyciski pod logo tworzą grupy z większym odstępem między nimi: „Aplikacja” (ikona telefonu, tylko na szerokim ekranie), odświeżanie kursów, kalendarz, waluta, widok (motyw, pełny ekran, ustawienia)."
+          "Przyciski pod logo tworzą grupy z większym odstępem między nimi: „Aplikacja” (ikona telefonu, tylko na szerokim ekranie), kalendarz, waluta, widok (motyw, pełny ekran, ustawienia)."
          ],
          [
           "Logo",
           "Otwiera ten przewodnik. Obok jest data ostatniej transakcji („stan na”)."
          ],
          [
-          "Odśwież kursy",
-          "Kursy walut dashboard bierze z PFinance, więc kwoty zgadzają się z aplikacją. Kurs online jest używany tylko dla waluty, dla której aplikacja nie ma kursu. Podpowiedź przycisku pokazuje, czy kursy są świeże i kiedy je zaktualizowano."
+          "Kursy walut",
+          "Kursy walut dashboard bierze z PFinance („Więcej → Dodatkowe waluty”), więc kwoty zgadzają się z aplikacją, a kursy zaktualizowane w aplikacji przejmuje sam. Kurs online jest używany tylko dla waluty, dla której aplikacja nie ma kursu."
          ],
          [
           "Kalendarz",
@@ -1380,7 +1380,7 @@
          ],
          [
           "Suma niepełna",
-          "Jeśli dla waluty brak kursu, pod sumą pojawia się ostrzeżenie z wierszami, których dotyczy. Pomaga „Odśwież kursy”."
+          "Jeśli dla waluty brak kursu, pod sumą pojawia się ostrzeżenie z wierszami, których dotyczy. Dodaj kurs tej waluty w aplikacji: „Więcej → Dodatkowe waluty”."
          ]
         ]
        },
@@ -1572,15 +1572,15 @@
         "items": [
          [
           "Grupos de botones",
-          "Los botones bajo el logotipo forman grupos con más espacio entre ellos: «App» (icono de teléfono, solo en pantalla ancha), actualizar tipos, calendario, moneda, vista (tema, pantalla completa, ajustes)."
+          "Los botones bajo el logotipo forman grupos con más espacio entre ellos: «App» (icono de teléfono, solo en pantalla ancha), calendario, moneda, vista (tema, pantalla completa, ajustes)."
          ],
          [
           "Logotipo",
           "Abre esta guía. A su lado está la fecha de la última transacción («a fecha de»)."
          ],
          [
-          "Actualizar tipos",
-          "El panel toma los tipos de cambio de PFinance, así que los importes coinciden con la app. Un tipo en línea solo se usa para una moneda que la app no tiene. La información del botón indica si los tipos están actualizados y cuándo se actualizaron."
+          "Tipos de cambio",
+          "El panel toma los tipos de cambio de PFinance («Más → Monedas adicionales»), así que los importes coinciden con la app, y recoge solo los tipos actualizados en la app. Un tipo en línea solo se usa para una moneda que la app no tiene."
          ],
          [
           "Calendario",
@@ -1760,7 +1760,7 @@
          ],
          [
           "Total incompleto",
-          "Si una moneda no tiene tipo de cambio, bajo el total aparece un aviso con las filas afectadas. «Actualizar tipos» lo soluciona."
+          "Si una moneda no tiene tipo de cambio, bajo el total aparece un aviso con las filas afectadas. Añade un tipo para esa moneda en la app: «Más → Monedas adicionales»."
          ]
         ]
        },
@@ -1952,15 +1952,15 @@
         "items": [
          [
           "Groupes de boutons",
-          "Les boutons sous le logo forment des groupes séparés par un espace plus large : « Application » (icône de téléphone, grand écran uniquement), actualisation des taux, calendrier, devise, affichage (thème, plein écran, paramètres)."
+          "Les boutons sous le logo forment des groupes séparés par un espace plus large : « Application » (icône de téléphone, grand écran uniquement), calendrier, devise, affichage (thème, plein écran, paramètres)."
          ],
          [
           "Logo",
           "Ouvre ce guide. À côté figure la date de la dernière transaction (« au »)."
          ],
          [
-          "Actualiser les taux",
-          "Le tableau de bord prend les taux de change dans PFinance, les montants correspondent donc à l’application. Un taux en ligne ne sert que pour une devise sans taux dans l’application. L’infobulle du bouton indique si les taux sont récents et quand ils ont été mis à jour."
+          "Taux de change",
+          "Le tableau de bord prend les taux de change dans PFinance (« Plus → Devises supplémentaires »), les montants correspondent donc à l’application, et il reprend tout seul les taux mis à jour dans l’application. Un taux en ligne ne sert que pour une devise sans taux dans l’application."
          ],
          [
           "Calendrier",
@@ -2140,7 +2140,7 @@
          ],
          [
           "Total incomplet",
-          "Si une devise n’a pas de taux de change, un avertissement avec les lignes concernées apparaît sous le total. « Actualiser les taux » aide."
+          "Si une devise n’a pas de taux de change, un avertissement avec les lignes concernées apparaît sous le total. Ajoutez un taux pour cette devise dans l’application : « Plus → Devises supplémentaires »."
          ]
         ]
        },
@@ -2332,15 +2332,15 @@
         "items": [
          [
           "Gruppi di pulsanti",
-          "I pulsanti sotto il logo formano gruppi con uno spazio maggiore tra loro: «App» (icona del telefono, solo su schermo ampio), aggiornamento cambi, calendario, valuta, vista (tema, schermo intero, impostazioni)."
+          "I pulsanti sotto il logo formano gruppi con uno spazio maggiore tra loro: «App» (icona del telefono, solo su schermo ampio), calendario, valuta, vista (tema, schermo intero, impostazioni)."
          ],
          [
           "Logo",
           "Apre questa guida. Accanto c’è la data dell’ultima transazione («al»)."
          ],
          [
-          "Aggiorna cambi",
-          "La dashboard prende i cambi da PFinance, quindi gli importi coincidono con l’app. Un cambio online serve solo per una valuta che l’app non ha. Il suggerimento del pulsante indica se i cambi sono aggiornati e quando sono stati aggiornati."
+          "Cambi",
+          "La dashboard prende i cambi da PFinance («Altro → Valute aggiuntive»), quindi gli importi coincidono con l’app, e riprende da sola i cambi aggiornati nell’app. Un cambio online serve solo per una valuta che l’app non ha."
          ],
          [
           "Calendario",
@@ -2520,7 +2520,7 @@
          ],
          [
           "Totale incompleto",
-          "Se una valuta non ha un cambio, sotto il totale compare un avviso con le righe interessate. «Aggiorna cambi» aiuta."
+          "Se una valuta non ha un cambio, sotto il totale compare un avviso con le righe interessate. Aggiungi un cambio per quella valuta nell’app: «Altro → Valute aggiuntive»."
          ]
         ]
        },

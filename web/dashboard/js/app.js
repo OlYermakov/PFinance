@@ -1124,13 +1124,6 @@
             }
             return NaN;
         }, [baseCcy, fx]);
-        const refreshAllFx = React.useCallback(async () => {
-            await Promise.allSettled([
-                fetchRates(baseCcy),
-                refreshUsdEur(),
-                refreshMonoEurUah(true)
-            ]);
-        }, [baseCcy, fetchRates, refreshUsdEur, refreshMonoEurUah]);
         const fxHealth = React.useMemo(() => {
             const now = Date.now();
             const hasRows = Array.isArray(rows) && rows.length > 0;
@@ -3233,13 +3226,6 @@
                                     React.createElement("rect", { width: "12", height: "20", x: "6", y: "2", rx: "2" }),
                                     React.createElement("path", { d: "M11 18h2" })),
                                 ML({ uk: 'Застосунок', de: 'App', en: 'App', pl: 'Aplikacja', es: 'App', fr: 'Application', it: 'App' }))),
-                        React.createElement("div", { className: "hdr-group" },
-                            React.createElement("button", { type: "button", className: "ctrl-icon-btn", onClick: refreshAllFx, title: `${t('refreshFx')} · ${fxHealth.label}${fxHealth.detail ? `\n${fxHealth.detail}` : ''}`, "aria-label": t('refreshFx') },
-                                React.createElement("svg", { className: "ci-glyph", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
-                                    React.createElement("path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }),
-                                    React.createElement("path", { d: "M21 3v5h-5" }),
-                                    React.createElement("path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" }),
-                                    React.createElement("path", { d: "M8 16H3v5" })))),
                         React.createElement("div", { className: "hdr-group" },
                             React.createElement("button", { type: "button", className: "ctrl-icon-btn cal-toggle-btn", onClick: toggleCalendar, title: ({ uk: 'Календар', de: 'Kalender', en: 'Calendar', pl: 'Kalendarz', es: 'Calendario', fr: 'Calendrier', it: 'Calendario' })[lang] || 'Calendar', "aria-label": ({ uk: 'Календар', de: 'Kalender', en: 'Calendar', pl: 'Kalendarz', es: 'Calendario', fr: 'Calendrier', it: 'Calendario' })[lang] || 'Calendar', "aria-pressed": showCalendar },
                                 React.createElement("svg", { className: "ci-glyph", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
