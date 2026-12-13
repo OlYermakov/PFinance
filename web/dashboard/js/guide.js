@@ -115,10 +115,6 @@
          [
           "Режим приватності",
           "Розмиває всі суми, зручно, коли показуєш екран іншим. Вмикається тут, клавішею P або автоматично при відкритті дашборду («Вмикати при відкритті дашборду»). Поки він увімкнений, на екрані видно позначку."
-         ],
-         [
-          "Резервна копія",
-          "Експорт зберігає в один .json-файл налаштування дашборду: фільтри, картки, рядки Рахунків, тему. Записи, цілі й бюджети у файл не входять: вони в PFinance. Імпорт з файлу переносить налаштування на інший браузер чи пристрій."
          ]
         ]
        },
@@ -459,10 +455,6 @@
          [
           "Privacy mode",
           "Blurs all amounts, handy when you show the screen to others. Switch it on here, with the P key or automatically when the dashboard opens (“Turn on when the dashboard opens”). While it is on, a marker is visible on screen."
-         ],
-         [
-          "Backup",
-          "Export saves the dashboard settings in one .json file: filters, cards, Accounts rows, theme. Records, goals and budgets are not included: they live in PFinance. Import from the file moves the settings to another browser or device."
          ]
         ]
        },
@@ -803,10 +795,6 @@
          [
           "Privatsphäre-Modus",
           "Verwischt alle Beträge, praktisch, wenn du den Bildschirm zeigst. Einschalten hier, mit der Taste P oder automatisch beim Öffnen („Beim Öffnen einschalten“). Solange er an ist, ist ein Hinweis auf dem Bildschirm zu sehen."
-         ],
-         [
-          "Sicherung",
-          "Der Export speichert die Dashboard-Einstellungen in einer .json-Datei: Filter, Karten, Zeilen von «Konten», Design. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance. Der Import aus der Datei überträgt die Einstellungen auf einen anderen Browser oder ein anderes Gerät."
          ]
         ]
        },
@@ -1147,10 +1135,6 @@
          [
           "Tryb prywatności",
           "Rozmywa wszystkie kwoty, przydatne, gdy pokazujesz ekran innym. Włącz go tutaj, klawiszem P lub automatycznie przy otwarciu dashboardu („Włączaj przy otwarciu dashboardu”). Gdy jest włączony, na ekranie widać znacznik."
-         ],
-         [
-          "Kopia zapasowa",
-          "Eksport zapisuje ustawienia dashboardu w jednym pliku .json: filtry, karty, wiersze Kont, motyw. Wpisy, cele i budżety nie są dołączane: są w PFinance. Import z pliku przenosi ustawienia do innej przeglądarki lub urządzenia."
          ]
         ]
        },
@@ -1491,10 +1475,6 @@
          [
           "Modo privado",
           "Difumina todos los importes, útil cuando enseñas la pantalla a otras personas. Actívalo aquí, con la tecla P o automáticamente al abrir el panel («Activar al abrir el panel»). Mientras está activo, se ve un indicador en pantalla."
-         ],
-         [
-          "Copia de seguridad",
-          "La exportación guarda los ajustes del panel en un único archivo .json: filtros, tarjetas, filas de Cuentas, tema. Los registros, objetivos y presupuestos no se incluyen: están en PFinance. Importar desde el archivo lleva los ajustes a otro navegador o dispositivo."
          ]
         ]
        },
@@ -1835,10 +1815,6 @@
          [
           "Mode confidentialité",
           "Floute tous les montants, pratique quand vous montrez l’écran à d’autres. Activez-le ici, avec la touche P ou automatiquement à l’ouverture du tableau de bord (« Activer à l’ouverture du tableau de bord »). Tant qu’il est actif, un repère est visible à l’écran."
-         ],
-         [
-          "Sauvegarde",
-          "L’export enregistre les paramètres du tableau de bord dans un seul fichier .json : filtres, cartes, lignes des Comptes, thème. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance. L’import depuis le fichier transfère les paramètres vers un autre navigateur ou appareil."
          ]
         ]
        },
@@ -2179,10 +2155,6 @@
          [
           "Modalità privacy",
           "Sfoca tutti gli importi, utile quando mostri lo schermo ad altri. Attivala qui, con il tasto P o automaticamente all’apertura della dashboard («Attiva all’apertura della dashboard»). Finché è attiva, sullo schermo è visibile un indicatore."
-         ],
-         [
-          "Backup",
-          "L’esportazione salva le impostazioni della dashboard in un unico file .json: filtri, carte, righe dei Conti, tema. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance. L’importazione dal file porta le impostazioni su un altro browser o dispositivo."
          ]
         ]
        },

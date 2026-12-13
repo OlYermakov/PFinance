@@ -1,5 +1,5 @@
 /* PF dashboard: settings panel (gear button, 2026-11-10).
-   Cards & accounts, number display, privacy mode and a backup of all pf_* settings.
+   Cards & accounts, number display and privacy mode.
    Loaded in order by index.html after Recharts is ready; shares global scope with the other js/ files. */
     const PF_SETTINGS_KEY = 'pf_settings_v1';
     // As many cards as there are accounts (Alex, 2026-12-11): the free-account list is the only limit
@@ -427,24 +427,6 @@
             impBad: 'Questo file non è un’esportazione delle impostazioni della dashboard.', resetAll: 'Ripristina le impostazioni di questo pannello', resetConfirm: 'Ripristinare i valori predefiniti di carte, visualizzazione importi e privacy?'
         }
     };
-    // Caches, live rates and what comes from PFinance (goals, budgets, language) are not dashboard settings
-    const PF_EXPORT_SKIP = /^pf_(fx_|mono_|monoEur|usdToEur|fuelPrices|tk_|cloud_|app_sig|lang$|goals|goalActive|catBudgets|expenseTarget)/;
-    function pfExportSettings() {
-        const out = {};
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && k.startsWith('pf_') && !PF_EXPORT_SKIP.test(k))
-                out[k] = localStorage.getItem(k);
-        }
-        const blob = new Blob([JSON.stringify({ app: 'pf-dashboard', kind: 'settings', v: 1, exportedAt: new Date().toISOString(), data: out }, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        const d = new Date();
-        a.href = URL.createObjectURL(blob);
-        a.download = `pf-settings-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    }
     function PfSwitch({ checked, onChange, label }) {
         return React.createElement("label", { className: "pfs-switch" },
             React.createElement("input", { type: "checkbox", checked: !!checked, onChange: e => onChange(e.target.checked) }),
@@ -476,9 +458,7 @@
         const priv = usePfPrivacy();
         const [editId, setEditId] = useState(null);
         const [addPick, setAddPick] = useState('');
-        const [msg, setMsg] = useState('');
         const bodyRef = useRef(null);
-        const fileRef = useRef(null);
         useEffect(() => {
             if (!isVisible)
                 return;
@@ -487,7 +467,7 @@
             window.addEventListener('keydown', onKey);
             return () => window.removeEventListener('keydown', onKey);
         }, [isVisible, onClose]);
-        useEffect(() => { if (!isVisible) { setEditId(null); setMsg(''); } }, [isVisible]);
+        useEffect(() => { if (!isVisible) setEditId(null); }, [isVisible]);
         const cards = Array.isArray(s.cards) ? s.cards : pfDefaultCards();
         const setCards = (fn) => pfSetSettings(prev => ({ ...prev, cards: fn(Array.isArray(prev.cards) ? prev.cards : pfDefaultCards()) }));
         const patchCard = (id, patch) => setCards(list => list.map(c => c.id === id ? { ...c, ...patch } : c));
@@ -529,31 +509,7 @@
             }
             return `${txt} ${CURRENCY_SYMBOL(baseCcy)}`;
         })();
-        const onImport = (file) => {
-            if (!file)
-                return;
-            const fr = new FileReader();
-            fr.onload = () => {
-                try {
-                    const j = JSON.parse(String(fr.result || ''));
-                    const data = j && j.app === 'pf-dashboard' && j.data && typeof j.data === 'object' ? j.data : null;
-                    const keys = data ? Object.keys(data).filter(k => k.startsWith('pf_') && !PF_EXPORT_SKIP.test(k) && typeof data[k] === 'string') : [];
-                    if (!keys.length) {
-                        setMsg(T.impBad);
-                        return;
-                    }
-                    if (!window.confirm(T.impConfirm(keys.length)))
-                        return;
-                    keys.forEach(k => { try { localStorage.setItem(k, data[k]); } catch (e) { } });
-                    location.reload();
-                }
-                catch (e) {
-                    setMsg(T.impBad);
-                }
-            };
-            fr.readAsText(file);
-        };
-        const sections = [{ k: 'cards', t: T.sCards }, { k: 'savings', t: T.sSavings }, { k: 'num', t: T.sNum }, { k: 'priv', t: T.sPriv }, { k: 'backup', t: T.sBackup }];
+        const sections = [{ k: 'cards', t: T.sCards }, { k: 'savings', t: T.sSavings }, { k: 'num', t: T.sNum }, { k: 'priv', t: T.sPriv }];
         const head = (k, t) => React.createElement("h3", { className: "guide-h" },
             React.createElement("span", { className: "guide-h-icon" }, React.createElement(PfIcon, { d: PF_SET_ICONS[k] })), t);
         const designName = (d) => (d.n[lang] || d.n.uk);
@@ -677,17 +633,7 @@
                             head('priv', T.sPriv),
                             React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: priv, onChange: v => pfSetPrivacy(v), label: T.privNow })),
                             React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: s.privacyOnStart, onChange: v => pfSetSettings(prev => ({ ...prev, privacyOnStart: v })), label: T.privStart })),
-                            React.createElement("p", { className: "pfs-hint" }, T.privHint)),
-                        React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "backup" },
-                            head('backup', T.sBackup),
-                            React.createElement("p", { className: "pfs-hint" }, T.expHint),
-                            React.createElement("div", { className: "pfs-actions pfs-actions-left" },
-                                React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", onClick: pfExportSettings }, T.exp),
-                                React.createElement("button", { type: "button", className: "pfs-btn", onClick: () => fileRef.current && fileRef.current.click() }, T.imp),
-                                React.createElement("input", { ref: fileRef, type: "file", accept: ".json,application/json", style: { display: 'none' }, onChange: e => { const f = e.target.files && e.target.files[0]; onImport(f); e.target.value = ''; } })),
-                            msg && React.createElement("p", { className: "pfs-msg", role: "alert" }, msg),
-                            React.createElement("div", { className: "pfs-actions pfs-actions-left" },
-                                React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link pfs-btn-danger", onClick: () => { if (window.confirm(T.resetConfirm)) { pfSetSettings(pfSettingsDefaults()); pfSetPrivacy(false); setEditId(null); } } }, T.resetAll)))))));
+                            React.createElement("p", { className: "pfs-hint" }, T.privHint))))));
     }
 
     /** Small pill shown while privacy mode is on: says why amounts are blurred, click turns it off */
