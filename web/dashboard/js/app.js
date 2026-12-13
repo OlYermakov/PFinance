@@ -927,8 +927,8 @@
         // default height helper
         // Dynamic width for numeric inputs based on value length
         function widthForNumberInput(n) { const s = String(n ?? ''); const len = s.length || 1; const ch = Math.min(16, Math.max(3, len + 2)); return ch + "ch"; }
-        // Currency options – restrict to EUR, USD, UAH
-        const ALLOWED_CCYS = ['EUR', 'USD', 'UAH'];
+        // Currency options: every currency PFinance supports
+        const ALLOWED_CCYS = PF_CURRENCIES;
         const currencyOptions = useMemo(() => ALLOWED_CCYS, []);
         const fetchRates = React.useCallback(async function fetchRates(base) {
             const baseUp = String(base || 'EUR').toUpperCase();

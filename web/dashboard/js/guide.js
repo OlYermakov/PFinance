@@ -72,7 +72,7 @@
          ],
          [
           "Валюта",
-          "EUR, USD або UAH. Усі суми перераховуються в обрану валюту."
+          "Будь-яка з валют застосунку PFinance. Усі суми перераховуються в обрану валюту за курсами з застосунку, а якщо для валюти курсу там немає, то за онлайн-курсом."
          ],
          [
           "Тема",
@@ -452,7 +452,7 @@
          ],
          [
           "Currency",
-          "EUR, USD or UAH. All amounts are converted to the chosen currency."
+          "Any currency of the PFinance app. All amounts are converted to the chosen currency at the app’s rates, or at the online rate if the app has none for it."
          ],
          [
           "Theme",
@@ -832,7 +832,7 @@
          ],
          [
           "Währung",
-          "EUR, USD oder UAH. Alle Beträge werden in die gewählte Währung umgerechnet."
+          "Jede Währung der PFinance-App. Alle Beträge werden zu den Kursen der App in die gewählte Währung umgerechnet, oder zum Online-Kurs, wenn die App dafür keinen hat."
          ],
          [
           "Design",
@@ -1212,7 +1212,7 @@
          ],
          [
           "Waluta",
-          "EUR, USD lub UAH. Wszystkie kwoty są przeliczane na wybraną walutę."
+          "Dowolna waluta aplikacji PFinance. Wszystkie kwoty są przeliczane na wybraną walutę po kursach z aplikacji, a jeśli aplikacja nie ma kursu, po kursie online."
          ],
          [
           "Motyw",
@@ -1592,7 +1592,7 @@
          ],
          [
           "Moneda",
-          "EUR, USD o UAH. Todos los importes se convierten a la moneda elegida."
+          "Cualquier moneda de la app PFinance. Todos los importes se convierten a la moneda elegida con los tipos de la app, o con el tipo en línea si la app no lo tiene."
          ],
          [
           "Tema",
@@ -1972,7 +1972,7 @@
          ],
          [
           "Devise",
-          "EUR, USD ou UAH. Tous les montants sont convertis dans la devise choisie."
+          "N’importe quelle devise de l’application PFinance. Tous les montants sont convertis dans la devise choisie aux taux de l’application, ou au taux en ligne si l’application n’en a pas."
          ],
          [
           "Thème",
@@ -2352,7 +2352,7 @@
          ],
          [
           "Valuta",
-          "EUR, USD o UAH. Tutti gli importi vengono convertiti nella valuta scelta."
+          "Qualsiasi valuta dell’app PFinance. Tutti gli importi vengono convertiti nella valuta scelta ai cambi dell’app, o al cambio online se l’app non ce l’ha."
          ],
          [
           "Tema",
