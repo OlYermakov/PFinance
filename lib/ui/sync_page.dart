@@ -245,6 +245,7 @@ class _SyncPageState extends State<SyncPage> {
         _Group(
           children: [
             _Item(null, tr('Власник даних'), value: l.ownerEmail),
+            if (l.hasRights) _Item(null, tr('Твої права'), subtitle: accessLabel(store, store.access)),
             for (final m in others) _Item(null, tr('Також веде облік'), value: m.email),
             _Item(
               null,
@@ -270,7 +271,13 @@ class _SyncPageState extends State<SyncPage> {
             ),
           ],
         ),
-        _note(context, tr('Усі учасники бачать і змінюють ті самі рахунки, записи, бюджети й цілі.'), color: muted),
+        _note(
+          context,
+          store.access.full
+              ? tr('Усі учасники бачать і змінюють ті самі рахунки, записи, бюджети й цілі.')
+              : tr('Що ти бачиш і можеш змінювати, визначає власник даних.'),
+          color: muted,
+        ),
       ];
     }
     return [
@@ -281,16 +288,31 @@ class _SyncPageState extends State<SyncPage> {
             _Item(
               null,
               m.email,
-              subtitle: tr('Веде облік разом з тобою'),
-              trailing: Text(tr('Прибрати'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 14)),
+              subtitle: l.hasRights ? accessLabel(store, m.access) : tr('Веде облік разом з тобою'),
+              trailing: l.hasRights
+                  ? Icon(Icons.chevron_right_rounded, color: muted)
+                  : Text(tr('Прибрати'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 14)),
               onTap: _working
                   ? null
                   : () async {
-                      if (await _confirm(
-                        context,
-                        tr('Прибрати {0}?', [m.email]),
-                        tr('Ця людина більше не бачитиме спільних даних, а на її пристроях повернуться її власні дані.'),
-                      )) {
+                      // With access rights a tap opens the member's rights,
+                      // where they can also be removed.
+                      var remove = !l.hasRights;
+                      if (l.hasRights) {
+                        final r = await pickAccess(context, store, title: m.email, initial: m.access, action: tr('Зберегти'), canRemove: true);
+                        if (r == null || !context.mounted) return;
+                        if (!r.remove) {
+                          if (r.access != m.access) await _run(() => sync.setMemberAccess(m.id, r.access!));
+                          return;
+                        }
+                        remove = true;
+                      }
+                      if (remove &&
+                          await _confirm(
+                            context,
+                            tr('Прибрати {0}?', [m.email]),
+                            tr('Ця людина більше не бачитиме спільних даних, а на її пристроях повернуться її власні дані.'),
+                          )) {
                         await _run(() => sync.removeMember(m.id));
                       }
                     },
@@ -316,8 +338,15 @@ class _SyncPageState extends State<SyncPage> {
   }
 
   Future<void> _invite(BuildContext context, AppStore store) async {
+    // What the invited person may do (when the server has access rights).
+    Access? access;
+    if (store.sync.ledger?.hasRights ?? false) {
+      final r = await pickAccess(context, store, title: tr('Запросити людину'), initial: const Access('edit'), action: tr('Створити код'));
+      if (r == null || !context.mounted) return;
+      access = r.access;
+    }
     String? code;
-    await _run(() async => code = await store.sync.createInvite());
+    await _run(() async => code = await store.sync.createInvite(access: access));
     if (code == null || !context.mounted) return;
     await showSheetDialog<void>(
       context: context,
@@ -334,6 +363,10 @@ class _SyncPageState extends State<SyncPage> {
               ),
             ),
             const SizedBox(height: 14),
+            if (access != null) ...[
+              Text(tr('Права: {0}', [accessLabel(store, access)]), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+            ],
             Text(
               tr(
                 'Людина, яку запрошуєш, входить у PFinance зі своїм акаунтом і вводить цей код: Більше → Синхронізація → Приєднатися за кодом. Код діє добу й працює один раз.',
@@ -428,4 +461,102 @@ class _SyncPageState extends State<SyncPage> {
     ),
     ..._messages(context),
   ];
+}
+
+/// A member's rights in words: «Повне редагування · усі рахунки».
+String accessLabel(AppStore store, Access a) {
+  final role = a.readOnly ? tr('Лише перегляд') : tr('Повне редагування');
+  if (a.accounts == null) return '$role · ${tr('усі рахунки')}';
+  final names = [for (final id in a.accounts!) store.account(id)?.name ?? '?'];
+  return '$role · ${tr('рахунки: {0}', [names.isEmpty ? '—' : names.join(', ')])}';
+}
+
+/// Chooses a member's rights: «Повне редагування» or «Лише перегляд», all
+/// accounts or the chosen ones. With [canRemove] it also offers to remove
+/// the member (then `remove` is true).
+Future<({Access? access, bool remove})?> pickAccess(
+  BuildContext context,
+  AppStore store, {
+  required String title,
+  required Access initial,
+  required String action,
+  bool canRemove = false,
+}) {
+  var role = initial.readOnly ? 'view' : 'edit';
+  var all = initial.accounts == null;
+  final chosen = {...?initial.accounts};
+  final accounts = store.accounts.where((a) => !a.archived || chosen.contains(a.id)).toList();
+  return showSheetDialog<({Access? access, bool remove})>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        final scheme = Theme.of(context).colorScheme;
+        final ok = all || chosen.isNotEmpty;
+        return AlertDialog(
+          title: Text(title),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PillTabs<String>(
+                    value: role,
+                    items: {'edit': tr('Повне редагування'), 'view': tr('Лише перегляд')},
+                    onChanged: (v) => setState(() => role = v),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    role == 'view'
+                        ? tr('Бачить дані, але нічого не додає й не змінює.')
+                        : all
+                        ? tr('Додає й змінює все: записи, рахунки, категорії, бюджети й цілі.')
+                        : tr('Додає й змінює записи вибраних рахунків. Категорії, рахунки й налаштування змінює лише власник.'),
+                    style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 6),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr('Усі рахунки')),
+                    subtitle: Text(all ? tr('Бачить усі рахунки, бюджети й цілі') : tr('Бачить лише вибрані рахунки та їхні записи')),
+                    value: all,
+                    onChanged: (v) => setState(() => all = v),
+                  ),
+                  if (!all)
+                    for (final a in accounts)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(a.name),
+                        value: chosen.contains(a.id),
+                        onChanged: (v) => setState(() => v == true ? chosen.add(a.id) : chosen.remove(a.id)),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            if (canRemove)
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: scheme.error),
+                onPressed: () => Navigator.pop(context, (access: null, remove: true)),
+                child: Text(tr('Прибрати')),
+              ),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Скасувати'))),
+            FilledButton(
+              onPressed: ok
+                  ? () => Navigator.pop(context, (
+                      access: Access(role, all ? null : [for (final a in accounts) if (chosen.contains(a.id)) a.id]),
+                      remove: false,
+                    ))
+                  : null,
+              child: Text(action),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

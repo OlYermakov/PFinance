@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../data/models.dart';
+import '../data/sync_api.dart' show Access;
 import '../state/app_store.dart';
 import '../state/sync.dart';
 import 'accounts_page.dart' show EditAccountsPage, editAccount, groupOf;
@@ -460,6 +461,7 @@ Future<void> _pickAppIcon(BuildContext context) async {
 // ---- Валюти --------------------------------------------------------------------------
 
 Future<void> changeBaseCurrency(BuildContext context) async {
+  if (await denyChange(context) || !context.mounted) return;
   final store = StoreScope.read(context);
   final base = store.baseCurrency;
   final v = await _choose<String>(context, tr('Основна валюта'), {for (final c in currencies) c: '$c — ${currencyNames[c] ?? c}'}, base);
@@ -813,14 +815,17 @@ class CategoriesPage extends StatelessWidget {
 
 /// MM «Редаг.»/«Додати» category page: «Категорія» (and «Підкатегорія» for a
 /// subcategory), a red «Зберегти»; a subcategory can become a main category.
-Future<void> editCategory(BuildContext context, {required TxType type, Category? existing, Category? parent}) => Navigator.push(
-  context,
-  AppRoute<void>(
-    builder: (_) => AuroraBackground(
-      child: _CategoryForm(type: type, existing: existing, parent: parent),
+Future<void> editCategory(BuildContext context, {required TxType type, Category? existing, Category? parent}) async {
+  if (await denyChange(context) || !context.mounted) return;
+  await Navigator.push(
+    context,
+    AppRoute<void>(
+      builder: (_) => AuroraBackground(
+        child: _CategoryForm(type: type, existing: existing, parent: parent),
+      ),
     ),
-  ),
-);
+  );
+}
 
 class _CategoryForm extends StatefulWidget {
   const _CategoryForm({required this.type, this.existing, this.parent});
@@ -1017,6 +1022,7 @@ Future<void> shareBackup(BuildContext context) async {
 }
 
 Future<void> _import(BuildContext context) async {
+  if (await denyChange(context) || !context.mounted) return;
   final store = StoreScope.read(context);
   final messenger = ScaffoldMessenger.of(context);
   final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
@@ -1054,6 +1060,7 @@ Future<void> _import(BuildContext context) async {
 
 /// Import of a Money Manager backup (.mmbak).
 Future<void> _importMm(BuildContext context) async {
+  if (await denyChange(context) || !context.mounted) return;
   final store = StoreScope.read(context);
   final messenger = ScaffoldMessenger.of(context);
   // Any file type: iOS greys out unknown extensions such as .mmbak.

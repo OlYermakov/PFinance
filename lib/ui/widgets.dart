@@ -10,6 +10,7 @@ import 'glass.dart';
 import 'theme.dart';
 import '../l10n/l10n.dart';
 
+
 export 'glass.dart';
 
 /// "‹ Листопад 2026 ›" switcher with a slide animation between periods.
@@ -713,4 +714,25 @@ class _CrosshairPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CrosshairPainter old) => old.color != color;
+}
+
+/// Shared accounting with limited rights: tells the member why this cannot
+/// be changed and returns true. [record] asks about adding records, otherwise
+/// about accounts, categories, budgets, goals and the other shared setup.
+Future<bool> denyChange(BuildContext context, {bool record = false}) async {
+  final store = StoreScope.read(context);
+  if (record ? store.canAddTxn : store.canEditSetup) return false;
+  await showSheetDialog<void>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(store.readOnly ? tr('Лише перегляд') : tr('Змінити не можна')),
+      content: Text(
+        store.readOnly
+            ? tr('Власник дав тобі доступ лише для перегляду: додавати й змінювати дані не можна.')
+            : tr('Це може змінити лише власник даних або учасник із повним доступом.'),
+      ),
+      actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(tr('Зрозуміло')))],
+    ),
+  );
+  return true;
 }

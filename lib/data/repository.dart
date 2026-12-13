@@ -161,6 +161,36 @@ class Repository {
     await dirty.delete(t);
   });
 
+  /// Drops the records and synced settings that are not in [keep] (the keys
+  /// the server still gives this user), without sending anything: a member
+  /// with chosen accounts loses what is no longer shared with them.
+  /// Returns whether anything was dropped.
+  Future<bool> dropMissing(Set<String> keep) async {
+    var changed = false;
+    await db.transaction((t) async {
+      for (final kind in ['account', 'category', 'txn', 'budget']) {
+        final store = _storeOf(kind)!;
+        for (final id in await store.findKeys(t)) {
+          final key = '$kind/$id';
+          if (keep.contains(key) || await dirty.record(key).get(t) != null) continue;
+          await store.record(id).delete(t);
+          await stamps.record(key).delete(t);
+          await dirty.record(key).delete(t);
+          changed = true;
+        }
+      }
+      for (final id in syncedSettings) {
+        final key = 'setting/$id';
+        if (id == 'prefs' || keep.contains(key) || await settings.record(id).get(t) == null) continue;
+        await settings.record(id).delete(t);
+        await stamps.record(key).delete(t);
+        await dirty.record(key).delete(t);
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
   /// Rows waiting to be sent, with the stamps they were queued with.
   Future<List<RemoteItem>> pending() async {
     final out = <RemoteItem>[];

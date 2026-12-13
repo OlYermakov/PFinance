@@ -127,7 +127,9 @@ class Syncer {
   Future<void> _newAccount() async {
     await repo.setMeta('cursor', null);
     await repo.setMeta('ledger', null);
+    await repo.setMeta('access', null);
     ledger = null;
+    store.setAccess(Access.owner);
   }
 
   Future<void> recover(String email) => api.recover(email.trim());
@@ -142,10 +144,19 @@ class Syncer {
     await syncNow();
   }
 
-  /// A code for someone to join this data (valid one day, used once).
-  Future<String> createInvite() async {
+  /// A code for someone to join this data (valid one day, used once),
+  /// giving [access] when the server has access rights.
+  Future<String> createInvite({Access? access}) async {
     await _fresh();
-    return api.createInvite(session!.accessToken);
+    final rights = access != null && (ledger?.hasRights ?? false);
+    return api.createInvite(session!.accessToken, role: rights ? access.role : null, accounts: rights ? access.accounts : null);
+  }
+
+  /// The owner changes what [userId] may do.
+  Future<void> setMemberAccess(String userId, Access access) async {
+    await _fresh();
+    await api.setMemberAccess(session!.accessToken, userId, access);
+    await _syncSettled();
   }
 
   /// Joins the data of [code]'s owner: this device's changes go to the own
@@ -290,11 +301,19 @@ class Syncer {
     final info = await api.ledger(s.accessToken);
     ledger = info;
     final ledgerId = info?.ledger ?? s.userId;
+    // What this user may do there (003_permissions.sql).
+    final access = info == null || ledgerId == s.userId ? Access.owner : info.access;
     final was = await repo.getMeta('ledger') as String?;
+    final wasAccess = await repo.getMeta('access');
+    final accessChanged = wasAccess != null && Access.fromJson(wasAccess) != access;
+    store.setAccess(access);
+    await repo.setMeta('access', access.toJson());
     var cursor = await repo.getMeta('cursor') as String?;
-    if (was != null && was != ledgerId) {
-      // Joined, left or was removed: this device takes the other data as it
-      // is (its unsent changes belonged to the data it worked in before).
+    if ((was != null && was != ledgerId) || accessChanged || (cursor == null && !access.full) || (!access.full && await repo.getMeta('replace') == true)) {
+      // Joined, left, was removed or got other rights: this device takes the
+      // data as the server gives it now (its unsent changes belonged to the
+      // data it worked in before). A member with limited rights always
+      // takes the shared data as it is.
       await repo.wipeForSync();
       await repo.setMeta('cursor', null);
       await repo.setMeta('replace', null);
@@ -331,14 +350,19 @@ class Syncer {
       newest = rows.last.serverAt ?? newest;
       if (rows.length < 1000) break;
     }
-
-    // Push.
-    final out = await repo.pending();
+    // Push only what these rights allow; the rest stays on this device.
+    final all = await repo.pending();
+    final out = [for (final r in all) if (access.canWrite(r)) r];
+    if (out.length < all.length) await repo.clearDirty([for (final r in all) if (!access.canWrite(r)) r]);
     for (var i = 0; i < out.length; i += 500) {
       final part = out.sublist(i, i + 500 > out.length ? out.length : i + 500);
       await api.push(s.accessToken, ledgerId, part);
       await repo.clearDirty(part);
     }
+    // Chosen accounts: what is no longer shared (a record moved to another
+    // account) does not come as a change, so drop what the server no
+    // longer gives. After the push, so this device's new records stay.
+    if (access.limited && await repo.dropMissing(await api.keys(s.accessToken))) changed = true;
     await repo.setMeta('ledger', ledgerId);
     await repo.setMeta('cursor', newest ?? DateTime.utc(1970).toIso8601String());
     if (changed) await store.reloadData();

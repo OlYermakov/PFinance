@@ -9,6 +9,7 @@ import '../data/fx_rates.dart';
 import '../data/mm_import.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
+import '../data/sync_api.dart' show Access;
 import '../l10n/l10n.dart' as l10n;
 import '../ui/format.dart' as fmt;
 import 'seed.dart';
@@ -207,9 +208,11 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> load() async {
+    access = Access.fromJson(await repo.getMeta('access'));
     _accounts = await repo.loadAccounts();
     _categories = await repo.loadCategories();
     _txns = await repo.loadTxns();
+    _addPlaceholders();
     await _moveMmCurrencyNotes();
     _budgets = await repo.loadBudgets();
     final p = await repo.getSetting('prefs');
@@ -261,6 +264,55 @@ class AppStore extends ChangeNotifier {
   /// Cloud sync (off until signed in). Started by main() after [load].
   late final Syncer sync = Syncer(this);
 
+  /// What this user may do in the data (a member of shared accounting can
+  /// have limited rights; see supabase/003_permissions.sql).
+  Access access = Access.owner;
+
+  void setAccess(Access a) {
+    if (a == access) return;
+    access = a;
+    notifyListeners();
+  }
+
+  /// «Лише перегляд»: nothing can be added or changed.
+  bool get readOnly => access.readOnly;
+
+  /// May change accounts, categories, budgets, goals, recurring records,
+  /// templates and the shared settings (the owner and full members).
+  bool get canEditSetup => access.full;
+
+  /// May add records at all.
+  bool get canAddTxn => !access.readOnly && (access.role != 'edit' || access.accounts == null || access.accounts!.isNotEmpty);
+
+  /// May change or delete [t].
+  bool canWriteTxn(Txn t) => access.canWriteTxn(t.accountId, t.toAccountId);
+
+  /// A member with chosen accounts sees transfers to accounts that are not
+  /// shared with them: those get a stand-in «Інший рахунок».
+  void _addPlaceholders() {
+    if (!access.limited) return;
+    final known = {for (final a in _accounts) a.id};
+    for (final t in _txns) {
+      for (final id in [t.accountId, t.toAccountId]) {
+        if (id == null || id.isEmpty || known.contains(id)) continue;
+        known.add(id);
+        final other = account(id == t.accountId ? t.toAccountId : t.accountId);
+        _accounts.add(
+          Account(
+            id: id,
+            name: l10n.tr('Інший рахунок'),
+            kind: AccountKind.other,
+            currency: t.toAmount == null ? (other?.currency ?? baseCurrency) : baseCurrency,
+            archived: true,
+            includeInTotal: false,
+            sort: 1 << 30,
+            placeholder: true,
+          ),
+        );
+      }
+    }
+  }
+
   /// The sync state changed (signed in or out, an exchange started or ended).
   void syncChanged() => notifyListeners();
 
@@ -270,6 +322,7 @@ class AppStore extends ChangeNotifier {
     _accounts = await repo.loadAccounts();
     _categories = await repo.loadCategories();
     _txns = await repo.loadTxns();
+    _addPlaceholders();
     _budgets = await repo.loadBudgets();
     final p = await repo.getSetting('prefs');
     if (p is Map) prefs.apply(Map<String, Object?>.from(p));
@@ -383,7 +436,7 @@ class AppStore extends ChangeNotifier {
 
   // ---- Views -------------------------------------------------------------
 
-  List<Account> get accounts => _accounts.where((a) => !a.deleted).toList()..sort((a, b) => a.sort.compareTo(b.sort));
+  List<Account> get accounts => _accounts.where((a) => !a.deleted && !a.placeholder).toList()..sort((a, b) => a.sort.compareTo(b.sort));
   List<Account> get deletedAccounts => _accounts.where((a) => a.deleted).toList();
   List<Account> get activeAccounts => accounts.where((a) => !a.archived).toList();
 
@@ -770,17 +823,20 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  Future<void> saveAccount(Account a) {
+  Future<void> saveAccount(Account a) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _replace(_accounts, a);
-    return _save(a);
+    await _save(a);
   }
 
-  Future<void> saveCategory(Category c) {
+  Future<void> saveCategory(Category c) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _replace(_categories, c);
-    return _save(c);
+    await _save(c);
   }
 
   Future<void> saveTxn(Txn t) async {
+    if (!canWriteTxn(t)) return; // limited rights in shared accounting
     final old = _txns.where((x) => x.id == t.id).firstOrNull;
     // A changed amount, day or account needs the rate again.
     if (t.atBase != null && old != null && (old.amount != t.amount || old.accountId != t.accountId || _dayKey(old.date) != _dayKey(t.date))) {
@@ -832,9 +888,10 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  Future<void> saveBudget(Budget b) {
+  Future<void> saveBudget(Budget b) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _replace(_budgets, b);
-    return _save(b);
+    await _save(b);
   }
 
   // ---- Repeating records ---------------------------------------------------
@@ -846,6 +903,7 @@ class AppStore extends ChangeNotifier {
   List<Goal> get goals => List.unmodifiable(_goals);
 
   Future<void> saveGoal(Goal g) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     final i = _goals.indexWhere((x) => x.id == g.id);
     if (i >= 0) {
       _goals[i] = g;
@@ -857,6 +915,7 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> deleteGoal(Goal g) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _goals.removeWhere((x) => x.id == g.id);
     await repo.setSetting('goals', [for (final x in _goals) x.toJson()]);
     notifyListeners();
@@ -912,6 +971,8 @@ class AppStore extends ChangeNotifier {
 
   /// Creates the records that have come due since the last run.
   Future<int> runRepeats({DateTime? now}) async {
+    // The owner's devices create shared recurring records.
+    if (!access.full) return 0;
     final today = now ?? DateTime.now();
     // "In advance": create the whole current period's records at once.
     final at = prefs.repeatInAdvance ? periodRange(periodOf(today)).end.subtract(const Duration(minutes: 1)) : today;
@@ -953,6 +1014,7 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> saveRepeat(RepeatRule r) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _replaceRule(r);
     await _saveRepeats();
     await runRepeats();
@@ -969,6 +1031,7 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> deleteRepeat(RepeatRule r) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _repeats.removeWhere((e) => e.id == r.id);
     await _saveRepeats();
     notifyListeners();
@@ -979,12 +1042,14 @@ class AppStore extends ChangeNotifier {
   List<Txn> get templates => List.unmodifiable(_templates);
 
   Future<void> saveTemplate(Txn t) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _templates.add(t);
     await repo.setSetting('templates', [for (final x in _templates) x.toJson()]);
     notifyListeners();
   }
 
   Future<void> deleteTemplate(Txn t) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     _templates.removeWhere((x) => x.id == t.id);
     await repo.setSetting('templates', [for (final x in _templates) x.toJson()]);
     notifyListeners();
@@ -1056,6 +1121,7 @@ class AppStore extends ChangeNotifier {
   Future<String> exportJson() async => const JsonEncoder.withIndent('  ').convert(await repo.exportAll());
 
   Future<void> importJson(String json) async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     final data = jsonDecode(json) as Map<String, Object?>;
     await repo.importAll(data);
     await load();
@@ -1063,6 +1129,7 @@ class AppStore extends ChangeNotifier {
 
   /// Replaces all data with the contents of a Money Manager backup (.mmbak).
   Future<Map<String, int>> importMoneyManagerBackup(Uint8List bytes) async {
+    if (!canEditSetup) return const {};
     final current = await repo.exportAll();
     final res = importMoneyManager(bytes, Map<String, Object?>.from(current['settings'] as Map? ?? const {}));
     await repo.importAll(res.backup);
@@ -1073,6 +1140,7 @@ class AppStore extends ChangeNotifier {
   /// MM "Reset contents only": drops records, repeats and budgets but keeps
   /// accounts, categories and settings.
   Future<void> resetContents() async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     for (final t in txns) {
       await saveTxn(t.copyWith(deleted: true));
     }
@@ -1085,6 +1153,7 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> resetAll() async {
+    if (!canEditSetup) return; // limited rights in shared accounting
     await repo.wipe();
     _accounts = [];
     _categories = [];
