@@ -110,7 +110,7 @@
          ],
          [
           "Заощадження",
-          "Картка «Заощадження» за замовчуванням прихована. Увімкніть «Показувати картку» і вкажіть слово або тег (кілька — через кому, напр. відклав, #заощадження). Рахуються записи, у нотатці чи описі яких є це слово або тег."
+          "Картка «Заощадження» за замовчуванням прихована. Увімкніть «Показувати картку», позначте рахунки заощаджень (за замовчуванням типу «Заощадження» та «Інвестиції»; «Повернути стандартні» скидає вибір) і, за бажання, впишіть слово або тег (кілька — через кому, напр. відклав, #заощадження)."
          ],
          [
           "Типи рядків",
@@ -202,7 +202,7 @@
          ],
          [
           "Заощадження",
-          "Скільки ви відклали за обраний період: записи, у нотатці чи описі яких є ваше слово або тег. Позначена витрата чи переказ додається, позначений дохід віднімається. Відсоток — частка від доходу. Картка з’являється, лише якщо її увімкнено в Налаштування → Заощадження."
+          "Скільки ви відклали за обраний період: перекази на рахунки заощаджень мінус перекази з них, плюс записи з вашим словом або тегом у нотатці чи описі (позначена витрата чи переказ додається, дохід віднімається). Відсоток — частка від доходу. Картка з’являється, лише якщо її увімкнено в Налаштування → Заощадження."
          ],
          [
           "Середні за місяць",
@@ -490,7 +490,7 @@
          ],
          [
           "Savings",
-          "The «Savings» card is hidden by default. Turn on «Show the card» and enter a word or tag (several separated by commas, e.g. saved, #savings). Records whose note or description contains that word or tag are counted."
+          "The «Savings» card is hidden by default. Turn on «Show the card», choose the savings accounts (by default of type «Savings» and «Investments»; «Restore default» resets the choice) and, if you like, enter a word or tag (several separated by commas, e.g. saved, #savings)."
          ],
          [
           "Row types",
@@ -582,7 +582,7 @@
          ],
          [
           "Savings",
-          "How much you put aside in the selected period: records whose note or description contains your word or tag. A marked expense or transfer is added, a marked income is subtracted. The percentage is the share of income. The card appears only when turned on in Settings → Savings."
+          "How much you put aside in the selected period: transfers to the savings accounts minus transfers from them, plus records with your word or tag in the note or description (a marked expense or transfer is added, an income subtracted). The percentage is the share of income. The card appears only when turned on in Settings → Savings."
          ],
          [
           "Monthly averages",
@@ -870,7 +870,7 @@
          ],
          [
           "Ersparnisse",
-          "Die Karte «Ersparnisse» ist standardmäßig ausgeblendet. Schalten Sie «Karte anzeigen» ein und geben Sie ein Wort oder einen Tag an (mehrere mit Komma, z. B. gespart, #sparen). Gezählt werden Buchungen, deren Notiz oder Beschreibung dieses Wort oder diesen Tag enthält."
+          "Die Karte «Ersparnisse» ist standardmäßig ausgeblendet. Schalten Sie «Karte anzeigen» ein, wählen Sie die Sparkonten (Standard: Typ «Sparen» und «Investitionen»; «Standard wiederherstellen» setzt die Auswahl zurück) und geben Sie bei Bedarf ein Wort oder einen Tag an (mehrere mit Komma, z. B. gespart, #sparen)."
          ],
          [
           "Zeilentypen",
@@ -962,7 +962,7 @@
          ],
          [
           "Ersparnisse",
-          "Wie viel Sie im gewählten Zeitraum zurückgelegt haben: Buchungen, deren Notiz oder Beschreibung Ihr Wort oder Tag enthält. Markierte Ausgaben oder Überweisungen werden addiert, markierte Einnahmen abgezogen. Der Prozentsatz ist der Anteil am Einkommen. Die Karte erscheint nur, wenn sie unter Einstellungen → Ersparnisse eingeschaltet ist."
+          "Wie viel Sie im gewählten Zeitraum zurückgelegt haben: Überweisungen auf die Sparkonten minus Überweisungen von ihnen, dazu Buchungen mit Ihrem Wort oder Tag in Notiz oder Beschreibung (markierte Ausgaben oder Überweisungen werden addiert, Einnahmen abgezogen). Der Prozentsatz ist der Anteil am Einkommen. Die Karte erscheint nur, wenn sie unter Einstellungen → Ersparnisse eingeschaltet ist."
          ],
          [
           "Monatsdurchschnitt",
@@ -1250,7 +1250,7 @@
          ],
          [
           "Oszczędności",
-          "Karta «Oszczędności» jest domyślnie ukryta. Włącz «Pokaż kartę» i podaj słowo lub tag (kilka oddziel przecinkami, np. odłożone, #oszczędności). Liczone są zapisy, których notatka lub opis zawiera to słowo lub tag."
+          "Karta «Oszczędności» jest domyślnie ukryta. Włącz «Pokaż kartę», wybierz konta oszczędnościowe (domyślnie typu «Oszczędności» i «Inwestycje»; «Przywróć domyślne» resetuje wybór) i w razie potrzeby podaj słowo lub tag (kilka oddziel przecinkami, np. odłożone, #oszczędności)."
          ],
          [
           "Typy wierszy",
@@ -1342,7 +1342,7 @@
          ],
          [
           "Oszczędności",
-          "Ile odłożono w wybranym okresie: zapisy, których notatka lub opis zawiera Twoje słowo lub tag. Oznaczony wydatek lub przelew jest dodawany, oznaczony przychód odejmowany. Procent to udział w przychodach. Karta pojawia się tylko po włączeniu w Ustawienia → Oszczędności."
+          "Ile odłożono w wybranym okresie: przelewy na konta oszczędnościowe minus przelewy z nich oraz zapisy z Twoim słowem lub tagiem w notatce lub opisie (oznaczony wydatek lub przelew jest dodawany, przychód odejmowany). Procent to udział w przychodach. Karta pojawia się tylko po włączeniu w Ustawienia → Oszczędności."
          ],
          [
           "Średnie miesięczne",
@@ -1630,7 +1630,7 @@
          ],
          [
           "Ahorros",
-          "La tarjeta «Ahorros» está oculta por defecto. Activa «Mostrar la tarjeta» e indica una palabra o etiqueta (varias separadas por comas, p. ej. ahorrado, #ahorro). Se cuentan los registros cuya nota o descripción contiene esa palabra o etiqueta."
+          "La tarjeta «Ahorros» está oculta por defecto. Activa «Mostrar la tarjeta», elige las cuentas de ahorro (por defecto de tipo «Ahorros» e «Inversiones»; «Restablecer» deshace la elección) y, si quieres, indica una palabra o etiqueta (varias separadas por comas, p. ej. ahorrado, #ahorro)."
          ],
          [
           "Tipos de fila",
@@ -1722,7 +1722,7 @@
          ],
          [
           "Ahorros",
-          "Cuánto apartaste en el período elegido: registros cuya nota o descripción contiene tu palabra o etiqueta. Un gasto o transferencia marcado se suma, un ingreso marcado se resta. El porcentaje es la parte de los ingresos. La tarjeta solo aparece si está activada en Ajustes → Ahorros."
+          "Cuánto apartaste en el período elegido: transferencias a las cuentas de ahorro menos transferencias desde ellas, más los registros con tu palabra o etiqueta en la nota o descripción (un gasto o transferencia marcado se suma, un ingreso se resta). El porcentaje es la parte de los ingresos. La tarjeta solo aparece si está activada en Ajustes → Ahorros."
          ],
          [
           "Promedios mensuales",
@@ -2010,7 +2010,7 @@
          ],
          [
           "Épargne",
-          "La carte « Épargne » est masquée par défaut. Activez « Afficher la carte » et indiquez un mot ou un tag (plusieurs séparés par des virgules, p. ex. épargné, #épargne). Les opérations dont la note ou la description contient ce mot ou ce tag sont comptées."
+          "La carte « Épargne » est masquée par défaut. Activez « Afficher la carte », choisissez les comptes d’épargne (par défaut de type « Épargne » et « Investissements » ; « Rétablir par défaut » annule le choix) et, si vous voulez, indiquez un mot ou un tag (plusieurs séparés par des virgules, p. ex. épargné, #épargne)."
          ],
          [
           "Types de ligne",
@@ -2102,7 +2102,7 @@
          ],
          [
           "Épargne",
-          "Combien vous avez mis de côté sur la période choisie : opérations dont la note ou la description contient votre mot ou tag. Une dépense ou un virement marqué est ajouté, un revenu marqué est soustrait. Le pourcentage est la part du revenu. La carte n’apparaît que si elle est activée dans Paramètres → Épargne."
+          "Combien vous avez mis de côté sur la période choisie : virements vers les comptes d’épargne moins virements depuis eux, plus les opérations avec votre mot ou tag dans la note ou la description (une dépense ou un virement marqué est ajouté, un revenu soustrait). Le pourcentage est la part du revenu. La carte n’apparaît que si elle est activée dans Paramètres → Épargne."
          ],
          [
           "Moyennes mensuelles",
@@ -2390,7 +2390,7 @@
          ],
          [
           "Risparmi",
-          "La scheda «Risparmi» è nascosta per impostazione predefinita. Attiva «Mostra la scheda» e inserisci una parola o un tag (più voci separate da virgole, es. risparmiato, #risparmio). Vengono contati i movimenti la cui nota o descrizione contiene quella parola o tag."
+          "La scheda «Risparmi» è nascosta per impostazione predefinita. Attiva «Mostra la scheda», scegli i conti di risparmio (per impostazione predefinita di tipo «Risparmi» e «Investimenti»; «Ripristina predefiniti» annulla la scelta) e, se vuoi, inserisci una parola o un tag (più voci separate da virgole, es. risparmiato, #risparmio)."
          ],
          [
           "Tipi di riga",
@@ -2482,7 +2482,7 @@
          ],
          [
           "Risparmi",
-          "Quanto hai messo da parte nel periodo scelto: movimenti la cui nota o descrizione contiene la tua parola o tag. Una spesa o un trasferimento marcato viene sommato, un’entrata marcata viene sottratta. La percentuale è la quota sulle entrate. La scheda appare solo se attivata in Impostazioni → Risparmi."
+          "Quanto hai messo da parte nel periodo scelto: trasferimenti verso i conti di risparmio meno trasferimenti da essi, più i movimenti con la tua parola o tag nella nota o descrizione (una spesa o un trasferimento marcato viene sommato, un’entrata sottratta). La percentuale è la quota sulle entrate. La scheda appare solo se attivata in Impostazioni → Risparmi."
          ],
          [
           "Medie mensili",

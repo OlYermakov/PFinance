@@ -1535,20 +1535,31 @@
         }, [filtered, assetsAvailInc, amountInBase]);
         const cashExpensePct = useMemo(() => (expenseTotal > 0 ? (cashExpenseTotal / expenseTotal) * 100 : 0), [cashExpenseTotal, expenseTotal]);
         const net = useMemo(() => incomeTotal - expenseTotal, [incomeTotal, expenseTotal]);
-        // Savings: records marked with a savings word or #tag (Settings → «Savings»). A marked expense or
-        // transfer adds to it (a transfer once, by its outgoing side), a marked income takes from it.
+        // Savings (Settings → «Savings»): transfers to the savings accounts minus transfers from them, plus
+        // records marked with a savings word or #tag: a marked expense or transfer adds (a transfer once, by
+        // its outgoing side), a marked income takes away. A transfer's other account is in r.category; starting
+        // balances (no category) and transfers between two savings accounts don't count.
         const savingsDelta = (r) => {
+            const v = Math.abs(Number(amountInBase(r)) || 0);
+            if (isTransferIn(r) || isTransferOut(r)) {
+                const here = pfIsSavingsAccount(r.account), there = pfIsSavingsAccount(r.category);
+                if (here || there) {
+                    if (!here || there || !String(r.category || '').trim())
+                        return 0;
+                    return isTransferIn(r) ? v : -v;
+                }
+                return isTransferOut(r) && pfIsSavingsRow(r) ? v : 0;
+            }
             if (!pfIsSavingsRow(r))
                 return 0;
-            const v = Math.abs(Number(amountInBase(r)) || 0);
-            if (isExpense(r) || isTransferOut(r))
+            if (isExpense(r))
                 return v;
             if (isIncome(r))
                 return -v;
             return 0;
         };
         const savingsOn = pfSavingsOn(pfSettings);
-        const savingsTotal = useMemo(() => sum((filtered || []).map(savingsDelta)), [filtered, baseCcy, fx, pfSettings.savingsTerms]);
+        const savingsTotal = useMemo(() => sum((filtered || []).map(savingsDelta)), [filtered, baseCcy, fx, pfSettings.savingsTerms, pfSettings.savings, cloudPlan]);
         const groups = useMemo(() => {
             const groupByFn = (list, keySel) => { const map = new Map(); for (const r of list) {
                 const k = keySel(r);
@@ -1668,7 +1679,7 @@
                 g.set(r.mk, (g.get(r.mk) || 0) + v);
             }
             return Array.from(g, ([mk, v]) => ({ x: mk, y: v })).sort((a, b) => a.x.localeCompare(b.x));
-        }, [filtered, amountInBase, pfSettings.savingsTerms]);
+        }, [filtered, amountInBase, pfSettings.savingsTerms, pfSettings.savings, cloudPlan]);
         // Data for KPI mini chart: yearly income and YoY change
         const incomeByYear = React.useMemo(() => {
             const map = new Map();
@@ -3077,7 +3088,7 @@
             }
             list.sort((a, b) => b.date.getTime() - a.date.getTime());
             return { income, expense, budgetSpent, savings: euroIn - euroOut, budget, over: over.slice(0, 3), overCount: over.length, perDay, daysLeft, last: list.slice(0, 5), isCurrent };
-        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView, cloudPlan, pfSettings.savingsTerms]);
+        }, [isPhone, rows, ovPeriod, ovAnchor, amountInBase, budgetSum, budgetsView, cloudPlan, pfSettings.savingsTerms, pfSettings.savings]);
         const txTableCopy = ({
             uk: { date: 'Дата', type: 'Тип', amount: 'Сума', empty: 'Немає даних для відображення за поточними фільтрами.', apply: 'Фільтрувати за значенням', clear: 'Скинути цей фільтр' },
             de: { date: 'Datum', type: 'Typ', amount: 'Betrag', empty: 'Keine Daten für die aktuellen Filter.', apply: 'Nach diesem Wert filtern', clear: 'Diesen Filter zurücksetzen' },
