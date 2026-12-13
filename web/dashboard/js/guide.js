@@ -198,7 +198,7 @@
          ],
          [
           "Баланс",
-          "Доходи мінус витрати. Нижче показано норму заощаджень: яку частку доходу вдалося зберегти."
+          "Доходи мінус витрати. Відсоток угорі праворуч — частка доходу, яка лишилася."
          ],
          [
           "Заощадження",
@@ -578,7 +578,7 @@
          ],
          [
           "Balance",
-          "Income minus expenses. Below it is the savings rate: the share of income you kept."
+          "Income minus expenses. The percentage at the top right is the share of income left over."
          ],
          [
           "Savings",
@@ -958,7 +958,7 @@
          ],
          [
           "Saldo",
-          "Einnahmen minus Ausgaben. Darunter die Sparquote: welcher Anteil des Einkommens übrig blieb."
+          "Einnahmen minus Ausgaben. Der Prozentsatz oben rechts ist der Anteil des Einkommens, der übrig blieb."
          ],
          [
           "Ersparnisse",
@@ -1338,7 +1338,7 @@
          ],
          [
           "Saldo",
-          "Przychody minus wydatki. Poniżej stopa oszczędności: część przychodów, którą zatrzymałeś."
+          "Przychody minus wydatki. Procent w prawym górnym rogu to część przychodów, która została."
          ],
          [
           "Oszczędności",
@@ -1718,7 +1718,7 @@
          ],
          [
           "Saldo",
-          "Ingresos menos gastos. Debajo está la tasa de ahorro: la parte de los ingresos que conservaste."
+          "Ingresos menos gastos. El porcentaje arriba a la derecha es la parte de los ingresos que quedó."
          ],
          [
           "Ahorros",
@@ -2098,7 +2098,7 @@
          ],
          [
           "Solde",
-          "Revenus moins dépenses. En dessous, le taux d’épargne : la part des revenus que vous avez gardée."
+          "Revenus moins dépenses. Le pourcentage en haut à droite est la part des revenus restante."
          ],
          [
           "Épargne",
@@ -2478,7 +2478,7 @@
          ],
          [
           "Saldo",
-          "Entrate meno uscite. Sotto c’è il tasso di risparmio: la quota delle entrate che hai conservato."
+          "Entrate meno uscite. La percentuale in alto a destra è la quota delle entrate rimasta."
          ],
          [
           "Risparmi",
