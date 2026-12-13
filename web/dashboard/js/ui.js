@@ -7,7 +7,19 @@
     /** The «Savings» card is shown only when switched on in Settings → «Savings» */
     function pfSavingsOn(settings) {
         const s = settings || window.__pfSettings || {};
-        return s.savingsShow === true && pfSavingsTerms(s).length > 0;
+        return s.savingsShow === true && (pfSavingsTerms(s).length > 0 || pfSavingsAccountNames(s).length > 0);
+    }
+    /** Savings accounts of the «Savings» card (names); by default the PFinance accounts of type savings and investment */
+    function pfSavingsAccountNames(settings) {
+        const s = settings || window.__pfSettings || {};
+        if (Array.isArray(s.savings))
+            return s.savings;
+        return pfCloudAccounts().filter(a => a.kind === 'savings' || a.kind === 'investment').map(a => a.name);
+    }
+    /** Whether an account (by name) is one of the savings accounts */
+    function pfIsSavingsAccount(name) {
+        const k = pfAccKey(name);
+        return !!String(name || '').trim() && pfSavingsAccountNames().some(n => pfAccKey(n) === k);
     }
     /** Words and #tags that mark a record as savings (Settings → «Savings»), lower case */
     function pfSavingsTerms(settings) {
