@@ -316,7 +316,7 @@
                 .map((a, i) => ({ id: 'c-pf-' + a.id, account: a.name, title: a.name, subtitle: '', ccy: String(a.currency || '').toUpperCase(), design: designs[i % designs.length], show: true }));
         }
     }
-    const PF_CARD_CCYS = ['EUR', 'USD', 'UAH', 'PLN', 'GBP', 'CHF', 'CZK'];
+    const PF_CARD_CCYS = PF_CURRENCIES;
     /** A card's currency: always its PFinance account's currency */
     function pfCardCcy(c) {
         const a = pfCloudAccounts().find(x => pfAccKey(x.name) === pfAccKey(c.account));

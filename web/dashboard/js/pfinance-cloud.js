@@ -10,6 +10,8 @@
     const DB_NAME = 'money_app.db';
     const KIND = { accounts: 'account', categories: 'category', transactions: 'txn', budgets: 'budget' };
     const SYNCED_SETTINGS = new Set(['prefs', 'repeats', 'goals', 'templates']);
+    // Minor units per currency unit, as PFinance stores amounts (format.dart decimalsOf: JPY and HUF have none)
+    const UNIT = (cur) => (cur === 'JPY' || cur === 'HUF') ? 1 : 100;
 
     /** Opens the app's database read only; null when the app has never run in this browser. */
     function openDb() {
@@ -116,13 +118,13 @@
         const eur = (minor, cur, t) => {
             if (cur === 'EUR') return minor / 100;
             if (t && t.atBase != null && t.atBaseCur === 'EUR') return t.atBase / 100;
-            if (base === 'EUR' && rates[cur] != null) return Math.round(minor * Number(rates[cur])) / 100;
+            if (base === 'EUR' && rates[cur] != null) return Math.round(minor * Number(rates[cur]) * 100 / UNIT(cur)) / 100;
             return '';
         };
         const rows = [];
         const add = (date, acc, cat, sub, note, type, minor, cur, t) => rows.push({
             Period: new Date(date), Accounts: acc, Category: cat, Subcategory: sub, Note: note,
-            EUR: eur(minor, cur, t), 'Income/Expense': type, Amount: minor / 100, Currency: cur,
+            EUR: eur(minor, cur, t), 'Income/Expense': type, Amount: minor / UNIT(cur), Currency: cur,
         });
         txns.sort((a, b) => (a.date || 0) - (b.date || 0));
         if (window.PF_PUBLIC) {
@@ -184,7 +186,7 @@
             const rf = cur === base ? 1 : Number(rates[cur]);
             const re = base === 'EUR' ? 1 : Number(rates.EUR);
             if (!(rf > 0) || !(re > 0)) return NaN;
-            return minor * rf / re / 100;
+            return minor * rf / re / UNIT(cur);
         };
         // Budgets as PFinance's Budget tab shows them (stats_page.dart
         // _budgetRows): base-currency budgets at this month's amount; a top

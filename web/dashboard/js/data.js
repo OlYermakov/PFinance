@@ -715,7 +715,9 @@
             return nf.format(dec ? v : Math.round(v));
         };
     }
-    const CURRENCY_SYMBOL = (code) => ({ EUR: '€', USD: '$', UAH: '₴', PLN: 'zł', GBP: '£', CHF: 'CHF', CZK: 'Kč', JPY: '¥', TRY: '₺' }[code] || code);
+    // Every currency of PFinance (lib/ui/format.dart currencies), with the app's symbols
+    const PF_CURRENCIES = ['UAH', 'USD', 'EUR', 'GBP', 'PLN', 'CHF', 'CZK', 'CAD', 'AUD', 'JPY', 'CNY', 'TRY', 'SEK', 'NOK', 'DKK', 'HUF', 'RON', 'GEL', 'KZT', 'ILS'];
+    const CURRENCY_SYMBOL = (code) => ({ EUR: '€', USD: '$', UAH: '₴', PLN: 'zł', GBP: '£', CHF: 'CHF', CZK: 'Kč', CAD: '$', AUD: '$', JPY: '¥', CNY: '¥', TRY: '₺', SEK: 'kr', NOK: 'kr', DKK: 'kr', HUF: 'Ft', RON: 'RON', GEL: 'GEL', KZT: '₸', ILS: '₪' }[code] || code);
     function convertFx(amount, from, to, fx) {
         const n = Number(amount);
         if (!Number.isFinite(n))
