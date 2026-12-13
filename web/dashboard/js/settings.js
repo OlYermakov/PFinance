@@ -1,5 +1,5 @@
 /* PF dashboard: settings panel (gear button, 2026-11-10).
-   Cards & accounts, number display, privacy mode and a backup of all pf_* settings.
+   Cards & accounts, number display and privacy mode.
    Loaded in order by index.html after Recharts is ready; shares global scope with the other js/ files. */
     const PF_SETTINGS_KEY = 'pf_settings_v1';
     // As many cards as there are accounts (Alex, 2026-12-11): the free-account list is the only limit
@@ -87,9 +87,9 @@
             });
         }
     }
-    function pfAssetRowsConfig(settings) {
-        const st = settings || window.__pfSettings || {};
-        return Array.isArray(st.assets) ? st.assets : pfDefaultAssets();
+    // The rows always mirror PFinance's accounts: there are no own row settings
+    function pfAssetRowsConfig() {
+        return pfDefaultAssets();
     }
     /** Toggle key used by «Доступно» for an asset row (built-in rows keep their old keys) */
     function pfAssetAvailKey(a) {
@@ -117,8 +117,8 @@
             num: { decimals: (dec === 1 || dec === 2) ? dec : 0, compact: num.compact === true },
             privacyOnStart: s.privacyOnStart === true,
             cards: Array.isArray(s.cards) ? s.cards.filter(c => c && typeof c === 'object' && String(c.account || '').trim()).slice(0, PF_CARDS_MAX) : d.cards,
-            assets: Array.isArray(s.assets) ? s.assets.filter(a => a && typeof a === 'object' && a.id).slice(0, PF_ASSETS_MAX) : d.assets,
-            assetsHideZero: s.assetsHideZero === true,
+            assets: null,
+            assetsHideZero: false,
             // «Savings» card: hidden by default; counts records whose note or memo has one of these words or #tags
             savingsShow: s.savingsShow === true,
             savingsTerms: typeof s.savingsTerms === 'string' ? s.savingsTerms.slice(0, 200) : d.savingsTerms,
@@ -427,24 +427,6 @@
             impBad: 'Questo file non è un’esportazione delle impostazioni della dashboard.', resetAll: 'Ripristina le impostazioni di questo pannello', resetConfirm: 'Ripristinare i valori predefiniti di carte, visualizzazione importi e privacy?'
         }
     };
-    // Caches, live rates and what comes from PFinance (goals, budgets, language) are not dashboard settings
-    const PF_EXPORT_SKIP = /^pf_(fx_|mono_|monoEur|usdToEur|fuelPrices|tk_|cloud_|app_sig|lang$|goals|goalActive|catBudgets|expenseTarget)/;
-    function pfExportSettings() {
-        const out = {};
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && k.startsWith('pf_') && !PF_EXPORT_SKIP.test(k))
-                out[k] = localStorage.getItem(k);
-        }
-        const blob = new Blob([JSON.stringify({ app: 'pf-dashboard', kind: 'settings', v: 1, exportedAt: new Date().toISOString(), data: out }, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        const d = new Date();
-        a.href = URL.createObjectURL(blob);
-        a.download = `pf-settings-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    }
     function PfSwitch({ checked, onChange, label }) {
         return React.createElement("label", { className: "pfs-switch" },
             React.createElement("input", { type: "checkbox", checked: !!checked, onChange: e => onChange(e.target.checked) }),
@@ -476,9 +458,7 @@
         const priv = usePfPrivacy();
         const [editId, setEditId] = useState(null);
         const [addPick, setAddPick] = useState('');
-        const [msg, setMsg] = useState('');
         const bodyRef = useRef(null);
-        const fileRef = useRef(null);
         useEffect(() => {
             if (!isVisible)
                 return;
@@ -487,7 +467,7 @@
             window.addEventListener('keydown', onKey);
             return () => window.removeEventListener('keydown', onKey);
         }, [isVisible, onClose]);
-        useEffect(() => { if (!isVisible) { setEditId(null); setMsg(''); } }, [isVisible]);
+        useEffect(() => { if (!isVisible) setEditId(null); }, [isVisible]);
         const cards = Array.isArray(s.cards) ? s.cards : pfDefaultCards();
         const setCards = (fn) => pfSetSettings(prev => ({ ...prev, cards: fn(Array.isArray(prev.cards) ? prev.cards : pfDefaultCards()) }));
         const patchCard = (id, patch) => setCards(list => list.map(c => c.id === id ? { ...c, ...patch } : c));
@@ -529,31 +509,7 @@
             }
             return `${txt} ${CURRENCY_SYMBOL(baseCcy)}`;
         })();
-        const onImport = (file) => {
-            if (!file)
-                return;
-            const fr = new FileReader();
-            fr.onload = () => {
-                try {
-                    const j = JSON.parse(String(fr.result || ''));
-                    const data = j && j.app === 'pf-dashboard' && j.data && typeof j.data === 'object' ? j.data : null;
-                    const keys = data ? Object.keys(data).filter(k => k.startsWith('pf_') && !PF_EXPORT_SKIP.test(k) && typeof data[k] === 'string') : [];
-                    if (!keys.length) {
-                        setMsg(T.impBad);
-                        return;
-                    }
-                    if (!window.confirm(T.impConfirm(keys.length)))
-                        return;
-                    keys.forEach(k => { try { localStorage.setItem(k, data[k]); } catch (e) { } });
-                    location.reload();
-                }
-                catch (e) {
-                    setMsg(T.impBad);
-                }
-            };
-            fr.readAsText(file);
-        };
-        const sections = [{ k: 'cards', t: T.sCards }, { k: 'assets', t: T.sAssets }, { k: 'savings', t: T.sSavings }, { k: 'num', t: T.sNum }, { k: 'priv', t: T.sPriv }, { k: 'backup', t: T.sBackup }];
+        const sections = [{ k: 'cards', t: T.sCards }, { k: 'savings', t: T.sSavings }, { k: 'num', t: T.sNum }, { k: 'priv', t: T.sPriv }];
         const head = (k, t) => React.createElement("h3", { className: "guide-h" },
             React.createElement("span", { className: "guide-h-icon" }, React.createElement(PfIcon, { d: PF_SET_ICONS[k] })), t);
         const designName = (d) => (d.n[lang] || d.n.uk);
@@ -639,9 +595,6 @@
                                                 freeAccounts.map(a => React.createElement("option", { key: a, value: a }, a))),
                                             React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", disabled: !addPick, onClick: () => addCard(addPick) }, '+ ' + T.add)),
                                 Array.isArray(s.cards) && React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link", onClick: () => { pfSetSettings(prev => ({ ...prev, cards: null })); setEditId(null); } }, T.resetCards))),
-                        React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "assets" },
-                            head('assets', T.sAssets),
-                            React.createElement(PfAssetsEditor, { s, lang, accounts })),
                         React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "savings" },
                             head('savings', T.sSavings),
                             React.createElement("p", { className: "pfs-hint" }, T.savingsHint),
@@ -680,17 +633,7 @@
                             head('priv', T.sPriv),
                             React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: priv, onChange: v => pfSetPrivacy(v), label: T.privNow })),
                             React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: s.privacyOnStart, onChange: v => pfSetSettings(prev => ({ ...prev, privacyOnStart: v })), label: T.privStart })),
-                            React.createElement("p", { className: "pfs-hint" }, T.privHint)),
-                        React.createElement("section", { className: "guide-card bg-zinc-900 rounded-2xl", "data-sk": "backup" },
-                            head('backup', T.sBackup),
-                            React.createElement("p", { className: "pfs-hint" }, T.expHint),
-                            React.createElement("div", { className: "pfs-actions pfs-actions-left" },
-                                React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", onClick: pfExportSettings }, T.exp),
-                                React.createElement("button", { type: "button", className: "pfs-btn", onClick: () => fileRef.current && fileRef.current.click() }, T.imp),
-                                React.createElement("input", { ref: fileRef, type: "file", accept: ".json,application/json", style: { display: 'none' }, onChange: e => { const f = e.target.files && e.target.files[0]; onImport(f); e.target.value = ''; } })),
-                            msg && React.createElement("p", { className: "pfs-msg", role: "alert" }, msg),
-                            React.createElement("div", { className: "pfs-actions pfs-actions-left" },
-                                React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link pfs-btn-danger", onClick: () => { if (window.confirm(T.resetConfirm)) { pfSetSettings(pfSettingsDefaults()); pfSetPrivacy(false); setEditId(null); } } }, T.resetAll)))))));
+                            React.createElement("p", { className: "pfs-hint" }, T.privHint))))));
     }
 
     /** Small pill shown while privacy mode is on: says why amounts are blurred, click turns it off */
@@ -930,183 +873,4 @@
             return React.createElement("svg", { viewBox: "0 0 32 32", width: sz, height: sz, fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, React.createElement("path", { d: 'M4 8h24v16H4zM4 13h24M8 19h5' }));
         const inner = PF_ASSET_SVG[id] || PF_ASSET_SVG.bank;
         return React.createElement("svg", { viewBox: "0 0 24 24", width: sz, height: sz, fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", dangerouslySetInnerHTML: { __html: inner } });
-    }
-    function PfAssetsEditor({ s, lang, accounts }) {
-        const T = PF_SET_TEXT[lang] || PF_SET_TEXT.uk;
-        const AT = PF_ASSET_TEXT[lang] || PF_ASSET_TEXT.uk;
-        const [editId, setEditId] = useState(null);
-        const [addPick, setAddPick] = useState('');
-        const list = pfAssetRowsConfig(s);
-        const setList = (fn) => pfSetSettings(prev => ({ ...prev, assets: fn(pfAssetRowsConfig(prev)) }));
-        const patch = (id, p) => setList(l => l.map(a => a.id === id ? { ...a, ...p } : a));
-        const move = (id, dir) => setList(l => {
-            const i = l.findIndex(a => a.id === id), j = i + dir;
-            if (i < 0 || j < 0 || j >= l.length)
-                return l;
-            const out = l.slice();
-            [out[i], out[j]] = [out[j], out[i]];
-            return out;
-        });
-        // Accounts for the rows: all accounts in the data
-        const pool = accounts.filter(a => !pfIsCoreCardAccount(a));
-        const usedBy = (acc, exceptId) => list.find(a => a.id !== exceptId && (a.accounts || []).some(x => pfAccKey(x) === pfAccKey(acc)));
-        const free = pool.filter(a => !usedBy(a, null));
-        const addSpecial = (type) => {
-            if (list.length >= PF_ASSETS_MAX)
-                return;
-            const id = 'a-' + Date.now().toString(36);
-            const today = new Date().toISOString().slice(0, 10);
-            const row = type === 'manual'
-                ? { id, label: AT.newManual, icon: 'home', type: 'manual', ccy: 'EUR', accounts: [], vals: [{ d: today, v: 0 }], depr: 0, url: '', show: true }
-                : { id, label: AT.newDebt, icon: 'loan', type: 'debt', ccy: 'EUR', accounts: [], debtMode: 'plan', principal: 0, rate: 0, payment: 0, start: today, url: '', show: true };
-            setList(l => l.concat([row]));
-            setEditId(id);
-        };
-        const numVal = (v) => (v === '' || v == null || !Number.isFinite(Number(v))) ? '' : v;
-        const numField = (label, value, onSet, step) => React.createElement("label", { className: "pfs-field" },
-            React.createElement("span", null, label),
-            React.createElement("input", { className: "pfs-input", type: "number", step: step || 'any', min: 0, inputMode: "decimal", value: numVal(value), onChange: e => onSet(e.target.value === '' ? '' : Number(e.target.value)) }));
-        const dateField = (label, value, onSet) => React.createElement("label", { className: "pfs-field" },
-            React.createElement("span", null, label),
-            React.createElement("input", { className: "pfs-input", type: "date", value: value || '', onChange: e => onSet(e.target.value) }));
-        const ccyField = (label, value, onSet) => React.createElement("div", { className: "pfs-field" },
-            React.createElement("span", null, label),
-            React.createElement(DashboardSelect, { className: "pfs-select", value: value || 'EUR', onChange: e => onSet(e.target.value), "aria-label": label },
-                PF_CARD_CCYS.map(x => React.createElement("option", { key: x, value: x }, x))));
-        const segField = (label, value, opts, onSet) => React.createElement("div", { className: "pfs-field" },
-            React.createElement("span", null, label),
-            React.createElement("div", { className: "pfs-seg", role: "radiogroup", "aria-label": label }, opts.map(([k, l]) => React.createElement("button", { key: k, type: "button", role: "radio", "aria-checked": value === k, className: `pfs-seg-btn pfs-seg-wide${value === k ? ' is-on' : ''}`, onClick: () => onSet(k) }, l))));
-        // Додаткові поля за типом рядка (етап 3)
-        const extraFields = (a) => {
-            const P = (p) => patch(a.id, p);
-            if (a.type === 'manual') {
-                const vals = Array.isArray(a.vals) ? a.vals : [];
-                const setVal = (i, p) => P({ vals: vals.map((x, j) => j === i ? { ...x, ...p } : x) });
-                return React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: "pfs-field" },
-                        React.createElement("span", null, AT.vals),
-                        React.createElement("div", { className: "pfs-vals" },
-                            vals.map((x, i) => React.createElement("div", { key: i, className: "pfs-val-row" },
-                                React.createElement("input", { className: "pfs-input", type: "date", value: x.d || '', "aria-label": AT.start, onChange: e => setVal(i, { d: e.target.value }) }),
-                                React.createElement("input", { className: "pfs-input", type: "number", step: "any", min: 0, inputMode: "decimal", value: numVal(x.v), "aria-label": AT.vals, onChange: e => setVal(i, { v: e.target.value === '' ? '' : Number(e.target.value) }) }),
-                                React.createElement("button", { type: "button", className: "pfs-ibtn", title: AT.delVal, "aria-label": AT.delVal, disabled: vals.length <= 1, onClick: () => P({ vals: vals.filter((_, j) => j !== i) }) }, React.createElement(PfIcon, { d: 'M18 6 6 18M6 6l12 12' })))),
-                            React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link", onClick: () => P({ vals: vals.concat([{ d: new Date().toISOString().slice(0, 10), v: (vals.length ? vals[vals.length - 1].v : 0) }]) }) }, AT.addVal))),
-                    React.createElement("div", { className: "pfs-grid" }, numField(AT.depr, a.depr, v => P({ depr: v }), '0.5')));
-            }
-            if (a.type === 'debt') {
-                const mode = a.debtMode === 'account' ? 'account' : 'plan';
-                return React.createElement(React.Fragment, null,
-                    segField(AT.debtMode, mode, [['plan', AT.modePlan], ['account', AT.modeAcc]], v => P({ debtMode: v })),
-                    React.createElement("div", { className: "pfs-grid" },
-                        numField(AT.principal, a.principal, v => P({ principal: v })),
-                        mode === 'plan' && numField(AT.rate, a.rate, v => P({ rate: v }), '0.01'),
-                        mode === 'plan' && numField(AT.payment, a.payment, v => P({ payment: v })),
-                        mode === 'plan' && dateField(AT.start, a.start, v => P({ start: v }))),
-                    mode === 'account' && React.createElement("p", { className: "pfs-hint" }, AT.accHintDebt));
-            }
-            if (a.type === 'metals') {
-                const m = a.mkt || {};
-                const M = (p) => P({ mkt: { ...m, ...p } });
-                return React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: m.on === true, onChange: v => M({ on: v }), label: AT.mkt })),
-                    m.on === true && React.createElement("div", { className: "pfs-grid" },
-                        numField(AT.grams, m.grams, v => M({ grams: v }), '0.01'),
-                        numField(AT.ppg, m.ppg, v => M({ ppg: v, date: new Date().toISOString().slice(0, 10) }), '0.01'),
-                        ccyField(AT.mktCcy, m.ccy, v => M({ ccy: v })),
-                        dateField(AT.ppgDate, m.date, v => M({ date: v }))),
-                    m.on === true && React.createElement("p", { className: "pfs-hint" }, AT.mktHint));
-            }
-            if (a.type === 'deposit') {
-                const d = a.dep || {};
-                const D = (p) => P({ dep: { ...d, ...p } });
-                return React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: d.on === true, onChange: v => D({ on: v }), label: AT.dep })),
-                    d.on === true && React.createElement("div", { className: "pfs-grid" },
-                        numField(AT.rate, d.rate, v => D({ rate: v }), '0.01'),
-                        numField(AT.tax, d.tax, v => D({ tax: v }), '0.5'),
-                        dateField(AT.start, d.start, v => D({ start: v })),
-                        dateField(AT.end, d.end, v => D({ end: v }))),
-                    d.on === true && pfParseDay(d.start) && pfParseDay(d.end) && pfParseDay(d.end) <= pfParseDay(d.start) && React.createElement("p", { className: "pfs-hint pfs-warn" }, AT.badDates),
-                    d.on === true && segField(AT.cap, d.cap === 'monthly' ? 'monthly' : 'end', [['monthly', AT.capM], ['end', AT.capE]], v => D({ cap: v })),
-                    d.on === true && React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: d.inExcel === true, onChange: v => D({ inExcel: v }), label: AT.depInExcel })),
-                    d.on === true && React.createElement("p", { className: "pfs-hint" }, AT.depHint));
-            }
-            return null;
-        };
-        const addRow = (acc) => {
-            if (!acc || list.length >= PF_ASSETS_MAX)
-                return;
-            const id = 'a-' + Date.now().toString(36);
-            setList(l => l.concat([{ id, label: acc, icon: 'wallet', type: 'bank', ccy: 'EUR', accounts: [acc], url: '', show: true }]));
-            setEditId(id);
-            setAddPick('');
-        };
-        const rowLine = (a, i) => {
-            const open = editId === a.id;
-            const off = a.show === false;
-            const accs = (a.accounts || []);
-            const accChoices = [...new Set(accs.concat(pool.filter(x => !usedBy(x, a.id))))];
-            return React.createElement("li", { key: a.id, className: `pfs-card-row${off ? ' is-off' : ''}${open ? ' is-open' : ''}` },
-                React.createElement("div", { className: "pfs-card-line" },
-                    React.createElement("span", { className: "pfs-asset-ico" }, React.createElement(PfAssetIcon, { id: a.icon })),
-                    React.createElement("button", { type: "button", className: "pfs-card-meta", onClick: () => setEditId(open ? null : a.id), title: T.edit },
-                        React.createElement("div", { className: "pfs-card-name" }, pfAssetLabel(a, lang)),
-                        React.createElement("div", { className: "pfs-card-acc" }, `${AT.types[a.type] || a.type}${['currency', 'deposit', 'manual', 'debt'].includes(a.type) ? ' · ' + (a.ccy || 'EUR') : ''}`),
-                        (a.type !== 'manual' && !(a.type === 'debt' && a.debtMode !== 'account')) && React.createElement("div", { className: "pfs-card-acc" }, `${AT.accounts}: ${accs.length ? accs.join(', ') : AT.none}`)),
-                    React.createElement("div", { className: "pfs-card-btns" },
-                        React.createElement("button", { type: "button", className: "pfs-ibtn", onClick: () => patch(a.id, { show: off }), title: off ? T.show : T.hide, "aria-label": off ? T.show : T.hide, "aria-pressed": !off },
-                            React.createElement(PfIcon, { d: off ? PF_SET_ICONS.priv : 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' })),
-                        React.createElement("button", { type: "button", className: "pfs-ibtn", disabled: i === 0, onClick: () => move(a.id, -1), title: T.up, "aria-label": T.up }, React.createElement(PfIcon, { d: 'M12 19V5M5 12l7-7 7 7' })),
-                        React.createElement("button", { type: "button", className: "pfs-ibtn", disabled: i === list.length - 1, onClick: () => move(a.id, 1), title: T.down, "aria-label": T.down }, React.createElement(PfIcon, { d: 'M12 5v14M5 12l7 7 7-7' })),
-                        React.createElement("button", { type: "button", className: `pfs-ibtn${open ? ' is-active' : ''}`, onClick: () => setEditId(open ? null : a.id), title: T.edit, "aria-label": T.edit, "aria-expanded": open }, React.createElement(PfIcon, { d: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z' })))),
-                open && React.createElement("div", { className: "pfs-card-edit" },
-                    React.createElement("div", { className: "pfs-grid" },
-                        React.createElement("label", { className: "pfs-field" },
-                            React.createElement("span", null, AT.label),
-                            React.createElement("input", { className: "pfs-input", type: "text", maxLength: 28, value: a.label || '', placeholder: pfAssetLabel({ ...a, label: '' }, lang), onChange: e => patch(a.id, { label: e.target.value }) })),
-                        React.createElement("div", { className: "pfs-field" },
-                            React.createElement("span", null, AT.type),
-                            a.builtin === 'crypto'
-                                ? React.createElement("div", { className: "pfs-static" }, AT.types.crypto)
-                                : React.createElement(DashboardSelect, { className: "pfs-select", value: a.type, onChange: e => { const nt = e.target.value; patch(a.id, { type: nt, ccy: (nt === 'currency' || nt === 'deposit') ? (a.ccy && a.ccy !== 'EUR' ? a.ccy : (nt === 'deposit' ? 'UAH' : 'USD')) : ((nt === 'manual' || nt === 'debt') ? (a.ccy || 'EUR') : 'EUR'), ...(nt === 'manual' && !Array.isArray(a.vals) ? { vals: [{ d: new Date().toISOString().slice(0, 10), v: 0 }] } : {}) }); }, "aria-label": AT.type },
-                                    PF_ASSET_TYPES.filter(x => x !== 'crypto' && !(a.builtin && (x === 'manual' || x === 'debt'))).map(x => React.createElement("option", { key: x, value: x }, AT.types[x])))),
-                        (a.type === 'currency' || a.type === 'deposit' || a.type === 'manual' || a.type === 'debt') && React.createElement("div", { className: "pfs-field" },
-                            React.createElement("span", null, AT.ccy),
-                            React.createElement(DashboardSelect, { className: "pfs-select", value: a.ccy || 'USD', onChange: e => patch(a.id, { ccy: e.target.value }), "aria-label": AT.ccy },
-                                PF_CARD_CCYS.map(x => React.createElement("option", { key: x, value: x }, x)))),
-                        React.createElement("label", { className: "pfs-field" },
-                            React.createElement("span", null, AT.url),
-                            React.createElement("input", { className: "pfs-input", type: "text", value: a.url || '', placeholder: 'https://…', onChange: e => patch(a.id, { url: e.target.value }) }))),
-                    React.createElement("p", { className: "pfs-hint" }, AT.typeHint[a.type] || ''),
-                    extraFields(a),
-                    (a.type !== 'manual' && !(a.type === 'debt' && a.debtMode !== 'account')) && React.createElement("div", { className: "pfs-field" },
-                        React.createElement("span", null, AT.accounts),
-                        React.createElement("div", { className: "pfs-chips" }, accChoices.length ? accChoices.map(x => {
-                            const on = accs.some(y => pfAccKey(y) === pfAccKey(x));
-                            return React.createElement("button", { key: x, type: "button", className: `pfs-chip${on ? ' is-on' : ''}`, "aria-pressed": on, onClick: () => patch(a.id, { accounts: on ? accs.filter(y => pfAccKey(y) !== pfAccKey(x)) : accs.concat([x]) }) }, x);
-                        }) : React.createElement("span", { className: "pfs-hint" }, AT.noFree))),
-                    React.createElement("div", { className: "pfs-field" },
-                        React.createElement("span", null, AT.icon),
-                        React.createElement("div", { className: "pfs-icons", role: "radiogroup", "aria-label": AT.icon }, PF_ASSET_ICONS.map(ic => React.createElement("button", { key: ic, type: "button", role: "radio", "aria-checked": a.icon === ic, className: `pfs-icon-btn${a.icon === ic ? ' is-on' : ''}`, onClick: () => patch(a.id, { icon: ic }) }, React.createElement(PfAssetIcon, { id: ic }))))),
-                    a.builtin && React.createElement("p", { className: "pfs-hint" }, AT.builtinNote),
-                    React.createElement("div", { className: "pfs-actions" },
-                        !a.builtin && React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-danger", onClick: () => { setList(l => l.filter(x => x.id !== a.id)); setEditId(null); } }, AT.del),
-                        React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", onClick: () => setEditId(null) }, T.done))));
-        };
-        return React.createElement(React.Fragment, null,
-            React.createElement("p", { className: "pfs-hint" }, AT.hint),
-            React.createElement("ul", { className: "pfs-card-list" }, list.map(rowLine)),
-            React.createElement("div", { className: "pfs-row" }, React.createElement(PfSwitch, { checked: s.assetsHideZero, onChange: v => pfSetSettings(prev => ({ ...prev, assetsHideZero: v })), label: AT.hideZero })),
-            React.createElement("div", { className: "pfs-add" },
-                React.createElement("button", { type: "button", className: "pfs-btn", disabled: list.length >= PF_ASSETS_MAX, onClick: () => addSpecial('manual') }, '+ ' + AT.addManual),
-                React.createElement("button", { type: "button", className: "pfs-btn", disabled: list.length >= PF_ASSETS_MAX, onClick: () => addSpecial('debt') }, '+ ' + AT.addDebt)),
-            React.createElement("div", { className: "pfs-add" },
-                free.length === 0
-                    ? React.createElement("span", { className: "pfs-hint" }, AT.noFree)
-                    : React.createElement(React.Fragment, null,
-                        React.createElement(DashboardSelect, { className: "pfs-select", value: addPick, onChange: e => setAddPick(e.target.value), "aria-label": AT.add },
-                            React.createElement("option", { value: "" }, AT.addPick),
-                            free.map(x => React.createElement("option", { key: x, value: x }, x))),
-                        React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-primary", disabled: !addPick, onClick: () => addRow(addPick) }, '+ ' + AT.add)),
-                Array.isArray(s.assets) && React.createElement("button", { type: "button", className: "pfs-btn pfs-btn-link", onClick: () => { pfSetSettings(prev => ({ ...prev, assets: null })); setEditId(null); } }, AT.reset)));
     }
