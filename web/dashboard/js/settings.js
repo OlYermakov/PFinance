@@ -317,6 +317,11 @@
         }
     }
     const PF_CARD_CCYS = ['EUR', 'USD', 'UAH', 'PLN', 'GBP', 'CHF', 'CZK'];
+    /** A card's currency: always its PFinance account's currency */
+    function pfCardCcy(c) {
+        const a = pfCloudAccounts().find(x => pfAccKey(x.name) === pfAccKey(c.account));
+        return a ? String(a.currency || '').toUpperCase() : String(c.ccy || '').toUpperCase();
+    }
 
     /* ---------- UI ---------- */
     const PF_SET_TEXT = {
@@ -327,7 +332,7 @@
             account: 'Рахунок', name: 'Назва на картці', subtitle: 'Підпис (банк)', ccy: 'Валюта рахунку', ccyBase: 'Як у дашборді', design: 'Дизайн', custom: 'Свої кольори',
             show: 'Показувати', hide: 'Приховати', up: 'Вище', down: 'Нижче', edit: 'Змінити', del: 'Видалити картку', done: 'Готово',
             add: 'Додати картку', addPick: 'Оберіть рахунок…', maxCards: `Не більше ${PF_CARDS_MAX} карток.`, noAccounts: 'Немає інших рахунків у даних.',
-            resetCards: 'Повернути стандартні картки', ccyHint: 'Якщо валюта інша, ніж у дашборді, великою цифрою показується баланс у валюті рахунку (рядки PFinance з цією валютою), а під ним — у валюті дашборду.',
+            resetCards: 'Повернути стандартні картки', ccyHint: 'Валюта картки завжди та сама, що в рахунку PFinance. Якщо вона інша, ніж у дашборді, великою цифрою показується баланс у валюті рахунку, а під ним — у валюті дашборду.',
             decimals: 'Знаків після коми', compact: 'Скорочувати великі суми', compactHint: 'Від 10 000: 12,3 тис., 1,25 млн', example: 'Приклад',
             privNow: 'Розмити всі суми зараз', privStart: 'Вмикати при відкритті дашборду', privHint: 'Гаряча клавіша P вмикає і вимикає режим. Зручно, коли показуєте екран іншим.',
             exp: 'Експортувати налаштування', expHint: 'Зберігає в один файл .json налаштування дашборду (фільтри, картки, рахунки, тема тощо). Записи, цілі й бюджети у файл не входять: вони в PFinance.',
@@ -341,7 +346,7 @@
             account: 'Konto', name: 'Name auf der Karte', subtitle: 'Untertitel (Bank)', ccy: 'Kontowährung', ccyBase: 'Wie im Dashboard', design: 'Design', custom: 'Eigene Farben',
             show: 'Anzeigen', hide: 'Ausblenden', up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Karte löschen', done: 'Fertig',
             add: 'Karte hinzufügen', addPick: 'Konto wählen…', maxCards: `Höchstens ${PF_CARDS_MAX} Karten.`, noAccounts: 'Keine weiteren Konten in den Daten.',
-            resetCards: 'Standardkarten wiederherstellen', ccyHint: 'Weicht die Währung vom Dashboard ab, zeigt die große Zahl den Saldo in Kontowährung (PFinance-Zeilen in dieser Währung), darunter in Dashboard-Währung.',
+            resetCards: 'Standardkarten wiederherstellen', ccyHint: 'Die Kartenwährung ist immer die des PFinance-Kontos. Weicht sie vom Dashboard ab, zeigt die große Zahl den Saldo in Kontowährung, darunter in Dashboard-Währung.',
             decimals: 'Nachkommastellen', compact: 'Große Beträge abkürzen', compactHint: 'Ab 10 000: 12,3 Tsd., 1,25 Mio.', example: 'Beispiel',
             privNow: 'Alle Beträge jetzt verwischen', privStart: 'Beim Öffnen einschalten', privHint: 'Taste P schaltet den Modus ein und aus. Praktisch, wenn Sie den Bildschirm zeigen.',
             exp: 'Einstellungen exportieren', expHint: 'Speichert die Dashboard-Einstellungen (Filter, Karten, Konten, Design usw.) in einer .json-Datei. Einträge, Ziele und Budgets sind nicht enthalten: Sie liegen in PFinance.',
@@ -355,7 +360,7 @@
             account: 'Account', name: 'Name on card', subtitle: 'Subtitle (bank)', ccy: 'Account currency', ccyBase: 'Same as dashboard', design: 'Design', custom: 'Custom colors',
             show: 'Show', hide: 'Hide', up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete card', done: 'Done',
             add: 'Add card', addPick: 'Choose an account…', maxCards: `At most ${PF_CARDS_MAX} cards.`, noAccounts: 'No other accounts in the data.',
-            resetCards: 'Restore default cards', ccyHint: 'If the currency differs from the dashboard, the big number shows the balance in the account currency (PFinance rows in that currency) and the dashboard currency below it.',
+            resetCards: 'Restore default cards', ccyHint: 'The card currency is always the PFinance account’s currency. If it differs from the dashboard, the big number shows the balance in the account currency and the dashboard currency below it.',
             decimals: 'Decimal places', compact: 'Shorten large amounts', compactHint: 'From 10,000: 12.3k, 1.25M', example: 'Example',
             privNow: 'Blur all amounts now', privStart: 'Turn on when the dashboard opens', privHint: 'Press P to turn it on and off. Handy when you show your screen to someone.',
             exp: 'Export settings', expHint: 'Saves the dashboard settings (filters, cards, accounts, theme, etc.) to one .json file. Records, goals and budgets are not included: they live in PFinance.',
@@ -369,7 +374,7 @@
             account: 'Konto', name: 'Nazwa na karcie', subtitle: 'Podpis (bank)', ccy: 'Waluta konta', ccyBase: 'Jak w dashboardzie', design: 'Wygląd', custom: 'Własne kolory',
             show: 'Pokaż', hide: 'Ukryj', up: 'Przenieś wyżej', down: 'Przenieś niżej', edit: 'Edytuj', del: 'Usuń kartę', done: 'Gotowe',
             add: 'Dodaj kartę', addPick: 'Wybierz konto…', maxCards: `Najwyżej ${PF_CARDS_MAX} kart.`, noAccounts: 'Brak innych kont w danych.',
-            resetCards: 'Przywróć domyślne karty', ccyHint: 'Jeśli waluta różni się od waluty dashboardu, duża liczba pokazuje saldo w walucie konta (wiersze PFinance w tej walucie), a poniżej w walucie dashboardu.',
+            resetCards: 'Przywróć domyślne karty', ccyHint: 'Waluta karty jest zawsze walutą konta w PFinance. Jeśli różni się od waluty dashboardu, duża liczba pokazuje saldo w walucie konta, a poniżej w walucie dashboardu.',
             decimals: 'Miejsca po przecinku', compact: 'Skracaj duże kwoty', compactHint: 'Od 10 000: 12,3 tys., 1,25 mln', example: 'Przykład',
             privNow: 'Rozmyj teraz wszystkie kwoty', privStart: 'Włączaj przy otwarciu dashboardu', privHint: 'Naciśnij P, aby włączyć lub wyłączyć. Przydatne, gdy pokazujesz komuś ekran.',
             exp: 'Eksportuj ustawienia', expHint: 'Zapisuje ustawienia dashboardu (filtry, karty, konta, motyw itd.) do jednego pliku .json. Wpisy, cele i budżety nie są dołączane: są w PFinance.',
@@ -383,7 +388,7 @@
             account: 'Cuenta', name: 'Nombre en la tarjeta', subtitle: 'Subtítulo (banco)', ccy: 'Moneda de la cuenta', ccyBase: 'Igual que el panel', design: 'Diseño', custom: 'Colores personalizados',
             show: 'Mostrar', hide: 'Ocultar', up: 'Subir', down: 'Bajar', edit: 'Editar', del: 'Eliminar tarjeta', done: 'Listo',
             add: 'Añadir tarjeta', addPick: 'Elige una cuenta…', maxCards: `Como máximo ${PF_CARDS_MAX} tarjetas.`, noAccounts: 'No hay otras cuentas en los datos.',
-            resetCards: 'Restaurar tarjetas predeterminadas', ccyHint: 'Si la moneda difiere de la del panel, la cifra grande muestra el saldo en la moneda de la cuenta (filas de PFinance en esa moneda) y debajo en la moneda del panel.',
+            resetCards: 'Restaurar tarjetas predeterminadas', ccyHint: 'La moneda de la tarjeta es siempre la de la cuenta de PFinance. Si difiere de la del panel, la cifra grande muestra el saldo en la moneda de la cuenta y debajo en la moneda del panel.',
             decimals: 'Decimales', compact: 'Abreviar importes grandes', compactHint: 'Desde 10 000: 12,3 mil, 1,25 M', example: 'Ejemplo',
             privNow: 'Difuminar ahora todos los importes', privStart: 'Activar al abrir el panel', privHint: 'Pulsa P para activarlo y desactivarlo. Útil cuando enseñas la pantalla a alguien.',
             exp: 'Exportar ajustes', expHint: 'Guarda los ajustes del panel (filtros, tarjetas, cuentas, tema, etc.) en un único archivo .json. Los registros, objetivos y presupuestos no se incluyen: están en PFinance.',
@@ -397,7 +402,7 @@
             account: 'Compte', name: 'Nom sur la carte', subtitle: 'Sous-titre (banque)', ccy: 'Devise du compte', ccyBase: 'Comme le tableau de bord', design: 'Design', custom: 'Couleurs personnalisées',
             show: 'Afficher', hide: 'Masquer', up: 'Monter', down: 'Descendre', edit: 'Modifier', del: 'Supprimer la carte', done: 'Terminé',
             add: 'Ajouter une carte', addPick: 'Choisissez un compte…', maxCards: `Au maximum ${PF_CARDS_MAX} cartes.`, noAccounts: 'Aucun autre compte dans les données.',
-            resetCards: 'Rétablir les cartes par défaut', ccyHint: 'Si la devise diffère de celle du tableau de bord, le grand chiffre affiche le solde dans la devise du compte (lignes PFinance dans cette devise) et, en dessous, dans la devise du tableau de bord.',
+            resetCards: 'Rétablir les cartes par défaut', ccyHint: 'La devise de la carte est toujours celle du compte PFinance. Si elle diffère de celle du tableau de bord, le grand chiffre affiche le solde dans la devise du compte et, en dessous, dans la devise du tableau de bord.',
             decimals: 'Décimales', compact: 'Abréger les grands montants', compactHint: 'À partir de 10 000 : 12,3 k, 1,25 M', example: 'Exemple',
             privNow: 'Flouter tous les montants maintenant', privStart: 'Activer à l’ouverture du tableau de bord', privHint: 'Appuyez sur P pour l’activer ou le désactiver. Pratique quand vous montrez votre écran à quelqu’un.',
             exp: 'Exporter les paramètres', expHint: 'Enregistre les paramètres du tableau de bord (filtres, cartes, comptes, thème, etc.) dans un seul fichier .json. Les opérations, objectifs et budgets ne sont pas inclus : ils sont dans PFinance.',
@@ -411,7 +416,7 @@
             account: 'Conto', name: 'Nome sulla carta', subtitle: 'Sottotitolo (banca)', ccy: 'Valuta del conto', ccyBase: 'Come la dashboard', design: 'Design', custom: 'Colori personalizzati',
             show: 'Mostra', hide: 'Nascondi', up: 'Sposta su', down: 'Sposta giù', edit: 'Modifica', del: 'Elimina carta', done: 'Fatto',
             add: 'Aggiungi carta', addPick: 'Scegli un conto…', maxCards: `Al massimo ${PF_CARDS_MAX} carte.`, noAccounts: 'Nessun altro conto nei dati.',
-            resetCards: 'Ripristina le carte predefinite', ccyHint: 'Se la valuta è diversa da quella della dashboard, il numero grande mostra il saldo nella valuta del conto (righe PFinance in quella valuta) e sotto nella valuta della dashboard.',
+            resetCards: 'Ripristina le carte predefinite', ccyHint: 'La valuta della carta è sempre quella del conto PFinance. Se è diversa da quella della dashboard, il numero grande mostra il saldo nella valuta del conto e sotto nella valuta della dashboard.',
             decimals: 'Decimali', compact: 'Abbrevia gli importi grandi', compactHint: 'Da 10.000: 12,3 mila, 1,25 Mln', example: 'Esempio',
             privNow: 'Sfoca ora tutti gli importi', privStart: 'Attiva all’apertura della dashboard', privHint: 'Premi P per attivarla e disattivarla. Utile quando mostri lo schermo a qualcuno.',
             exp: 'Esporta impostazioni', expHint: 'Salva le impostazioni della dashboard (filtri, carte, conti, tema, ecc.) in un unico file .json. Movimenti, obiettivi e budget non sono inclusi: sono in PFinance.',
@@ -558,7 +563,7 @@
                     React.createElement("button", { type: "button", className: "pfs-card-meta", onClick: () => setEditId(open ? null : c.id), title: T.edit },
                         React.createElement("div", { className: "pfs-card-name" }, c.title || c.account),
                         React.createElement("div", { className: "pfs-card-acc" }, `${T.account}: ${c.account}`),
-                        React.createElement("div", { className: "pfs-card-acc" }, `${T.ccy}: ${c.ccy || T.ccyBase.toLowerCase()}`)),
+                        React.createElement("div", { className: "pfs-card-acc" }, `${T.ccy}: ${pfCardCcy(c) || T.ccyBase.toLowerCase()}`)),
                     React.createElement("div", { className: "pfs-card-btns" },
                         React.createElement("button", { type: "button", className: "pfs-ibtn", onClick: () => patchCard(c.id, { show: off }), title: off ? T.show : T.hide, "aria-label": off ? T.show : T.hide, "aria-pressed": !off },
                             React.createElement(PfIcon, { d: off ? PF_SET_ICONS.priv : 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' })),
@@ -576,12 +581,7 @@
                             React.createElement("input", { className: "pfs-input", type: "text", maxLength: 24, value: c.title || '', placeholder: c.account, onChange: e => patchCard(c.id, { title: e.target.value }) })),
                         React.createElement("label", { className: "pfs-field" },
                             React.createElement("span", null, T.subtitle),
-                            React.createElement("input", { className: "pfs-input", type: "text", maxLength: 32, value: c.subtitle || '', onChange: e => patchCard(c.id, { subtitle: e.target.value }) })),
-                        React.createElement("label", { className: "pfs-field" },
-                            React.createElement("span", null, T.ccy),
-                            React.createElement(DashboardSelect, { className: "pfs-select", value: c.ccy || '', onChange: e => patchCard(c.id, { ccy: e.target.value }) },
-                                React.createElement("option", { value: "" }, T.ccyBase),
-                                PF_CARD_CCYS.map(x => React.createElement("option", { key: x, value: x }, x))))),
+                            React.createElement("input", { className: "pfs-input", type: "text", maxLength: 32, value: c.subtitle || '', onChange: e => patchCard(c.id, { subtitle: e.target.value }) }))),
                     React.createElement("p", { className: "pfs-hint" }, T.ccyHint),
                     !pfIsCoreCardAccount(c.account) && (() => {
                         const AT = PF_ASSET_TEXT[lang] || PF_ASSET_TEXT.uk;

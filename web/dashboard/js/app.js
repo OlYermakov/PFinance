@@ -4117,7 +4117,8 @@
                                                 }
                                                 // Public: a card without its own currency shows the PFinance account's currency, as the app does
                                                 const pfAcc = (window.PF_PUBLIC && assetsData.accInfo) ? assetsData.accInfo.get(pfAccKey(name)) : null;
-                                                const cfgCcy = c.__cfg && c.__cfg.ccy ? String(c.__cfg.ccy).toUpperCase() : (pfAcc ? pfAcc.ccy : '');
+                                                // The card's currency is always the PFinance account's currency (never a stored choice)
+                                                const cfgCcy = pfAcc ? pfAcc.ccy : (c.__cfg && c.__cfg.ccy ? String(c.__cfg.ccy).toUpperCase() : '');
                                                 const isMono = isUahCardName(name) && (!cfgCcy || cfgCcy === 'UAH');
                                                 // Валюта рахунку з налаштувань: великою цифрою — баланс у валюті рахунку, під ним — у валюті дашборду
                                                 const altCcy = (!isMono && cfgCcy && cfgCcy !== String(baseCcy).toUpperCase()) ? cfgCcy : '';
