@@ -1593,6 +1593,18 @@ List<(String, List<(String, String)>)> _helpSections() => [
         ),
       ),
       (
+        tr('Кошик'),
+        tr(
+          'Видалений запис 30 днів лежить у «Більше → Кошик». Торкнись його й натисни «Відновити»: запис повернеться на свій рахунок і дату з усією історією змін. Чек із частинами повертається цілком. Через 30 днів запис зникає з кошика.',
+        ),
+      ),
+      (
+        tr('Історія змін'),
+        tr(
+          'У редакторі збереженого запису вгорі є значок годинника зі стрілкою. Він показує, коли запис змінювали (у спільному обліку — і ким) і що саме змінилося: сума, рахунок, категорія, дата, нотатка. Кнопка «Відновити» біля попередньої версії повертає її, а поточна версія лишається в історії. Зберігаються останні 20 версій.',
+        ),
+      ),
+      (
         tr('Копія запису'),
         tr(
           'Увімкни «Більше → Копіювання записів». Тоді у відкритому записі буде кнопка «Копіювати»: вона створює такий самий запис на сьогодні або на дату оригіналу, як обрано в тих самих налаштуваннях.',
@@ -1958,5 +1970,101 @@ class _HelpPageState extends State<_HelpPage> {
         ],
       ),
     );
+  }
+}
+
+/// What a record is about, for lists outside «Записи» (trash, history).
+String txnLabel(AppStore store, Txn t) {
+  if (t.type == TxType.transfer) {
+    final path = '${store.account(t.accountId)?.name ?? '?'} → ${store.account(t.toAccountId)?.name ?? '?'}';
+    return t.note.isNotEmpty ? '${t.note} · $path' : path;
+  }
+  final cat = store.category(t.categoryId)?.name ?? tr('Без категорії');
+  return t.note.isNotEmpty ? '${t.note} · $cat' : cat;
+}
+
+/// «Більше → Кошик»: records deleted in the last 30 days; a tap puts one back.
+class _TrashPage extends StatelessWidget {
+  const _TrashPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final list = store.trash();
+    final time = DateFormat('d MMM y, HH:mm', locale);
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Кошик'))),
+      body: ListView(
+        children: [
+          _InfoHeader(Icons.delete_outline_rounded, tr('Видалені записи зберігаються тут 30 днів. Торкнись запису, щоб його відновити.')),
+          const SizedBox(height: 12),
+          if (list.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(tr('Кошик порожній.'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            )
+          else
+            _Group(
+              children: [
+                for (final t in list)
+                  () {
+                    final parts = store.deletedWith(t);
+                    final cur = store.account(t.accountId)?.currency ?? store.baseCurrency;
+                    final sum = parts.fold(0, (s, x) => s + x.amount);
+                    final who = t.by.isEmpty ? '' : ' · ${t.by}';
+                    return _Item(
+                      null,
+                      txnLabel(store, t),
+                      subtitle: '${tr('Видалено {0}', [time.format(t.updatedAt)])}$who',
+                      trailing: Padding(
+                        padding: const EdgeInsets.only(left: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              money(sum, cur),
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: switch (t.type) {
+                                  TxType.expense => AppPalette.of(context).expense,
+                                  TxType.income => incomeColor(context, store),
+                                  _ => null,
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(shortDate(t.date), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                      onTap: store.canWriteTxn(t) ? () => _restore(context, store, t) : null,
+                    );
+                  }(),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _restore(BuildContext context, AppStore store, Txn t) async {
+    final ok = await showSheetDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Відновити запис?')),
+        content: Text(txnLabel(store, t)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Скасувати'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Відновити'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await store.restoreTxn(t);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(tr('Запис відновлено'))));
+    }
   }
 }

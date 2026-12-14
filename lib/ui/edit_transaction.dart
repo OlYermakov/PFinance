@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1304,7 +1305,23 @@ class _TxnEditorState extends State<TxnEditor> {
           child: Text(title, key: ValueKey(title)),
         ),
         centerTitle: true,
-        actions: [if (!locked && store.canEditSetup) IconButton(tooltip: tr('Шаблони'), icon: const Icon(Icons.star_outline_rounded), onPressed: _templates)],
+        actions: [
+          if (widget.existing != null && !_isRule && store.txns.any((x) => x.id == widget.existing!.id))
+            IconButton(
+              tooltip: tr('Історія змін'),
+              icon: const Icon(Icons.history_rounded),
+              onPressed: () async {
+                final cur = store.txns.where((x) => x.id == widget.existing!.id).firstOrNull ?? widget.existing!;
+                final reverted = await showTxnHistory(context, cur, canRevert: !locked);
+                if (reverted && context.mounted) {
+                  final messenger = ScaffoldMessenger.of(context);
+                  Navigator.pop(context);
+                  messenger.showSnackBar(SnackBar(content: Text(tr('Попередню версію повернуто'))));
+                }
+              },
+            ),
+          if (!locked && store.canEditSetup) IconButton(tooltip: tr('Шаблони'), icon: const Icon(Icons.star_outline_rounded), onPressed: _templates),
+        ],
       ),
       body: SafeArea(
         top: false,
@@ -2411,4 +2428,118 @@ class _LockedForm extends StatelessWidget {
         if (w is Text) w else IgnorePointer(child: w),
     ],
   );
+}
+
+/// «Історія змін» of a record: who changed it and when, what changed in each
+/// version, and «Повернути» to bring an earlier version back. Returns true
+/// when a version was brought back.
+Future<bool> showTxnHistory(BuildContext context, Txn t, {bool canRevert = true}) async {
+  final store = StoreScope.read(context);
+  final time = DateFormat('d MMM y, HH:mm', locale);
+  String cur(Map<String, Object?> c) => store.account(c['accountId'] as String?)?.currency ?? store.baseCurrency;
+  String typeName(Object? v) => switch (v) {
+    'income' => tr('Дохід'),
+    'transfer' => tr('Переказ'),
+    _ => tr('Витрата'),
+  };
+  String show(String k, Map<String, Object?> c) {
+    final v = c[k];
+    return switch (k) {
+      'type' => typeName(v),
+      'amount' => formatPlainMoney((v as num?)?.toInt() ?? 0, cur(c)),
+      'toAmount' => v == null ? '—' : formatPlainMoney((v as num).toInt(), store.account(c['toAccountId'] as String?)?.currency ?? store.baseCurrency),
+      'accountId' || 'toAccountId' => store.account(v as String?)?.name ?? '—',
+      'categoryId' => store.category(v as String?)?.name ?? '—',
+      'date' => v is int ? time.format(DateTime.fromMillisecondsSinceEpoch(v)) : '—',
+      'enteredAmount' => v == null ? '—' : formatPlainMoney((v as num).toInt(), (c['enteredCur'] as String?) ?? cur(c)),
+      _ => (v == null || '$v'.isEmpty) ? '—' : '$v',
+    };
+  }
+
+  final labels = {
+    'type': tr('Тип'),
+    'amount': tr('Сума'),
+    'enteredAmount': tr('Сума у валюті'),
+    'accountId': tr('Рахунок'),
+    'toAccountId': tr('Куди'),
+    'toAmount': tr('Сума зарахування'),
+    'categoryId': tr('Категорія'),
+    'date': tr('Дата'),
+    'note': tr('Нотатка'),
+    'partNote': tr('Нотатка частини'),
+    'memo': tr('Опис'),
+  };
+  // newest first: the record now, then its earlier versions
+  final versions = [(at: t.updatedAt, by: t.by, c: t.content, rev: null as TxnRev?), for (final h in t.history.reversed) (at: h.at, by: h.by, c: h.content, rev: h)];
+  final revert = await showModalBottomSheet<TxnRev>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 520, maxHeight: 640),
+    builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      final muted = TextStyle(color: scheme.onSurfaceVariant, fontSize: 13);
+      return ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        children: [
+          Text(tr('Історія змін'), style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          if (t.history.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('Запис ще не змінювали.'), style: muted)),
+          for (var i = 0; i < versions.length; i++) ...[
+            Divider(height: 24, color: hairline(context, 0.10)),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(i == 0 ? tr('Зараз') : time.format(versions[i].at), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      Text(
+                        [if (i == 0) tr('змінено {0}', [time.format(versions[i].at)]), if (versions[i].by.isNotEmpty) versions[i].by].join(' · '),
+                        style: muted,
+                      ),
+                    ],
+                  ),
+                ),
+                if (i > 0 && canRevert)
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(shape: const StadiumBorder(), visualDensity: VisualDensity.compact),
+                    onPressed: () => Navigator.pop(context, versions[i].rev),
+                    child: Text(tr('Відновити')),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            // what this version had that the next newer one changed
+            ...() {
+              final c = versions[i].c;
+              final newer = i == 0 ? null : versions[i - 1].c;
+              final keys = newer == null
+                  ? ['type', 'amount', 'accountId', if (c['type'] == 'transfer') 'toAccountId' else 'categoryId', 'date', 'note']
+                  : labels.keys.where((k) => !TxnRev.same(c[k], newer[k])).toList();
+              return [
+                for (final k in keys)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1.5),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: '${labels[k]}: ', style: muted),
+                          TextSpan(text: show(k, c)),
+                          if (newer != null) TextSpan(text: '  →  ${show(k, newer)}', style: muted),
+                        ],
+                      ),
+                    ),
+                  ),
+              ];
+            }(),
+          ],
+        ],
+      );
+    },
+  );
+  if (revert == null) return false;
+  await store.revertTxn(t, revert);
+  return true;
 }
