@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -2252,6 +2253,7 @@ class NoteSuggestField extends StatefulWidget {
 class _NoteSuggestFieldState extends State<NoteSuggestField> {
   final _link = LayerLink();
   final _overlay = OverlayPortalController();
+  final _fieldKey = GlobalKey();
   double _width = 240;
 
   @override
@@ -2285,25 +2287,39 @@ class _NoteSuggestFieldState extends State<NoteSuggestField> {
         final q = c.text.trim();
         final list = widget.focusNode.hasFocus && q.isNotEmpty ? widget.suggest(q).where((s) => s != c.text).toList() : const <String>[];
         if (list.isEmpty) return const SizedBox.shrink();
+        // Above the field like MM; below it when there is more room there
+        // (a field high up on a phone with the keyboard open). The list is
+        // never taller than the room it has, so no row is pushed off screen.
+        final mq = MediaQuery.of(context);
+        final box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+        final top = box != null && box.hasSize ? box.localToGlobal(Offset.zero).dy : mq.size.height / 2;
+        final bottom = box != null && box.hasSize ? top + box.size.height : top;
+        final roomAbove = top - mq.padding.top - 12;
+        final roomBelow = mq.size.height - mq.viewInsets.bottom - mq.padding.bottom - bottom - 12;
+        final want = math.min(224.0, list.length * 37.0 + 12);
+        final above = roomAbove >= want || roomAbove >= roomBelow;
+        final maxH = math.max(60.0, math.min(224.0, above ? roomAbove : roomBelow));
+        final dark = Theme.of(context).brightness == Brightness.dark;
         return CompositedTransformFollower(
           link: _link,
-          targetAnchor: Alignment.topLeft,
-          followerAnchor: Alignment.bottomLeft,
-          offset: const Offset(-16, -4),
+          targetAnchor: above ? Alignment.topLeft : Alignment.bottomLeft,
+          followerAnchor: above ? Alignment.bottomLeft : Alignment.topLeft,
+          offset: Offset(-16, above ? -4 : 4),
           child: Align(
-            alignment: Alignment.bottomLeft,
+            alignment: above ? Alignment.bottomLeft : Alignment.topLeft,
             // a tap here must not count as "outside" the field
             child: TextFieldTapRegion(
               child: SizedBox(
                 width: _width + 16,
                 child: Material(
-                  color: const Color(0xFF3A3C42),
-                  borderRadius: BorderRadius.circular(8),
+                  // the app's own panel colours, light or dark
+                  color: dark ? const Color(0xFF2A2D35) : Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: hairline(context, 0.14))),
                   elevation: 6,
                   clipBehavior: Clip.antiAlias,
                   // every match; a long list scrolls (about six rows visible)
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 224),
+                    constraints: BoxConstraints(maxHeight: maxH),
                     child: ListView(
                       shrinkWrap: true,
                       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -2332,6 +2348,7 @@ class _NoteSuggestFieldState extends State<NoteSuggestField> {
           builder: (context, box) {
             _width = box.maxWidth;
             return TextField(
+              key: _fieldKey,
               controller: c,
               focusNode: widget.focusNode,
               style: widget.style,
