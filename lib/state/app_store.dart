@@ -830,11 +830,52 @@ class AppStore extends ChangeNotifier {
     if (t.atBase != null && old != null && (old.amount != t.amount || old.accountId != t.accountId || _dayKey(old.date) != _dayKey(t.date))) {
       t = t.withBase(null, null);
     }
+    t = _withHistory(t, old);
     _replace(_txns, t);
     _sortTxns();
     await _save(t);
     if (_needsRate(t)) unawaited(fillDayRates());
   }
+
+  /// Who is saving: the sync account's email, empty without sync.
+  String get _me => sync.session?.email ?? '';
+
+  /// [t] as saved now: by whom, and the earlier versions (the old one added
+  /// when a person changed what the record says; deleting or restoring
+  /// keeps the list as it is).
+  Txn _withHistory(Txn t, Txn? old) {
+    var history = old?.history ?? const <TxnRev>[];
+    if (old != null && !old.deleted && !t.deleted && !_sameContent(old.content, t.content)) {
+      history = [...history, TxnRev(at: old.updatedAt, by: old.by, content: old.content)];
+      if (history.length > TxnRev.keep) history = history.sublist(history.length - TxnRev.keep);
+    }
+    return t.withMeta(by: _me, history: history);
+  }
+
+  static bool _sameContent(Map<String, Object?> a, Map<String, Object?> b) => {...a.keys, ...b.keys}.every((k) => TxnRev.same(a[k], b[k]));
+
+  /// Deleted records of the last [days] days, newest deletion first; one
+  /// record per split receipt.
+  List<Txn> trash({int days = 30}) {
+    final since = DateTime.now().subtract(Duration(days: days));
+    final seen = <String>{};
+    final out = <Txn>[];
+    for (final t in _txns.where((t) => t.deleted && t.updatedAt.isAfter(since)).toList()..sort((a, b) => b.updatedAt.compareTo(a.updatedAt))) {
+      if (t.splitId != null && !seen.add(t.splitId!)) continue;
+      final a = account(t.accountId);
+      if (a == null || a.deleted) continue; // its account is gone too
+      out.add(t);
+    }
+    return out;
+  }
+
+  /// The deleted parts of the receipt [t] belongs to that went with it.
+  List<Txn> deletedWith(Txn t) => t.splitId == null
+      ? [t]
+      : _txns.where((x) => x.splitId == t.splitId && x.deleted && x.updatedAt.difference(t.updatedAt).inSeconds.abs() < 60).toList();
+
+  /// Puts [t] back to how it was in [rev] (the current version goes to history).
+  Future<void> revertTxn(Txn t, TxnRev rev) => saveTxn(t.withContent(rev.content));
 
   Future<void> deleteTxn(Txn t) async {
     if (t.splitId == null) return saveTxn(t.copyWith(deleted: true));
@@ -863,15 +904,11 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  /// Restores a just deleted record (and the rest of its split receipt).
+  /// Restores a deleted record (and the parts of its split receipt deleted
+  /// with it): right after deleting, or later from the trash.
   Future<void> restoreTxn(Txn t) async {
-    final ids = t.splitId == null
-        ? {t.id}
-        : {
-            for (final x in _txns)
-              if (x.splitId == t.splitId && x.deleted && x.updatedAt.isAfter(DateTime.now().subtract(const Duration(minutes: 1)))) x.id,
-          };
-    for (final x in _txns.where((x) => ids.contains(x.id)).toList()) {
+    final cur = _txns.where((x) => x.id == t.id).firstOrNull ?? t;
+    for (final x in deletedWith(cur)) {
       await saveTxn(x.copyWith(deleted: false));
     }
   }

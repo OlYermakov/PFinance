@@ -244,6 +244,12 @@ class Txn implements Entity {
 
   /// A split part's own note («мийні засоби»), shown with the shared [note].
   final String partNote;
+
+  /// Who saved this version (email in sync, empty on a device without sync).
+  final String by;
+
+  /// Earlier versions of this record, oldest first (at most [TxnRev.keep]).
+  final List<TxnRev> history;
   @override
   final DateTime updatedAt;
   @override
@@ -266,10 +272,60 @@ class Txn implements Entity {
     this.enteredCur,
     this.splitId,
     this.partNote = '',
+    this.by = '',
+    this.history = const [],
     DateTime? updatedAt,
     this.deleted = false,
   }) : id = id ?? newId(),
        updatedAt = updatedAt ?? DateTime.now();
+
+  /// The fields a person edits (what history compares and keeps).
+  Map<String, Object?> get content => {
+    'type': type.name,
+    'amount': amount,
+    'accountId': accountId,
+    'toAccountId': toAccountId,
+    'toAmount': toAmount,
+    'categoryId': categoryId,
+    'date': date.millisecondsSinceEpoch,
+    'note': note,
+    'memo': memo,
+    'enteredAmount': enteredAmount,
+    'enteredCur': enteredCur,
+    'partNote': partNote,
+  };
+
+  /// This record with an earlier version's [content] (rate looked up again).
+  Txn withContent(Map<String, Object?> c) => Txn.fromJson({
+    ...toJson(),
+    ...c,
+    'atBase': null,
+    'atBaseCur': null,
+    'updatedAt': DateTime.now().millisecondsSinceEpoch,
+  });
+
+  Txn withMeta({required String by, required List<TxnRev> history}) => Txn(
+    id: id,
+    type: type,
+    amount: amount,
+    accountId: accountId,
+    toAccountId: toAccountId,
+    toAmount: toAmount,
+    categoryId: categoryId,
+    date: date,
+    note: note,
+    memo: memo,
+    atBase: atBase,
+    atBaseCur: atBaseCur,
+    enteredAmount: enteredAmount,
+    enteredCur: enteredCur,
+    splitId: splitId,
+    partNote: partNote,
+    by: by,
+    history: history,
+    updatedAt: updatedAt,
+    deleted: deleted,
+  );
 
   Txn withBase(int? value, String? currency) => Txn(
     id: id,
@@ -288,6 +344,8 @@ class Txn implements Entity {
     enteredCur: enteredCur,
     splitId: splitId,
     partNote: partNote,
+    by: by,
+    history: history,
     deleted: deleted,
   );
 
@@ -308,6 +366,8 @@ class Txn implements Entity {
     enteredCur: enteredCur,
     splitId: splitId,
     partNote: partNote,
+    by: by,
+    history: history,
     deleted: deleted ?? this.deleted,
   );
 
@@ -329,6 +389,8 @@ class Txn implements Entity {
     if (enteredCur != null) 'enteredCur': enteredCur,
     if (splitId != null) 'splitId': splitId,
     if (partNote.isNotEmpty) 'partNote': partNote,
+    if (by.isNotEmpty) 'by': by,
+    if (history.isNotEmpty) 'history': [for (final h in history) h.toJson()],
     'updatedAt': updatedAt.millisecondsSinceEpoch,
     'deleted': deleted,
   };
@@ -350,8 +412,35 @@ class Txn implements Entity {
     enteredCur: j['enteredCur'] as String?,
     splitId: j['splitId'] as String?,
     partNote: j['partNote'] as String? ?? '',
+    by: j['by'] as String? ?? '',
+    history: [
+      for (final h in (j['history'] as List?) ?? const [])
+        if (h is Map) TxnRev.fromJson(h.cast<String, Object?>()),
+    ],
     updatedAt: _date(j['updatedAt']),
     deleted: j['deleted'] as bool? ?? false,
+  );
+}
+
+/// An earlier version of a record: when it was saved, by whom, and its
+/// editable fields ([Txn.content]).
+class TxnRev {
+  const TxnRev({required this.at, required this.by, required this.content});
+  static const keep = 20;
+
+  /// Field values match; an empty text counts as no value.
+  static bool same(Object? a, Object? b) => (a == '' ? null : a) == (b == '' ? null : b);
+
+  final DateTime at;
+  final String by;
+  final Map<String, Object?> content;
+
+  Map<String, Object?> toJson() => {'at': at.millisecondsSinceEpoch, if (by.isNotEmpty) 'by': by, 'c': content};
+
+  factory TxnRev.fromJson(Map<String, Object?> j) => TxnRev(
+    at: _date(j['at']),
+    by: j['by'] as String? ?? '',
+    content: ((j['c'] as Map?) ?? const {}).cast<String, Object?>(),
   );
 }
 
