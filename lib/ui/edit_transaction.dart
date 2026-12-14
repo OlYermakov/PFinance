@@ -1166,7 +1166,9 @@ class _TxnEditorState extends State<TxnEditor> {
             accent: accent,
             style: _valueStyle,
             hint: tr('магазин, одержувач…'),
-            suggest: (q) => _type == TxType.transfer ? const <String>[] : store.noteSuggestions(_parts != null ? null : (_subId ?? _categoryId), q),
+            suggest: (q) => _type == TxType.transfer
+                ? store.noteSuggestions(null, q, transfer: true)
+                : store.noteSuggestions(_parts != null ? null : (_subId ?? _categoryId), q),
             onChanged: () => setState(() {}),
             onSubmitted: () => _save(),
           ),
@@ -2298,11 +2300,13 @@ class _NoteSuggestFieldState extends State<NoteSuggestField> {
                   color: const Color(0xFF3A3C42),
                   borderRadius: BorderRadius.circular(8),
                   elevation: 6,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  clipBehavior: Clip.antiAlias,
+                  // every match; a long list scrolls (about six rows visible)
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 224),
+                    child: ListView(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       children: [
                         for (final s in list)
                           InkWell(

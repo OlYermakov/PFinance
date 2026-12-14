@@ -31,5 +31,23 @@ void main() {
     );
     expect(s.partNoteSuggestions(home.id, 'La'), ['Lampe']);
     expect(s.partNoteSuggestions(food.id, 'L').first, 'Lidl');
+    // split-part notes are suggested in a record's own note too
+    expect(s.noteSuggestions(home.id, 'La'), ['Lampe']);
+
+    // every match, not only the first six
+    for (var i = 0; i < 9; i++) {
+      await add('Shop $i', home);
+    }
+    expect(s.noteSuggestions(home.id, 'Shop').length, 9);
+
+    // transfers suggest transfer notes only, and never leak into other records
+    final acc2 = Account(name: 'Second', kind: AccountKind.savings, currency: s.baseCurrency);
+    await s.saveAccount(acc2);
+    await s.saveTxn(
+      Txn(type: TxType.transfer, amount: 100, accountId: s.accounts.first.id, toAccountId: acc2.id, date: DateTime.now(), note: 'Savings top-up'),
+    );
+    expect(s.noteSuggestions(null, 'sav', transfer: true), ['Savings top-up']);
+    expect(s.noteSuggestions(null, 'sav'), isEmpty);
+    expect(s.noteSuggestions(null, 'Lidl', transfer: true), isEmpty);
   });
 }
