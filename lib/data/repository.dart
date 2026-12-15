@@ -84,6 +84,30 @@ class Repository {
     onLocalChange?.call();
   }
 
+  /// Saves many records in one transaction and asks for one sync: a reset
+  /// of thousands of records is a few batch writes instead of thousands of
+  /// single ones (in the browser each single write costs about a millisecond).
+  Future<void> putAll(Iterable<Entity> list) async {
+    if (list.isEmpty) return;
+    final byKind = <String, List<Entity>>{};
+    for (final e in list) {
+      byKind.putIfAbsent(kindOf(e), () => []).add(e);
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction((t) async {
+      for (final MapEntry(key: kind, value: es) in byKind.entries) {
+        await _storeOf(kind)!.records([for (final e in es) e.id]).put(t, [for (final e in es) e.toJson()]);
+        // As _touch: a stamp newer than any each record had.
+        final keys = [for (final e in es) '$kind/${e.id}'];
+        final old = await stamps.records(keys).get(t);
+        final at = [for (final o in old) o == null || now > o ? now : o + 1];
+        await stamps.records(keys).put(t, at);
+        await dirty.records(keys).put(t, at);
+      }
+    });
+    onLocalChange?.call();
+  }
+
   Future<Object?> getSetting(String key) => settings.record(key).get(db);
   Future<void> setSetting(String key, Object? value) async {
     if (!syncedSettings.contains(key)) {

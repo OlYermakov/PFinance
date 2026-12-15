@@ -369,6 +369,8 @@ const t = <String, String>{
   'Видалити всі дані?': '¿Eliminar todos los datos?',
   'Усі записи, рахунки, категорії й налаштування буде видалено без можливості відновлення.':
       'Todos los registros, cuentas, categorías y ajustes se eliminarán sin posibilidad de recuperarlos.',
+  'Видаляю записи…': 'Eliminando registros…',
+  'Записи видалено': 'Registros eliminados',
   'Скинути лише записи (решта залишиться)': 'Restablecer solo los registros (el resto se queda)',
   'Видалити всі записи?': '¿Eliminar todos los registros?',
   'Записи, повтори й бюджети буде видалено. Рахунки, категорії й налаштування залишаться.':
