@@ -26,3 +26,9 @@ String takeDeviceCode() => impl.takeDeviceCode();
 
 /// The dashboard's address to type on a computer (northbeam-apps.github.io/PFinance/dashboard/).
 String get siteAddress => impl.siteAddress;
+
+/// Whether a text field may take the focus by itself (autofocus, or the app
+/// moving to the next field). Not on iPhone/iPad: iOS 27 shows no keyboard
+/// for a field the app focused, and then not even for a tap on it. There the
+/// field waits unfocused for the user's tap, which opens the keyboard.
+bool get autoFocusText => !isIos;

@@ -9,6 +9,7 @@ import 'theme.dart';
 import 'transactions_page.dart' show DayCard;
 import 'widgets.dart';
 import '../l10n/l10n.dart';
+import 'pwa.dart';
 
 /// Opens the record search (MM: the magnifier at the top left of «Записи»).
 Future<void> openSearch(BuildContext context) => Navigator.of(context).push(AppRoute<void>(builder: (_) => const AuroraBackground(child: SearchPage())));
@@ -376,7 +377,7 @@ class _SearchPageState extends State<SearchPage> {
                   child: TextField(
                     controller: _text,
                     focusNode: _focus,
-                    autofocus: true,
+                    autofocus: autoFocusText,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: tr('Нотатка, категорія або рахунок'),

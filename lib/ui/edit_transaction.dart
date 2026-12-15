@@ -11,6 +11,7 @@ import 'more_page.dart' show CategoriesPage, accountsSettingsPage, currencyNames
 import 'theme.dart';
 import 'widgets.dart';
 import '../l10n/l10n.dart';
+import 'pwa.dart';
 
 /// Opens the full-screen record editor (Money Manager layout: labelled rows on
 /// top, a picker panel at the bottom).
@@ -397,7 +398,8 @@ class _TxnEditorState extends State<TxnEditor> {
       }
     });
     // MM: after the amount the note takes over, with the keyboard.
-    if (_panel == null && (from == _Field.amount || from == _Field.toAmount || from == _Field.fee) && _note.text.isEmpty) {
+    // (Not on iPhone/iPad: there a tap on the note opens the keyboard.)
+    if (autoFocusText && _panel == null && (from == _Field.amount || from == _Field.toAmount || from == _Field.fee) && _note.text.isEmpty) {
       _noteFocus.requestFocus();
     }
   }
@@ -425,7 +427,7 @@ class _TxnEditorState extends State<TxnEditor> {
     final f = order[i + 1];
     if (f == null) {
       setState(() => _panel = null);
-      _noteFocus.requestFocus();
+      if (autoFocusText) _noteFocus.requestFocus();
     } else {
       FocusScope.of(context).unfocus();
       setState(() => _panel = f);
@@ -783,7 +785,7 @@ class _TxnEditorState extends State<TxnEditor> {
           children: [
             TextField(
               controller: ctrl,
-              autofocus: true,
+              autofocus: autoFocusText,
               decoration: InputDecoration(prefixText: '#', hintText: tr('відпустка')),
               onSubmitted: (v) => Navigator.pop(context, v),
             ),
@@ -2278,10 +2280,13 @@ class _NoteSuggestFieldState extends State<NoteSuggestField> {
     super.initState();
     widget.focusNode.addListener(_refresh);
     widget.controller.addListener(_refresh);
-    // always mounted; draws nothing unless there are matches
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _overlay.show();
-    });
+  }
+
+  /// The matches to list under the field (none when it is not focused).
+  List<String> _matches() {
+    final c = widget.controller;
+    final q = c.text.trim();
+    return widget.focusNode.hasFocus && q.isNotEmpty ? widget.suggest(q).where((s) => s != c.text).toList() : const <String>[];
   }
 
   @override
@@ -2292,7 +2297,20 @@ class _NoteSuggestFieldState extends State<NoteSuggestField> {
   }
 
   void _refresh() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    // The list is on screen only while there are matches: an empty overlay
+    // still covers the whole screen, and on iPhone it took the tap meant
+    // for the field under it, so the keyboard did not open.
+    final show = _matches().isNotEmpty;
+    if (show != _overlay.isShowing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _toggle(show));
+    }
+    setState(() {});
+  }
+
+  void _toggle(bool show) {
+    if (!mounted || show != _matches().isNotEmpty) return;
+    show ? _overlay.show() : _overlay.hide();
   }
 
   @override
@@ -2302,7 +2320,7 @@ class _NoteSuggestFieldState extends State<NoteSuggestField> {
       controller: _overlay,
       overlayChildBuilder: (context) {
         final q = c.text.trim();
-        final list = widget.focusNode.hasFocus && q.isNotEmpty ? widget.suggest(q).where((s) => s != c.text).toList() : const <String>[];
+        final list = _matches();
         if (list.isEmpty) return const SizedBox.shrink();
         // Above the field like MM; below it when there is more room there
         // (a field high up on a phone with the keyboard open). The list is

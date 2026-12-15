@@ -415,7 +415,7 @@ class _SyncPageState extends State<SyncPage> {
             const SizedBox(height: 12),
             TextField(
               controller: ctrl,
-              autofocus: true,
+              autofocus: autoFocusText,
               autocorrect: false,
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(labelText: tr('Код запрошення')),
@@ -443,7 +443,7 @@ class _SyncPageState extends State<SyncPage> {
       child: TextField(
         controller: _password,
         obscureText: _hide,
-        autofocus: true,
+        autofocus: autoFocusText,
         autofillHints: const [AutofillHints.newPassword],
         decoration: InputDecoration(labelText: tr('Новий пароль')),
       ),
