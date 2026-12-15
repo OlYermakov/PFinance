@@ -205,6 +205,25 @@ class _DashboardLinkPageState extends State<DashboardLinkPage> {
                       child: Text(tr('Стоп'), style: const TextStyle(fontSize: 16)),
                     ),
             ),
+            // Safety, short: the network is safe, a stranger's computer is the risk.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.shield_outlined, size: 20, color: muted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      tr(
+                        'Публічний Wi‑Fi не страшний: усе йде зашифровано. Код працює лише раз. На чужому чи спільному компʼютері відкривай дашборд у приватному вікні, а після роботи натисни тут «Відключити»: доти компʼютер бачить і може змінювати твої дані.',
+                      ),
+                      style: TextStyle(color: muted, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             if (devices.isNotEmpty) ...[
               _Band(tr('Підключені компʼютери')),
               _Group(
