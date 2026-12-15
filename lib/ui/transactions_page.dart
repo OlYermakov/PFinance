@@ -198,7 +198,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             Expanded(
               child: CustomScrollView(
                 slivers: [
-                  if (_view == RecordsView.day) _DayView(txns: list) else SliverToBoxAdapter(child: content),
+                  if (_view == RecordsView.day) _DayView(txns: list, month: weekMode ? wr.start : _month) else SliverToBoxAdapter(child: content),
                   SliverToBoxAdapter(child: SizedBox(height: filter == null ? 120 : 24)),
                 ],
               ),
@@ -336,8 +336,11 @@ class _ViewTabs extends StatelessWidget {
 /// Day cards, built lazily as the list scrolls (a month can hold hundreds of
 /// records).
 class _DayView extends StatelessWidget {
-  const _DayView({required this.txns});
+  const _DayView({required this.txns, required this.month});
   final List<Txn> txns;
+
+  /// The month named in the header: its days need no "MM.yyyy" label.
+  final DateTime month;
 
   @override
   Widget build(BuildContext context) {
@@ -355,7 +358,7 @@ class _DayView extends StatelessWidget {
       itemCount: entries.length,
       itemBuilder: (context, i) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-        child: DayCard(day: entries[i].key, txns: entries[i].value),
+        child: DayCard(day: entries[i].key, txns: entries[i].value, month: month),
       ),
     );
   }
@@ -363,9 +366,13 @@ class _DayView extends StatelessWidget {
 
 /// A glass card for one day: big date, weekday, day totals and its records.
 class DayCard extends StatelessWidget {
-  const DayCard({super.key, required this.day, required this.txns});
+  const DayCard({super.key, required this.day, required this.txns, this.month});
   final DateTime day;
   final List<Txn> txns;
+
+  /// The month already named on screen (Records header): a day in it shows no
+  /// "MM.yyyy" label. Lists across months (search, stats) leave it null.
+  final DateTime? month;
 
   @override
   Widget build(BuildContext context) {
@@ -406,8 +413,10 @@ class DayCard extends StatelessWidget {
                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: dayColor),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(DateFormatCache.monthYear(day), style: TextStyle(fontSize: 12, color: muted)),
+                  if (month == null || month!.year != day.year || month!.month != day.month) ...[
+                    const SizedBox(width: 8),
+                    Text(DateFormatCache.monthYear(day), style: TextStyle(fontSize: 12, color: muted)),
+                  ],
                   const Spacer(),
                   if (t.income > 0)
                     Text(
