@@ -358,7 +358,7 @@ Future<String?> _askText(BuildContext context, String title, {String initial = '
       title: Text(title),
       content: TextField(
         controller: ctrl,
-        autofocus: true,
+        autofocus: autoFocusText,
         decoration: InputDecoration(hintText: hint),
         onSubmitted: (v) => Navigator.pop(context, v.trim()),
       ),
@@ -666,7 +666,7 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
         title: Text(tr('Курс {0}', [c])),
         content: TextField(
           controller: ctrl,
-          autofocus: true,
+          autofocus: autoFocusText,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(prefixText: '1 $c = ', suffixText: store.baseCurrency),
         ),
@@ -965,9 +965,9 @@ class _CategoryFormState extends State<_CategoryForm> {
         children: [
           if (isSub) ...[
             row(tr('Категорія'), Text(parent.name, style: valueStyle.copyWith(color: muted))),
-            row(tr('Підкатегорія'), TextField(controller: _name, autofocus: true, style: valueStyle, decoration: plain(), onSubmitted: (_) => _save())),
+            row(tr('Підкатегорія'), TextField(controller: _name, autofocus: autoFocusText, style: valueStyle, decoration: plain(), onSubmitted: (_) => _save())),
           ] else
-            row(tr('Категорія'), TextField(controller: _name, autofocus: true, style: valueStyle, decoration: plain(), onSubmitted: (_) => _save())),
+            row(tr('Категорія'), TextField(controller: _name, autofocus: autoFocusText, style: valueStyle, decoration: plain(), onSubmitted: (_) => _save())),
           const SizedBox(height: 28),
           FilledButton(
             style: FilledButton.styleFrom(

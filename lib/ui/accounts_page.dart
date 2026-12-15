@@ -13,6 +13,7 @@ import 'stats_page.dart' show slicesFor, CategoryRow, Slice;
 import 'theme.dart';
 import 'widgets.dart';
 import '../l10n/l10n.dart';
+import 'pwa.dart';
 
 Map<AccountKind, (String, IconData)> get kindLabels => {
   AccountKind.cash: (tr('Готівка'), Icons.payments_outlined),
@@ -1457,7 +1458,7 @@ class _AccountFormState extends State<_AccountForm> {
           ),
           _AccRow(
             label: tr('Назва'),
-            child: TextField(controller: name, autofocus: ex == null, style: valueStyle, decoration: plain()),
+            child: TextField(controller: name, autofocus: ex == null && autoFocusText, style: valueStyle, decoration: plain()),
           ),
           _AccRow(
             label: tr('Сума'),
@@ -1602,7 +1603,7 @@ class _AccountFormState extends State<_AccountForm> {
           title: Text(tr('Нова група')),
           content: TextField(
             controller: c,
-            autofocus: true,
+            autofocus: autoFocusText,
             decoration: InputDecoration(labelText: tr('Назва групи')),
           ),
           actions: [

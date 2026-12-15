@@ -15,6 +15,7 @@ import 'edit_transaction.dart' show openTxnEditor;
 import 'theme.dart';
 import 'widgets.dart';
 import '../l10n/l10n.dart';
+import 'pwa.dart';
 
 class StatsPage extends StatefulWidget {
   const StatsPage({super.key});
@@ -1857,7 +1858,7 @@ Future<void> editBudget(BuildContext context, {required String currency, Budget?
             const SizedBox(height: 12),
             TextField(
               controller: ctrl,
-              autofocus: true,
+              autofocus: autoFocusText,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(labelText: tr('Ліміт на місяць'), suffixText: currency),
             ),
