@@ -1,4 +1,5 @@
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:flutter/rendering.dart' show SemanticsBinding, SemanticsHandle;
 import 'package:material_ui/material_ui.dart';
 
 import 'data/repository.dart';
@@ -11,6 +12,10 @@ import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // iPhone/iPad (Safari, home-screen app): text fields become real page
+  // fields, so the first tap brings up the keyboard (iOS 27 shows it only
+  // for a tap on a real field, not for one the app focuses itself).
+  if (isIos) _iosTextFields = SemanticsBinding.instance.ensureSemantics();
   await initializeDateFormatting();
   AppStore.deviceLanguage = languageFor(WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag());
   final link = takeAuthLink();
@@ -30,6 +35,10 @@ Future<void> main() async {
   // Ask the browser to keep the data even when the device runs low on space.
   persistStorage();
 }
+
+/// Kept for the app's whole life: semantics stay on while it is held.
+// ignore: unused_element
+SemanticsHandle? _iosTextFields;
 
 class MoneyApp extends StatelessWidget {
   const MoneyApp({super.key, required this.store});
