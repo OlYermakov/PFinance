@@ -52,9 +52,8 @@ String takeDeviceCode() {
   return code;
 }
 
-/// The address to type on a computer: the site without "https://".
+/// The dashboard's address to type on a computer, without "https://".
 String get siteAddress {
-  final u = Uri.parse(web.document.baseURI);
-  final path = u.path.endsWith('/') ? u.path.substring(0, u.path.length - 1) : u.path;
-  return '${u.host}${u.hasPort && u.port != 80 && u.port != 443 ? ':${u.port}' : ''}$path';
+  final u = Uri.parse('${web.document.baseURI}dashboard/');
+  return '${u.host}${u.hasPort && u.port != 80 && u.port != 443 ? ':${u.port}' : ''}${u.path}';
 }
