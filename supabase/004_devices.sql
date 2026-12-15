@@ -75,12 +75,32 @@ $$;
 revoke all on function public.remove_device(uuid) from public, anon;
 grant execute on function public.remove_device(uuid) to authenticated;
 
+-- An anonymous user is only ever a connected computer. Until a code joins it
+-- to someone's data it may not store anything (no free storage for strangers),
+-- and it never invites people. Checked in auth.users, not in the token claim,
+-- so it is current at once (Supabase docs: «Restrict anonymous user access»).
+create or replace function public.not_lone_anon() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select not exists (select 1 from auth.users u where u.id = auth.uid() and u.is_anonymous)
+      or exists (select 1 from public.members m where m.member = auth.uid() and m.device)
+$$;
+revoke all on function public.not_lone_anon() from public, anon;
+grant execute on function public.not_lone_anon() to authenticated;
+
+drop policy if exists items_no_lone_anon_insert on public.items;
+drop policy if exists items_no_lone_anon_update on public.items;
+create policy items_no_lone_anon_insert on public.items as restrictive for insert to authenticated
+  with check ((select public.not_lone_anon()));
+create policy items_no_lone_anon_update on public.items as restrictive for update to authenticated
+  using ((select public.not_lone_anon())) with check ((select public.not_lone_anon()));
+
 -- Person invites no longer delete the caller's device code, and the reverse.
 create or replace function public.create_invite(role text default 'edit', accounts text[] default null) returns text
 language plpgsql security definer set search_path = '' as $$
 declare c text;
 begin
-  if exists (select 1 from public.members where member = auth.uid()) then
+  if exists (select 1 from public.members where member = auth.uid())
+     or (select coalesce(u.is_anonymous, false) from auth.users u where u.id = auth.uid()) then
     raise exception 'not_owner';
   end if;
   if role is null or role not in ('view', 'edit') then
