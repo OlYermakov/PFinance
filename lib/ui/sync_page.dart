@@ -175,7 +175,7 @@ class _SyncPageState extends State<SyncPage> {
       _Band(tr('Акаунт')),
       _Group(
         children: [
-          _Item(null, tr('Email'), value: sync.session!.email),
+          if (sync.device) _Item(null, tr('Цей компʼютер підключено кодом з телефона')) else _Item(null, tr('Email'), value: sync.session!.email),
           _Item(null, tr('Остання синхронізація'), value: sync.busy ? tr('Синхронізую…') : last, subtitle: sync.lastError),
           _Item(
             null,
@@ -192,32 +192,41 @@ class _SyncPageState extends State<SyncPage> {
         ),
       ),
       if (!sync.needsNewPassword) ..._messages(context),
-      ..._shared(context, store),
+      if (!sync.device) ..._shared(context, store),
       _Band(tr('Інше')),
       _Group(
         children: [
-          _Item(null, tr('Вийти'), subtitle: tr('Дані залишаться на цьому пристрої'), onTap: _working ? null : () => _run(() => sync.signOut())),
-          _Item(
-            null,
-            tr('Видалити акаунт'),
-            subtitle: tr('Разом з усіма даними на сервері'),
-            danger: true,
-            onTap: _working
-                ? null
-                : () async {
-                    final shared = !sync.isMember && (sync.ledger?.members.isNotEmpty ?? false);
-                    if (await _confirm(
-                      context,
-                      tr('Видалити акаунт?'),
-                      tr(
-                            'Акаунт і всі дані на сервері буде видалено без можливості відновлення. На цьому пристрої дані залишаться, а інші пристрої більше не синхронізуватимуться.',
-                          ) +
-                          (shared ? '\n\n${tr('Спільні дані теж буде видалено: ті, хто приєднався, повернуться до своїх власних даних.')}' : ''),
-                    )) {
-                      await _run(() => sync.deleteAccount());
-                    }
-                  },
-          ),
+          if (sync.device)
+            _Item(
+              null,
+              tr('Відключити цей компʼютер'),
+              subtitle: tr('Дані зникнуть з цього компʼютера'),
+              onTap: _working ? null : () => _run(() => sync.signOut()),
+            )
+          else
+            _Item(null, tr('Вийти'), subtitle: tr('Дані залишаться на цьому пристрої'), onTap: _working ? null : () => _run(() => sync.signOut())),
+          if (!sync.device)
+            _Item(
+              null,
+              tr('Видалити акаунт'),
+              subtitle: tr('Разом з усіма даними на сервері'),
+              danger: true,
+              onTap: _working
+                  ? null
+                  : () async {
+                      final shared = !sync.isMember && (sync.ledger?.people.isNotEmpty ?? false);
+                      if (await _confirm(
+                        context,
+                        tr('Видалити акаунт?'),
+                        tr(
+                              'Акаунт і всі дані на сервері буде видалено без можливості відновлення. На цьому пристрої дані залишаться, а інші пристрої більше не синхронізуватимуться.',
+                            ) +
+                            (shared ? '\n\n${tr('Спільні дані теж буде видалено: ті, хто приєднався, повернуться до своїх власних даних.')}' : ''),
+                      )) {
+                        await _run(() => sync.deleteAccount());
+                      }
+                    },
+            ),
         ],
       ),
       _note(
@@ -235,7 +244,7 @@ class _SyncPageState extends State<SyncPage> {
     if (l == null) return const [];
     final me = sync.session!.userId;
     final others = [
-      for (final m in l.members)
+      for (final m in l.people)
         if (m.id != me) m,
     ];
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
@@ -548,7 +557,15 @@ Future<({Access? access, bool remove})?> pickAccess(
             FilledButton(
               onPressed: ok
                   ? () => Navigator.pop(context, (
-                      access: Access(role, all ? null : [for (final a in accounts) if (chosen.contains(a.id)) a.id]),
+                      access: Access(
+                        role,
+                        all
+                            ? null
+                            : [
+                                for (final a in accounts)
+                                  if (chosen.contains(a.id)) a.id,
+                              ],
+                      ),
                       remove: false,
                     ))
                   : null,

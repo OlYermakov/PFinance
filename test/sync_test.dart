@@ -22,6 +22,11 @@ class FakeSupabase {
   // supabase/003_permissions.sql: member → {role, accounts}, also per invite.
   bool rights = true; // false: a server without 003_permissions.sql
   final access = <String, Map<String, Object?>>{};
+  // supabase/004_devices.sql: computers connected with a code.
+  bool anonymous = true; // «Allow anonymous sign-ins»
+  final devices = <String, String>{}; // member → who connected it
+  final deviceCodes = <String, ({String ledger, String by, Map<String, Object?> access})>{};
+  bool isAnon(String id) => users.entries.any((e) => e.value.id == id && e.key.startsWith('#'));
   final inviteAccess = <String, Map<String, Object?>>{};
   Map<String, Object?> accessOf(String user) => members.containsKey(user) ? access[user] ?? {'role': 'edit', 'accounts': null} : {'role': 'owner', 'accounts': null};
   // item_readable / item_writable of 003.
@@ -54,7 +59,16 @@ class FakeSupabase {
   }
 
   String ledgerOf(String user) => members[user] ?? user;
-  String emailOf(String id) => users.entries.firstWhere((e) => e.value.id == id).key;
+  String emailOf(String id) {
+    final k = users.entries.firstWhere((e) => e.value.id == id).key;
+    return k.startsWith('#') ? '' : k;
+  }
+
+  void dropUser(String id) {
+    users.removeWhere((_, u) => u.id == id);
+    members.remove(id);
+    devices.remove(id);
+  }
   http.Response _raise(String m) => _json({'code': 'P0001', 'message': m}, 400);
   var _clock = DateTime.utc(2026, 12, 9);
   var _n = 0;
@@ -88,6 +102,13 @@ class FakeSupabase {
     final path = r.url.path;
     final q = r.url.queryParameters;
     final body = r.body.isEmpty ? null : jsonDecode(r.body);
+    if (path == '/auth/v1/signup' && body['email'] == null) {
+      if (!anonymous) return _json({'error_code': 'anonymous_provider_disabled', 'msg': 'Anonymous sign-ins are disabled'}, 422);
+      final key = '#anon${users.length + 1}';
+      users[key] = (id: 'u${users.length + 1}', password: '');
+      final u = users[key]!;
+      return _json({'access_token': _token(u.id, ''), 'refresh_token': 'r-${u.id}', 'expires_in': 3600, 'user': {'id': u.id, 'email': ''}});
+    }
     if (path == '/auth/v1/signup') {
       final email = body['email'] as String;
       if (users.containsKey(email)) return _json({'error_code': 'user_already_exists', 'msg': 'exists'}, 422);
@@ -103,12 +124,14 @@ class FakeSupabase {
       final id = (body['refresh_token'] as String).substring(2);
       final email = users.entries.where((e) => e.value.id == id).firstOrNull?.key;
       if (email == null) return _json({'error_code': 'refresh_token_not_found'}, 400);
+      if (email.startsWith('#')) return _json({'access_token': _token(id, ''), 'refresh_token': 'r-$id', 'expires_in': 3600, 'user': {'id': id, 'email': ''}});
       return _json(_session(email));
     }
     if (path == '/auth/v1/logout') return http.Response('', 204);
     final user = _user(r);
     if (user == null) return _json({'message': 'no auth'}, 401);
     if (path == '/rest/v1/rpc/delete_my_account') {
+      devices.removeWhere((m, by) => m == user);
       users.removeWhere((_, u) => u.id == user);
       rows.removeWhere((k, _) => k.startsWith('$user/'));
       members.removeWhere((m, o) => m == user || o == user);
@@ -125,9 +148,34 @@ class FakeSupabase {
         'owner': {'id': l, 'email': emailOf(l)},
         'members': [
           for (final e in members.entries)
-            if (e.value == l) {'id': e.key, 'email': emailOf(e.key), if (rights) ...accessOf(e.key)},
+            if (e.value == l) {
+              'id': e.key,
+              'email': emailOf(e.key),
+              if (rights) ...accessOf(e.key),
+              'device': devices.containsKey(e.key),
+              'added_by': devices[e.key],
+              'joined': '2026-12-15T17:00:00Z',
+            },
         ],
+        'device': devices.containsKey(user),
       });
+    }
+    if (path == '/rest/v1/rpc/create_device_code') {
+      if (isAnon(user)) return _raise('not_allowed');
+      deviceCodes.removeWhere((_, d) => d.by == user);
+      final code = 'D${deviceCodes.length + 7}K${user.toUpperCase()}';
+      final a = accessOf(user);
+      deviceCodes[code] = (ledger: ledgerOf(user), by: user, access: {'role': a['role'] == 'owner' ? 'edit' : a['role'], 'accounts': a['accounts']});
+      return _json(code);
+    }
+    if (path == '/rest/v1/rpc/cancel_device_code') {
+      deviceCodes.removeWhere((_, d) => d.by == user);
+      return http.Response('', 204);
+    }
+    if (path == '/rest/v1/rpc/remove_device') {
+      final who = body['who'] as String;
+      if (devices.containsKey(who) && (members[who] == user || devices[who] == user)) dropUser(who);
+      return http.Response('', 204);
     }
     if (path == '/rest/v1/rpc/create_invite') {
       if (members.containsKey(user)) return _raise('not_owner');
@@ -139,6 +187,16 @@ class FakeSupabase {
     }
     if (path == '/rest/v1/rpc/join_ledger') {
       final code = (body['invite'] as String).trim().toUpperCase();
+      final dc = deviceCodes[code];
+      if (dc != null) {
+        if (!isAnon(user)) return _raise('invite_invalid');
+        members[user] = dc.ledger;
+        access[user] = dc.access;
+        devices[user] = dc.by;
+        deviceCodes.remove(code);
+        return _json(dc.ledger);
+      }
+      if (isAnon(user)) return _raise('invite_invalid');
       final o = invites[code];
       if (o == null) return _raise('invite_invalid');
       if (o == user) return _raise('invite_own');
@@ -542,5 +600,78 @@ void main() {
     expect(anna.canEditSetup, isTrue);
     await alex.sync.syncNow();
     expect(alex.sync.ledger!.members.single.access, const Access('edit'));
+  });
+
+  test('a computer connects with a code from the phone, and is disconnected', () async {
+    final server = FakeSupabase();
+    final phone = await device(server);
+    final acc = phone.accounts.first;
+    await phone.saveTxn(Txn(type: TxType.expense, amount: 1250, accountId: acc.id, date: DateTime(2026, 12, 1), note: 'Хліб'));
+    expect(await phone.sync.signUp('alex@example.com', 'secret1'), isTrue);
+
+    // A wrong code: nothing stays signed in, the unused anonymous user is gone.
+    final pc = await device(server);
+    expect(await pc.sync.linkDevice('nope'), 'invalid');
+    expect(pc.sync.signedIn, isFalse);
+    expect(server.users.keys.where((k) => k.startsWith('#')), isEmpty);
+
+    // The right code (typed in lower case, with a space) brings the data.
+    final code = await phone.sync.createDeviceCode();
+    expect(await pc.sync.linkDevice(' ${code.toLowerCase().substring(0, 3)} ${code.toLowerCase().substring(3)}'), isNull);
+    expect(pc.sync.signedIn && pc.sync.device, isTrue);
+    expect(pc.txns.map((t) => t.note), ['Хліб']);
+    expect(pc.access.role, 'edit');
+    // Used once.
+    final other = await device(server);
+    expect(await other.sync.linkDevice(code), 'invalid');
+
+    // The phone sees the computer, not as a person.
+    await phone.sync.refreshLedger();
+    expect(phone.sync.ledger!.devices.length, 1);
+    expect(phone.sync.ledger!.people, isEmpty);
+
+    // Changes keep coming to the computer.
+    await phone.saveTxn(Txn(type: TxType.expense, amount: 500, accountId: acc.id, date: DateTime(2026, 12, 3), note: 'Кава'));
+    await phone.sync.syncNow();
+    await pc.sync.syncNow();
+    expect(pc.txns.map((t) => t.note).toSet(), {'Хліб', 'Кава'});
+
+    // Disconnected on the phone: the computer empties itself.
+    await phone.sync.removeDevice(phone.sync.ledger!.devices.single.id);
+    await pc.sync.syncNow();
+    expect(pc.txns, isEmpty);
+    expect(phone.txns.length, 2, reason: 'the data stays with its owner');
+  });
+
+  test('connecting a computer: refused cases, and signing out there', () async {
+    final server = FakeSupabase();
+    final phone = await device(server);
+    expect(await phone.sync.signUp('alex@example.com', 'secret1'), isTrue);
+    await phone.saveTxn(Txn(type: TxType.expense, amount: 100, accountId: phone.accounts.first.id, date: DateTime(2026, 12, 1), note: 'Сік'));
+    await phone.sync.syncNow();
+
+    // A browser with its own records keeps them: no code replaces them.
+    final busy = await device(server);
+    await busy.saveTxn(Txn(type: TxType.expense, amount: 100, accountId: busy.accounts.first.id, date: DateTime(2026, 12, 1), note: 'Своє'));
+    expect(await busy.sync.linkDevice(await phone.sync.createDeviceCode()), 'has_data');
+    expect(busy.txns.map((t) => t.note), ['Своє']);
+
+    // A signed-in browser does not take codes.
+    expect(await phone.sync.linkDevice('X'), 'signed_in');
+
+    // The server does not allow anonymous sign-ins yet.
+    server.anonymous = false;
+    final pc = await device(server);
+    expect(await pc.sync.linkDevice(await phone.sync.createDeviceCode()), 'disabled');
+    server.anonymous = true;
+
+    // «Відключити цей компʼютер» on the computer: its data and its user go.
+    expect(await pc.sync.linkDevice(await phone.sync.createDeviceCode()), isNull);
+    expect(pc.txns.map((t) => t.note), ['Сік']);
+    await pc.sync.signOut();
+    expect(pc.sync.signedIn || pc.sync.device, isFalse);
+    expect(pc.txns, isEmpty);
+    expect(server.users.keys.where((k) => k.startsWith('#')), isEmpty);
+    expect(server.devices, isEmpty);
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -8,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../data/models.dart';
-import '../data/sync_api.dart' show Access;
+import '../data/sync_api.dart' show Access, LedgerMember;
 import '../state/app_store.dart';
 import '../state/sync.dart';
 import 'accounts_page.dart' show EditAccountsPage, editAccount, groupOf;
@@ -26,8 +27,9 @@ import '../l10n/l10n.dart';
 
 part 'more_extra.dart';
 part 'sync_page.dart';
+part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.161';
+const appVersion = 'v0.9.162';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -71,8 +73,14 @@ class MorePage extends StatelessWidget {
               children: [
                 _Group(
                   children: [
-                    // The desktop dashboard (wide screens only; it leads back with its «Застосунок» switch).
-                    if (MediaQuery.sizeOf(context).width >= 1100) _Item(Icons.desktop_windows_outlined, tr('Дашборд'), onTap: openDashboard),
+                    // The desktop dashboard: a wide screen opens it (it leads back with its
+                    // «Застосунок» switch); a phone connects a computer with a code.
+                    _Item(
+                      Icons.desktop_windows_outlined,
+                      tr('Дашборд'),
+                      subtitle: MediaQuery.sizeOf(context).width >= 1100 ? null : tr('Відкрити на компʼютері за кодом'),
+                      onTap: MediaQuery.sizeOf(context).width >= 1100 ? openDashboard : () => push(const DashboardLinkPage()),
+                    ),
                     _Item(
                       Icons.receipt_long_outlined,
                       tr('Налаштування записів'),
@@ -105,7 +113,7 @@ class MorePage extends StatelessWidget {
                     _Item(
                       Icons.cloud_sync_outlined,
                       tr('Синхронізація'),
-                      subtitle: store.sync.signedIn ? store.sync.session!.email : null,
+                      subtitle: store.sync.signedIn ? (store.sync.device ? tr('Компʼютер') : store.sync.session!.email) : null,
                       value: store.sync.signedIn ? null : tr('Вимк.'),
                       badge: store.sync.signedIn ? (store.sync.lastError != null ? '!' : tr('УВІМК.')) : null,
                       onTap: () => push(const SyncPage()),

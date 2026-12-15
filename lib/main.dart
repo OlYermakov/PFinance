@@ -14,10 +14,17 @@ Future<void> main() async {
   await initializeDateFormatting();
   AppStore.deviceLanguage = languageFor(WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag());
   final link = takeAuthLink();
+  final pcCode = takeDeviceCode();
   final store = AppStore(await Repository.open());
   await store.load();
   await store.sync.init();
   if (link.isNotEmpty) await store.sync.takeLink(link);
+  // A computer's dashboard passed the code from the phone: connect, take the
+  // data and go back to the dashboard (it says why when that failed).
+  if (pcCode.isNotEmpty) {
+    final error = await store.sync.linkDevice(pcCode);
+    openDashboard(error: error == 'signed_in' ? null : error);
+  }
   applyAppIcon(store.prefs.appIcon);
   runApp(MoneyApp(store: store));
   // Ask the browser to keep the data even when the device runs low on space.

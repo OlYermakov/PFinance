@@ -1248,13 +1248,17 @@
                     stopSync();
                     stopSync = null;
                 }
-                if (local && local.items.some(it => it.kind === 'txn' && !it.deleted))
+                // Signed out (e.g. this computer was disconnected on the phone) and empty: say how to get the data back.
+                if (local && !local.signedIn && !local.items.some(it => it.kind === 'txn' && !it.deleted))
+                    setShowCloud(true);
+                // (A failed code from the phone keeps the notice open: it says why.)
+                if (local && local.items.some(it => it.kind === 'txn' && !it.deleted) && !(cloud.hasCodeError && cloud.hasCodeError()))
                     setShowCloud(false);
                 return local;
             };
             const load = () => loadFromApp().then(follow).catch(err => console.warn('PFinance read failed:', err));
             loadFromApp().then(local => {
-                if (!local || (!local.signedIn && !local.items.some(it => it.kind === 'txn' && !it.deleted)))
+                if (!local || (!local.signedIn && !local.items.some(it => it.kind === 'txn' && !it.deleted)) || (cloud.hasCodeError && cloud.hasCodeError()))
                     setShowCloud(true);
                 follow(local);
             }).catch(err => setError(`PFinance: ${String(err && err.message || err)}`));

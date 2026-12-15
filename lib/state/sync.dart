@@ -35,6 +35,10 @@ class Syncer {
 
   bool get signedIn => session != null;
 
+  /// This browser is a computer connected with a code from the phone
+  /// («Більше → Дашборд»): it has no account of its own.
+  bool device = false;
+
   Timer? _debounce;
   Timer? _timer;
   AppLifecycleListener? _life;
@@ -45,6 +49,7 @@ class Syncer {
   /// every few minutes, when the app comes back, and after local changes.
   Future<void> init({bool background = true}) async {
     session = SyncSession.fromJson(await repo.getMeta('session'));
+    device = session != null && await repo.getMeta('device') == true;
     final last = await repo.getMeta('lastSync');
     lastSync = last is int ? DateTime.fromMillisecondsSinceEpoch(last) : null;
     repo.onLocalChange = _changed;
@@ -99,18 +104,99 @@ class Syncer {
     return true;
   }
 
-  /// Signs out on this device. Its data stays here.
+  /// Signs out on this device. Its data stays here, except on a connected
+  /// computer: there it disconnects and the data goes.
   Future<void> signOut() async {
     final s = session;
+    final wasDevice = device;
+    if (wasDevice) {
+      try {
+        await _fresh();
+        await api.deleteAccount(session!.accessToken); // its anonymous user
+      } catch (_) {}
+      await _dropDeviceData();
+    }
     await _setSession(null);
     await _newAccount();
     lastError = null;
     _notify();
-    if (s != null) {
+    if (s != null && !wasDevice) {
       try {
         await api.signOut(s.accessToken);
       } catch (_) {}
     }
+  }
+
+  Future<void> _dropDeviceData() async {
+    device = false;
+    await repo.setMeta('device', null);
+    await repo.wipeForSync();
+    await store.reloadData();
+  }
+
+  // ---- Computers connected with a code («Більше → Дашборд») ------------------
+
+  /// A code that connects a computer (10 minutes, used once); a new one
+  /// replaces the previous.
+  Future<String> createDeviceCode() async {
+    await _fresh();
+    return api.createDeviceCode(session!.accessToken);
+  }
+
+  Future<void> cancelDeviceCode() async {
+    await _fresh();
+    await api.cancelDeviceCode(session!.accessToken);
+  }
+
+  /// Reads who shares the data now (to see a computer connect).
+  Future<void> refreshLedger() async {
+    if (!signedIn) return;
+    try {
+      await _fresh();
+      ledger = await api.ledger(session!.accessToken);
+      _notify();
+    } catch (_) {}
+  }
+
+  /// Disconnects a computer: it can no longer read the data and empties itself.
+  Future<void> removeDevice(String userId) async {
+    await _fresh();
+    await api.removeDevice(session!.accessToken, userId);
+    await _syncSettled();
+  }
+
+  /// Connects this browser with [code] from the phone and takes the data.
+  /// Returns null when connected, otherwise why not: 'signed_in',
+  /// 'has_data', 'invalid', 'disabled', 'network' or 'error'.
+  Future<String?> linkDevice(String code) async {
+    if (signedIn) return 'signed_in';
+    // Records kept only in this browser would be replaced.
+    if (await repo.hasOwnRecords()) return 'has_data';
+    try {
+      await _setSession(await api.signInAnonymously());
+      await _newAccount();
+      device = true;
+      await repo.setMeta('device', true);
+      await api.joinLedger(session!.accessToken, code.replaceAll(RegExp(r'\s'), '').toUpperCase());
+    } on SyncException catch (e) {
+      final s = session;
+      if (s != null) {
+        try {
+          await api.deleteAccount(s.accessToken); // the unused anonymous user
+        } catch (_) {}
+      }
+      device = false;
+      await repo.setMeta('device', null);
+      await _setSession(null);
+      await _newAccount();
+      if (e.message == 'invite_invalid' || e.message == 'invite_own') return 'invalid';
+      if (e.code.contains('anonymous') || e.message.toLowerCase().contains('anonymous')) return 'disabled';
+      if (e.status == 0) return 'network';
+      return 'error';
+    }
+    _notify();
+    await syncNow();
+    return null;
   }
 
   /// Deletes the account and everything on the server; this device keeps
@@ -231,15 +317,17 @@ class Syncer {
 
   // ---- Exchange ----------------------------------------------------------------
 
-  Future<void> _fresh() async {
+  Future<void> _fresh({bool force = false}) async {
     final s = session;
     if (s == null) throw SyncException(401, 'signed_out', '');
-    if (!s.expiring) return;
+    if (!force && !s.expiring) return;
     try {
       await _setSession(await api.refresh(s.refreshToken));
     } on SyncException catch (e) {
       if (e.status >= 400 && e.status < 500) {
-        // The sign-in has ended (password changed, account deleted…).
+        // The sign-in has ended (password changed, account deleted…). A
+        // disconnected computer drops the data it was shown.
+        if (device) await _dropDeviceData();
         await _setSession(null);
         await _newAccount();
         lastError = tr('Увійди знову.');
@@ -268,7 +356,7 @@ class Syncer {
       if (e.status == 401 && session != null) {
         // The token ran out early: refresh once and try again.
         try {
-          await _setSession(await api.refresh(session!.refreshToken));
+          await _fresh(force: true);
           await _exchange();
           ok = true;
           lastError = null;

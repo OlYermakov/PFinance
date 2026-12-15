@@ -16,5 +16,13 @@ Future<bool?> persistStorage() => impl.persistStorage();
 /// ('' when the page was not opened from one). Read once, before runApp.
 String takeAuthLink() => impl.takeAuthLink();
 
-/// Opens the desktop dashboard (web/dashboard) in this tab.
-void openDashboard() => impl.openDashboard();
+/// Opens the desktop dashboard (web/dashboard) in this tab; with [error],
+/// the dashboard says why a code from the phone did not connect.
+void openDashboard({String? error}) => impl.openDashboard(error: error);
+
+/// The code from the phone a computer's dashboard passed ("?pc=…"); ''
+/// when none. Read once, before runApp.
+String takeDeviceCode() => impl.takeDeviceCode();
+
+/// The site's address to type on a computer (e.g. olyermakov.github.io/PFinance).
+String get siteAddress => impl.siteAddress;

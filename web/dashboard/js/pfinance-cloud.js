@@ -274,7 +274,7 @@
         return plan;
     }
 
-    window.PFinanceCloud = Object.freeze({ readLocal, watchLocal, startAppSync, toRows, toPlan, appUrl });
+    window.PFinanceCloud = Object.freeze({ readLocal, watchLocal, startAppSync, toRows, toPlan, appUrl, hasCodeError: () => !!codeError });
 
     // ---- Notice shown while there is no PFinance data in this browser ----------------
     const CSS = `
@@ -286,34 +286,73 @@
     .pfc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:flex-end}
     .pfc-btn{border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent)}
     .pfc-btn.is-main{background:var(--accent);color:#0b0c10}
-    .pfc-btn{text-decoration:none;display:inline-block}`;
+    .pfc-btn{text-decoration:none;display:inline-block}
+    .pfc-btn:disabled{opacity:.5;cursor:default}
+    .pfc h3{margin:14px 0 4px;font-size:14px;font-weight:700}
+    .pfc-code{display:flex;gap:8px;margin:8px 0 2px}
+    .pfc-code input{flex:1;min-width:0;border-radius:999px;border:1px solid var(--border,#2a2d36);background:transparent;color:inherit;padding:8px 14px;font:inherit;font-size:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+    .pfc-code input:focus{outline:none;border-color:var(--accent)}
+    .pfc p.pfc-err{color:var(--danger,#f87171)}`;
 
     const style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);
 
     const TXT = {
-        uk: { title: 'Тут будуть дані з PFinance', p1: 'Дашборд показує записи, рахунки, бюджети й цілі застосунку PFinance на цьому сайті. У цьому браузері їх поки немає.', p2: 'Відкрий застосунок і внеси записи. Якщо ведеш облік на телефоні, увійди тим самим акаунтом у «Більше → Синхронізація», і дані з телефона з’являться тут самі.', open: 'Відкрити застосунок', close: 'Закрити' },
-        de: { title: 'Hier erscheinen deine Daten aus PFinance', p1: 'Das Dashboard zeigt Buchungen, Konten, Budgets und Ziele der App PFinance auf dieser Seite. In diesem Browser gibt es sie noch nicht.', p2: 'Öffne die App und erfasse Buchungen. Führst du sie auf dem Handy, melde dich mit demselben Konto unter „Mehr → Synchronisierung“ an, dann erscheinen die Daten vom Handy hier von selbst.', open: 'App öffnen', close: 'Schließen' },
-        en: { title: 'Your PFinance data will appear here', p1: 'The dashboard shows the records, accounts, budgets and goals of the PFinance app on this site. This browser has none yet.', p2: 'Open the app and add records. If you keep them on your phone, sign in with the same account in “More → Sync” and the data from the phone appears here by itself.', open: 'Open the app', close: 'Close' },
-        pl: { title: 'Tu pojawią się dane z PFinance', p1: 'Pulpit pokazuje zapisy, konta, budżety i cele aplikacji PFinance na tej stronie. W tej przeglądarce jeszcze ich nie ma.', p2: 'Otwórz aplikację i dodaj zapisy. Jeśli prowadzisz je na telefonie, zaloguj się tym samym kontem w „Więcej → Synchronizacja”, a dane z telefonu pojawią się tu same.', open: 'Otwórz aplikację', close: 'Zamknij' },
-        es: { title: 'Aquí aparecerán tus datos de PFinance', p1: 'El panel muestra los registros, cuentas, presupuestos y objetivos de la app PFinance de este sitio. En este navegador aún no hay ninguno.', p2: 'Abre la app y añade registros. Si los llevas en el móvil, inicia sesión con la misma cuenta en «Más → Sincronización» y los datos del móvil aparecerán aquí solos.', open: 'Abrir la app', close: 'Cerrar' },
-        fr: { title: 'Tes données PFinance apparaîtront ici', p1: 'Le tableau de bord affiche les opérations, comptes, budgets et objectifs de l’application PFinance de ce site. Ce navigateur n’en a pas encore.', p2: 'Ouvre l’application et ajoute des opérations. Si tu les tiens sur ton téléphone, connecte-toi avec le même compte dans « Plus → Synchronisation » et les données du téléphone apparaîtront ici toutes seules.', open: 'Ouvrir l’application', close: 'Fermer' },
-        it: { title: 'Qui compariranno i tuoi dati di PFinance', p1: 'La dashboard mostra movimenti, conti, budget e obiettivi dell’app PFinance di questo sito. In questo browser non ce ne sono ancora.', p2: 'Apri l’app e aggiungi movimenti. Se li tieni sul telefono, accedi con lo stesso account in «Altro → Sincronizzazione» e i dati del telefono compariranno qui da soli.', open: 'Apri l’app', close: 'Chiudi' },
+        uk: { title: 'Тут будуть дані з PFinance', p1: 'Дашборд показує записи, рахунки, бюджети й цілі застосунку PFinance на цьому сайті. У цьому браузері їх поки немає.', p2: 'Відкрий застосунок і внеси записи. Якщо ведеш облік на телефоні, увійди тим самим акаунтом у «Більше → Синхронізація», і дані з телефона з’являться тут самі.', open: 'Відкрити застосунок', close: 'Закрити', codeH: "Код з телефона", codeP: "На телефоні відкрий «Більше → Дашборд», натисни «Старт» і введи тут код. Компʼютер отримає ті самі дані без email і пароля.", codePh: "Код", connect: "Підключити", connecting: "Підключаю…", or_: "Або:", e_invalid: "Код не підходить або вже не діє. Натисни «Старт» на телефоні ще раз.", e_has_data: "У цьому браузері вже є записи застосунку PFinance. Відкрий застосунок і ввімкни синхронізацію своїм акаунтом.", e_disabled: "Підключення кодом ще не ввімкнено на сервері PFinance.", e_network: "Немає звʼязку з сервером. Перевір інтернет і спробуй ще раз.", e_error: "Не вдалося підключити. Спробуй ще раз." },
+        de: { title: 'Hier erscheinen deine Daten aus PFinance', p1: 'Das Dashboard zeigt Buchungen, Konten, Budgets und Ziele der App PFinance auf dieser Seite. In diesem Browser gibt es sie noch nicht.', p2: 'Öffne die App und erfasse Buchungen. Führst du sie auf dem Handy, melde dich mit demselben Konto unter „Mehr → Synchronisierung“ an, dann erscheinen die Daten vom Handy hier von selbst.', open: 'App öffnen', close: 'Schließen', codeH: "Code vom Handy", codeP: "Öffne am Handy „Mehr → Dashboard“, tippe auf „Start“ und gib hier den Code ein. Der Computer erhält dieselben Daten ohne E-Mail und Passwort.", codePh: "Code", connect: "Verbinden", connecting: "Verbinde…", or_: "Oder:", e_invalid: "Der Code passt nicht oder gilt nicht mehr. Tippe am Handy noch einmal auf „Start“.", e_has_data: "Dieser Browser hat schon Buchungen der App PFinance. Öffne die App und schalte die Synchronisierung mit deinem Konto ein.", e_disabled: "Die Verbindung per Code ist auf dem PFinance-Server noch nicht eingeschaltet.", e_network: "Keine Verbindung zum Server. Prüfe das Internet und versuche es noch einmal.", e_error: "Verbinden fehlgeschlagen. Versuche es noch einmal." },
+        en: { title: 'Your PFinance data will appear here', p1: 'The dashboard shows the records, accounts, budgets and goals of the PFinance app on this site. This browser has none yet.', p2: 'Open the app and add records. If you keep them on your phone, sign in with the same account in “More → Sync” and the data from the phone appears here by itself.', open: 'Open the app', close: 'Close', codeH: "Code from the phone", codeP: "On the phone open “More → Dashboard”, press “Start” and enter the code here. The computer gets the same data without e-mail or password.", codePh: "Code", connect: "Connect", connecting: "Connecting…", or_: "Or:", e_invalid: "The code does not fit or no longer works. Press “Start” on the phone again.", e_has_data: "This browser already has records of the PFinance app. Open the app and turn on sync with your account.", e_disabled: "Connecting with a code is not turned on on the PFinance server yet.", e_network: "No connection to the server. Check the internet and try again.", e_error: "Could not connect. Try again." },
+        pl: { title: 'Tu pojawią się dane z PFinance', p1: 'Pulpit pokazuje zapisy, konta, budżety i cele aplikacji PFinance na tej stronie. W tej przeglądarce jeszcze ich nie ma.', p2: 'Otwórz aplikację i dodaj zapisy. Jeśli prowadzisz je na telefonie, zaloguj się tym samym kontem w „Więcej → Synchronizacja”, a dane z telefonu pojawią się tu same.', open: 'Otwórz aplikację', close: 'Zamknij', codeH: "Kod z telefonu", codeP: "Na telefonie otwórz „Więcej → Pulpit”, naciśnij „Start” i wpisz tu kod. Komputer dostanie te same dane bez e-maila i hasła.", codePh: "Kod", connect: "Połącz", connecting: "Łączę…", or_: "Albo:", e_invalid: "Kod nie pasuje albo już nie działa. Naciśnij „Start” na telefonie jeszcze raz.", e_has_data: "Ta przeglądarka ma już zapisy aplikacji PFinance. Otwórz aplikację i włącz synchronizację swoim kontem.", e_disabled: "Łączenie kodem nie jest jeszcze włączone na serwerze PFinance.", e_network: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.", e_error: "Nie udało się połączyć. Spróbuj ponownie." },
+        es: { title: 'Aquí aparecerán tus datos de PFinance', p1: 'El panel muestra los registros, cuentas, presupuestos y objetivos de la app PFinance de este sitio. En este navegador aún no hay ninguno.', p2: 'Abre la app y añade registros. Si los llevas en el móvil, inicia sesión con la misma cuenta en «Más → Sincronización» y los datos del móvil aparecerán aquí solos.', open: 'Abrir la app', close: 'Cerrar', codeH: "Código del teléfono", codeP: "En el teléfono abre «Más → Panel», pulsa «Iniciar» e introduce aquí el código. El ordenador recibe los mismos datos sin e-mail ni contraseña.", codePh: "Código", connect: "Conectar", connecting: "Conectando…", or_: "O bien:", e_invalid: "El código no vale o ya no funciona. Pulsa «Iniciar» en el teléfono otra vez.", e_has_data: "Este navegador ya tiene registros de la app PFinance. Abre la app y activa la sincronización con tu cuenta.", e_disabled: "La conexión con código aún no está activada en el servidor de PFinance.", e_network: "Sin conexión con el servidor. Revisa internet y vuelve a intentarlo.", e_error: "No se pudo conectar. Vuelve a intentarlo." },
+        fr: { title: 'Tes données PFinance apparaîtront ici', p1: 'Le tableau de bord affiche les opérations, comptes, budgets et objectifs de l’application PFinance de ce site. Ce navigateur n’en a pas encore.', p2: 'Ouvre l’application et ajoute des opérations. Si tu les tiens sur ton téléphone, connecte-toi avec le même compte dans « Plus → Synchronisation » et les données du téléphone apparaîtront ici toutes seules.', open: 'Ouvrir l’application', close: 'Fermer', codeH: "Code du téléphone", codeP: "Sur le téléphone, ouvre « Plus → Tableau de bord », appuie sur « Démarrer » et saisis le code ici. L’ordinateur reçoit les mêmes données sans e-mail ni mot de passe.", codePh: "Code", connect: "Connecter", connecting: "Connexion…", or_: "Ou :", e_invalid: "Le code ne convient pas ou ne fonctionne plus. Appuie à nouveau sur « Démarrer » sur le téléphone.", e_has_data: "Ce navigateur contient déjà des opérations de l’application PFinance. Ouvre l’application et active la synchronisation avec ton compte.", e_disabled: "La connexion par code n’est pas encore activée sur le serveur PFinance.", e_network: "Pas de connexion au serveur. Vérifie internet et réessaie.", e_error: "Connexion impossible. Réessaie." },
+        it: { title: 'Qui compariranno i tuoi dati di PFinance', p1: 'La dashboard mostra movimenti, conti, budget e obiettivi dell’app PFinance di questo sito. In questo browser non ce ne sono ancora.', p2: 'Apri l’app e aggiungi movimenti. Se li tieni sul telefono, accedi con lo stesso account in «Altro → Sincronizzazione» e i dati del telefono compariranno qui da soli.', open: 'Apri l’app', close: 'Chiudi', codeH: "Codice dal telefono", codeP: "Sul telefono apri «Altro → Dashboard», premi «Avvia» e inserisci qui il codice. Il computer riceve gli stessi dati senza e-mail né password.", codePh: "Codice", connect: "Collega", connecting: "Collego…", or_: "Oppure:", e_invalid: "Il codice non va o non vale più. Premi di nuovo «Avvia» sul telefono.", e_has_data: "Questo browser ha già movimenti dell’app PFinance. Apri l’app e attiva la sincronizzazione con il tuo account.", e_disabled: "Il collegamento con codice non è ancora attivo sul server PFinance.", e_network: "Nessuna connessione al server. Controlla internet e riprova.", e_error: "Collegamento non riuscito. Riprova." },
     };
 
+    /** Why the app could not connect with the code ("?pcerr=…" it came back with), once. */
+    function takeCodeError() {
+        try {
+            const u = new URL(location.href);
+            const e = u.searchParams.get('pcerr');
+            if (!e) return '';
+            u.searchParams.delete('pcerr');
+            history.replaceState(null, '', u.pathname + u.search + u.hash);
+            return e;
+        } catch (_) { return ''; }
+    }
+    const codeError = takeCodeError();
+
+    /** The app connects this browser with the code from the phone, then comes back here. */
+    const connectUrl = (code) => new URL('../?pc=' + encodeURIComponent(code), location.href).href;
+
     function PFinanceCloudDialog({ isVisible, onClose, lang }) {
+        const [code, setCode] = React.useState('');
+        const [busy, setBusy] = React.useState(false);
         if (!isVisible) return null;
         const T = TXT[lang] || TXT.en;
         const h = React.createElement;
+        const clean = code.replace(/\s+/g, '').toUpperCase();
+        const err = codeError ? (T['e_' + codeError] || T.e_error) : '';
+        const submit = (e) => {
+            e.preventDefault();
+            if (clean.length < 4 || busy) return;
+            setBusy(true);
+            location.assign(connectUrl(clean));
+        };
         return h('div', { className: 'pfc-back', onMouseDown: (e) => { if (e.target === e.currentTarget) onClose(); } },
             h('div', { className: 'pfc', role: 'dialog', 'aria-modal': 'true', 'aria-label': T.title },
                 h('h2', null, T.title),
                 h('p', null, T.p1),
+                h('h3', null, T.codeH),
+                h('p', null, T.codeP),
+                h('form', { className: 'pfc-code', onSubmit: submit },
+                    h('input', { value: code, onChange: (e) => setCode(e.target.value), placeholder: T.codePh, 'aria-label': T.codePh, maxLength: 12, autoComplete: 'off', autoCapitalize: 'characters', spellCheck: false, autoFocus: true }),
+                    h('button', { type: 'submit', className: 'pfc-btn is-main', disabled: clean.length < 4 || busy }, busy ? T.connecting : T.connect)),
+                err ? h('p', { className: 'pfc-err', role: 'alert' }, err) : null,
+                h('h3', null, T.or_),
                 h('p', null, T.p2),
                 h('div', { className: 'pfc-btns' },
                     h('button', { type: 'button', className: 'pfc-btn', onClick: onClose }, T.close),
-                    h('a', { className: 'pfc-btn is-main', href: appUrl() }, T.open))));
+                    h('a', { className: 'pfc-btn', href: appUrl() }, T.open))));
     }
     window.PFinanceCloudDialog = PFinanceCloudDialog;
 
