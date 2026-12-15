@@ -149,15 +149,31 @@ class _DashboardLinkPageState extends State<DashboardLinkPage> {
           ] else ...[
             _Group(
               children: [
-                _Item(
-                  null,
-                  tr('Адреса'),
-                  value: siteAddress,
-                  trailing: Icon(Icons.copy_rounded, size: 18, color: muted),
+                // The whole address on its own line: it must be typed exactly.
+                InkWell(
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: 'https://$siteAddress'));
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Скопійовано'))));
                   },
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(tr('Адреса'), style: TextStyle(fontSize: 13, color: muted)),
+                              const SizedBox(height: 4),
+                              Text(siteAddress, style: TextStyle(fontSize: 16, color: scheme.primary, fontWeight: FontWeight.w600)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(Icons.copy_rounded, size: 18, color: muted),
+                      ],
+                    ),
+                  ),
                 ),
                 if (_code != null)
                   Padding(
