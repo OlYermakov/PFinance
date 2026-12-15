@@ -152,13 +152,15 @@ class Access {
   int get hashCode => signature.hashCode;
 }
 
-/// A member of a shared data set and their rights.
-typedef LedgerMember = ({String id, String email, Access access});
+/// A member of a shared data set and their rights. [device] marks a
+/// computer connected with a code from «Більше → Дашборд» (004_devices.sql):
+/// [addedBy] connected it, at [joined].
+typedef LedgerMember = ({String id, String email, Access access, bool device, String? addedBy, DateTime? joined});
 
 /// Who works in the signed-in user's data set (supabase/002_shared.sql):
 /// the owner of the data and the members who joined it by invite code.
 class LedgerInfo {
-  LedgerInfo({required this.ledger, required this.ownerEmail, required this.members, this.access = Access.owner, this.hasRights = false});
+  LedgerInfo({required this.ledger, required this.ownerEmail, required this.members, this.access = Access.owner, this.hasRights = false, this.device = false});
 
   /// The owner's user id: the rows of this data set carry it.
   final String ledger;
@@ -171,6 +173,21 @@ class LedgerInfo {
   /// The server has access rights (003_permissions.sql was run).
   final bool hasRights;
 
+  /// This user is a computer connected with a code (no account of its own).
+  final bool device;
+
+  /// The people in this data set (without connected computers).
+  List<LedgerMember> get people => [
+    for (final m in members)
+      if (!m.device) m,
+  ];
+
+  /// The computers connected with a code.
+  List<LedgerMember> get devices => [
+    for (final m in members)
+      if (m.device) m,
+  ];
+
   static LedgerInfo? fromJson(Object? j) {
     if (j is! Map || j['ledger'] is! String) return null;
     final owner = j['owner'] is Map ? j['owner'] as Map : const {};
@@ -181,11 +198,19 @@ class LedgerInfo {
       members: [
         for (final m in j['members'] as List? ?? const [])
           if (m is Map && m['id'] is String)
-            (id: m['id'] as String, email: m['email'] as String? ?? '', access: m['role'] is String ? Access.fromJson(m) : const Access('edit')),
+            (
+              id: m['id'] as String,
+              email: m['email'] as String? ?? '',
+              access: m['role'] is String ? Access.fromJson(m) : const Access('edit'),
+              device: m['device'] == true,
+              addedBy: m['added_by'] as String?,
+              joined: DateTime.tryParse('${m['joined'] ?? ''}')?.toLocal(),
+            ),
       ],
       // Before 003 a member could change everything.
       access: hasRights ? Access.fromJson(j) : const Access('edit'),
       hasRights: hasRights,
+      device: j['device'] == true,
     );
   }
 }
@@ -261,6 +286,13 @@ class SyncApi {
     return SyncSession.fromTokens(Map<String, Object?>.from(j as Map)) ?? (throw SyncException(401, 'bad_answer', 'No session'));
   }
 
+  /// A user without e-mail or password, for a computer connected with a
+  /// code (needs «Allow anonymous sign-ins» in the Supabase project).
+  Future<SyncSession> signInAnonymously() async {
+    final j = await _send('POST', '/auth/v1/signup', body: const {'data': {}});
+    return SyncSession.fromTokens(Map<String, Object?>.from(j as Map)) ?? (throw SyncException(500, 'bad_answer', 'No session'));
+  }
+
   Future<void> signOut(String token) => _send('POST', '/auth/v1/logout', token: token);
 
   /// Sends a link to set a new password.
@@ -293,6 +325,13 @@ class SyncApi {
   /// The owner changes a member's rights.
   Future<void> setMemberAccess(String token, String userId, Access access) =>
       _send('POST', '/rest/v1/rpc/set_member_access', token: token, body: {'who': userId, 'role': access.role, 'accounts': access.accounts});
+
+  /// A 10-minute, one-use code that connects a computer to this data.
+  Future<String> createDeviceCode(String token) async => '${await _send('POST', '/rest/v1/rpc/create_device_code', token: token, body: const {})}';
+
+  Future<void> cancelDeviceCode(String token) => _send('POST', '/rest/v1/rpc/cancel_device_code', token: token, body: const {});
+
+  Future<void> removeDevice(String token, String userId) => _send('POST', '/rest/v1/rpc/remove_device', token: token, body: {'who': userId});
 
   Future<void> joinLedger(String token, String code) => _send('POST', '/rest/v1/rpc/join_ledger', token: token, body: {'invite': code});
 

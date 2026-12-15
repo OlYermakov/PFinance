@@ -39,4 +39,22 @@ String takeAuthLink() {
 }
 
 /// The desktop dashboard lives next to the app (base href /PFinance/).
-void openDashboard() => web.window.location.assign('${web.document.baseURI}dashboard/');
+void openDashboard({String? error}) =>
+    web.window.location.assign('${web.document.baseURI}dashboard/${error == null ? '' : '?pcerr=${Uri.encodeQueryComponent(error)}'}');
+
+/// The code typed into the dashboard on a computer ("?pc=…"), removed from
+/// the address bar; '' when the page was not opened with one.
+String takeDeviceCode() {
+  final loc = web.window.location;
+  final code = Uri.parse(loc.href).queryParameters['pc'] ?? '';
+  if (code.isEmpty) return '';
+  web.window.history.replaceState(null, '', loc.pathname);
+  return code;
+}
+
+/// The address to type on a computer: the site without "https://".
+String get siteAddress {
+  final u = Uri.parse(web.document.baseURI);
+  final path = u.path.endsWith('/') ? u.path.substring(0, u.path.length - 1) : u.path;
+  return '${u.host}${u.hasPort && u.port != 80 && u.port != 443 ? ':${u.port}' : ''}$path';
+}
