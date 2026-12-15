@@ -24,5 +24,5 @@ void openDashboard({String? error}) => impl.openDashboard(error: error);
 /// when none. Read once, before runApp.
 String takeDeviceCode() => impl.takeDeviceCode();
 
-/// The site's address to type on a computer (e.g. olyermakov.github.io/PFinance).
+/// The site's address to type on a computer (e.g. northbeam-apps.github.io/PFinance).
 String get siteAddress => impl.siteAddress;
