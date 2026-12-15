@@ -860,7 +860,13 @@ class AppStore extends ChangeNotifier {
     final since = DateTime.now().subtract(Duration(days: days));
     final seen = <String>{};
     final out = <Txn>[];
-    for (final t in _txns.where((t) => t.deleted && t.updatedAt.isAfter(since)).toList()..sort((a, b) => b.updatedAt.compareTo(a.updatedAt))) {
+    final list = _txns.where((t) => t.deleted && t.updatedAt.isAfter(since)).toList()
+      ..sort((a, b) {
+        // Deleted in the same minute (a reset, a receipt): newest record first.
+        final c = (b.updatedAt.millisecondsSinceEpoch ~/ 60000).compareTo(a.updatedAt.millisecondsSinceEpoch ~/ 60000);
+        return c != 0 ? c : b.date.compareTo(a.date);
+      });
+    for (final t in list) {
       if (t.splitId != null && !seen.add(t.splitId!)) continue;
       final a = account(t.accountId);
       if (a == null || a.deleted) continue; // its account is gone too
@@ -1163,15 +1169,23 @@ class AppStore extends ChangeNotifier {
   }
 
   /// MM "Reset contents only": drops records, repeats and budgets but keeps
-  /// accounts, categories and settings.
+  /// accounts, categories and settings. The records go to the trash. All of
+  /// it is saved in one write and the screens rebuild once (record by record
+  /// it took minutes with thousands of records).
   Future<void> resetContents() async {
     if (!canEditSetup) return; // limited rights in shared accounting
-    for (final t in txns) {
-      await saveTxn(t.copyWith(deleted: true));
-    }
-    for (final b in budgets) {
-      await saveBudget(b.copyWith(deleted: true));
-    }
+    final txns = {
+      for (final t in _txns)
+        if (!t.deleted && canWriteTxn(t)) t.id: _withHistory(t.copyWith(deleted: true), t),
+    };
+    final budgets = {
+      for (final b in _budgets)
+        if (!b.deleted) b.id: b.copyWith(deleted: true),
+    };
+    await repo.putAll([...txns.values, ...budgets.values]);
+    _txns = [for (final t in _txns) txns[t.id] ?? t];
+    _budgets = [for (final b in _budgets) budgets[b.id] ?? b];
+    _sortTxns();
     _repeats = [];
     await _saveRepeats();
     notifyListeners();

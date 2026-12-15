@@ -1393,8 +1393,10 @@ class _BackupPageState extends State<_BackupPage> {
                     context,
                     tr('Видалити всі записи?'),
                     tr('Записи, повтори й бюджети буде видалено. Рахунки, категорії й налаштування залишаться.'),
-                  )) {
-                    await store.resetContents();
+                  ) && context.mounted) {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await _busy(context, tr('Видаляю записи…'), store.resetContents);
+                    messenger.showSnackBar(SnackBar(content: Text(tr('Записи видалено'))));
                   }
                 },
               ),
@@ -2000,56 +2002,69 @@ class _TrashPage extends StatelessWidget {
     final time = DateFormat('d MMM y, HH:mm', locale);
     return Scaffold(
       appBar: AppBar(title: Text(tr('Кошик'))),
-      body: ListView(
-        children: [
-          _InfoHeader(Icons.delete_outline_rounded, tr('Видалені записи зберігаються тут 30 днів. Торкнись запису, щоб його відновити.')),
-          const SizedBox(height: 12),
-          if (list.isEmpty)
-            Padding(
+      // Built lazily: after «Скинути лише записи» it can hold thousands.
+      body: ListView.builder(
+        itemCount: list.length + (list.isEmpty ? 2 : 1),
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return Column(
+              children: [
+                _InfoHeader(Icons.delete_outline_rounded, tr('Видалені записи зберігаються тут 30 днів. Торкнись запису, щоб його відновити.')),
+                const SizedBox(height: 12),
+              ],
+            );
+          }
+          if (list.isEmpty) {
+            return Padding(
               padding: const EdgeInsets.all(24),
               child: Text(tr('Кошик порожній.'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            )
-          else
-            _Group(
-              children: [
-                for (final t in list)
-                  () {
-                    final parts = store.deletedWith(t);
-                    final cur = store.account(t.accountId)?.currency ?? store.baseCurrency;
-                    final sum = parts.fold(0, (s, x) => s + x.amount);
-                    final who = t.by.isEmpty ? '' : ' · ${t.by}';
-                    return _Item(
-                      null,
-                      txnLabel(store, t),
-                      subtitle: '${tr('Видалено {0}', [time.format(t.updatedAt)])}$who',
-                      trailing: Padding(
-                        padding: const EdgeInsets.only(left: 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              money(sum, cur),
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: switch (t.type) {
-                                  TxType.expense => AppPalette.of(context).expense,
-                                  TxType.income => incomeColor(context, store),
-                                  _ => null,
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(shortDate(t.date), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                          ],
-                        ),
-                      ),
-                      onTap: store.canWriteTxn(t) ? () => _restore(context, store, t) : null,
-                    );
-                  }(),
-              ],
+            );
+          }
+          // One row of the group, with the same panel and lines as _Group.
+          final line = BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08));
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: panelColor(context),
+              border: Border(top: line, bottom: i == list.length ? line : BorderSide.none),
             ),
-        ],
+            child: _row(context, store, list[i - 1], time),
+          );
+        },
       ),
+    );
+  }
+
+  Widget _row(BuildContext context, AppStore store, Txn t, DateFormat time) {
+    final parts = store.deletedWith(t);
+    final cur = store.account(t.accountId)?.currency ?? store.baseCurrency;
+    final sum = parts.fold(0, (s, x) => s + x.amount);
+    final who = t.by.isEmpty ? '' : ' · ${t.by}';
+    return _Item(
+      null,
+      txnLabel(store, t),
+      subtitle: '${tr('Видалено {0}', [time.format(t.updatedAt)])}$who',
+      trailing: Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              money(sum, cur),
+              style: TextStyle(
+                fontSize: 15,
+                color: switch (t.type) {
+                  TxType.expense => AppPalette.of(context).expense,
+                  TxType.income => incomeColor(context, store),
+                  _ => null,
+                },
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(shortDate(t.date), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ],
+        ),
+      ),
+      onTap: store.canWriteTxn(t) ? () => _restore(context, store, t) : null,
     );
   }
 

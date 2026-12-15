@@ -29,7 +29,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.163';
+const appVersion = 'v0.9.165';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -1040,6 +1040,17 @@ Future<void> _import(BuildContext context) async {
   if (!context.mounted) return;
   if (!await _confirm(context, tr('Відновити з копії?'), tr('Поточні дані буде замінено даними з файлу.'))) return;
   if (!context.mounted) return;
+  try {
+    await _busy(context, tr('Відновлюю дані…'), () => store.importJson(utf8.decode(bytes)));
+    messenger.showSnackBar(SnackBar(content: Text(tr('Дані відновлено'))));
+  } catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(tr('Не вдалося прочитати файл: {0}', [e]))));
+  }
+}
+
+/// Runs [work] under a sheet with a spinner and [text] that cannot be
+/// closed until it is done (a restore or a reset of thousands of records).
+Future<T> _busy<T>(BuildContext context, String text, Future<T> Function() work) async {
   final nav = Navigator.of(context, rootNavigator: true);
   showSheetDialog<void>(
     context: context,
@@ -1049,21 +1060,18 @@ Future<void> _import(BuildContext context) async {
       child: AlertDialog(
         content: Row(
           children: [
-            SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
-            SizedBox(width: 20),
-            Expanded(child: Text(tr('Відновлюю дані…'))),
+            const SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+            const SizedBox(width: 20),
+            Expanded(child: Text(text)),
           ],
         ),
       ),
     ),
   );
   try {
-    await store.importJson(utf8.decode(bytes));
+    return await work();
+  } finally {
     nav.pop();
-    messenger.showSnackBar(SnackBar(content: Text(tr('Дані відновлено'))));
-  } catch (e) {
-    nav.pop();
-    messenger.showSnackBar(SnackBar(content: Text(tr('Не вдалося прочитати файл: {0}', [e]))));
   }
 }
 
