@@ -38,4 +38,6 @@ flutter build web --release --no-web-resources-cdn
 Пуш у `main` автоматично збирає й публікує веб-версію на GitHub Pages
 (`.github/workflows/deploy-web.yml`; у налаштуваннях репозиторію Pages → Source: GitHub Actions).
 
+Адреса сайту: https://northbeam-apps.github.io/PFinance/ (дашборд для ПК — `/dashboard/`).
+
 Шрифти Outfit і Manrope — SIL Open Font License (`assets/fonts/OFL-*.txt`).
