@@ -1,0 +1,42 @@
+name: Build iPhone app
+
+# Builds an unsigned PFinance.ipa for iPhone. Sideloadly (Windows/Mac) or
+# AltStore signs it with the owner's Apple ID while installing.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['lib/**', 'ios/**', 'assets/**', 'pubspec.*', '.github/workflows/build-ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build
+        run: |
+          v=$(sed -n "s/^const appVersion = 'v\(.*\)';/\1/p" lib/ui/more_page.dart)
+          echo "Version $v (${{ github.run_number }})"
+          flutter build ios --release --no-codesign --build-name="$v" --build-number="${{ github.run_number }}"
+      - name: Pack .ipa
+        run: |
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          cd out && zip -qry PFinance.ipa Payload && ls -l PFinance.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PFinance-ipa
+          path: out/PFinance.ipa
+          retention-days: 30
