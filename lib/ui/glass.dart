@@ -72,12 +72,15 @@ class _PfLogoPainter extends CustomPainter {
   static const double w = 140, h = 54;
   static const _rows = [Color(0xFF8765FF), Color(0xFF5499FF), Color(0xFF23C8F9), Color(0xFF1DEBDA)];
 
-  // Glyph outlines of "P" and "F" from the Anurati font (1000 units/em, cap
-  // height 800, y up).
+  // Own "P" and "F" outlines (drawn for PFinance, no font licence needed;
+  // 1000 units/em, cap height 800, y up). P: flat top bar with the outer
+  // top-left corner cut, rounded-square bowl, stem only below the bowl.
+  // F: flat detached top bar; lower bar level with P's bowl bottom, its right
+  // end slanted bottom-up.
   static final _p = _svg(
-    'M588 722C536 774 473 800 400 800H0L133 666H400C436 666 467 653 493 627C520 601 533 569 533 533C533 496 519 465 493 439C467 413 436 400 400 400H133H0V0H133V266H400C473 266 536 292 588 344C641 396 666 460 666 533C666 606 640 669 588 722Z',
+    'M133 800H466C576.5 800 666 710.5 666 600V466C666 355.5 576.5 266 466 266H133V0H0V399H466C503 399 533 429 533 466V600C533 637 503 667 466 667H0Z',
   );
-  static final _f = _svg('M0 401V0H133V266H533V401H133ZM0 800L133 666H533V800Z');
+  static final _f = _svg('M0 800H560V667H0ZM0 399H560L427 266H133V0H0Z');
 
   static Path _svg(String d) {
     final t = RegExp(r'[MLHVCZ]|-?\d+(?:\.\d+)?').allMatches(d).map((m) => m.group(0)!).toList();

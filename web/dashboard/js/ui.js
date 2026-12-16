@@ -90,13 +90,13 @@
         }
         return React.createElement("div", { className: `${baseClasses} ${className}`, ...p }, children);
     };
-    /** Логотип PF: знак із точок (сходинки зростання) + літери PF (контури Anurati) + підпис. Кольори — через CSS-класи pf-logo-* (тема). */
+    /** Логотип PF: знак із точок (сходинки зростання) + власні літери PF (без шрифту Anurati) + підпис. Кольори — через CSS-класи pf-logo-* (тема). */
     const PF_LOGO_DOTS = '<g class="pf-logo-faint"><circle cx="10" cy="10" r="10"/><circle cx="43" cy="10" r="10"/><circle cx="76" cy="10" r="10"/><circle cx="10" cy="43" r="10"/><circle cx="43" cy="43" r="10"/><circle cx="10" cy="76" r="10"/></g>'
         + '<g class="pf-logo-c0"><circle cx="10" cy="110" r="10"/><circle cx="43" cy="110" r="10"/><circle cx="76" cy="110" r="10"/><circle cx="110" cy="110" r="10"/></g>'
         + '<g class="pf-logo-c1"><circle cx="43" cy="76" r="10"/><circle cx="76" cy="76" r="10"/><circle cx="110" cy="76" r="10"/></g>'
         + '<g class="pf-logo-c2"><circle cx="76" cy="43" r="10"/><circle cx="110" cy="43" r="10"/></g>'
         + '<g class="pf-logo-c3"><circle cx="110" cy="10" r="10"/></g>';
-    const PF_LOGO_LETTERS = '<g class="pf-logo-ink" transform="translate(146 93) scale(0.11625 -0.11625)"><path d="M588 722C536 774 473 800 400 800H0L133 666H400C436 666 467 653 493 627C520 601 533 569 533 533C533 496 519 465 493 439C467 413 436 400 400 400H133H0V0H133V266H400C473 266 536 292 588 344C641 396 666 460 666 533C666 606 640 669 588 722Z"/><path transform="translate(866 0)" d="M0 401V0H133V266H533V401H133ZM0 800 133 666H533V800Z"/></g>';
+    const PF_LOGO_LETTERS = '<g class="pf-logo-ink" transform="translate(146 93) scale(0.11625 -0.11625)"><path d="M133 800H466C576.5 800 666 710.5 666 600V466C666 355.5 576.5 266 466 266H133V0H0V399H466C503 399 533 429 533 466V600C533 637 503 667 466 667H0Z"/><path transform="translate(866 0)" d="M0 800H560V667H0ZM0 399H560L427 266H133V0H0Z"/></g>';
     const PfLogo = ({ caption = '' }) => React.createElement("svg", {
         className: "pf-logo", viewBox: "0 0 330 120", "aria-hidden": "true", focusable: "false",
         dangerouslySetInnerHTML: { __html: PF_LOGO_DOTS + PF_LOGO_LETTERS
