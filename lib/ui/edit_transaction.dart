@@ -786,7 +786,7 @@ class _TxnEditorState extends State<TxnEditor> {
             TextField(
               controller: ctrl,
               autofocus: autoFocusText,
-              decoration: InputDecoration(prefixText: '#', hintText: tr('відпустка')),
+              decoration: const InputDecoration(prefixText: '#'),
               onSubmitted: (v) => Navigator.pop(context, v),
             ),
             if (existing.isNotEmpty) ...[
@@ -1169,7 +1169,6 @@ class _TxnEditorState extends State<TxnEditor> {
             focusNode: _noteFocus,
             accent: accent,
             style: _valueStyle,
-            hint: tr('магазин, одержувач…'),
             suggest: (q) => _type == TxType.transfer
                 ? store.noteSuggestions(null, q, transfer: true)
                 : store.noteSuggestions(_parts != null ? null : (_subId ?? _categoryId), q),
@@ -1215,7 +1214,6 @@ class _TxnEditorState extends State<TxnEditor> {
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(vertical: 6),
-              hintText: tr('подробиці'),
             ),
           ),
         ),
@@ -1373,7 +1371,6 @@ class _TxnEditorState extends State<TxnEditor> {
   Widget _splitBlock(AppStore store, ColorScheme scheme, Color accent) {
     final cur = _partCur(store);
     final rest = _remainder(store);
-    final muted = TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant);
     final line = hairline(context, 0.08);
     return Container(
       margin: const EdgeInsets.only(top: 8, bottom: 4),
@@ -1421,8 +1418,6 @@ class _TxnEditorState extends State<TxnEditor> {
                             focusNode: part.focus,
                             accent: accent,
                             style: const TextStyle(fontSize: 13),
-                            hint: tr('нотатка'),
-                            hintStyle: muted,
                             padding: const EdgeInsets.symmetric(vertical: 2),
                             suggest: (q) => store.partNoteSuggestions(part.categoryId, q),
                             onTap: () => setState(() {

@@ -828,7 +828,7 @@ class _StatsPageState extends State<StatsPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        e.key.isEmpty ? tr('Без нотатки') : e.key,
+                        e.key, // a record without a note: an empty name (Alex)
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: e.key.isEmpty ? muted : null, fontSize: 14),
                       ),
