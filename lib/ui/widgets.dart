@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -626,7 +627,8 @@ class SwipePeriods extends StatelessWidget {
 class AppRoute<T> extends MaterialPageRoute<T> {
   AppRoute({required super.builder, super.settings, super.fullscreenDialog});
 
-  static const speed = Duration(milliseconds: 150);
+  /// Quick fade in the browser; the iPhone app slides pages at the pace iOS does.
+  static Duration get speed => Duration(milliseconds: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS ? 350 : 150);
 
   @override
   Duration get transitionDuration => speed;

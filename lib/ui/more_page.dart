@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
+import '../data/local_backups.dart';
 import '../data/models.dart';
 import '../data/sync_api.dart' show Access, LedgerMember;
 import '../state/app_store.dart';
@@ -29,7 +30,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.171';
+const appVersion = 'v0.9.172';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -996,44 +997,9 @@ class _CategoryFormState extends State<_CategoryForm> {
 
 // ---- Резервна копія: дії ------------------------------------------------------------------
 
-Future<void> _export(BuildContext context) async {
-  final store = StoreScope.read(context);
-  final messenger = ScaffoldMessenger.of(context);
-  final json = await store.exportJson();
-  final d = DateTime.now();
-  final saved = await saveFileToDevice(
-    name: 'pfinance-backup-${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
-    bytes: Uint8List.fromList(utf8.encode(json)),
-    extension: 'json',
-    mimeType: MimeType.json,
-  );
-  if (!saved) return;
-  await store.markBackedUp();
-  messenger.showSnackBar(SnackBar(content: Text(tr('Резервну копію збережено'))));
-}
-
-/// Backup through the share sheet: iCloud Drive ("Зберегти у Файли"), Mail…
-/// Also used by the reminder on the Records tab.
-Future<void> shareBackup(BuildContext context) async {
-  final store = StoreScope.read(context);
-  final messenger = ScaffoldMessenger.of(context);
-  final d = DateTime.now();
-  final name = 'pfinance-backup-${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}.json';
-  final bytes = Uint8List.fromList(utf8.encode(await store.exportJson()));
-  switch (await shareFileResult(bytes, name, 'application/json')) {
-    case ShareResult.shared:
-      await store.markBackedUp();
-      return;
-    case ShareResult.cancelled:
-      return;
-    case ShareResult.unsupported:
-      if (!await saveFileToDevice(name: name.replaceAll('.json', ''), bytes: bytes, extension: 'json', mimeType: MimeType.json)) return;
-      await store.markBackedUp();
-      messenger.showSnackBar(
-        SnackBar(content: Text(isApp ? tr('Резервну копію збережено') : tr('Цей браузер не вміє ділитися файлами, тому копію збережено як завантаження'))),
-      );
-  }
-}
+/// The copies kept in the app («Зберегти / відновити на пристрої»); also
+/// opened by the backup reminder on the Records tab.
+void openLocalBackups(BuildContext context) => _push(context, const _LocalBackupsPage());
 
 Future<void> _import(BuildContext context) async {
   if (await denyChange(context) || !context.mounted) return;

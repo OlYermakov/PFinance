@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
@@ -197,6 +198,9 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
+        // The iPhone app: pages slide and the swipe from the left edge goes
+        // back. In Safari that swipe belongs to the browser.
+        if (!kIsWeb) TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
         TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
         TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),

@@ -6,7 +6,11 @@ import 'pwa_stub.dart' if (dart.library.js_interop) 'pwa_web.dart' as impl;
 
 /// The iPhone/iPad app, not a web page: no browser storage, no «add to the
 /// home screen», no site to come back to.
-bool get isApp => !kIsWeb;
+bool get isApp => !kIsWeb || _previewApp;
+
+/// A web build made with --dart-define=PF_PREVIEW_APP=true shows the iPhone
+/// app's texts and rows, for checking them in a browser. Never set for the site.
+const _previewApp = bool.fromEnvironment('PF_PREVIEW_APP');
 
 /// Running from the home screen (not in a browser tab).
 bool get isStandalone => impl.isStandalone;
