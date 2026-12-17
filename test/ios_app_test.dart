@@ -115,4 +115,23 @@ void main() {
     expect(find.textContaining('браузер'), findsNothing);
     expect(find.text('Дані зберігаються лише на цьому пристрої. Роби резервну копію час від часу.'), findsOneWidget);
   });
+
+  testWidgets('swipe from the left edge goes back', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await _open(t, await _store(t));
+    await _openSettingsPage(t);
+    expect(find.text('Початок тижня'), findsOneWidget);
+    await t.dragFrom(const Offset(4, 600), const Offset(500, 0));
+    await t.pumpAndSettle();
+    expect(find.text('Початок тижня'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a phone on its side keeps rows clear of the camera island', (t) async {
+    t.view.padding = const FakeViewPadding(left: 94.4, right: 94.4); // 59 pt at 1.6
+    t.view.viewPadding = const FakeViewPadding(left: 94.4, right: 94.4);
+    await _open(t, await _store(t));
+    await _openSettingsPage(t);
+    expect(t.getTopLeft(find.text('Початок тижня')).dx, greaterThan(59));
+  });
 }

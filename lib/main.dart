@@ -39,6 +39,17 @@ Future<void> main() async {
   persistStorage();
 }
 
+/// A phone lying on its side: keeps every page clear of the camera island
+/// and the rounded corners (lists and settings rows ignore side insets).
+Widget _sideSafe(BuildContext context, Widget child, bool dark) {
+  final pad = MediaQuery.paddingOf(context);
+  if (pad.left == 0 && pad.right == 0) return child;
+  return ColoredBox(
+    color: Color(dark ? 0xFF111318 : 0xFFF2F3F7),
+    child: SafeArea(top: false, bottom: false, child: child),
+  );
+}
+
 /// Kept for the app's whole life: semantics stay on while it is held.
 // ignore: unused_element
 SemanticsHandle? _iosTextFields;
@@ -69,7 +80,7 @@ class MoneyApp extends StatelessWidget {
             builder: (context, child) {
               final dark = Theme.of(context).brightness == Brightness.dark;
               applyPageColor(dark ? 0xFF111318 : 0xFFF2F3F7);
-              var app = _iosHomeScreenFix(context, child!);
+              var app = _sideSafe(context, _iosHomeScreenFix(context, child!), dark);
               if (!kIsWeb) {
                 // Tabs have no app bar: they set the iPhone status-bar icons here.
                 app = AnnotatedRegion<SystemUiOverlayStyle>(value: statusBarStyle(Theme.of(context).brightness), child: app);
