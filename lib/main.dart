@@ -1,5 +1,7 @@
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart' show SemanticsBinding, SemanticsHandle;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import 'data/repository.dart';
@@ -7,6 +9,7 @@ import 'l10n/l10n.dart';
 import 'state/app_store.dart';
 import 'ui/app_icon.dart';
 import 'ui/home.dart';
+import 'ui/lock.dart';
 import 'ui/pwa.dart';
 import 'ui/theme.dart';
 
@@ -66,7 +69,12 @@ class MoneyApp extends StatelessWidget {
             builder: (context, child) {
               final dark = Theme.of(context).brightness == Brightness.dark;
               applyPageColor(dark ? 0xFF111318 : 0xFFF2F3F7);
-              return _iosHomeScreenFix(context, child!);
+              var app = _iosHomeScreenFix(context, child!);
+              if (!kIsWeb) {
+                // Tabs have no app bar: they set the iPhone status-bar icons here.
+                app = AnnotatedRegion<SystemUiOverlayStyle>(value: statusBarStyle(Theme.of(context).brightness), child: app);
+              }
+              return AppLockGuard(store: store, child: app);
             },
             home: const HomeShell(),
           );

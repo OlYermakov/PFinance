@@ -1147,6 +1147,13 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Asks for the PIN again (the iPhone app went to the background).
+  void lock() {
+    if (prefs.pin == null || !unlocked) return;
+    unlocked = false;
+    notifyListeners();
+  }
+
   // ---- Backup ------------------------------------------------------------
 
   Future<String> exportJson() async => const JsonEncoder.withIndent('  ').convert(await repo.exportAll());
