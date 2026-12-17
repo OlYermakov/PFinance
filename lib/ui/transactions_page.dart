@@ -6,7 +6,7 @@ import '../state/app_store.dart';
 import 'edit_transaction.dart';
 import 'accounts_page.dart' show groupOf;
 import 'export_pf.dart';
-import 'more_page.dart' show RepeatsPage, shareBackup, showInstallHelp, backupAgo;
+import 'more_page.dart' show RepeatsPage, openLocalBackups, showInstallHelp, backupAgo;
 import 'pwa.dart';
 import 'filter_page.dart';
 import 'search_page.dart' show openSearch;
@@ -286,7 +286,7 @@ class _DataNoticeState extends State<_DataNotice> {
             ),
             TextButton(
               style: TextButton.styleFrom(shape: const StadiumBorder(), visualDensity: VisualDensity.compact),
-              onPressed: () => install ? showInstallHelp(context) : shareBackup(context),
+              onPressed: () => install ? showInstallHelp(context) : openLocalBackups(context),
               child: Text(install ? tr('Як?') : tr('Зберегти')),
             ),
             IconButton(
