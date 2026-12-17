@@ -12,6 +12,7 @@ import 'package:money_app/data/repository.dart';
 import 'package:money_app/state/app_store.dart';
 
 void main() {
+  autoBackupTests();
   test('copies on the device: save, list, restore, delete', () async {
     final dir = await Directory.systemTemp.createTemp('pf-backups');
     addTearDown(() => dir.delete(recursive: true));
@@ -42,5 +43,48 @@ void main() {
 
     await deleteLocalBackup(list.last.name);
     expect((await listLocalBackups()).map((b) => b.name), [localBackupName(second)]);
+  });
+}
+
+// The automatic copy: once a day, only with something new, newest 10 kept.
+Future<void> autoBackupTests() async {
+  test('automatic copy: once a day, only with changes, old ones pruned', () async {
+    final dir = await Directory.systemTemp.createTemp('pf-auto');
+    addTearDown(() => dir.delete(recursive: true));
+    backupsFolder = () async => '${dir.path}/backups';
+
+    final store = AppStore(Repository(await openMemoryDatabase(newId())))..fetchDayRates = (d, b) async => null;
+    await store.load();
+    final acc = store.accounts.first;
+    expect(await store.autoBackup(), isFalse, reason: 'no records yet');
+
+    await store.saveTxn(Txn(type: TxType.expense, amount: 500, accountId: acc.id, date: DateTime.now()));
+    final day1 = DateTime.now();
+    expect(await store.autoBackup(now: day1), isTrue);
+    expect((await listLocalBackups()).single.name, autoBackupName(day1));
+    expect(store.prefs.lastBackup, day1.millisecondsSinceEpoch);
+
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await store.saveTxn(Txn(type: TxType.expense, amount: 700, accountId: acc.id, date: DateTime.now()));
+    expect(await store.autoBackup(now: day1.add(const Duration(minutes: 1))), isFalse, reason: 'already made today');
+    expect(await store.autoBackup(now: day1.add(const Duration(days: 1))), isTrue, reason: 'the next day takes the new record');
+    expect(await store.autoBackup(now: day1.add(const Duration(days: 2))), isFalse, reason: 'nothing new since');
+
+    await store.updatePrefs((p) => p.autoBackup = false);
+    await store.updatePrefs((p) => p.lastBackup = 0);
+    expect(await store.autoBackup(now: day1.add(const Duration(days: 3))), isFalse, reason: 'switched off');
+    await store.updatePrefs((p) => p.autoBackup = true);
+
+    // A copy made by hand stays; of the automatic ones only the newest 10.
+    await saveLocalBackup(localBackupName(DateTime(2026, 1, 1)), Uint8List(3), DateTime(2026, 1, 1));
+    for (var i = 3; i < 15; i++) {
+      await store.updatePrefs((p) => p.lastBackup = 0);
+      expect(await store.autoBackup(now: day1.add(Duration(days: i))), isTrue);
+    }
+    final names = (await listLocalBackups()).map((b) => b.name).toList();
+    expect(names.where(isAutoBackup).length, autoBackupsKept);
+    expect(names.first, autoBackupName(day1.add(const Duration(days: 14))));
+    expect(names, contains(localBackupName(DateTime(2026, 1, 1))));
+    expect(names, isNot(contains(autoBackupName(day1))));
   });
 }

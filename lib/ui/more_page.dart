@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
+import '../data/cloud_folder.dart';
 import '../data/local_backups.dart';
 import '../data/models.dart';
 import '../data/sync_api.dart' show Access, LedgerMember;
@@ -30,7 +31,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.172';
+const appVersion = 'v0.9.173';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -145,8 +146,6 @@ class MorePage extends StatelessWidget {
                       subtitle: '${_modeLabel(pr.themeMode)} · ${themeById(pr.themeId).name}',
                       onTap: () => push(const _ThemePage()),
                     ),
-                    // The iPhone app keeps the icon it was built with.
-                    if (!isApp) _Item(Icons.apps_rounded, tr('Іконка застосунку'), onTap: () => _pickAppIcon(context)),
                     _Item(
                       Icons.translate_rounded,
                       tr('Мова'),
@@ -999,8 +998,6 @@ class _CategoryFormState extends State<_CategoryForm> {
 
 /// The copies kept in the app («Зберегти / відновити на пристрої»); also
 /// opened by the backup reminder on the Records tab.
-void openLocalBackups(BuildContext context) => _push(context, const _LocalBackupsPage());
-
 Future<void> _import(BuildContext context) async {
   if (await denyChange(context) || !context.mounted) return;
   final store = StoreScope.read(context);
@@ -1162,22 +1159,4 @@ Future<void> showInstallHelp(BuildContext context) {
       );
     },
   );
-}
-
-/// «5 днів тому», «сьогодні», «ще не було».
-String backupAgo(int ms) {
-  if (ms == 0) return tr('ще не було');
-  final last = DateTime.fromMillisecondsSinceEpoch(ms);
-  final n = DateTime.now();
-  final days = DateTime(n.year, n.month, n.day).difference(DateTime(last.year, last.month, last.day)).inDays;
-  if (days <= 0) return tr('сьогодні');
-  if (days == 1) return tr('вчора');
-  final m10 = days % 10, m100 = days % 100;
-  // Ukrainian has three plural forms; the other languages say "days" for 2+.
-  final w = lang != 'uk'
-      ? tr('днів')
-      : m10 == 1 && m100 != 11
-      ? tr('день')
-      : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? tr('дні') : tr('днів'));
-  return tr('{0} {1} тому', [days, w]);
 }

@@ -34,6 +34,9 @@ Future<void> main() async {
     openDashboard(error: error == 'signed_in' ? null : error);
   }
   applyAppIcon(store.prefs.appIcon);
+  // One automatic backup copy a day, as soon as there is something new.
+  store.addListener(store.autoBackup);
+  store.autoBackup();
   runApp(MoneyApp(store: store));
   // Ask the browser to keep the data even when the device runs low on space.
   persistStorage();

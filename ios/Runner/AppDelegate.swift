@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UniformTypeIdentifiers
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -12,5 +13,172 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let channel = FlutterMethodChannel(
+      name: "pfinance/cloud_folder",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    channel.setMethodCallHandler { call, result in CloudFolder.shared.handle(call, result) }
+  }
+}
+
+/// Backup copies in a folder the person picked once in the «Файли» window
+/// (usually in iCloud Drive). The app keeps a bookmark of the folder, so it
+/// can read and write there later without asking again. See
+/// lib/data/cloud_folder_io.dart for the other side of the channel.
+final class CloudFolder: NSObject, UIDocumentPickerDelegate {
+  static let shared = CloudFolder()
+
+  private let bookmarkKey = "cloudFolderBookmark"
+  private var pending: FlutterResult?
+
+  func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
+    let args = call.arguments as? [String: Any] ?? [:]
+    switch call.method {
+    case "pick":
+      pick(result)
+    case "forget":
+      UserDefaults.standard.removeObject(forKey: bookmarkKey)
+      result(nil)
+    case "name":
+      result(folder()?.lastPathComponent)
+    case "list", "read", "write", "delete":
+      // Files in iCloud may have to be downloaded first: never on the main thread.
+      DispatchQueue.global(qos: .userInitiated).async {
+        let out = self.work(call.method, args)
+        DispatchQueue.main.async { result(out) }
+      }
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  // MARK: Choosing the folder
+
+  private func pick(_ result: @escaping FlutterResult) {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let window = scenes.flatMap { $0.windows }.first { $0.isKeyWindow } ?? scenes.first?.windows.first
+    guard var top = window?.rootViewController else {
+      result(FlutterError(code: "no_window", message: "No window to show the folder picker", details: nil))
+      return
+    }
+    while let next = top.presentedViewController { top = next }
+    pending?(nil)
+    pending = result
+    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.folder])
+    picker.delegate = self
+    top.present(picker, animated: true)
+  }
+
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    let result = pending
+    pending = nil
+    guard let url = urls.first else {
+      result?(nil)
+      return
+    }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    do {
+      let data = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+      UserDefaults.standard.set(data, forKey: bookmarkKey)
+      result?(url.lastPathComponent)
+    } catch {
+      result?(FlutterError(code: "bookmark", message: error.localizedDescription, details: nil))
+    }
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    pending?(nil)
+    pending = nil
+  }
+
+  /// The chosen folder, nil when none was chosen or it no longer exists.
+  private func folder() -> URL? {
+    guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
+    var stale = false
+    guard let url = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else {
+      return nil
+    }
+    if stale {
+      let scoped = url.startAccessingSecurityScopedResource()
+      if let fresh = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
+        UserDefaults.standard.set(fresh, forKey: bookmarkKey)
+      }
+      if scoped { url.stopAccessingSecurityScopedResource() }
+    }
+    return url
+  }
+
+  // MARK: Files
+
+  private func work(_ method: String, _ args: [String: Any]) -> Any? {
+    guard let dir = folder() else {
+      return FlutterError(code: "no_folder", message: "The folder is not chosen or no longer exists", details: nil)
+    }
+    let scoped = dir.startAccessingSecurityScopedResource()
+    defer { if scoped { dir.stopAccessingSecurityScopedResource() } }
+
+    let name = (args["name"] as? String ?? "").replacingOccurrences(of: "/", with: "_")
+    let file = dir.appendingPathComponent(name)
+    let coordinator = NSFileCoordinator()
+    var coordinationError: NSError?
+    var out: Any?
+    var failure: Error?
+
+    switch method {
+    case "list":
+      coordinator.coordinate(readingItemAt: dir, options: [], error: &coordinationError) { url in
+        do {
+          let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
+          let items = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: keys, options: [])
+          out = items.map { item -> [String: Any] in
+            let values = try? item.resourceValues(forKeys: Set(keys))
+            return [
+              "name": CloudFolder.realName(item.lastPathComponent),
+              "at": Int((values?.contentModificationDate ?? Date()).timeIntervalSince1970 * 1000),
+              "size": values?.fileSize ?? 0,
+            ]
+          }
+        } catch { failure = error }
+      }
+    case "read":
+      // A copy that is only in iCloud is fetched to the phone first.
+      try? FileManager.default.startDownloadingUbiquitousItem(at: file)
+      coordinator.coordinate(readingItemAt: file, options: [], error: &coordinationError) { url in
+        do { out = FlutterStandardTypedData(bytes: try Data(contentsOf: url)) } catch { failure = error }
+      }
+    case "write":
+      guard let bytes = args["bytes"] as? FlutterStandardTypedData else {
+        return FlutterError(code: "args", message: "No bytes", details: nil)
+      }
+      coordinator.coordinate(writingItemAt: file, options: .forReplacing, error: &coordinationError) { url in
+        do {
+          try bytes.data.write(to: url, options: .atomic)
+          if let at = args["at"] as? NSNumber {
+            let date = Date(timeIntervalSince1970: at.doubleValue / 1000)
+            try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+          }
+        } catch { failure = error }
+      }
+    case "delete":
+      coordinator.coordinate(writingItemAt: file, options: .forDeleting, error: &coordinationError) { url in
+        do {
+          if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+        } catch { failure = error }
+      }
+    default:
+      break
+    }
+
+    if let error = failure ?? coordinationError {
+      return FlutterError(code: "file", message: error.localizedDescription, details: nil)
+    }
+    return out
+  }
+
+  /// A file that is not downloaded yet may be listed as «.name.icloud».
+  private static func realName(_ name: String) -> String {
+    guard name.hasPrefix("."), name.hasSuffix(".icloud") else { return name }
+    return String(name.dropFirst().dropLast(".icloud".count))
   }
 }

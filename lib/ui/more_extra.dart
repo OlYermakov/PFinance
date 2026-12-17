@@ -1309,7 +1309,7 @@ class _BackupPage extends StatefulWidget {
 class _BackupPageState extends State<_BackupPage> {
   final _persisted = persistStorage();
 
-  static Map<int, String> get _remind => {1: tr('Щодня'), 7: tr('Щотижня'), 30: tr('Щомісяця'), 0: tr('Ніколи')};
+  late Future<String?> _folder = cloudFolderName();
 
   @override
   Widget build(BuildContext context) {
@@ -1326,17 +1326,19 @@ class _BackupPageState extends State<_BackupPage> {
               _Item(null, tr('Остання копія'), value: last),
               _Item(
                 null,
-                tr('Нагадувати про копію'),
-                value: _remind[p.backupRemindDays] ?? tr('{0} дн.', [p.backupRemindDays]),
+                tr('Автоматична копія'),
+                value: p.autoBackup ? tr('Щодня') : tr('Вимк.'),
                 onTap: () async {
-                  final v = await _choose<int>(
+                  final v = await _choose<bool>(
                     context,
-                    tr('Нагадувати про копію'),
-                    _remind,
-                    p.backupRemindDays,
-                    note: tr('На вкладці «Записи» зʼявиться нагадування, якщо з останньої копії минуло більше часу і є нові зміни.'),
+                    tr('Автоматична копія'),
+                    {true: tr('Щодня'), false: tr('Вимк.')},
+                    p.autoBackup,
+                    note: cloudFolderSupported
+                        ? tr('Раз на день, якщо є нові записи, PFinance сам зберігає копію: у теку iCloud Drive, якщо її обрано, інакше в сам застосунок. Лишаються {0} останніх автоматичних копій.', [autoBackupsKept])
+                        : tr('Раз на день, якщо є нові записи, PFinance сам зберігає копію на пристрої. Лишаються {0} останніх автоматичних копій.', [autoBackupsKept]),
                   );
-                  if (v != null) await store.updatePrefs((p) => p.backupRemindDays = v);
+                  if (v != null) await store.updatePrefs((p) => p.autoBackup = v);
                 },
               ),
               if (!isApp)
@@ -1360,13 +1362,25 @@ class _BackupPageState extends State<_BackupPage> {
           _Band(tr('Експорт / імпорт')),
           _Group(
             children: [
+              if (cloudFolderSupported)
+                FutureBuilder<String?>(
+                  future: _folder,
+                  builder: (context, f) => _Item(
+                    null,
+                    'iCloud Drive',
+                    subtitle: f.data == null ? tr('Обрати теку для копій') : tr('Тека «{0}»', [f.data!]),
+                    onTap: () async {
+                      await Navigator.push(context, AppRoute(builder: (_) => const AuroraBackground(child: _LocalBackupsPage(place: BackupPlace.cloudFolder))));
+                      if (mounted) setState(() => _folder = cloudFolderName());
+                    },
+                  ),
+                ),
               _Item(
                 null,
                 tr('Зберегти / відновити на пристрої'),
                 subtitle: tr('Копії в самому застосунку'),
                 onTap: () => _push(context, const _LocalBackupsPage()),
               ),
-              _Item(null, tr('Відновити з резервної копії'), onTap: () => _import(context)),
               _Item(null, tr('Імпорт з Money Manager'), subtitle: tr('Файл резервної копії .mmbak'), onTap: () => _importMm(context)),
               _Item(null, tr('Експорт даних'), subtitle: tr('Excel, CSV або PDF-звіт'), onTap: () => exportRecords(context)),
             ],
@@ -1420,7 +1434,8 @@ class _BackupPageState extends State<_BackupPage> {
 // ---- Копії на пристрої (MM: Збереж./Відновл. на пристрій) ---------------------------------
 
 class _LocalBackupsPage extends StatefulWidget {
-  const _LocalBackupsPage();
+  const _LocalBackupsPage({this.place = BackupPlace.device});
+  final BackupPlace place;
 
   @override
   State<_LocalBackupsPage> createState() => _LocalBackupsPageState();
@@ -1429,6 +1444,10 @@ class _LocalBackupsPage extends StatefulWidget {
 class _LocalBackupsPageState extends State<_LocalBackupsPage> {
   List<LocalBackup>? _list;
   bool _saving = false;
+  String? _folder; // the chosen folder (iCloud Drive)
+  bool _ready = false;
+
+  BackupPlace get _place => widget.place;
 
   @override
   void initState() {
@@ -1437,8 +1456,44 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
   }
 
   Future<void> _reload() async {
-    final list = await listLocalBackups();
-    if (mounted) setState(() => _list = list);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final folder = _place.cloud ? await cloudFolderName() : null;
+      final list = _place.cloud && folder == null ? <LocalBackup>[] : await _place.list();
+      if (!mounted) return;
+      setState(() {
+        _folder = folder;
+        _list = list;
+        _ready = true;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _list = [];
+        _ready = true;
+      });
+      messenger.showSnackBar(SnackBar(content: Text(tr('Не вдалося відкрити теку: {0}', [e]))));
+    }
+  }
+
+  Future<void> _pickFolder() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (await pickCloudFolder() == null) return;
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(tr('Не вдалося відкрити теку: {0}', [e]))));
+      return;
+    }
+    await _reload();
+  }
+
+  Future<void> _folderMenu() async {
+    final action = await chooseOption<String>(context, tr('Тека «{0}»', [_folder ?? '']), {'change': tr('Обрати іншу теку'), 'forget': tr('Відʼєднати теку')}, '');
+    if (action == 'change') await _pickFolder();
+    if (action == 'forget') {
+      await forgetCloudFolder();
+      await _reload();
+    }
   }
 
   static String _size(int bytes) => bytes >= 1048576
@@ -1452,7 +1507,7 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
     setState(() => _saving = true);
     try {
       final now = DateTime.now();
-      await saveLocalBackup(localBackupName(now), Uint8List.fromList(utf8.encode(await store.exportJson())), now);
+      await _place.save(localBackupName(now), Uint8List.fromList(utf8.encode(await store.exportJson())), now);
       await store.markBackedUp();
       await _reload();
       messenger.showSnackBar(SnackBar(content: Text(tr('Резервну копію збережено'))));
@@ -1470,7 +1525,7 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
     final messenger = ScaffoldMessenger.of(context);
     switch (action) {
       case 'share':
-        final bytes = await readLocalBackup(b.name);
+        final bytes = await _place.read(b.name);
         if (await shareFileResult(bytes, b.name, 'application/json') == ShareResult.unsupported) {
           await saveFileToDevice(name: b.name.replaceAll('.json', ''), bytes: bytes, extension: 'json', mimeType: MimeType.json);
         }
@@ -1478,7 +1533,7 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
         if (await denyChange(context) || !mounted) return;
         if (!await _confirm(context, tr('Відновити з копії?'), tr('Поточні дані буде замінено даними з файлу.')) || !mounted) return;
         try {
-          final bytes = await readLocalBackup(b.name);
+          final bytes = await _place.read(b.name);
           if (!mounted) return;
           await _busy(context, tr('Відновлюю дані…'), () => store.importJson(utf8.decode(bytes)));
           messenger.showSnackBar(SnackBar(content: Text(tr('Дані відновлено'))));
@@ -1487,7 +1542,7 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
         }
       case 'delete':
         if (!await _confirm(context, tr('Видалити копію?'), b.name)) return;
-        await deleteLocalBackup(b.name);
+        await _place.delete(b.name);
         await _reload();
     }
   }
@@ -1497,8 +1552,14 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
     final scheme = Theme.of(context).colorScheme;
     final list = _list;
     final df = DateFormat('d.M.y, HH:mm', locale);
+    final noFolder = _place.cloud && _ready && _folder == null;
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Копії на пристрої'))),
+      appBar: AppBar(
+        title: Text(_place.cloud ? 'iCloud Drive' : tr('Копії на пристрої')),
+        actions: [
+          if (_place.cloud && _folder != null) IconButton(tooltip: tr('Тека'), icon: const Icon(Icons.folder_outlined), onPressed: _folderMenu),
+        ],
+      ),
       body: ListView(
         children: [
           Padding(
@@ -1509,7 +1570,11 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
-                    isApp
+                    _place.cloud
+                        ? (_folder == null
+                              ? tr('Обери один раз теку в iCloud Drive, і PFinance зберігатиме копії в ній. Вони лишаться, навіть якщо видалити PFinance.')
+                              : tr('Копії зберігаються в теці «{0}» у Файлах. Вони лишаться, навіть якщо видалити PFinance.', [_folder!]))
+                        : isApp
                         ? tr('Копії зберігаються в самому застосунку. Якщо видалити PFinance, вони теж зникнуть.')
                         : tr('Копії зберігаються в цьому браузері. Якщо очистити дані сайту, вони теж зникнуть.'),
                     style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
@@ -1522,11 +1587,13 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const StadiumBorder()),
-              onPressed: _saving ? null : _save,
-              child: Text(tr('Зберегти'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+              onPressed: !_ready || _saving ? null : (noFolder ? _pickFolder : _save),
+              child: Text(noFolder ? tr('Обрати теку') : tr('Зберегти'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
             ),
           ),
-          if (list == null)
+          if (noFolder)
+            const SizedBox()
+          else if (list == null)
             const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
           else if (list.isEmpty)
             Padding(
@@ -1539,6 +1606,14 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
                 for (final b in list) _Item(null, b.name, subtitle: '${df.format(b.at)} · ${_size(b.size)}', onTap: () => _open(b)),
               ],
             ),
+          if (!_place.cloud) ...[
+            const SizedBox(height: 16),
+            _Group(
+              children: [
+                _Item(null, tr('Відновити з файлу'), subtitle: tr('Файл копії з іншого місця чи пристрою'), onTap: () => _import(context)),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -1601,6 +1676,11 @@ class _ThemePage extends StatelessWidget {
                 _Item(icon, _modeLabel(m), trailing: radio(store.themeMode == m), onTap: () => store.setThemeMode(m)),
             ],
           ),
+          // The iPhone app keeps the icon it was built with.
+          if (!isApp) ...[
+            const SizedBox(height: 12),
+            _Group(children: [_Item(Icons.apps_rounded, tr('Іконка застосунку'), onTap: () => _pickAppIcon(context))]),
+          ],
           _Band(tr('Статистика')),
           _Group(
             children: [
@@ -1961,7 +2041,7 @@ List<(String, List<(String, String)>)> _helpSections() => [
                 '«Більше → Стиль»: світла чи темна тема, колір акценту й головний графік статистики. «Налаштування записів → Колір доходів і витрат»: зелені чи сині доходи. «Мова» — мова інтерфейсу.',
               )
             : tr(
-                '«Більше → Стиль»: світла чи темна тема, колір акценту й головний графік статистики. «Налаштування записів → Колір доходів і витрат»: зелені чи сині доходи. «Іконка застосунку» змінює значок на головному екрані, «Мова» — мову інтерфейсу.',
+                '«Більше → Стиль»: світла чи темна тема, колір акценту й головний графік статистики. «Налаштування записів → Колір доходів і витрат»: зелені чи сині доходи. «Стиль → Іконка застосунку» змінює значок на головному екрані, «Мова» — мову інтерфейсу.',
               ),
       ),
       (tr('PIN-код'), tr('«Більше → PIN-код»: 4 цифри, які застосунок питатиме під час відкриття. Застосунок для iPhone питає PIN щоразу, коли до нього повертаєшся, а в перемикачі застосунків суми приховані. Там само PIN-код можна змінити або вимкнути.')),
@@ -1983,7 +2063,7 @@ List<(String, List<(String, String)>)> _helpSections() => [
       (
         tr('Синхронізація'),
         tr(
-          '«Більше → Синхронізація»: створи акаунт (email і пароль) і увійди тим самим акаунтом на інших пристроях. Записи, рахунки, категорії, бюджети, повтори, цілі, шаблони й налаштування стануть однакові всюди. PIN-код, іконка застосунку й нагадування про копію на кожному пристрої свої.\nЗміни надсилаються самі за кілька секунд, а з інших пристроїв приходять під час відкриття застосунку й кожні кілька хвилин. Без інтернету все працює як завжди і синхронізується пізніше. Якщо запис змінили на двох пристроях, залишається пізніша зміна.\nНовий пристрій без записів отримує дані акаунта замість своїх стартових рахунків. Відновлення з резервної копії й повне скидання змінюють дані на всіх пристроях.\n«Вийти» залишає дані на цьому пристрої. «Видалити акаунт» стирає акаунт і всі дані на сервері.',
+          '«Більше → Синхронізація»: створи акаунт (email і пароль) і увійди тим самим акаунтом на інших пристроях. Записи, рахунки, категорії, бюджети, повтори, цілі, шаблони й налаштування стануть однакові всюди. PIN-код, іконка застосунку й автоматична копія на кожному пристрої свої.\nЗміни надсилаються самі за кілька секунд, а з інших пристроїв приходять під час відкриття застосунку й кожні кілька хвилин. Без інтернету все працює як завжди і синхронізується пізніше. Якщо запис змінили на двох пристроях, залишається пізніша зміна.\nНовий пристрій без записів отримує дані акаунта замість своїх стартових рахунків. Відновлення з резервної копії й повне скидання змінюють дані на всіх пристроях.\n«Вийти» залишає дані на цьому пристрої. «Видалити акаунт» стирає акаунт і всі дані на сервері.',
         ),
       ),
       if (!isApp)
@@ -2021,9 +2101,16 @@ List<(String, List<(String, String)>)> _helpSections() => [
       (
         tr('Резервна копія'),
         tr(
-          '«Більше → Резервна копія → Зберегти / відновити на пристрої»: кнопка «Зберегти» кладе копію в сам застосунок, а нижче список усіх копій. Торкнись копії, щоб відновити з неї дані, видалити її або поділитися нею: «Поділитися» зберігає файл в iCloud Drive («Зберегти у Файли»), пошту чи месенджер. Копії в застосунку зникають разом із ним, тому важливі зберігай ще й поза ним. «Відновити з резервної копії» повертає всі дані з такого файлу, поточні дані буде замінено. Якщо з останньої копії минуло більше днів, ніж задано в «Нагадувати про копію», і були зміни, на вкладці «Записи» зʼявиться нагадування.',
+          '«Більше → Резервна копія». «Автоматична копія»: раз на день, якщо є нові записи, PFinance сам зберігає копію, лишаються 10 останніх автоматичних копій. «Зберегти / відновити на пристрої»: кнопка «Зберегти» кладе копію в сам застосунок, а нижче список усіх копій, і автоматичних теж. Торкнись копії, щоб відновити з неї дані, видалити її або поділитися нею. Копії в застосунку зникають разом із ним, тому важливі зберігай ще й поза ним. Рядок «Відновити з файлу» під списком бере файл копії з іншого місця чи пристрою й повертає всі дані з нього, поточні дані буде замінено.',
         ),
       ),
+      if (cloudFolderSupported)
+        (
+          tr('Копії в iCloud Drive'),
+          tr(
+            '«Більше → Резервна копія → iCloud Drive». Обери один раз теку в iCloud Drive (вікно «Файли»), і PFinance зберігатиме копії в ній: кнопкою «Зберегти» і автоматично раз на день. Такі копії лишаються, навіть якщо видалити PFinance, і їх видно у «Файлах» на всіх твоїх пристроях Apple. Торкнись копії, щоб відновити з неї дані, видалити її або поділитися нею. Значок теки вгорі дає обрати іншу теку або відʼєднати її.',
+          ),
+        ),
       (
         tr('Перейти з Money Manager'),
         tr(
