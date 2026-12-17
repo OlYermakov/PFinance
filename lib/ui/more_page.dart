@@ -146,8 +146,6 @@ class MorePage extends StatelessWidget {
                       subtitle: '${_modeLabel(pr.themeMode)} · ${themeById(pr.themeId).name}',
                       onTap: () => push(const _ThemePage()),
                     ),
-                    // The iPhone app keeps the icon it was built with.
-                    if (!isApp) _Item(Icons.apps_rounded, tr('Іконка застосунку'), onTap: () => _pickAppIcon(context)),
                     _Item(
                       Icons.translate_rounded,
                       tr('Мова'),
