@@ -1360,6 +1360,12 @@ class _BackupPageState extends State<_BackupPage> {
           _Band(tr('Експорт / імпорт')),
           _Group(
             children: [
+              _Item(
+                null,
+                tr('Зберегти / відновити на пристрої'),
+                subtitle: tr('Копії в самому застосунку'),
+                onTap: () => _push(context, const _LocalBackupsPage()),
+              ),
               _Item(null, tr('Поділитися копією'), subtitle: tr('iCloud Drive («Зберегти у Файли»), пошта, месенджери'), onTap: () => shareBackup(context)),
               _Item(null, tr('Зберегти резервну копію на пристрій'), onTap: () => _export(context)),
               _Item(null, tr('Відновити з резервної копії'), onTap: () => _import(context)),
@@ -1407,6 +1413,134 @@ class _BackupPageState extends State<_BackupPage> {
             padding: const EdgeInsets.all(20),
             child: Text(isApp ? tr('Дані зберігаються лише на цьому пристрої. Роби резервну копію час від часу.') : tr('Дані зберігаються лише в цьому браузері. Роби резервну копію час від часу.'), style: Theme.of(context).textTheme.bodySmall),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- Копії на пристрої (MM: Збереж./Відновл. на пристрій) ---------------------------------
+
+class _LocalBackupsPage extends StatefulWidget {
+  const _LocalBackupsPage();
+
+  @override
+  State<_LocalBackupsPage> createState() => _LocalBackupsPageState();
+}
+
+class _LocalBackupsPageState extends State<_LocalBackupsPage> {
+  List<LocalBackup>? _list;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    final list = await listLocalBackups();
+    if (mounted) setState(() => _list = list);
+  }
+
+  static String _size(int bytes) => bytes >= 1048576
+      ? tr('{0} МБ', [(bytes / 1048576).toStringAsFixed(1).replaceAll('.', ',')])
+      : tr('{0} КБ', [(bytes / 1024).ceil()]);
+
+  Future<void> _save() async {
+    if (_saving) return;
+    final store = StoreScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    try {
+      final now = DateTime.now();
+      await saveLocalBackup(localBackupName(now), Uint8List.fromList(utf8.encode(await store.exportJson())), now);
+      await store.markBackedUp();
+      await _reload();
+      messenger.showSnackBar(SnackBar(content: Text(tr('Резервну копію збережено'))));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(tr('Не вдалося зберегти копію: {0}', [e]))));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _open(LocalBackup b) async {
+    final action = await chooseOption<String>(context, b.name, {'share': tr('Поділитися'), 'restore': tr('Відновити'), 'delete': tr('Видалити')}, '', colors: {'delete': Theme.of(context).colorScheme.error});
+    if (action == null || !mounted) return;
+    final store = StoreScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    switch (action) {
+      case 'share':
+        final bytes = await readLocalBackup(b.name);
+        if (await shareFileResult(bytes, b.name, 'application/json') == ShareResult.unsupported) {
+          await saveFileToDevice(name: b.name.replaceAll('.json', ''), bytes: bytes, extension: 'json', mimeType: MimeType.json);
+        }
+      case 'restore':
+        if (await denyChange(context) || !mounted) return;
+        if (!await _confirm(context, tr('Відновити з копії?'), tr('Поточні дані буде замінено даними з файлу.')) || !mounted) return;
+        try {
+          final bytes = await readLocalBackup(b.name);
+          if (!mounted) return;
+          await _busy(context, tr('Відновлюю дані…'), () => store.importJson(utf8.decode(bytes)));
+          messenger.showSnackBar(SnackBar(content: Text(tr('Дані відновлено'))));
+        } catch (e) {
+          messenger.showSnackBar(SnackBar(content: Text(tr('Не вдалося прочитати файл: {0}', [e]))));
+        }
+      case 'delete':
+        if (!await _confirm(context, tr('Видалити копію?'), b.name)) return;
+        await deleteLocalBackup(b.name);
+        await _reload();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final list = _list;
+    final df = DateFormat('d.M.y, HH:mm', locale);
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Копії на пристрої'))),
+      body: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Row(
+              children: [
+                Icon(Icons.cloud_upload_outlined, size: 34, color: scheme.primary),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    isApp
+                        ? tr('Копії зберігаються в самому застосунку. Якщо видалити PFinance, вони теж зникнуть.')
+                        : tr('Копії зберігаються в цьому браузері. Якщо очистити дані сайту, вони теж зникнуть.'),
+                    style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const StadiumBorder()),
+              onPressed: _saving ? null : _save,
+              child: Text(tr('Зберегти'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+            ),
+          ),
+          if (list == null)
+            const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+          else if (list.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(child: Text(tr('Копій ще немає'), style: TextStyle(color: scheme.onSurfaceVariant))),
+            )
+          else
+            _Group(
+              children: [
+                for (final b in list) _Item(null, b.name, subtitle: '${df.format(b.at)} · ${_size(b.size)}', onTap: () => _open(b)),
+              ],
+            ),
         ],
       ),
     );
@@ -1889,7 +2023,7 @@ List<(String, List<(String, String)>)> _helpSections() => [
       (
         tr('Резервна копія'),
         tr(
-          '«Більше → Резервна копія → Поділитися копією» зберігає файл в iCloud Drive («Зберегти у Файли»), пошту чи месенджер. «Відновити з резервної копії» повертає всі дані з такого файлу, поточні дані буде замінено. Якщо з останньої копії минуло більше днів, ніж задано в «Нагадувати про копію», і були зміни, на вкладці «Записи» зʼявиться нагадування.',
+          '«Більше → Резервна копія → Зберегти / відновити на пристрої»: кнопка «Зберегти» кладе копію в сам застосунок, а нижче список усіх копій — торкнись копії, щоб поділитися нею, відновити з неї дані чи видалити її. Ці копії зникають разом із застосунком, тому важливі копії зберігай ще й поза ним. «Поділитися копією» зберігає файл в iCloud Drive («Зберегти у Файли»), пошту чи месенджер. «Відновити з резервної копії» повертає всі дані з такого файлу, поточні дані буде замінено. Якщо з останньої копії минуло більше днів, ніж задано в «Нагадувати про копію», і були зміни, на вкладці «Записи» зʼявиться нагадування.',
         ),
       ),
       (
