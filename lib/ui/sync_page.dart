@@ -137,7 +137,10 @@ class _SyncPageState extends State<SyncPage> {
                   _run(() async {
                     final inside = await store.sync.signUp(_email.text, _password.text);
                     if (!inside) {
-                      _info = tr('Ми надіслали лист на {0}. Відкрий посилання в ньому на цьому пристрої, і PFinance увійде сам.', [_email.text.trim()]);
+                      _info = isApp
+                          // The link in the letter opens the website, not this app.
+                          ? tr('Ми надіслали лист на {0}. Відкрий посилання в ньому, щоб підтвердити адресу, а потім увійди тут з email і паролем.', [_email.text.trim()])
+                          : tr('Ми надіслали лист на {0}. Відкрий посилання в ньому на цьому пристрої, і PFinance увійде сам.', [_email.text.trim()]);
                     }
                   });
                 },
@@ -152,7 +155,9 @@ class _SyncPageState extends State<SyncPage> {
                   if (!_check(password: false)) return;
                   _run(() async {
                     await store.sync.recover(_email.text);
-                    _info = tr('Якщо такий акаунт є, на {0} прийде лист із посиланням для нового пароля.', [_email.text.trim()]);
+                    _info = isApp
+                        ? tr('Якщо такий акаунт є, на {0} прийде лист із посиланням. Задай новий пароль на сторінці, яка відкриється, а потім увійди тут.', [_email.text.trim()])
+                        : tr('Якщо такий акаунт є, на {0} прийде лист із посиланням для нового пароля.', [_email.text.trim()]);
                   });
                 },
           child: Text(tr('Забув пароль?')),
