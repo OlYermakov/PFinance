@@ -29,7 +29,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.169';
+const appVersion = 'v0.9.170';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -997,16 +997,18 @@ class _CategoryFormState extends State<_CategoryForm> {
 
 Future<void> _export(BuildContext context) async {
   final store = StoreScope.read(context);
+  final messenger = ScaffoldMessenger.of(context);
   final json = await store.exportJson();
   final d = DateTime.now();
-  await FileSaver.instance.saveFile(
+  final saved = await saveFileToDevice(
     name: 'pfinance-backup-${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
     bytes: Uint8List.fromList(utf8.encode(json)),
-    fileExtension: 'json',
+    extension: 'json',
     mimeType: MimeType.json,
   );
+  if (!saved) return;
   await store.markBackedUp();
-  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Резервну копію збережено'))));
+  messenger.showSnackBar(SnackBar(content: Text(tr('Резервну копію збережено'))));
 }
 
 /// Backup through the share sheet: iCloud Drive ("Зберегти у Файли"), Mail…
@@ -1024,7 +1026,7 @@ Future<void> shareBackup(BuildContext context) async {
     case ShareResult.cancelled:
       return;
     case ShareResult.unsupported:
-      await FileSaver.instance.saveFile(name: name.replaceAll('.json', ''), bytes: bytes, fileExtension: 'json', mimeType: MimeType.json);
+      if (!await saveFileToDevice(name: name.replaceAll('.json', ''), bytes: bytes, extension: 'json', mimeType: MimeType.json)) return;
       await store.markBackedUp();
       messenger.showSnackBar(SnackBar(content: Text(tr('Цей браузер не вміє ділитися файлами, тому копію збережено як завантаження'))));
   }

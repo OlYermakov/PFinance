@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
@@ -92,6 +94,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
   }
 }
 
+/// Status-bar icons of the iPhone/iPad app: dark on the light theme, light
+/// on the dark one.
+SystemUiOverlayStyle statusBarStyle(Brightness b) =>
+    (b == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: const Color(0x00000000));
+
 ThemeData buildTheme(AppTheme t, Brightness b) {
   final dark = b == Brightness.dark;
   final text = dark ? const Color(0xF5FFFFFF) : _hsl(232, 30, 12);
@@ -135,7 +142,15 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       margin: EdgeInsets.zero,
     ),
-    appBarTheme: AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: text, elevation: 0, scrolledUnderElevation: 0),
+    appBarTheme: AppBarTheme(
+      backgroundColor: Colors.transparent,
+      foregroundColor: text,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      // The bar is transparent, so Flutter would guess white status-bar icons
+      // even on the light theme (iPhone app). In the browser the bar belongs to Safari.
+      systemOverlayStyle: kIsWeb ? null : statusBarStyle(b),
+    ),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: glassSheet, modalBackgroundColor: glassSheet),
     dialogTheme: DialogThemeData(backgroundColor: glassSheet),
     popupMenuTheme: PopupMenuThemeData(color: glassSheet),

@@ -15,6 +15,7 @@ import 'format.dart';
 import 'widgets.dart' show chooseOption;
 import '../state/app_store.dart';
 import '../l10n/l10n.dart';
+import 'share_file.dart';
 
 /// Builds an .xlsx in the export layout the PF dashboard already imports
 /// (Period, Accounts, Category, Subcategory, Note, EUR, Income/Expense,
@@ -411,19 +412,15 @@ Future<void> exportRecords(BuildContext context, {DateTime? month, List<Txn>? tx
         : 'PF-export-${f.format(r.start)}_${f.format(r.end.subtract(const Duration(days: 1)))}';
     switch (format) {
       case ExportFormat.excel:
-        await FileSaver.instance.saveFile(
-          name: name,
-          bytes: buildPfWorkbook(store, txns: list),
-          fileExtension: 'xlsx',
-          mimeType: MimeType.microsoftExcel,
-        );
+        final xlsx = buildPfWorkbook(store, txns: list);
+        if (!await saveFileToDevice(name: name, bytes: xlsx, extension: 'xlsx', mimeType: MimeType.microsoftExcel)) return;
         messenger.showSnackBar(SnackBar(content: Text(tr('Excel збережено: {0} записів. Імпортуй його в PF кнопкою імпорту.', [list.length]))));
       case ExportFormat.csv:
-        await FileSaver.instance.saveFile(name: name, bytes: buildCsv(store, list), fileExtension: 'csv', mimeType: MimeType.csv);
+        if (!await saveFileToDevice(name: name, bytes: buildCsv(store, list), extension: 'csv', mimeType: MimeType.csv)) return;
         messenger.showSnackBar(SnackBar(content: Text(tr('CSV збережено: {0} записів.', [list.length]))));
       case ExportFormat.pdf:
         final bytes = await buildPdfReport(store, list, period: period);
-        await FileSaver.instance.saveFile(name: name, bytes: bytes, fileExtension: 'pdf', mimeType: MimeType.pdf);
+        if (!await saveFileToDevice(name: name, bytes: bytes, extension: 'pdf', mimeType: MimeType.pdf)) return;
         messenger.showSnackBar(SnackBar(content: Text(tr('PDF-звіт збережено: {0} записів.', [list.length]))));
     }
   } catch (e) {

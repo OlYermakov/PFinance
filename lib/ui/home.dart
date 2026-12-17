@@ -64,9 +64,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final store = StoreScope.of(context);
-    if (!store.unlocked) return const AuroraBackground(child: LockScreen());
-
+    StoreScope.of(context); // rebuilds with the data, as before
     final wide = MediaQuery.sizeOf(context).width >= 840;
     // Tabs switch instantly, like MM: a cross-fade draws both pages through
     // translucent layers for a third of a second and stutters on phones.
