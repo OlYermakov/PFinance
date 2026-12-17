@@ -5,7 +5,9 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/cloud_folder.dart';
 import '../data/fx_rates.dart';
+import '../data/local_backups.dart';
 import '../data/mm_import.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
@@ -58,7 +60,8 @@ class Prefs {
   bool autoRates = true; // refresh [rates] from the internet once a day
   int ratesUpdated = 0; // when [rates] were last fetched (ms)
   int lastBackup = 0; // when a backup file was last shared or saved (ms)
-  int backupRemindDays = 7; // remind to back up after this many days; 0 = never
+  bool autoBackup = true; // one automatic copy a day when records changed
+  int lastAutoBackupDay = 0; // yyyymmdd of the last automatic copy
   bool installHintHidden = false; // «Додати на головний екран» dismissed
   String statsChart = 'rose'; // main Statistics chart (StatsChart name)
   bool statsAverage = true; // average card above the Statistics chart
@@ -86,7 +89,8 @@ class Prefs {
     'autoRates': autoRates,
     'ratesUpdated': ratesUpdated,
     'lastBackup': lastBackup,
-    'backupRemindDays': backupRemindDays,
+    'autoBackup': autoBackup,
+    'lastAutoBackupDay': lastAutoBackupDay,
     'installHintHidden': installHintHidden,
     'statsChart': statsChart,
     'statsAverage': statsAverage,
@@ -143,7 +147,8 @@ class Prefs {
     autoRates = j['autoRates'] as bool? ?? autoRates;
     ratesUpdated = (j['ratesUpdated'] as num?)?.toInt() ?? ratesUpdated;
     lastBackup = (j['lastBackup'] as num?)?.toInt() ?? lastBackup;
-    backupRemindDays = (j['backupRemindDays'] as num?)?.toInt() ?? backupRemindDays;
+    autoBackup = j['autoBackup'] as bool? ?? autoBackup;
+    lastAutoBackupDay = (j['lastAutoBackupDay'] as num?)?.toInt() ?? lastAutoBackupDay;
     installHintHidden = j['installHintHidden'] as bool? ?? installHintHidden;
     statsChart = j['statsChart'] as String? ?? statsChart;
     statsAverage = j['statsAverage'] as bool? ?? statsAverage;
@@ -363,14 +368,47 @@ class AppStore extends ChangeNotifier {
     return n;
   }
 
-  /// A backup is due: reminders are on, there are records changed since the
-  /// last backup, and that backup is older than [Prefs.backupRemindDays].
-  bool get backupDue {
-    final days = prefs.backupRemindDays;
-    if (days <= 0) return false;
+  bool _autoBackupRunning = false;
+
+  /// The automatic copy (MM: «AUTO» files): once a day, when records changed
+  /// since the last copy. It goes to the chosen folder (iCloud Drive) when
+  /// there is one, otherwise into the app itself; only the newest
+  /// [autoBackupsKept] automatic copies are kept. True when a copy was made.
+  Future<bool> autoBackup({DateTime? now}) async {
+    now ??= DateTime.now();
+    final day = now.year * 10000 + now.month * 100 + now.day;
+    if (!prefs.autoBackup || _autoBackupRunning || prefs.lastAutoBackupDay == day) return false;
     final last = DateTime.fromMillisecondsSinceEpoch(prefs.lastBackup);
-    if (DateTime.now().difference(last).inDays < days) return false;
-    return _txns.any((t) => t.updatedAt.isAfter(last));
+    if (!_txns.any((t) => t.updatedAt.isAfter(last))) return false;
+    _autoBackupRunning = true;
+    try {
+      final bytes = Uint8List.fromList(utf8.encode(await exportJson()));
+      final name = autoBackupName(now);
+      var place = BackupPlace.device;
+      try {
+        if (cloudFolderSupported && await cloudFolderName() != null) {
+          await BackupPlace.cloudFolder.save(name, bytes, now);
+          place = BackupPlace.cloudFolder;
+        }
+      } catch (_) {
+        // The folder is out of reach (no iCloud, folder deleted).
+      }
+      if (!place.cloud) await place.save(name, bytes, now);
+      final old = (await place.list()).where((b) => isAutoBackup(b.name)).skip(autoBackupsKept);
+      for (final b in old) {
+        await place.delete(b.name);
+      }
+      final at = now.millisecondsSinceEpoch;
+      await updatePrefs((p) {
+        p.lastBackup = at;
+        p.lastAutoBackupDay = day;
+      });
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _autoBackupRunning = false;
+    }
   }
 
   /// Remember that the data was just backed up.

@@ -6,7 +6,7 @@ import '../state/app_store.dart';
 import 'edit_transaction.dart';
 import 'accounts_page.dart' show groupOf;
 import 'export_pf.dart';
-import 'more_page.dart' show RepeatsPage, openLocalBackups, showInstallHelp, backupAgo;
+import 'more_page.dart' show RepeatsPage, showInstallHelp;
 import 'pwa.dart';
 import 'filter_page.dart';
 import 'search_page.dart' show openSearch;
@@ -246,11 +246,10 @@ class _FilterBand extends StatelessWidget {
 }
 
 /// One quiet line under the totals: add the app to the home screen (iPhone
-/// in Safari) or make a backup when one is due.
+/// in Safari).
 class _DataNotice extends StatefulWidget {
   const _DataNotice();
 
-  static bool _backupClosed = false; // until the app is opened again
 
   @override
   State<_DataNotice> createState() => _DataNoticeState();
@@ -262,9 +261,8 @@ class _DataNoticeState extends State<_DataNotice> {
     final store = StoreScope.of(context);
     final scheme = Theme.of(context).colorScheme;
     final install = isIos && !isStandalone && !store.prefs.installHintHidden;
-    final backup = !install && !_DataNotice._backupClosed && store.backupDue;
     Widget? child;
-    if (install || backup) {
+    if (install) {
       child = Container(
         margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
@@ -274,11 +272,11 @@ class _DataNoticeState extends State<_DataNotice> {
         ),
         child: Row(
           children: [
-            Icon(install ? Icons.add_to_home_screen_rounded : Icons.cloud_upload_outlined, size: 20, color: scheme.primary),
+            Icon(Icons.add_to_home_screen_rounded, size: 20, color: scheme.primary),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                install ? tr('Додай на головний екран') : tr('Остання копія: {0}', [backupAgo(store.prefs.lastBackup)]),
+                tr('Додай на головний екран'),
                 style: const TextStyle(fontSize: 13),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -286,21 +284,15 @@ class _DataNoticeState extends State<_DataNotice> {
             ),
             TextButton(
               style: TextButton.styleFrom(shape: const StadiumBorder(), visualDensity: VisualDensity.compact),
-              onPressed: () => install ? showInstallHelp(context) : openLocalBackups(context),
-              child: Text(install ? tr('Як?') : tr('Зберегти')),
+              onPressed: () => showInstallHelp(context),
+              child: Text(tr('Як?')),
             ),
             IconButton(
               tooltip: tr('Закрити'),
               visualDensity: VisualDensity.compact,
               iconSize: 18,
               icon: Icon(Icons.close_rounded, color: scheme.onSurfaceVariant),
-              onPressed: () {
-                if (install) {
-                  store.updatePrefs((p) => p.installHintHidden = true);
-                } else {
-                  setState(() => _DataNotice._backupClosed = true);
-                }
-              },
+              onPressed: () => store.updatePrefs((p) => p.installHintHidden = true),
             ),
           ],
         ),
