@@ -1,6 +1,12 @@
 // Home-screen app (PWA) and browser storage helpers. Web only; elsewhere the
 // stub answers "installed" so no hints are shown.
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'pwa_stub.dart' if (dart.library.js_interop) 'pwa_web.dart' as impl;
+
+/// The iPhone/iPad app, not a web page: no browser storage, no «add to the
+/// home screen», no site to come back to.
+bool get isApp => !kIsWeb;
 
 /// Running from the home screen (not in a browser tab).
 bool get isStandalone => impl.isStandalone;

@@ -101,4 +101,18 @@ void main() {
     await t.pump();
     expect(find.text('Введи PIN-код'), findsNothing);
   });
+
+  testWidgets('the iPhone app speaks of no browser, site or home-screen icon', (t) async {
+    await _open(t, await _store(t));
+    await t.tap(find.byIcon(Icons.more_horiz_rounded).last);
+    await t.pumpAndSettle();
+    expect(find.text('Іконка застосунку'), findsNothing);
+    await t.scrollUntilVisible(find.text('Резервна копія'), 200);
+    await t.tap(find.text('Резервна копія'));
+    await t.pumpAndSettle();
+    expect(find.text('Сховище браузера'), findsNothing);
+    expect(find.text('Додати на головний екран'), findsNothing);
+    expect(find.textContaining('браузер'), findsNothing);
+    expect(find.text('Дані зберігаються лише на цьому пристрої. Роби резервну копію час від часу.'), findsOneWidget);
+  });
 }

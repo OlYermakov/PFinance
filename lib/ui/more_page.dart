@@ -29,7 +29,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.170';
+const appVersion = 'v0.9.171';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -78,8 +78,8 @@ class MorePage extends StatelessWidget {
                     _Item(
                       Icons.desktop_windows_outlined,
                       tr('Дашборд'),
-                      subtitle: MediaQuery.sizeOf(context).width >= 1100 ? null : tr('Відкрити на компʼютері за кодом'),
-                      onTap: MediaQuery.sizeOf(context).width >= 1100 ? openDashboard : () => push(const DashboardLinkPage()),
+                      subtitle: MediaQuery.sizeOf(context).width >= 1100 && !isApp ? null : tr('Відкрити на компʼютері за кодом'),
+                      onTap: MediaQuery.sizeOf(context).width >= 1100 && !isApp ? openDashboard : () => push(const DashboardLinkPage()),
                     ),
                     _Item(
                       Icons.receipt_long_outlined,
@@ -144,7 +144,8 @@ class MorePage extends StatelessWidget {
                       subtitle: '${_modeLabel(pr.themeMode)} · ${themeById(pr.themeId).name}',
                       onTap: () => push(const _ThemePage()),
                     ),
-                    _Item(Icons.apps_rounded, tr('Іконка застосунку'), onTap: () => _pickAppIcon(context)),
+                    // The iPhone app keeps the icon it was built with.
+                    if (!isApp) _Item(Icons.apps_rounded, tr('Іконка застосунку'), onTap: () => _pickAppIcon(context)),
                     _Item(
                       Icons.translate_rounded,
                       tr('Мова'),
@@ -1028,7 +1029,9 @@ Future<void> shareBackup(BuildContext context) async {
     case ShareResult.unsupported:
       if (!await saveFileToDevice(name: name.replaceAll('.json', ''), bytes: bytes, extension: 'json', mimeType: MimeType.json)) return;
       await store.markBackedUp();
-      messenger.showSnackBar(SnackBar(content: Text(tr('Цей браузер не вміє ділитися файлами, тому копію збережено як завантаження'))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(isApp ? tr('Резервну копію збережено') : tr('Цей браузер не вміє ділитися файлами, тому копію збережено як завантаження'))),
+      );
   }
 }
 
