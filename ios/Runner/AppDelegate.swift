@@ -3,6 +3,7 @@ import LocalAuthentication
 import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -55,6 +56,28 @@ import UserNotifications
         result(FlutterMethodNotImplemented)
       }
     }
+    // The Home Screen widgets (lib/data/home_widgets_io.dart): the snapshot
+    // goes into the App Group shared with ios/PFinanceWidgets, then iOS is
+    // asked to draw the widgets again.
+    let widgets = FlutterMethodChannel(
+      name: "pfinance/widgets",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    widgets.setMethodCallHandler { call, result in
+      switch call.method {
+      case "update":
+        if let json = call.arguments as? String,
+          let shared = UserDefaults(suiteName: "group.com.northbeamapps.pfinance")
+        {
+          shared.set(json, forKey: "snapshot")
+          WidgetCenter.shared.reloadAllTimelines()
+        }
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
     // The daily reminder to enter records (lib/data/reminder_io.dart). The
     // phone shows it by itself at the planned time, the app may be closed.
     let reminder = FlutterMethodChannel(

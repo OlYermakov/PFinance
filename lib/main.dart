@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data/repository.dart';
 import 'l10n/l10n.dart';
 import 'state/app_store.dart';
+import 'state/widget_snapshot.dart';
 import 'state/sync.dart' show authLinkFragment;
 import 'ui/biometrics.dart';
 import 'ui/app_icon.dart';
@@ -47,6 +48,10 @@ Future<void> main() async {
   // The daily reminder follows the settings and today's records.
   store.addListener(store.syncReminder);
   store.syncReminder();
+  // The Home Screen widgets show the goals and this month's expenses.
+  final widgets = HomeWidgetSync(store);
+  store.addListener(widgets.call);
+  widgets();
   runApp(MoneyApp(store: store));
   // Ask the browser to keep the data even when the device runs low on space.
   persistStorage();
