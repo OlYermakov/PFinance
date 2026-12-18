@@ -1,4 +1,5 @@
 import Flutter
+import LocalAuthentication
 import UIKit
 import UniformTypeIdentifiers
 
@@ -18,6 +19,66 @@ import UniformTypeIdentifiers
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     channel.setMethodCallHandler { call, result in CloudFolder.shared.handle(call, result) }
+    // Face ID / Touch ID instead of typing the PIN (lib/ui/biometrics_io.dart).
+    let biometrics = FlutterMethodChannel(
+      name: "pfinance/biometrics",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    biometrics.setMethodCallHandler { call, result in
+      let context = LAContext()
+      var error: NSError?
+      let can = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+      switch call.method {
+      case "kind":
+        guard can else {
+          result(nil)
+          return
+        }
+        switch context.biometryType {
+        case .faceID: result("face")
+        case .touchID: result("touch")
+        default: result(nil)
+        }
+      case "auth":
+        guard can else {
+          result(false)
+          return
+        }
+        // No «enter passcode» fallback: the app's own PIN pad is right there.
+        context.localizedFallbackTitle = ""
+        let reason = call.arguments as? String ?? "PFinance"
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { ok, _ in
+          DispatchQueue.main.async { result(ok) }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    // The icon on the home screen («Стиль → Іконка застосунку»): 0 is the
+    // icon the app was built with, 1…5 are AppIcon1…AppIcon5 in Assets.
+    let icon = FlutterMethodChannel(
+      name: "pfinance/app_icon",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    icon.setMethodCallHandler { call, result in
+      guard call.method == "set", let index = call.arguments as? Int else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let name: String? = index == 0 ? nil : "AppIcon\(index)"
+      // iOS shows its «icon changed» window on every call: skip when nothing changes.
+      guard UIApplication.shared.supportsAlternateIcons, UIApplication.shared.alternateIconName != name else {
+        result(nil)
+        return
+      }
+      UIApplication.shared.setAlternateIconName(name) { error in
+        if let error = error {
+          result(FlutterError(code: "icon", message: error.localizedDescription, details: nil))
+        } else {
+          result(nil)
+        }
+      }
+    }
   }
 }
 

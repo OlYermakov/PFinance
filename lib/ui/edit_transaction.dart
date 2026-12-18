@@ -1,6 +1,6 @@
+import 'biometrics.dart';
 import 'dart:math' as math;
 import 'package:intl/intl.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
@@ -540,7 +540,7 @@ class _TxnEditorState extends State<TxnEditor> {
       await store.saveRepeat(RepeatRule(template: txn, every: _repeat!, start: txn.date, lastDone: txn.date));
       _repeat = null;
     }
-    HapticFeedback.lightImpact();
+    doneFeedback();
     if (!mounted) return;
     if (copy) {
       Navigator.pop(context);
@@ -602,7 +602,7 @@ class _TxnEditorState extends State<TxnEditor> {
     }
     final messenger = ScaffoldMessenger.of(context);
     await store.saveSplit(txns, oldSplitId: copy ? null : _splitId);
-    HapticFeedback.lightImpact();
+    doneFeedback();
     if (!mounted) return;
     Navigator.pop(context);
     if (copy) messenger.showSnackBar(SnackBar(content: Text(tr('Скопійовано на {0}', [shortDate(date)]))));
@@ -1907,7 +1907,10 @@ class _Grid extends StatelessWidget {
                     child: c == null
                         ? null
                         : InkWell(
-                            onTap: c.onTap,
+                            onTap: () {
+                              tapFeedback();
+                              c.onTap();
+                            },
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
@@ -2001,7 +2004,10 @@ class CalcPad extends StatelessWidget {
           ),
         ),
         child: InkWell(
-          onTap: onTap ?? () => onKey(k),
+          onTap: () {
+            tapFeedback();
+            (onTap ?? () => onKey(k))();
+          },
           child: Center(
             child: k == '⌫'
                 ? const Icon(Icons.backspace_outlined, size: 22)

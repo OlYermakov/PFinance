@@ -1,6 +1,6 @@
+import 'biometrics.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_store.dart';
@@ -103,7 +103,7 @@ class _HomeShellState extends State<HomeShell> {
           tab: _tab,
           items: _dest,
           onTab: (i) {
-            HapticFeedback.selectionClick();
+            tapFeedback();
             setState(() => _tab = i);
           },
         ),
@@ -303,7 +303,10 @@ class _AddButtonState extends State<AddButton> {
         onTapDown: (_) => setState(() => _down = true),
         onTapCancel: () => setState(() => _down = false),
         onTapUp: (_) => setState(() => _down = false),
-        onTap: () => openTxnEditor(context, accountId: widget.accountId),
+        onTap: () {
+          tapFeedback();
+          openTxnEditor(context, accountId: widget.accountId);
+        },
         child: AnimatedScale(
           scale: _down ? 0.88 : 1,
           duration: const Duration(milliseconds: 160),
@@ -334,11 +337,55 @@ class LockScreen extends StatefulWidget {
 }
 
 class _LockScreenState extends State<LockScreen> {
+  String? _kind; // 'face' / 'touch' when Face ID is switched on and there
+  bool _asking = false;
+  bool _auto = true; // ask by itself once each time the app comes back
+  AppLifecycleListener? _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(
+      onHide: () => _auto = true,
+      onResume: () {
+        if (_auto) _ask();
+      },
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !StoreScope.read(context).prefs.biometrics) return;
+      final kind = await biometricKind();
+      if (!mounted || kind == null) return;
+      setState(() => _kind = kind);
+      // The app is on the screen (it was just opened): ask at once. When it
+      // was locked on leaving the screen, the question waits for the return.
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state == null || state == AppLifecycleState.resumed) _ask();
+    });
+  }
+
+  @override
+  void dispose() {
+    _life?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask() async {
+    if (_kind == null || _asking || !mounted) return;
+    _asking = true;
+    _auto = false;
+    final store = StoreScope.read(context);
+    final ok = await biometricAuth(tr('Розблокувати PFinance'));
+    _asking = false;
+    if (ok && !store.unlocked) store.unlock();
+  }
+
   @override
   Widget build(BuildContext context) => PinPad(
     title: 'PFinance',
     message: tr('Введи PIN-код'),
     errorText: tr('Невірний PIN-код'),
+    biometricIcon: _kind == null ? null : (_kind == 'touch' ? Icons.fingerprint_rounded : Icons.face_rounded),
+    onBiometric: _ask,
     onComplete: (code) async {
       final store = StoreScope.read(context);
       if (code != store.prefs.pin) return false;

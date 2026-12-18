@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../data/models.dart';
 import '../state/app_store.dart';
+import 'biometrics.dart';
 import 'format.dart';
 import 'glass.dart';
 import 'theme.dart';
@@ -308,7 +309,11 @@ class SectionTitle extends StatelessWidget {
 /// a plain number pad at the bottom. [onComplete] returns false to reject
 /// the code (the pad then clears and shows [errorText]).
 class PinPad extends StatefulWidget {
-  const PinPad({super.key, required this.message, required this.onComplete, this.errorText, this.onClose, this.title});
+  const PinPad({super.key, required this.message, required this.onComplete, this.errorText, this.onClose, this.title, this.biometricIcon, this.onBiometric});
+
+  /// Face ID / Touch ID key to the left of «0» (the lock screen).
+  final IconData? biometricIcon;
+  final VoidCallback? onBiometric;
   final String? title;
   final String message;
   final String? errorText;
@@ -339,7 +344,7 @@ class _PinPadState extends State<PinPad> {
       final ok = await widget.onComplete(_code);
       if (!mounted) return;
       if (!ok) {
-        HapticFeedback.heavyImpact();
+        if (!kIsWeb && hapticsOn) HapticFeedback.heavyImpact();
         setState(() {
           _wrong = true;
           _code = '';
@@ -353,7 +358,10 @@ class _PinPadState extends State<PinPad> {
     final scheme = Theme.of(context).colorScheme;
     Widget key(String label, {VoidCallback? onTap, IconData? icon}) => Expanded(
       child: InkWell(
-        onTap: onTap ?? () => _tap(label),
+        onTap: () {
+          tapFeedback();
+          (onTap ?? () => _tap(label))();
+        },
         child: SizedBox(
           height: 76,
           child: Center(
@@ -412,7 +420,7 @@ class _PinPadState extends State<PinPad> {
                     Row(children: [for (final d in row) key(d)]),
                   Row(
                     children: [
-                      const Expanded(child: SizedBox()),
+                      if (widget.biometricIcon != null) key('', icon: widget.biometricIcon, onTap: widget.onBiometric) else const Expanded(child: SizedBox()),
                       key('0'),
                       key(
                         '',
@@ -487,7 +495,10 @@ class PillTabs<T> extends StatelessWidget {
                       Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => onChanged(k),
+                          onTap: () {
+                            if (k != value) tapFeedback();
+                            onChanged(k);
+                          },
                           child: Center(
                             child: AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 200),

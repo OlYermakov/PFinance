@@ -63,6 +63,8 @@ class Prefs {
   bool autoBackup = true; // one automatic copy a day when records changed
   int lastAutoBackupDay = 0; // yyyymmdd of the last automatic copy
   bool installHintHidden = false; // «Додати на головний екран» dismissed
+  bool biometrics = false; // Face ID / Touch ID instead of typing the PIN
+  bool haptics = true; // tap feedback of keys and switches (iPhone app)
   String statsChart = 'rose'; // main Statistics chart (StatsChart name)
   bool statsAverage = true; // average card above the Statistics chart
   String language = ''; // interface language (l10n.languages key); '' until chosen
@@ -92,6 +94,8 @@ class Prefs {
     'autoBackup': autoBackup,
     'lastAutoBackupDay': lastAutoBackupDay,
     'installHintHidden': installHintHidden,
+    'biometrics': biometrics,
+    'haptics': haptics,
     'statsChart': statsChart,
     'statsAverage': statsAverage,
     'language': language,
@@ -150,6 +154,8 @@ class Prefs {
     autoBackup = j['autoBackup'] as bool? ?? autoBackup;
     lastAutoBackupDay = (j['lastAutoBackupDay'] as num?)?.toInt() ?? lastAutoBackupDay;
     installHintHidden = j['installHintHidden'] as bool? ?? installHintHidden;
+    biometrics = j['biometrics'] as bool? ?? biometrics;
+    haptics = j['haptics'] as bool? ?? haptics;
     statsChart = j['statsChart'] as String? ?? statsChart;
     statsAverage = j['statsAverage'] as bool? ?? statsAverage;
     language = j['language'] as String? ?? language;
