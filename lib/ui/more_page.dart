@@ -23,6 +23,7 @@ import 'biometrics.dart';
 import 'edit_transaction.dart' show openTxnEditor, pickAmount, repeatLabel;
 import 'export_pf.dart';
 import 'pwa.dart';
+import 'site_pages.dart';
 import 'share_file.dart';
 import 'stats_charts.dart';
 import 'format.dart';
@@ -35,7 +36,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.180';
+const appVersion = 'v0.9.181';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -160,6 +161,8 @@ class MorePage extends StatelessWidget {
                       },
                     ),
                     _Item(Icons.help_outline_rounded, tr('Довідка'), onTap: () => push(const _HelpPage())),
+                    _Item(Icons.privacy_tip_outlined, tr('Конфіденційність'), onTap: () => openSitePage('privacy/')),
+                    _Item(Icons.support_agent_rounded, tr('Підтримка'), onTap: () => openSitePage('support/')),
                   ],
                 ),
                 const SizedBox(height: 20),

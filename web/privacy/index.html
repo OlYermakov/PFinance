@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PFinance · Конфіденційність / Privacy</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <style>
+    @font-face { font-family: Manrope; src: url(../assets/assets/fonts/Manrope-400.ttf); font-weight: 400; }
+    @font-face { font-family: Manrope; src: url(../assets/assets/fonts/Manrope-700.ttf); font-weight: 700; }
+    :root { --bg: #111318; --panel: #1B1E25; --text: #F1F2F5; --muted: #9AA0AE; --line: rgba(255,255,255,.12); --accent: #22B8F0; }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #F1F2F6; --panel: #FFFFFF; --text: #1A1D29; --muted: #5B6270; --line: rgba(0,0,0,.16); --accent: #0B8FC4; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    header h1 { font-size: 26px; margin: 0; flex: 1; }
+    .langs { display: flex; gap: 6px; }
+    .langs button { font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+    .langs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .date { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    section { background: var(--panel); border-radius: 18px; padding: 4px 20px 8px; margin: 0 0 14px; }
+    h2 { font-size: 18px; margin: 16px 0 6px; }
+    p, li { margin: 6px 0; }
+    ul { padding-left: 20px; }
+    a { color: var(--accent); }
+    [data-lang] { display: none; }
+    [data-lang].on { display: block; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PFinance</h1>
+    <div class="langs"><button data-pick="uk">UA</button><button data-pick="en">EN</button></div>
+  </header>
+
+  <div data-lang="uk">
+    <p class="date">Політика конфіденційності · чинна з 18 грудня 2026 р.</p>
+    <section>
+      <h2>Коротко</h2>
+      <ul>
+        <li>Твої фінансові дані зберігаються на твоєму пристрої. На сервер вони потрапляють, лише якщо ти сам увімкнеш синхронізацію.</li>
+        <li>У PFinance немає реклами, аналітики й відстеження. Ми не продаємо й не передаємо твої дані нікому.</li>
+        <li>Ти можеш будь-коли видалити свій акаунт разом з усіма даними на сервері просто в застосунку.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Що зберігається на пристрої</h2>
+      <p>Рахунки, записи, категорії, бюджети, цілі, теги, налаштування, фото до записів і резервні копії зберігаються в самому застосунку на iPhone (на сайті — у сховищі браузера). Віджети на екрані «Додому» читають короткий знімок цих даних, який лежить там само, на пристрої.</p>
+      <p>Якщо ти обираєш теку в iCloud Drive для резервних копій, файли копій потрапляють у твоє сховище iCloud; на них поширюється політика конфіденційності Apple.</p>
+    </section>
+    <section>
+      <h2>Синхронізація (за бажанням)</h2>
+      <p>Синхронізація вмикається лише тоді, коли ти створюєш акаунт у «Більше → Синхронізація». Тоді на сервер надсилаються твоя адреса e-mail, пароль (сервер зберігає лише його захищений хеш) і дані обліку: рахунки, записи, категорії, бюджети, повтори, цілі, шаблони й налаштування. Фото до записів, PIN-код і резервні копії на сервер не надсилаються.</p>
+      <p>Сервер — Supabase, розташований в ЄС (Франкфурт, Німеччина). Дані передаються лише зашифрованим з'єднанням (HTTPS), а доступ до них мають лише ти і люди, яких ти сам запросив у спільний облік, з тими правами, які ти їм дав. Компʼютер, підключений до дашборда одноразовим кодом, отримує доступ як окремий анонімний пристрій, і ти можеш відключити його будь-коли.</p>
+      <p>Мета — лише робота синхронізації між твоїми пристроями та спільного обліку. Правова підстава — виконання послуги, яку ти замовив (ст. 6(1)(b) GDPR).</p>
+    </section>
+    <section>
+      <h2>Інші запити в інтернет</h2>
+      <p>Щоб показувати курси валют, застосунок завантажує загальнодоступні курси з open.er-api.com, cdn.jsdelivr.net і currency-api.pages.dev. У цих запитах є лише коди валют і дата, без жодних твоїх даних, але ці сервіси, як і будь-який сайт, бачать IP-адресу запиту. Сайт PFinance розміщено на GitHub Pages (GitHub, Inc.), який так само обробляє IP-адреси відвідувачів.</p>
+    </section>
+    <section>
+      <h2>Дозволи на iPhone</h2>
+      <ul>
+        <li><b>Камера й фото</b> — лише щоб додати фото до запису або взяти файл, який ти обрав. Фото лишаються на пристрої.</li>
+        <li><b>Face ID / Touch ID</b> — розблокування замість PIN-коду; перевіряє сам iOS, застосунок отримує лише відповідь «так» чи «ні».</li>
+        <li><b>Сповіщення</b> — щоденне нагадування, яке ти сам налаштовуєш; воно планується на пристрої, без сервера.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Як довго зберігаються дані і як їх видалити</h2>
+      <p>Дані на пристрої лишаються, доки ти їх не видалиш («Більше → Резервна копія → Повне скидання») або не видалиш застосунок. Дані на сервері зберігаються, доки існує твій акаунт. «Більше → Синхронізація → Видалити акаунт» одразу стирає акаунт і всі його дані на сервері. Видалені записи лежать у «Кошику» 30 днів, потім зникають остаточно.</p>
+    </section>
+    <section>
+      <h2>Твої права</h2>
+      <p>Ти можеш отримати копію своїх даних (резервна копія або експорт у Excel, CSV, PDF), виправити їх, видалити, обмежити обробку чи заперечити проти неї, а також подати скаргу до наглядового органу з захисту даних у своїй країні.</p>
+    </section>
+    <section>
+      <h2>Діти</h2>
+      <p>PFinance не призначений для дітей до 13 років і свідомо не збирає їхніх даних.</p>
+    </section>
+    <section>
+      <h2>Зміни й контакт</h2>
+      <p>Якщо ця політика зміниться, нова версія з'явиться на цій сторінці з новою датою. Запитання щодо конфіденційності можна поставити на сторінці <a href="../support/">підтримки</a>.</p>
+    </section>
+  </div>
+
+  <div data-lang="en">
+    <p class="date">Privacy Policy · effective 18 December 2026</p>
+    <section>
+      <h2>In short</h2>
+      <ul>
+        <li>Your financial data is stored on your device. It only reaches a server if you turn on sync yourself.</li>
+        <li>PFinance has no ads, no analytics and no tracking. We do not sell or share your data with anyone.</li>
+        <li>You can delete your account together with all data on the server at any time, right in the app.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>What is stored on your device</h2>
+      <p>Accounts, records, categories, budgets, goals, tags, settings, record photos and backups are stored inside the app on your iPhone (on the website, in the browser's storage). Home Screen widgets read a small snapshot of this data that also stays on the device.</p>
+      <p>If you choose an iCloud Drive folder for backups, the backup files go to your iCloud storage and are covered by Apple's privacy policy.</p>
+    </section>
+    <section>
+      <h2>Sync (optional)</h2>
+      <p>Sync only starts when you create an account in "More → Sync". Then your e-mail address, your password (the server keeps only a secure hash of it) and your bookkeeping data are sent to the server: accounts, records, categories, budgets, repeating records, goals, templates and settings. Record photos, the PIN and backups are never sent to the server.</p>
+      <p>The server is Supabase, located in the EU (Frankfurt, Germany). Data is sent only over an encrypted connection (HTTPS), and only you and the people you invite to shared bookkeeping, with the rights you give them, can access it. A computer connected to the dashboard with a one-time code gets access as a separate anonymous device, and you can disconnect it at any time.</p>
+      <p>The only purpose is to sync your devices and run shared bookkeeping. The legal basis is providing the service you asked for (Art. 6(1)(b) GDPR).</p>
+    </section>
+    <section>
+      <h2>Other internet requests</h2>
+      <p>To show exchange rates, the app downloads public rates from open.er-api.com, cdn.jsdelivr.net and currency-api.pages.dev. These requests contain only currency codes and a date, none of your data, but like any website these services see the IP address of the request. The PFinance website is hosted on GitHub Pages (GitHub, Inc.), which also processes visitors' IP addresses.</p>
+    </section>
+    <section>
+      <h2>iPhone permissions</h2>
+      <ul>
+        <li><b>Camera and photos</b> — only to add a photo to a record or to pick a file you choose. Photos stay on the device.</li>
+        <li><b>Face ID / Touch ID</b> — unlocking instead of the PIN; iOS does the check and the app only gets a yes or no.</li>
+        <li><b>Notifications</b> — the daily reminder you set up yourself; it is scheduled on the device, without a server.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>How long data is kept and how to delete it</h2>
+      <p>Data on the device stays until you delete it ("More → Backup → Full reset") or delete the app. Data on the server is kept as long as your account exists. "More → Sync → Delete account" immediately erases the account and all of its data on the server. Deleted records stay in the "Trash" for 30 days and are then removed for good.</p>
+    </section>
+    <section>
+      <h2>Your rights</h2>
+      <p>You can get a copy of your data (a backup or an export to Excel, CSV or PDF), correct it, delete it, restrict or object to its processing, and lodge a complaint with the data protection authority in your country.</p>
+    </section>
+    <section>
+      <h2>Children</h2>
+      <p>PFinance is not intended for children under 13 and does not knowingly collect their data.</p>
+    </section>
+    <section>
+      <h2>Changes and contact</h2>
+      <p>If this policy changes, the new version will appear on this page with a new date. Questions about privacy can be asked on the <a href="../support/">support</a> page.</p>
+    </section>
+  </div>
+</main>
+<script>
+  // The language: ?lang=…, else the browser's, else English.
+  const params = new URLSearchParams(location.search);
+  const wanted = (params.get('lang') || navigator.language || 'en').slice(0, 2);
+  function show(lang) {
+    document.documentElement.lang = lang;
+    for (const el of document.querySelectorAll('[data-lang]')) el.classList.toggle('on', el.dataset.lang === lang);
+    for (const b of document.querySelectorAll('[data-pick]')) b.classList.toggle('on', b.dataset.pick === lang);
+  }
+  for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => show(b.dataset.pick);
+  show(wanted === 'uk' || wanted === 'ru' ? 'uk' : 'en');
+</script>
+</body>
+</html>

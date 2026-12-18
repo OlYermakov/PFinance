@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PFinance · Підтримка / Support</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <style>
+    @font-face { font-family: Manrope; src: url(../assets/assets/fonts/Manrope-400.ttf); font-weight: 400; }
+    @font-face { font-family: Manrope; src: url(../assets/assets/fonts/Manrope-700.ttf); font-weight: 700; }
+    :root { --bg: #111318; --panel: #1B1E25; --text: #F1F2F5; --muted: #9AA0AE; --line: rgba(255,255,255,.12); --accent: #22B8F0; }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #F1F2F6; --panel: #FFFFFF; --text: #1A1D29; --muted: #5B6270; --line: rgba(0,0,0,.16); --accent: #0B8FC4; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    header h1 { font-size: 26px; margin: 0; flex: 1; }
+    .langs { display: flex; gap: 6px; }
+    .langs button { font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+    .langs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .date { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    section { background: var(--panel); border-radius: 18px; padding: 4px 20px 8px; margin: 0 0 14px; }
+    h2 { font-size: 18px; margin: 16px 0 6px; }
+    p, li { margin: 6px 0; }
+    ul { padding-left: 20px; }
+    a { color: var(--accent); }
+    [data-lang] { display: none; }
+    [data-lang].on { display: block; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PFinance</h1>
+    <div class="langs"><button data-pick="uk">UA</button><button data-pick="en">EN</button></div>
+  </header>
+
+  <div data-lang="uk">
+    <p class="date">Підтримка</p>
+    <section>
+      <h2>Довідка в застосунку</h2>
+      <p>Відповіді на більшість запитань є в самому застосунку: «Більше → Довідка». Там описано записи, рахунки, бюджети, цілі, статистику, синхронізацію, резервні копії, віджети та перехід з Money Manager.</p>
+    </section>
+    <section>
+      <h2>Написати нам</h2>
+      <p>Знайшов помилку чи маєш ідею або запитання? Відкрий звернення на <a href="https://github.com/northbeam-apps/PFinance/issues">сторінці звернень PFinance</a> на GitHub. Будь ласка, не додавай у звернення суми, назви рахунків чи інші особисті дані: звернення видно всім.</p>
+    </section>
+    <section>
+      <h2>Дані й конфіденційність</h2>
+      <p>Як PFinance поводиться з твоїми даними, описано в <a href="../privacy/?lang=uk">політиці конфіденційності</a>. Видалити акаунт і всі дані на сервері можна в «Більше → Синхронізація → Видалити акаунт».</p>
+    </section>
+  </div>
+
+  <div data-lang="en">
+    <p class="date">Support</p>
+    <section>
+      <h2>Help in the app</h2>
+      <p>Most answers are in the app itself: "More → Help". It covers records, accounts, budgets, goals, statistics, sync, backups, widgets and moving from Money Manager.</p>
+    </section>
+    <section>
+      <h2>Contact us</h2>
+      <p>Found a bug, or have an idea or a question? Open an issue on the <a href="https://github.com/northbeam-apps/PFinance/issues">PFinance issues page</a> on GitHub. Please do not include amounts, account names or other personal data: issues are public.</p>
+    </section>
+    <section>
+      <h2>Data and privacy</h2>
+      <p>How PFinance handles your data is described in the <a href="../privacy/?lang=en">privacy policy</a>. You can delete your account and all data on the server in "More → Sync → Delete account".</p>
+    </section>
+  </div>
+</main>
+<script>
+  // The language: ?lang=…, else the browser's, else English.
+  const params = new URLSearchParams(location.search);
+  const wanted = (params.get('lang') || navigator.language || 'en').slice(0, 2);
+  function show(lang) {
+    document.documentElement.lang = lang;
+    for (const el of document.querySelectorAll('[data-lang]')) el.classList.toggle('on', el.dataset.lang === lang);
+    for (const b of document.querySelectorAll('[data-pick]')) b.classList.toggle('on', b.dataset.pick === lang);
+  }
+  for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => show(b.dataset.pick);
+  show(wanted === 'uk' || wanted === 'ru' ? 'uk' : 'en');
+</script>
+</body>
+</html>
