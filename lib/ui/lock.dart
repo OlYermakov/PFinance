@@ -46,6 +46,7 @@ class _AppLockGuardState extends State<AppLockGuard> {
         widget.store.lock();
       },
       onResume: () {
+        widget.store.syncReminder(); // a new day may have begun
         if (_cover) setState(() => _cover = false);
       },
     );

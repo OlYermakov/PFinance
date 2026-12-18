@@ -10,6 +10,7 @@ import '../data/fx_rates.dart';
 import '../data/local_backups.dart';
 import '../data/mm_import.dart';
 import '../data/models.dart';
+import '../data/reminder.dart';
 import '../data/repository.dart';
 import '../data/sync_api.dart' show Access;
 import '../l10n/l10n.dart' as l10n;
@@ -65,6 +66,9 @@ class Prefs {
   bool installHintHidden = false; // «Додати на головний екран» dismissed
   bool biometrics = false; // Face ID / Touch ID instead of typing the PIN
   bool haptics = true; // tap feedback of keys and switches (iPhone app)
+  bool reminder = false; // the daily «enter your records» notification (iPhone app)
+  int reminderMinutes = 21 * 60; // its time, minutes past midnight
+  bool reminderOnlyEmpty = true; // not on a day that already has records
   String statsChart = 'rose'; // main Statistics chart (StatsChart name)
   bool statsAverage = true; // average card above the Statistics chart
   String language = ''; // interface language (l10n.languages key); '' until chosen
@@ -96,6 +100,9 @@ class Prefs {
     'installHintHidden': installHintHidden,
     'biometrics': biometrics,
     'haptics': haptics,
+    'reminder': reminder,
+    'reminderMinutes': reminderMinutes,
+    'reminderOnlyEmpty': reminderOnlyEmpty,
     'statsChart': statsChart,
     'statsAverage': statsAverage,
     'language': language,
@@ -156,6 +163,9 @@ class Prefs {
     installHintHidden = j['installHintHidden'] as bool? ?? installHintHidden;
     biometrics = j['biometrics'] as bool? ?? biometrics;
     haptics = j['haptics'] as bool? ?? haptics;
+    reminder = j['reminder'] as bool? ?? reminder;
+    reminderMinutes = (j['reminderMinutes'] as num?)?.toInt() ?? reminderMinutes;
+    reminderOnlyEmpty = j['reminderOnlyEmpty'] as bool? ?? reminderOnlyEmpty;
     statsChart = j['statsChart'] as String? ?? statsChart;
     statsAverage = j['statsAverage'] as bool? ?? statsAverage;
     language = j['language'] as String? ?? language;
@@ -372,6 +382,24 @@ class AppStore extends ChangeNotifier {
       p.ratesUpdated = now.millisecondsSinceEpoch;
     });
     return n;
+  }
+
+  String _reminderPlan = '';
+
+  /// Plans the daily reminder again when something it depends on changed:
+  /// the settings, the day, the language or whether today has records.
+  Future<void> syncReminder({DateTime? now}) async {
+    if (!reminderSupported) return;
+    now ??= DateTime.now();
+    final p = prefs;
+    final today = _txns.any((t) => !t.deleted && t.date.year == now!.year && t.date.month == now.month && t.date.day == now.day);
+    final plan = '${p.reminder} ${p.reminderMinutes} ${p.reminderOnlyEmpty} ${now.year}-${now.month}-${now.day} $today ${l10n.lang}';
+    if (plan == _reminderPlan) return;
+    _reminderPlan = plan;
+    if (!p.reminder) return planReminders();
+    final title = l10n.tr('Час внести записи'), body = l10n.tr('Не забудь додати сьогоднішні витрати й доходи.');
+    if (!p.reminderOnlyEmpty) return planReminders(minutes: p.reminderMinutes, title: title, body: body);
+    return planReminders(times: reminderTimes(now, p.reminderMinutes, skipToday: today), title: title, body: body);
   }
 
   bool _autoBackupRunning = false;

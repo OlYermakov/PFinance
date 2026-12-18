@@ -11,6 +11,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../data/cloud_folder.dart';
 import '../data/local_backups.dart';
 import '../data/models.dart';
+import '../data/reminder.dart';
 import '../data/sync_api.dart' show Access, LedgerMember;
 import '../state/app_store.dart';
 import '../state/sync.dart';
@@ -32,7 +33,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.174';
+const appVersion = 'v0.9.175';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {

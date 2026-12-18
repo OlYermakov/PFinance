@@ -930,4 +930,13 @@ const t = <String, String>{
   'Увімкнути {0}': 'Attiva {0}',
   'Вібровідгук': 'Feedback aptico',
   'Легкий відгук під пальцем на клавішах суми й PIN-коду, перемикачах, вкладках і кнопці «+».': 'Una leggera risposta sotto il dito sui tasti dell\'importo e del PIN, sui selettori, sulle schede e sul pulsante «+».',
+  'Час внести записи': 'È ora di registrare i movimenti',
+  'Не забудь додати сьогоднішні витрати й доходи.': 'Non dimenticare di aggiungere le uscite e le entrate di oggi.',
+  'Щоденне нагадування': 'Promemoria giornaliero',
+  'Сповіщення вимкнені': 'Le notifiche sono disattivate',
+  'Дозволь сповіщення для PFinance у «Параметри» iPhone → «Сповіщення», а потім увімкни нагадування ще раз.': 'Consenti le notifiche di PFinance in Impostazioni dell\'iPhone → Notifiche, poi riattiva il promemoria.',
+  'Якщо сьогодні немає записів': 'Se oggi non ci sono movimenti',
+  'Не нагадувати в день, коли записи вже є': 'Nessun promemoria nel giorno che ha già movimenti',
+  'Нагадування на сьогодні скасовується, щойно зʼявляється запис із сьогоднішньою датою. Такі нагадування плануються на {0} днів наперед і оновлюються щоразу, коли відкриваєш PFinance.': 'Il promemoria di oggi viene annullato appena compare un movimento con la data di oggi. Questi promemoria sono pianificati con {0} giorni di anticipo e rinnovati a ogni apertura di PFinance.',
+  '«Більше → Нагадування»: увімкни щоденне нагадування й обери час. У цей час iPhone покаже сповіщення, навіть якщо PFinance закритий. «Якщо сьогодні немає записів» прибирає нагадування в день, коли записи вже внесено. Перший раз iPhone спитає дозвіл на сповіщення.': '«Altro → Promemoria»: attiva il promemoria giornaliero e scegli l\'ora. A quell\'ora l\'iPhone mostra una notifica anche se PFinance è chiuso. «Se oggi non ci sono movimenti» salta il promemoria nel giorno in cui i movimenti sono già inseriti. La prima volta l\'iPhone chiede il permesso per le notifiche.',
 };

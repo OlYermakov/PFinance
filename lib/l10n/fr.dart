@@ -931,4 +931,13 @@ const t = <String, String>{
   'Увімкнути {0}': 'Activer {0}',
   'Вібровідгук': 'Retour haptique',
   'Легкий відгук під пальцем на клавішах суми й PIN-коду, перемикачах, вкладках і кнопці «+».': 'Un léger retour sous le doigt sur les touches du montant et du code PIN, les sélecteurs, les onglets et le bouton « + ».',
+  'Час внести записи': 'C\'est l\'heure de saisir tes opérations',
+  'Не забудь додати сьогоднішні витрати й доходи.': 'N\'oublie pas d\'ajouter les dépenses et revenus du jour.',
+  'Щоденне нагадування': 'Rappel quotidien',
+  'Сповіщення вимкнені': 'Les notifications sont désactivées',
+  'Дозволь сповіщення для PFinance у «Параметри» iPhone → «Сповіщення», а потім увімкни нагадування ще раз.': 'Autorise les notifications de PFinance dans Réglages de l\'iPhone → Notifications, puis réactive le rappel.',
+  'Якщо сьогодні немає записів': 'S\'il n\'y a pas d\'opérations aujourd\'hui',
+  'Не нагадувати в день, коли записи вже є': 'Pas de rappel un jour qui a déjà des opérations',
+  'Нагадування на сьогодні скасовується, щойно зʼявляється запис із сьогоднішньою датою. Такі нагадування плануються на {0} днів наперед і оновлюються щоразу, коли відкриваєш PFinance.': 'Le rappel du jour est annulé dès qu\'une opération à la date du jour apparaît. Ces rappels sont planifiés {0} jours à l\'avance et renouvelés à chaque ouverture de PFinance.',
+  '«Більше → Нагадування»: увімкни щоденне нагадування й обери час. У цей час iPhone покаже сповіщення, навіть якщо PFinance закритий. «Якщо сьогодні немає записів» прибирає нагадування в день, коли записи вже внесено. Перший раз iPhone спитає дозвіл на сповіщення.': '« Plus → Rappels » : active le rappel quotidien et choisis l\'heure. À cette heure, l\'iPhone affiche une notification même si PFinance est fermé. « S\'il n\'y a pas d\'opérations aujourd\'hui » supprime le rappel le jour où des opérations sont déjà saisies. La première fois, l\'iPhone demande l\'autorisation d\'envoyer des notifications.',
 };

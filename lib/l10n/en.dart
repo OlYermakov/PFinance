@@ -927,4 +927,13 @@ const t = <String, String>{
   'Увімкнути {0}': 'Turn on {0}',
   'Вібровідгук': 'Haptic feedback',
   'Легкий відгук під пальцем на клавішах суми й PIN-коду, перемикачах, вкладках і кнопці «+».': 'A light tick under your finger on the amount and PIN keys, switches, tabs and the "+" button.',
+  'Час внести записи': 'Time to enter your records',
+  'Не забудь додати сьогоднішні витрати й доходи.': 'Don\'t forget to add today\'s expenses and income.',
+  'Щоденне нагадування': 'Daily reminder',
+  'Сповіщення вимкнені': 'Notifications are off',
+  'Дозволь сповіщення для PFinance у «Параметри» iPhone → «Сповіщення», а потім увімкни нагадування ще раз.': 'Allow notifications for PFinance in iPhone Settings → Notifications, then turn the reminder on again.',
+  'Якщо сьогодні немає записів': 'If there are no records today',
+  'Не нагадувати в день, коли записи вже є': 'No reminder on a day that already has records',
+  'Нагадування на сьогодні скасовується, щойно зʼявляється запис із сьогоднішньою датою. Такі нагадування плануються на {0} днів наперед і оновлюються щоразу, коли відкриваєш PFinance.': 'Today\'s reminder is cancelled as soon as a record with today\'s date appears. Such reminders are planned {0} days ahead and renewed every time you open PFinance.',
+  '«Більше → Нагадування»: увімкни щоденне нагадування й обери час. У цей час iPhone покаже сповіщення, навіть якщо PFinance закритий. «Якщо сьогодні немає записів» прибирає нагадування в день, коли записи вже внесено. Перший раз iPhone спитає дозвіл на сповіщення.': '"More → Reminders": turn on the daily reminder and choose the time. At that time the iPhone shows a notification even if PFinance is closed. "If there are no records today" drops the reminder on a day when records are already entered. The first time the iPhone asks for permission to show notifications.',
 };

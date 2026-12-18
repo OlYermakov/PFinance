@@ -1625,30 +1625,86 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
 class _AlarmPage extends StatelessWidget {
   const _AlarmPage();
 
+  static String _time(int minutes) => '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr('Нагадування'))),
-    body: ListView(
-      children: [
-        _InfoHeader(Icons.notifications_none_rounded, tr('PFinance нагадає в обраний час дня внести витрати й доходи.')),
-        const SizedBox(height: 12),
-        _Group(
-          children: [
-            _Item(
-              null,
-              tr('Нагадування'),
-              value: tr('скоро'),
-              onTap: () => _info(
-                context,
-                tr('Нагадування'),
-                tr('Щоденне нагадування працюватиме у версії застосунку для телефона. Браузер не вміє надійно надсилати сповіщення, коли сторінку закрито.'),
-              ),
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final p = store.prefs;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Нагадування'))),
+      body: ListView(
+        children: [
+          _InfoHeader(Icons.notifications_none_rounded, tr('PFinance нагадає в обраний час дня внести витрати й доходи.')),
+          const SizedBox(height: 12),
+          if (!reminderSupported)
+            _Group(
+              children: [
+                _Item(
+                  null,
+                  tr('Нагадування'),
+                  value: tr('скоро'),
+                  onTap: () => _info(
+                    context,
+                    tr('Нагадування'),
+                    tr('Щоденне нагадування працюватиме у версії застосунку для телефона. Браузер не вміє надійно надсилати сповіщення, коли сторінку закрито.'),
+                  ),
+                ),
+              ],
+            )
+          else
+            _Group(
+              children: [
+                _Item(
+                  null,
+                  tr('Щоденне нагадування'),
+                  value: p.reminder ? tr('Увімк.') : tr('Вимк.'),
+                  onTap: () async {
+                    final v = await _choose<bool>(context, tr('Щоденне нагадування'), {true: tr('Увімк.'), false: tr('Вимк.')}, p.reminder);
+                    if (v == null || v == p.reminder) return;
+                    // iOS asks for the right to show notifications once.
+                    if (v && !await askReminderPermission()) {
+                      if (context.mounted) {
+                        _info(context, tr('Сповіщення вимкнені'), tr('Дозволь сповіщення для PFinance у «Параметри» iPhone → «Сповіщення», а потім увімкни нагадування ще раз.'));
+                      }
+                      return;
+                    }
+                    await store.updatePrefs((p) => p.reminder = v);
+                  },
+                ),
+                if (p.reminder) ...[
+                  _Item(
+                    null,
+                    tr('Час'),
+                    value: _time(p.reminderMinutes),
+                    onTap: () async {
+                      final v = await _choose<int>(context, tr('Час'), {for (var m = 6 * 60; m < 24 * 60; m += 30) m: _time(m)}, p.reminderMinutes);
+                      if (v != null) await store.updatePrefs((p) => p.reminderMinutes = v);
+                    },
+                  ),
+                  _Item(
+                    null,
+                    tr('Якщо сьогодні немає записів'),
+                    subtitle: tr('Не нагадувати в день, коли записи вже є'),
+                    value: p.reminderOnlyEmpty ? tr('Увімк.') : tr('Вимк.'),
+                    onTap: () async {
+                      final v = await _choose<bool>(
+                        context,
+                        tr('Якщо сьогодні немає записів'),
+                        {true: tr('Увімк.'), false: tr('Вимк.')},
+                        p.reminderOnlyEmpty,
+                        note: tr('Нагадування на сьогодні скасовується, щойно зʼявляється запис із сьогоднішньою датою. Такі нагадування плануються на {0} днів наперед і оновлюються щоразу, коли відкриваєш PFinance.', [reminderDaysAhead]),
+                      );
+                      if (v != null) await store.updatePrefs((p) => p.reminderOnlyEmpty = v);
+                    },
+                  ),
+                ],
+              ],
             ),
-          ],
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 // ---- Стиль (MM: Style) ---------------------------------------------------------------
@@ -2065,6 +2121,7 @@ List<(String, List<(String, String)>)> _helpSections() => [
               ),
       ),
       (tr('PIN-код'), tr('«Більше → PIN-код»: 4 цифри, які застосунок питатиме під час відкриття. Застосунок для iPhone питає PIN щоразу, коли до нього повертаєшся, а в перемикачі застосунків суми приховані. Там само PIN-код можна змінити або вимкнути, а в застосунку для iPhone ще й увімкнути Face ID, щоб не вводити PIN щоразу.')),
+      if (reminderSupported) (tr('Нагадування'), tr('«Більше → Нагадування»: увімкни щоденне нагадування й обери час. У цей час iPhone покаже сповіщення, навіть якщо PFinance закритий. «Якщо сьогодні немає записів» прибирає нагадування в день, коли записи вже внесено. Перший раз iPhone спитає дозвіл на сповіщення.')),
     ],
   ),
   (
