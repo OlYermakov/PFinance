@@ -928,4 +928,13 @@ const t = <String, String>{
   'Увімкнути {0}': 'Włącz {0}',
   'Вібровідгук': 'Wibracja przycisków',
   'Легкий відгук під пальцем на клавішах суми й PIN-коду, перемикачах, вкладках і кнопці «+».': 'Lekka reakcja pod palcem na klawiszach kwoty i PIN-u, przełącznikach, kartach i przycisku „+”.',
+  'Час внести записи': 'Czas dodać wpisy',
+  'Не забудь додати сьогоднішні витрати й доходи.': 'Nie zapomnij dodać dzisiejszych wydatków i przychodów.',
+  'Щоденне нагадування': 'Codzienne przypomnienie',
+  'Сповіщення вимкнені': 'Powiadomienia są wyłączone',
+  'Дозволь сповіщення для PFinance у «Параметри» iPhone → «Сповіщення», а потім увімкни нагадування ще раз.': 'Zezwól na powiadomienia PFinance w Ustawieniach iPhone’a → Powiadomienia, a potem włącz przypomnienie ponownie.',
+  'Якщо сьогодні немає записів': 'Jeśli dziś nie ma wpisów',
+  'Не нагадувати в день, коли записи вже є': 'Bez przypomnienia w dniu, w którym wpisy już są',
+  'Нагадування на сьогодні скасовується, щойно зʼявляється запис із сьогоднішньою датою. Такі нагадування плануються на {0} днів наперед і оновлюються щоразу, коли відкриваєш PFinance.': 'Dzisiejsze przypomnienie jest anulowane, gdy tylko pojawi się wpis z dzisiejszą datą. Takie przypomnienia są planowane na {0} dni naprzód i odnawiane przy każdym otwarciu PFinance.',
+  '«Більше → Нагадування»: увімкни щоденне нагадування й обери час. У цей час iPhone покаже сповіщення, навіть якщо PFinance закритий. «Якщо сьогодні немає записів» прибирає нагадування в день, коли записи вже внесено. Перший раз iPhone спитає дозвіл на сповіщення.': '„Więcej → Przypomnienia”: włącz codzienne przypomnienie i wybierz godzinę. O tej porze iPhone pokaże powiadomienie, nawet gdy PFinance jest zamknięty. „Jeśli dziś nie ma wpisów” pomija przypomnienie w dniu, w którym wpisy już dodano. Za pierwszym razem iPhone zapyta o zgodę na powiadomienia.',
 };

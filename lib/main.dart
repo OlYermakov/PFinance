@@ -39,6 +39,9 @@ Future<void> main() async {
   // One automatic backup copy a day, as soon as there is something new.
   store.addListener(store.autoBackup);
   store.autoBackup();
+  // The daily reminder follows the settings and today's records.
+  store.addListener(store.syncReminder);
+  store.syncReminder();
   runApp(MoneyApp(store: store));
   // Ask the browser to keep the data even when the device runs low on space.
   persistStorage();

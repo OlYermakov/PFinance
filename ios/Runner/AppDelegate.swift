@@ -2,6 +2,7 @@ import Flutter
 import LocalAuthentication
 import UIKit
 import UniformTypeIdentifiers
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -49,6 +50,49 @@ import UniformTypeIdentifiers
         let reason = call.arguments as? String ?? "PFinance"
         context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { ok, _ in
           DispatchQueue.main.async { result(ok) }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    // The daily reminder to enter records (lib/data/reminder_io.dart). The
+    // phone shows it by itself at the planned time, the app may be closed.
+    let reminder = FlutterMethodChannel(
+      name: "pfinance/reminder",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    reminder.setMethodCallHandler { call, result in
+      let center = UNUserNotificationCenter.current()
+      switch call.method {
+      case "permission":
+        center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+          DispatchQueue.main.async { result(ok) }
+        }
+      case "plan":
+        let args = call.arguments as? [String: Any] ?? [:]
+        center.getPendingNotificationRequests { requests in
+          // Each call replaces the whole plan.
+          let old = requests.map { $0.identifier }.filter { $0.hasPrefix("pf-reminder") }
+          center.removePendingNotificationRequests(withIdentifiers: old)
+          let content = UNMutableNotificationContent()
+          content.title = args["title"] as? String ?? "PFinance"
+          content.body = args["body"] as? String ?? ""
+          content.sound = .default
+          if let times = args["times"] as? [NSNumber] {
+            for time in times.prefix(60) {
+              let date = Date(timeIntervalSince1970: time.doubleValue / 1000)
+              let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+              let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+              center.add(UNNotificationRequest(identifier: "pf-reminder-\(time.int64Value)", content: content, trigger: trigger))
+            }
+          } else if let minutes = args["minutes"] as? Int {
+            var parts = DateComponents()
+            parts.hour = minutes / 60
+            parts.minute = minutes % 60
+            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: true)
+            center.add(UNNotificationRequest(identifier: "pf-reminder-daily", content: content, trigger: trigger))
+          }
+          DispatchQueue.main.async { result(nil) }
         }
       default:
         result(FlutterMethodNotImplemented)

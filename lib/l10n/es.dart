@@ -931,4 +931,13 @@ const t = <String, String>{
   'Увімкнути {0}': 'Activar {0}',
   'Вібровідгук': 'Respuesta háptica',
   'Легкий відгук під пальцем на клавішах суми й PIN-коду, перемикачах, вкладках і кнопці «+».': 'Una leve respuesta bajo el dedo en las teclas de importe y del PIN, los selectores, las pestañas y el botón «+».',
+  'Час внести записи': 'Hora de anotar tus registros',
+  'Не забудь додати сьогоднішні витрати й доходи.': 'No olvides añadir los gastos e ingresos de hoy.',
+  'Щоденне нагадування': 'Recordatorio diario',
+  'Сповіщення вимкнені': 'Las notificaciones están desactivadas',
+  'Дозволь сповіщення для PFinance у «Параметри» iPhone → «Сповіщення», а потім увімкни нагадування ще раз.': 'Permite las notificaciones de PFinance en Ajustes del iPhone → Notificaciones y vuelve a activar el recordatorio.',
+  'Якщо сьогодні немає записів': 'Si hoy no hay registros',
+  'Не нагадувати в день, коли записи вже є': 'Sin recordatorio el día que ya tiene registros',
+  'Нагадування на сьогодні скасовується, щойно зʼявляється запис із сьогоднішньою датою. Такі нагадування плануються на {0} днів наперед і оновлюються щоразу, коли відкриваєш PFinance.': 'El recordatorio de hoy se cancela en cuanto aparece un registro con la fecha de hoy. Estos recordatorios se planifican con {0} días de antelación y se renuevan cada vez que abres PFinance.',
+  '«Більше → Нагадування»: увімкни щоденне нагадування й обери час. У цей час iPhone покаже сповіщення, навіть якщо PFinance закритий. «Якщо сьогодні немає записів» прибирає нагадування в день, коли записи вже внесено. Перший раз iPhone спитає дозвіл на сповіщення.': '«Más → Recordatorios»: activa el recordatorio diario y elige la hora. A esa hora el iPhone muestra una notificación aunque PFinance esté cerrado. «Si hoy no hay registros» omite el recordatorio el día en que ya hay registros. La primera vez el iPhone pedirá permiso para las notificaciones.',
 };

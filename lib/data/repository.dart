@@ -35,7 +35,7 @@ class Repository {
 
   /// Preferences that belong to one device: its PIN lock, backup and
   /// install hints, rate timestamp and home-screen icon.
-  static const localPrefs = {'pin', 'biometrics', 'haptics', 'lastBackup', 'autoBackup', 'lastAutoBackupDay', 'installHintHidden', 'ratesUpdated', 'appIcon'};
+  static const localPrefs = {'pin', 'biometrics', 'haptics', 'reminder', 'reminderMinutes', 'reminderOnlyEmpty', 'lastBackup', 'autoBackup', 'lastAutoBackupDay', 'installHintHidden', 'ratesUpdated', 'appIcon'};
 
   /// Called after a local change that should be sent (set by the syncer).
   void Function()? onLocalChange;
