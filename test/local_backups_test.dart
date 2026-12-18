@@ -67,6 +67,15 @@ Future<void> autoBackupTests() async {
     await Future<void>.delayed(const Duration(milliseconds: 5));
     await store.saveTxn(Txn(type: TxType.expense, amount: 700, accountId: acc.id, date: DateTime.now()));
     expect(await store.autoBackup(now: day1.add(const Duration(minutes: 1))), isFalse, reason: 'already made today');
+    // Leaving the app writes today's copy again with the new record.
+    expect(await store.autoBackup(now: DateTime.now(), leaving: true), isTrue, reason: 'leaving takes the new record');
+    final copies = await listLocalBackups();
+    expect(copies.single.name, autoBackupName(day1), reason: "today's copy is replaced, not added");
+    expect(await store.autoBackup(now: DateTime.now(), leaving: true), isFalse, reason: 'leaving with nothing new');
+    expect(await store.autoBackup(now: day1.add(const Duration(days: 1))), isFalse, reason: 'nothing new since the copy');
+
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await store.saveTxn(Txn(type: TxType.expense, amount: 900, accountId: acc.id, date: DateTime.now()));
     expect(await store.autoBackup(now: day1.add(const Duration(days: 1))), isTrue, reason: 'the next day takes the new record');
     expect(await store.autoBackup(now: day1.add(const Duration(days: 2))), isFalse, reason: 'nothing new since');
 

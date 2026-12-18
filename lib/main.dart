@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart' show SemanticsBinding, SemanticsHandle;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
+import 'data/background_task.dart';
 import 'data/repository.dart';
 import 'l10n/l10n.dart';
 import 'state/app_store.dart';
@@ -45,6 +46,9 @@ Future<void> main() async {
   // One automatic backup copy a day, as soon as there is something new.
   store.addListener(store.autoBackup);
   store.autoBackup();
+  // …and once more as the app goes to the background, so that the copy also
+  // holds what was added after it (iOS gives the app time to finish).
+  AppLifecycleListener(onHide: () => keepAlive(() => store.autoBackup(leaving: true)));
   // The daily reminder follows the settings and today's records.
   store.addListener(store.syncReminder);
   store.syncReminder();
