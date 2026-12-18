@@ -150,10 +150,19 @@ struct PFRing: View {
       Circle()
         .trim(from: 0, to: CGFloat(max(0.004, min(1, share))))
         .stroke(
-          AngularGradient(gradient: Gradient(colors: palette.gradient), center: .center),
+          AngularGradient(
+            gradient: Gradient(colors: palette.gradient), center: .center, startAngle: .degrees(0),
+            endAngle: .degrees(360 * max(0.004, min(1, share)))),
           style: StrokeStyle(lineWidth: 8, lineCap: .round)
         )
         .rotationEffect(.degrees(-90))
+      // The round cap at the start would take the gradient's last colour.
+      GeometryReader { geo in
+        Circle()
+          .fill(palette.gradient[0])
+          .frame(width: 8, height: 8)
+          .position(x: geo.size.width / 2, y: 0)
+      }
       Text(text)
         .font(.system(size: 22, weight: .bold, design: .rounded))
         .foregroundColor(palette.text)
@@ -251,7 +260,7 @@ struct PFRose: View {
     GeometryReader { geo in
       let side = min(geo.size.width, geo.size.height)
       let outer = side / 2 - 2
-      let inner = outer * 0.30
+      let inner = outer * 0.38
       let count = max(cats.count, 1)
       let step = 360.0 / Double(count)
       ZStack {
@@ -270,10 +279,10 @@ struct PFRose: View {
         }
         if !top.isEmpty || !bottom.isEmpty {
           VStack(spacing: 0) {
-            Text(top).font(.system(size: 9)).foregroundColor(palette.muted).lineLimit(1)
-            Text(bottom).font(.system(size: 11, weight: .semibold)).foregroundColor(palette.text).lineLimit(1).minimumScaleFactor(0.6)
+            Text(top).font(.system(size: 8.5)).foregroundColor(palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+            Text(bottom).font(.system(size: 10.5, weight: .semibold)).foregroundColor(palette.text).lineLimit(1).minimumScaleFactor(0.6)
           }
-          .frame(width: inner * 1.9)
+          .frame(width: inner * 1.6)
         }
       }
       .frame(width: geo.size.width, height: geo.size.height)

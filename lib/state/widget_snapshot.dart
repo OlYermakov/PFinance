@@ -135,7 +135,8 @@ Map<String, Object?> _spend(AppStore store, DateTime now) {
     for (final (i, e) in sorted.take(widgetCategories).indexed)
       {
         'name': e.key,
-        'pct': '${total <= 0 ? 0 : (e.value * 100 / total).round()}%',
+        // a share that rounds to nothing still shows as «<1%»
+        'pct': total <= 0 ? '0%' : ((e.value * 100 / total).round() == 0 && e.value > 0 ? '<1%' : '${(e.value * 100 / total).round()}%'),
         'amount': fmt.money(e.value, base),
         // the petal's length against the biggest category
         'share': e.value / top,
