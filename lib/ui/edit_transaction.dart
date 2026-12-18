@@ -85,6 +85,7 @@ class _TxnEditorState extends State<TxnEditor> {
   List<String> _photos = [];
   final _newPhotos = <String>{};
   final _cutPhotos = <String>{};
+  bool _photoCrosses = false; // after a long press on a saved photo
   late final AppStore _store = StoreScope.read(context);
   final _noteFocus = FocusNode();
   final _memoFocus = FocusNode();
@@ -1284,8 +1285,22 @@ class _TxnEditorState extends State<TxnEditor> {
             ),
           ),
         ),
+        // MM: a photo just added has its cross at once; on a saved one it
+        // comes after a long press, so a tap only opens the picture.
         for (final id in _photos)
-          if (store.hasPhoto(id)) PhotoThumb(key: ValueKey(id), id: id, onRemove: locked ? null : () => _removePhoto(id)),
+          if (store.hasPhoto(id))
+            PhotoThumb(
+              key: ValueKey(id),
+              id: id,
+              all: _photos.where(store.hasPhoto).toList(),
+              onRemove: locked || !(_photoCrosses || _newPhotos.contains(id)) ? null : () => _removePhoto(id),
+              onLongPress: locked || _photoCrosses
+                  ? null
+                  : () {
+                      doneFeedback();
+                      setState(() => _photoCrosses = true);
+                    },
+            ),
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
           child: _error == null
