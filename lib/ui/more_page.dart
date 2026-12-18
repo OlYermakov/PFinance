@@ -31,7 +31,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.173';
+const appVersion = 'v0.9.174';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {
@@ -458,7 +458,10 @@ Future<void> _pickAppIcon(BuildContext context) async {
             ],
           ),
           const SizedBox(height: 16),
-          Text(tr('На телефоні нова іконка з\'явиться, коли знову додаси сайт на головний екран.'), style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            isApp ? tr('Значок на головному екрані зміниться одразу.') : tr('На телефоні нова іконка з\'явиться, коли знову додаси сайт на головний екран.'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ),
     ),

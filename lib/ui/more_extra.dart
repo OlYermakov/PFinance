@@ -1676,11 +1676,8 @@ class _ThemePage extends StatelessWidget {
                 _Item(icon, _modeLabel(m), trailing: radio(store.themeMode == m), onTap: () => store.setThemeMode(m)),
             ],
           ),
-          // The iPhone app keeps the icon it was built with.
-          if (!isApp) ...[
-            const SizedBox(height: 12),
-            _Group(children: [_Item(Icons.apps_rounded, tr('Іконка застосунку'), onTap: () => _pickAppIcon(context))]),
-          ],
+          const SizedBox(height: 12),
+          _Group(children: [_Item(Icons.apps_rounded, tr('Іконка застосунку'), onTap: () => _pickAppIcon(context))]),
           _Band(tr('Статистика')),
           _Group(
             children: [
@@ -2038,7 +2035,7 @@ List<(String, List<(String, String)>)> _helpSections() => [
         tr('Вигляд і мова'),
         isApp
             ? tr(
-                '«Більше → Стиль»: світла чи темна тема, колір акценту й головний графік статистики. «Налаштування записів → Колір доходів і витрат»: зелені чи сині доходи. «Мова» — мова інтерфейсу.',
+                '«Більше → Стиль»: світла чи темна тема, колір акценту й головний графік статистики. «Налаштування записів → Колір доходів і витрат»: зелені чи сині доходи. «Стиль → Іконка застосунку» змінює значок на головному екрані. «Мова» — мова інтерфейсу.',
               )
             : tr(
                 '«Більше → Стиль»: світла чи темна тема, колір акценту й головний графік статистики. «Налаштування записів → Колір доходів і витрат»: зелені чи сині доходи. «Стиль → Іконка застосунку» змінює значок на головному екрані, «Мова» — мову інтерфейсу.',

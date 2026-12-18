@@ -18,6 +18,31 @@ import UniformTypeIdentifiers
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     channel.setMethodCallHandler { call, result in CloudFolder.shared.handle(call, result) }
+    // The icon on the home screen («Стиль → Іконка застосунку»): 0 is the
+    // icon the app was built with, 1…5 are AppIcon1…AppIcon5 in Assets.
+    let icon = FlutterMethodChannel(
+      name: "pfinance/app_icon",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    icon.setMethodCallHandler { call, result in
+      guard call.method == "set", let index = call.arguments as? Int else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let name: String? = index == 0 ? nil : "AppIcon\(index)"
+      // iOS shows its «icon changed» window on every call: skip when nothing changes.
+      guard UIApplication.shared.supportsAlternateIcons, UIApplication.shared.alternateIconName != name else {
+        result(nil)
+        return
+      }
+      UIApplication.shared.setAlternateIconName(name) { error in
+        if let error = error {
+          result(FlutterError(code: "icon", message: error.localizedDescription, details: nil))
+        } else {
+          result(nil)
+        }
+      }
+    }
   }
 }
 
