@@ -158,6 +158,9 @@ class _SyncPageState extends State<SyncPage> {
           child: Text(tr('Забув пароль?')),
         ),
       ),
+      Center(
+        child: TextButton(onPressed: () => openSitePage('privacy/'), child: Text(tr('Політика конфіденційності'))),
+      ),
     ];
   }
 

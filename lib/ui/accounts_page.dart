@@ -543,7 +543,11 @@ class _AccountPageState extends State<AccountPage> {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
               children: [
-                Padding(
+                // MM: tapping the date line starts a new record on that day
+                // in this account.
+                InkWell(
+                  onTap: () => openTxnEditor(context, date: e.key, accountId: a.id),
+                  child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 5, 14, 5),
                   child: Row(
                     children: [
@@ -574,6 +578,7 @@ class _AccountPageState extends State<AccountPage> {
                       ),
                     ],
                   ),
+                ),
                 ),
                 for (final t in e.value) ...[
                   Divider(height: 1, color: hairline(context, 0.06)),
