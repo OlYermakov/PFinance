@@ -28,7 +28,7 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      UPLOAD: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/claude/project-thread-oa5dl8' }}
+      UPLOAD: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -94,5 +94,4 @@ jobs:
             '</dict></plist>' > build/ExportOptions.plist
           xcodebuild -exportArchive -archivePath build/Runner.xcarchive \
             -exportOptionsPlist build/ExportOptions.plist -exportPath build/export "${auth[@]}"
-          cat build/export/DistributionSummary.plist 2>/dev/null | grep -A12 -i "entitlements" | head -60 || true
           rm -f "$key"
