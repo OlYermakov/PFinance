@@ -173,6 +173,8 @@ struct PFCalendar: Decodable {
   let total: String
   let lead: Int
   let weekdays: [String]
+  /// "sat", "sun" or "" for each weekday label (absent in older snapshots).
+  let weekends: [String]?
   let topLabel: String
   let topDay: String
   let topAmount: String
@@ -184,6 +186,8 @@ struct PFCalendar: Decodable {
 struct PFDay: Decodable {
   let d: String
   let iso: String
+  /// "sat", "sun" or "" (absent in older snapshots).
+  let we: String?
   let level: Double
   let amount: String
 }
@@ -243,6 +247,14 @@ struct PFPalette {
   var track: Color { dark ? Color.white.opacity(0.10) : Color.black.opacity(0.09) }
   var line: Color { dark ? Color.white.opacity(0.14) : Color.black.opacity(0.16) }
   var good: Color { dark ? Color(pfHex: "4ADE80") : Color(pfHex: "16A34A") }
+  /// Saturday blue, Sunday red, as everywhere in the app.
+  func weekend(_ kind: String?) -> Color? {
+    switch kind {
+    case "sat": return Color(pfHex: "4F9DF0")
+    case "sun": return bad
+    default: return nil
+    }
+  }
   var bad: Color { dark ? Color(pfHex: "F0544F") : Color(pfHex: "D92D20") }
   var accent: Color { Color(pfHex: "22B8F0") }
   var gradient: [Color] { [Color(pfHex: "22D3EE"), Color(pfHex: "4F8CF7"), Color(pfHex: "8B5CF6")] }
@@ -1101,7 +1113,8 @@ struct PFDayCell: View {
 
   var ink: Color {
     if day.level > 0.55 { return Color.white }
-    return future ? palette.muted.opacity(0.6) : palette.text
+    let base = palette.weekend(day.we) ?? palette.text
+    return future ? base.opacity(0.6) : base
   }
 
   var body: some View {
@@ -1215,7 +1228,7 @@ struct PFCalendarView: View {
           ForEach(0..<calendar.weekdays.count, id: \.self) { i in
             Text(calendar.weekdays[i])
               .font(.system(size: 10.5))
-              .foregroundColor(palette.muted)
+              .foregroundColor(palette.weekend(calendar.weekends?[i]) ?? palette.muted)
               .lineLimit(1)
               .frame(maxWidth: .infinity)
           }

@@ -552,10 +552,13 @@ class _AccountPageState extends State<AccountPage> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(
-                          color: (e.key.weekday >= 6 ? p.expense : scheme.primary).withValues(alpha: 0.25),
+                          color: (weekendColor(context, e.key.weekday) ?? scheme.primary).withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(weekdayShort(e.key), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                        child: Text(
+                          weekdayShort(e.key),
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: weekendColor(context, e.key.weekday)),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Text('${e.key.month.toString().padLeft(2, '0')}.${e.key.year}', style: TextStyle(color: muted, fontSize: 12)),

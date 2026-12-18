@@ -73,7 +73,7 @@ class _TxnSettingsPage extends StatelessWidget {
                   },
                   pr.weekStart,
                   (p, v) => p.weekStart = v,
-                  colors: {7: AppPalette.of(context).expense, 6: const Color(0xFF4F9DF0)},
+                  colors: {7: AppPalette.of(context).expense, 6: saturdayColor},
                 ),
               ),
               _Item(

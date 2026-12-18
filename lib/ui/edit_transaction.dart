@@ -697,8 +697,7 @@ class _TxnEditorState extends State<TxnEditor> {
     final daysIn = DateTime(first.year, first.month + 1, 0).day;
     final weeks = ((lead + daysIn) / 7).ceil();
     final names = weekdayNames(ws);
-    const sat = Color(0xFF4F9DF0), sun = Color(0xFFF2675B);
-    Color? dayColor(DateTime d) => d.weekday == DateTime.saturday ? sat : (d.weekday == DateTime.sunday ? sun : null);
+    Color? dayColor(DateTime d) => weekendColor(context, d.weekday);
     final line = hairline(context, 0.07);
     return Column(
       children: [
@@ -719,10 +718,10 @@ class _TxnEditorState extends State<TxnEditor> {
           color: Colors.black.withValues(alpha: 0.18),
           child: Row(
             children: [
-              for (final n in names)
+              for (final (i, n) in names.indexed)
                 Expanded(
                   child: Center(
-                    child: Text(n, style: TextStyle(fontSize: 12, color: n == tr('Сб') ? sat : (n == tr('Нд') ? sun : scheme.onSurfaceVariant))),
+                    child: Text(n, style: TextStyle(fontSize: 12, color: weekendColor(context, (ws - 1 + i) % 7 + 1) ?? scheme.onSurfaceVariant)),
                   ),
                 ),
             ],

@@ -229,6 +229,8 @@ Map<String, Object?> _calendar(AppStore store, DateTime now) {
   final quiet = sums.take(passed).where((v) => v == 0).length;
   DateTime day(int i) => DateTime(r.start.year, r.start.month, r.start.day + i);
   final week = store.prefs.weekStart;
+  // Saturday blue, Sunday red, as everywhere in the app
+  String weekend(int weekday) => weekday == DateTime.saturday ? 'sat' : (weekday == DateTime.sunday ? 'sun' : '');
   return {
     'title': tr('Календар витрат'),
     'empty': tr('Витрат ще немає'),
@@ -243,6 +245,7 @@ Map<String, Object?> _calendar(AppStore store, DateTime now) {
           return name.length > 2 ? name.substring(0, 2) : name;
         }(),
     ],
+    'weekends': [for (var i = 0; i < 7; i++) weekend((week - 1 + i) % 7 + 1)],
     'topLabel': tr('Найдорожчий день'),
     'topDay': best < 0 ? '—' : DateFormat('d MMM', fmt.locale).format(day(best)),
     'topAmount': best < 0 ? '' : _whole(top, base),
@@ -253,6 +256,7 @@ Map<String, Object?> _calendar(AppStore store, DateTime now) {
         {
           'd': '${day(i).day}',
           'iso': _iso(day(i)),
+          'we': weekend(day(i).weekday),
           // a day with expenses is never as pale as an empty one
           'level': sums[i] <= 0 ? 0.0 : 0.2 + 0.8 * sums[i] / top,
           'amount': sums[i] <= 0 ? '' : _wholePlain(sums[i], base),

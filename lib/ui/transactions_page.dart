@@ -374,11 +374,7 @@ class DayCard extends StatelessWidget {
     final cur = store.baseCurrency;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     // MM: Sunday red, Saturday blue, other days in the accent.
-    final dayColor = switch (day.weekday) {
-      DateTime.sunday => p.expense,
-      DateTime.saturday => const Color(0xFF4F9DF0),
-      _ => null,
-    };
+    final dayColor = weekendColor(context, day.weekday);
     return GlassCard(
       radius: 24,
       padding: const EdgeInsets.only(top: 8, bottom: 2),
@@ -703,7 +699,7 @@ class _CalendarView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: (firstWeekday - 1 + i) % 7 >= 5 ? p.expense : scheme.onSurfaceVariant,
+                          color: weekendColor(context, (firstWeekday - 1 + i) % 7 + 1) ?? scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -740,7 +736,10 @@ class _CalendarView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${d.day}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                Text(
+                                  '${d.day}',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: weekendColor(context, d.weekday)),
+                                ),
                                 const Spacer(),
                                 if (v != null && v.inc > 0)
                                   FittedBox(

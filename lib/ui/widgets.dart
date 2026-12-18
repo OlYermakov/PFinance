@@ -525,6 +525,17 @@ class PillTabs<T> extends StatelessWidget {
   }
 }
 
+/// MM: Saturday is blue and Sunday red wherever a day of the week shows
+/// (day headers, calendars, weekday names); other days keep their colour.
+const saturdayColor = Color(0xFF4F9DF0);
+
+/// The colour of [weekday] (DateTime.monday..sunday), null on weekdays.
+Color? weekendColor(BuildContext context, int weekday) => switch (weekday) {
+  DateTime.saturday => saturdayColor,
+  DateTime.sunday => AppPalette.of(context).expense,
+  _ => null,
+};
+
 /// Short weekday names in display order, starting from [first] (DateTime.monday..sunday).
 List<String> weekdayNames(int first) => [
   for (var i = 0; i < 7; i++) [tr('Пн'), tr('Вт'), tr('Ср'), tr('Чт'), tr('Пт'), tr('Сб'), tr('Нд')][(first - 1 + i) % 7],
