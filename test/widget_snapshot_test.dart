@@ -89,6 +89,9 @@ void main() {
     expect(days.length, 31);
     expect(cal['lead'], 1); // 1 December 2026 is a Tuesday, the week starts on Monday
     expect((cal['weekdays'] as List).length, 7);
+    expect(cal['weekends'], ['', '', '', '', '', 'sat', 'sun']);
+    expect((days[4] as Map)['we'], 'sat'); // 5 December 2026
+    expect((days[5] as Map)['we'], 'sun');
     expect((days[1] as Map)['level'], 1.0); // 2 December, the dearest day
     expect((days[4] as Map)['level'], closeTo(0.2 + 0.8 / 3, 0.001));
     expect((days[0] as Map)['level'], 0.0);
