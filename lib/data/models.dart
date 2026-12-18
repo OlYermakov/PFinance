@@ -245,6 +245,10 @@ class Txn implements Entity {
   /// A split part's own note («мийні засоби»), shown with the shared [note].
   final String partNote;
 
+  /// Ids of the photos attached to this record (lib/data/photos.dart). The
+  /// pictures live only on the device that took them.
+  final List<String> photos;
+
   /// Who saved this version (email in sync, empty on a device without sync).
   final String by;
 
@@ -272,6 +276,7 @@ class Txn implements Entity {
     this.enteredCur,
     this.splitId,
     this.partNote = '',
+    this.photos = const [],
     this.by = '',
     this.history = const [],
     DateTime? updatedAt,
@@ -321,6 +326,7 @@ class Txn implements Entity {
     enteredCur: enteredCur,
     splitId: splitId,
     partNote: partNote,
+    photos: photos,
     by: by,
     history: history,
     updatedAt: updatedAt,
@@ -344,12 +350,13 @@ class Txn implements Entity {
     enteredCur: enteredCur,
     splitId: splitId,
     partNote: partNote,
+    photos: photos,
     by: by,
     history: history,
     deleted: deleted,
   );
 
-  Txn copyWith({bool? deleted}) => Txn(
+  Txn copyWith({bool? deleted, List<String>? photos}) => Txn(
     id: id,
     type: type,
     amount: amount,
@@ -366,6 +373,7 @@ class Txn implements Entity {
     enteredCur: enteredCur,
     splitId: splitId,
     partNote: partNote,
+    photos: photos ?? this.photos,
     by: by,
     history: history,
     deleted: deleted ?? this.deleted,
@@ -389,6 +397,7 @@ class Txn implements Entity {
     if (enteredCur != null) 'enteredCur': enteredCur,
     if (splitId != null) 'splitId': splitId,
     if (partNote.isNotEmpty) 'partNote': partNote,
+    if (photos.isNotEmpty) 'photos': photos,
     if (by.isNotEmpty) 'by': by,
     if (history.isNotEmpty) 'history': [for (final h in history) h.toJson()],
     'updatedAt': updatedAt.millisecondsSinceEpoch,
@@ -412,6 +421,7 @@ class Txn implements Entity {
     enteredCur: j['enteredCur'] as String?,
     splitId: j['splitId'] as String?,
     partNote: j['partNote'] as String? ?? '',
+    photos: [for (final p in (j['photos'] as List?) ?? const []) '$p'],
     by: j['by'] as String? ?? '',
     history: [
       for (final h in (j['history'] as List?) ?? const [])
