@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data/repository.dart';
 import 'l10n/l10n.dart';
 import 'state/app_store.dart';
+import 'state/sync.dart' show authLinkFragment;
 import 'ui/biometrics.dart';
 import 'ui/app_icon.dart';
 import 'ui/home.dart';
@@ -22,7 +23,9 @@ Future<void> main() async {
   if (isIos) _iosTextFields = SemanticsBinding.instance.ensureSemantics();
   await initializeDateFormatting();
   AppStore.deviceLanguage = languageFor(WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag());
-  final link = takeAuthLink();
+  // The site was opened from an e-mail link; so was the iPhone app, when the
+  // link started it.
+  final link = kIsWeb ? takeAuthLink() : authLinkFragment(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
   final pcCode = takeDeviceCode();
   final store = AppStore(await Repository.open());
   await store.load();
@@ -34,6 +37,8 @@ Future<void> main() async {
     final error = await store.sync.linkDevice(pcCode);
     openDashboard(error: error == 'signed_in' ? null : error);
   }
+  // An e-mail link opened while the iPhone app was already running.
+  if (!kIsWeb) WidgetsBinding.instance.addObserver(_LinkObserver(store));
   applyAppIcon(store.prefs.appIcon);
   hapticsOn = store.prefs.haptics;
   // One automatic backup copy a day, as soon as there is something new.
@@ -61,6 +66,20 @@ Widget _sideSafe(BuildContext context, Widget child, bool dark) {
 /// Kept for the app's whole life: semantics stay on while it is held.
 // ignore: unused_element
 SemanticsHandle? _iosTextFields;
+
+/// Takes the «pfinance://auth#…» links of sign-up and password e-mails. It is
+/// registered before the app's own navigator, which knows no such routes.
+class _LinkObserver with WidgetsBindingObserver {
+  _LinkObserver(this.store);
+  final AppStore store;
+
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
+    final link = authLinkFragment(routeInformation.uri.toString());
+    if (link.isNotEmpty) await store.sync.takeLink(link);
+    return true;
+  }
+}
 
 class MoneyApp extends StatelessWidget {
   const MoneyApp({super.key, required this.store});
@@ -95,6 +114,9 @@ class MoneyApp extends StatelessWidget {
               }
               return AppLockGuard(store: store, child: app);
             },
+            // The iPhone app may be started by an e-mail link: it is taken in
+            // main(), the navigator always starts at the tabs.
+            initialRoute: kIsWeb ? null : '/',
             home: const HomeShell(),
           );
         },

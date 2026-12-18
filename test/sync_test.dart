@@ -8,6 +8,7 @@ import 'package:money_app/data/models.dart';
 import 'package:money_app/data/repository.dart';
 import 'package:money_app/data/sync_api.dart';
 import 'package:money_app/state/app_store.dart';
+import 'package:money_app/state/sync.dart';
 
 /// An in-memory stand-in for the Supabase project: GoTrue sign-in and the
 /// `items` table with the same rules as supabase/001_items.sql (own rows
@@ -73,6 +74,9 @@ class FakeSupabase {
   var _clock = DateTime.utc(2026, 12, 9);
   var _n = 0;
 
+  /// Where the last sign-up or password e-mail would lead.
+  String? lastRedirect;
+
   String _token(String id, String email) {
     String b(Object o) => base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
     return '${b({'alg': 'none'})}.${b({'sub': id, 'email': email})}.sig';
@@ -101,6 +105,7 @@ class FakeSupabase {
   late final client = MockClient((r) async {
     final path = r.url.path;
     final q = r.url.queryParameters;
+    if (q['redirect_to'] != null) lastRedirect = q['redirect_to'];
     final body = r.body.isEmpty ? null : jsonDecode(r.body);
     if (path == '/auth/v1/signup' && body['email'] == null) {
       if (!anonymous) return _json({'error_code': 'anonymous_provider_disabled', 'msg': 'Anonymous sign-ins are disabled'}, 422);
@@ -673,5 +678,25 @@ void main() {
     expect(pc.txns, isEmpty);
     expect(server.users.keys.where((k) => k.startsWith('#')), isEmpty);
     expect(server.devices, isEmpty);
+  });
+
+  test('the iPhone app: e-mail links lead to the app and sign it in', () async {
+    final server = FakeSupabase();
+    final phone = await device(server);
+    await phone.sync.signUp('link@example.com', 'secret1');
+    expect(server.lastRedirect, 'pfinance://auth', reason: 'the letter opens the app, not the site');
+    await phone.sync.signOut();
+    expect(phone.sync.signedIn, isFalse);
+
+    expect(authLinkFragment('pfinance://auth'), '');
+    expect(authLinkFragment('/'), '');
+    expect(authLinkFragment('pfinance://auth#error=access_denied&error_code=otp_expired'), contains('otp_expired'));
+
+    // The password letter: its link opens the app with a session inside.
+    final u = server.users['link@example.com']!;
+    final link = 'pfinance://auth#access_token=${server._token(u.id, 'link@example.com')}&refresh_token=r-${u.id}&expires_in=3600&type=recovery';
+    expect(await phone.sync.takeLink(authLinkFragment(link)), isTrue);
+    expect(phone.sync.signedIn, isTrue);
+    expect(phone.sync.needsNewPassword, isTrue, reason: 'the app asks for the new password');
   });
 }
