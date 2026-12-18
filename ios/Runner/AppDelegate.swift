@@ -121,6 +121,31 @@ import WidgetKit
         result(FlutterMethodNotImplemented)
       }
     }
+    // A little extra time when the app goes to the background, so that the
+    // automatic backup copy is written to the end (lib/data/background_task_io.dart).
+    let background = FlutterMethodChannel(
+      name: "pfinance/background",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    background.setMethodCallHandler { call, result in
+      switch call.method {
+      case "begin":
+        var task = UIBackgroundTaskIdentifier.invalid
+        task = UIApplication.shared.beginBackgroundTask(withName: "PFinance backup") {
+          // Time is up: let iOS suspend the app rather than end it.
+          UIApplication.shared.endBackgroundTask(task)
+        }
+        result(task.rawValue)
+      case "end":
+        if let raw = call.arguments as? Int {
+          let task = UIBackgroundTaskIdentifier(rawValue: raw)
+          if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
+        }
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
     // The icon on the home screen («Стиль → Іконка застосунку»): 0 is the
     // icon the app was built with, 1…5 are AppIcon1…AppIcon5 in Assets.
     let icon = FlutterMethodChannel(

@@ -458,10 +458,13 @@ class AppStore extends ChangeNotifier {
   /// since the last copy. It goes to the chosen folder (iCloud Drive) when
   /// there is one, otherwise into the app itself; only the newest
   /// [autoBackupsKept] automatic copies are kept. True when a copy was made.
-  Future<bool> autoBackup({DateTime? now}) async {
+  ///
+  /// [leaving]: the person is leaving the app; today's copy is written again
+  /// when anything changed since it, so it always holds the latest records.
+  Future<bool> autoBackup({DateTime? now, bool leaving = false}) async {
     now ??= DateTime.now();
     final day = now.year * 10000 + now.month * 100 + now.day;
-    if (!prefs.autoBackup || _autoBackupRunning || prefs.lastAutoBackupDay == day) return false;
+    if (!prefs.autoBackup || _autoBackupRunning || (prefs.lastAutoBackupDay == day && !leaving)) return false;
     final last = DateTime.fromMillisecondsSinceEpoch(prefs.lastBackup);
     if (!_txns.any((t) => t.updatedAt.isAfter(last))) return false;
     _autoBackupRunning = true;
