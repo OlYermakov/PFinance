@@ -46,12 +46,22 @@ class _HomeShellState extends State<HomeShell> {
       StartPage.summary => RecordsView.summary,
       _ => RecordsView.day,
     };
-    // Opened from a password-reset e-mail: ask for the new password.
+    _askNewPassword();
+  }
+
+  bool _passwordAsked = false;
+
+  /// Opened from a password-reset e-mail: ask for the new password. In the
+  /// iPhone app the link may arrive while the app is already running.
+  void _askNewPassword() {
+    if (_passwordAsked) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _passwordAsked) return;
       final store = StoreScope.read(context);
-      if (!mounted || !store.sync.needsNewPassword || !store.unlocked) return;
+      if (!store.sync.needsNewPassword || !store.unlocked) return;
+      _passwordAsked = true;
       setState(() => _tab = 3);
-      Navigator.push(context, AppRoute(builder: (_) => const AuroraBackground(child: SyncPage())));
+      Navigator.push(context, AppRoute(builder: (_) => const AuroraBackground(child: SyncPage()))).then((_) => _passwordAsked = false);
     });
   }
 
@@ -65,6 +75,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     StoreScope.of(context); // rebuilds with the data, as before
+    if (StoreScope.read(context).sync.needsNewPassword) _askNewPassword();
     final wide = MediaQuery.sizeOf(context).width >= 840;
     // Tabs switch instantly, like MM: a cross-fade draws both pages through
     // translucent layers for a third of a second and stutters on phones.

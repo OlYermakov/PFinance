@@ -276,8 +276,10 @@ class SyncApi {
   }
 
   /// A new account. Null when the server wants the e-mail confirmed first.
-  Future<SyncSession?> signUp(String email, String password) async {
-    final j = await _send('POST', '/auth/v1/signup', body: {'email': email, 'password': password});
+  /// [redirect] is where the link in the confirmation e-mail leads (it must
+  /// be listed in the project's Redirect URLs, else the Site URL is used).
+  Future<SyncSession?> signUp(String email, String password, {String? redirect}) async {
+    final j = await _send('POST', '/auth/v1/signup', query: redirect == null ? null : {'redirect_to': redirect}, body: {'email': email, 'password': password});
     return j is Map ? SyncSession.fromTokens(Map<String, Object?>.from(j)) : null;
   }
 
@@ -296,7 +298,8 @@ class SyncApi {
   Future<void> signOut(String token) => _send('POST', '/auth/v1/logout', token: token);
 
   /// Sends a link to set a new password.
-  Future<void> recover(String email) => _send('POST', '/auth/v1/recover', body: {'email': email});
+  Future<void> recover(String email, {String? redirect}) =>
+      _send('POST', '/auth/v1/recover', query: redirect == null ? null : {'redirect_to': redirect}, body: {'email': email});
 
   Future<void> setPassword(String token, String password) => _send('PUT', '/auth/v1/user', token: token, body: {'password': password});
 

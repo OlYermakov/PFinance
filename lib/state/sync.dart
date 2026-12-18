@@ -2,6 +2,7 @@
 // its local data and exchanges changes with the server in the background:
 // pull what other devices sent, then push what changed here. The newer
 // change of a record wins (see Repository.applyRemote and the server trigger).
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -10,6 +11,20 @@ import '../data/repository.dart';
 import '../data/sync_api.dart';
 import '../l10n/l10n.dart';
 import 'app_store.dart';
+
+/// Where the links of sign-up and password e-mails lead: the iPhone app
+/// opens them itself (the «pfinance» address in ios/Runner/Info.plist), the
+/// site keeps the project's Site URL.
+const authRedirect = kIsWeb ? null : 'pfinance://auth';
+
+/// The session part of such a link ("access_token=…&type=…" or an error),
+/// from the address the app was opened with; '' for any other address.
+String authLinkFragment(String location) {
+  final i = location.indexOf('#');
+  if (i < 0) return '';
+  final f = location.substring(i + 1);
+  return f.contains('access_token=') || f.contains('error') ? f : '';
+}
 
 class Syncer {
   Syncer(this.store, {SyncApi? api}) : api = api ?? SyncApi();
@@ -95,7 +110,7 @@ class Syncer {
   /// Creates the account. Returns false when the e-mail must be confirmed
   /// first (the link in the letter opens the app signed in).
   Future<bool> signUp(String email, String password) async {
-    final s = await api.signUp(email.trim(), password);
+    final s = await api.signUp(email.trim(), password, redirect: authRedirect);
     if (s == null) return false;
     await _setSession(s);
     await _newAccount();
@@ -218,7 +233,7 @@ class Syncer {
     store.setAccess(Access.owner);
   }
 
-  Future<void> recover(String email) => api.recover(email.trim());
+  Future<void> recover(String email) => api.recover(email.trim(), redirect: authRedirect);
 
   // ---- Shared accounting ------------------------------------------------------
 

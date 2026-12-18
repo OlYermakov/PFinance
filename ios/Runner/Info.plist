@@ -36,6 +36,19 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.northbeamapps.pfinance.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>pfinance</string>
+			</array>
+		</dict>
+	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>PFinance uses Face ID to unlock the app instead of typing your PIN.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
