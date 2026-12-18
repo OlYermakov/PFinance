@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data/repository.dart';
 import 'l10n/l10n.dart';
 import 'state/app_store.dart';
+import 'ui/biometrics.dart';
 import 'ui/app_icon.dart';
 import 'ui/home.dart';
 import 'ui/lock.dart';
@@ -34,6 +35,7 @@ Future<void> main() async {
     openDashboard(error: error == 'signed_in' ? null : error);
   }
   applyAppIcon(store.prefs.appIcon);
+  hapticsOn = store.prefs.haptics;
   // One automatic backup copy a day, as soon as there is something new.
   store.addListener(store.autoBackup);
   store.autoBackup();

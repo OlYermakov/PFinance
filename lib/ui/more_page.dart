@@ -16,6 +16,7 @@ import '../state/app_store.dart';
 import '../state/sync.dart';
 import 'accounts_page.dart' show EditAccountsPage, editAccount, groupOf;
 import 'app_icon.dart';
+import 'biometrics.dart';
 import 'edit_transaction.dart' show openTxnEditor, pickAmount, repeatLabel;
 import 'export_pf.dart';
 import 'pwa.dart';
@@ -376,9 +377,25 @@ Future<String?> _askText(BuildContext context, String title, {String initial = '
 Future<void> _pinSettings(BuildContext context) async {
   final store = StoreScope.read(context);
   if (store.prefs.pin != null) {
-    final v = await _choose<String>(context, tr('PIN-код'), {'change': tr('Змінити PIN-код'), 'off': tr('Вимкнути PIN-код')}, '');
+    final kind = await biometricKind();
+    if (!context.mounted) return;
+    final name = kind == null ? '' : biometricName(kind);
+    final v = await _choose<String>(context, tr('PIN-код'), {
+      'change': tr('Змінити PIN-код'),
+      if (kind != null) 'bio': store.prefs.biometrics ? tr('Вимкнути {0}', [name]) : tr('Увімкнути {0}', [name]),
+      'off': tr('Вимкнути PIN-код'),
+    }, '');
     if (v == 'off') {
-      store.updatePrefs((p) => p.pin = null);
+      store.updatePrefs((p) {
+        p.pin = null;
+        p.biometrics = false;
+      });
+      return;
+    }
+    if (v == 'bio') {
+      // Switching it on asks once, so iOS shows its permission window now.
+      final on = !store.prefs.biometrics && await biometricAuth(tr('Розблокувати PFinance'));
+      await store.updatePrefs((p) => p.biometrics = on);
       return;
     }
     if (v != 'change') return;

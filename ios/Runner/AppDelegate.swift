@@ -1,4 +1,5 @@
 import Flutter
+import LocalAuthentication
 import UIKit
 import UniformTypeIdentifiers
 
@@ -18,6 +19,41 @@ import UniformTypeIdentifiers
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     channel.setMethodCallHandler { call, result in CloudFolder.shared.handle(call, result) }
+    // Face ID / Touch ID instead of typing the PIN (lib/ui/biometrics_io.dart).
+    let biometrics = FlutterMethodChannel(
+      name: "pfinance/biometrics",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    biometrics.setMethodCallHandler { call, result in
+      let context = LAContext()
+      var error: NSError?
+      let can = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+      switch call.method {
+      case "kind":
+        guard can else {
+          result(nil)
+          return
+        }
+        switch context.biometryType {
+        case .faceID: result("face")
+        case .touchID: result("touch")
+        default: result(nil)
+        }
+      case "auth":
+        guard can else {
+          result(false)
+          return
+        }
+        // No «enter passcode» fallback: the app's own PIN pad is right there.
+        context.localizedFallbackTitle = ""
+        let reason = call.arguments as? String ?? "PFinance"
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { ok, _ in
+          DispatchQueue.main.async { result(ok) }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
     // The icon on the home screen («Стиль → Іконка застосунку»): 0 is the
     // icon the app was built with, 1…5 are AppIcon1…AppIcon5 in Assets.
     let icon = FlutterMethodChannel(
