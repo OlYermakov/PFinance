@@ -512,6 +512,7 @@ class TxnTile extends StatelessWidget {
     final timeText = store.prefs.timeMode == 2 ? TimeOfDay.fromDateTime(txn.date).format(context) : null;
     final muted = TextStyle(color: scheme.onSurfaceVariant, fontSize: 11.5, height: 1.3);
     // a split part's own note leads the second line
+    final hasPhoto = shown.any((t) => store.photosOf(t).isNotEmpty);
     final second = [if (shown.length == 1 && txn.partNote.isNotEmpty) txn.partNote, ?timeText, if (under.isNotEmpty) under].join(' · ');
     final badge = whole && tops.length > 1
         ? (tops.length < 5 ? tr('{0} категорії', [tops.length]) : tr('{0} категорій', [tops.length]))
@@ -586,7 +587,18 @@ class TxnTile extends StatelessWidget {
                           color: txn.type == TxType.transfer ? scheme.onSurfaceVariant : null,
                         ),
                       ),
-                    if (second.isNotEmpty) Text(second, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+                    // MM: a small picture after the account marks a record with a photo.
+                    if (second.isNotEmpty || hasPhoto)
+                      Row(
+                        children: [
+                          if (second.isNotEmpty) Flexible(child: Text(second, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted)),
+                          if (hasPhoto)
+                            Padding(
+                              padding: EdgeInsets.only(left: second.isEmpty ? 0 : 5),
+                              child: Icon(Icons.image_rounded, size: 13, color: scheme.onSurfaceVariant),
+                            ),
+                        ],
+                      ),
                     if (breakdown.isNotEmpty) Text(breakdown, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
                   ],
                 ),

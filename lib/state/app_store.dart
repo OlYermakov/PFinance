@@ -10,6 +10,7 @@ import '../data/fx_rates.dart';
 import '../data/local_backups.dart';
 import '../data/mm_import.dart';
 import '../data/models.dart';
+import '../data/photos.dart';
 import '../data/reminder.dart';
 import '../data/repository.dart';
 import '../data/sync_api.dart' show Access;
@@ -257,9 +258,58 @@ class AppStore extends ChangeNotifier {
     fmt.showDecimals = prefs.showDecimals;
     fmt.currencyFront = prefs.currencyFront;
     _sortTxns();
+    await _loadPhotos();
     notifyListeners();
     unawaited(fillDayRates());
     unawaited(refreshRates());
+  }
+
+  // ---- Photos --------------------------------------------------------------
+
+  /// Ids of the photos kept on this device.
+  Set<String> _photoIds = {};
+
+  /// The photos of [t] that are on this device (a record synced from another
+  /// device carries ids of pictures that are not here).
+  List<String> photosOf(Txn t) => [
+    for (final p in t.photos)
+      if (_photoIds.contains(p)) p,
+  ];
+
+  bool hasPhoto(String id) => _photoIds.contains(id);
+
+  Future<void> _loadPhotos() async {
+    try {
+      _photoIds = (await listPhotos()).toSet();
+      // Records that left the trash (deleted over 30 days ago) let their
+      // photos go.
+      final since = DateTime.now().subtract(const Duration(days: 30));
+      final kept = {
+        for (final t in _txns)
+          if (!t.deleted || t.updatedAt.isAfter(since)) ...t.photos,
+      };
+      for (final t in _txns) {
+        if (!t.deleted || t.updatedAt.isAfter(since)) continue;
+        for (final p in t.photos) {
+          if (_photoIds.contains(p) && !kept.contains(p)) await dropPhoto(p);
+        }
+      }
+    } catch (_) {
+      // No storage for photos here (tests without a device folder).
+    }
+  }
+
+  /// Keeps a picture on this device; its id goes into [Txn.photos].
+  Future<String> addPhoto(Uint8List bytes) async {
+    final id = newId();
+    await savePhoto(id, bytes);
+    _photoIds.add(id);
+    return id;
+  }
+
+  Future<void> dropPhoto(String id) async {
+    _photoIds.remove(id);
+    await deletePhoto(id);
   }
 
   Future<void> _loadLists() async {
@@ -1228,12 +1278,39 @@ class AppStore extends ChangeNotifier {
 
   // ---- Backup ------------------------------------------------------------
 
-  Future<String> exportJson() async => const JsonEncoder.withIndent('  ').convert(await repo.exportAll());
+  /// The whole data as a backup. With [photos] the pictures of the records
+  /// go in too (copies made by hand); the daily automatic copy leaves them
+  /// out, or ten copies of every picture would pile up.
+  Future<String> exportJson({bool photos = false}) async {
+    final data = await repo.exportAll();
+    if (photos) {
+      final used = {for (final t in _txns) ...photosOf(t)};
+      final out = <String, String>{};
+      for (final id in used) {
+        final bytes = await readPhoto(id);
+        if (bytes != null) out[id] = base64Encode(bytes);
+      }
+      if (out.isNotEmpty) data['photos'] = out;
+    }
+    return const JsonEncoder.withIndent('  ').convert(data);
+  }
 
   Future<void> importJson(String json) async {
     if (!canEditSetup) return; // limited rights in shared accounting
     final data = jsonDecode(json) as Map<String, Object?>;
     await repo.importAll(data);
+    // Pictures from the copy come back; those already here stay (a copy
+    // without pictures must not take them away).
+    final photos = data['photos'];
+    if (photos is Map) {
+      for (final e in photos.entries) {
+        try {
+          await savePhoto('${e.key}', base64Decode('${e.value}'));
+        } catch (_) {
+          // A damaged picture does not stop the restore.
+        }
+      }
+    }
     await load();
   }
 
@@ -1273,6 +1350,11 @@ class AppStore extends ChangeNotifier {
   Future<void> resetAll() async {
     if (!canEditSetup) return; // limited rights in shared accounting
     await repo.wipe();
+    for (final id in [..._photoIds]) {
+      try {
+        await dropPhoto(id);
+      } catch (_) {}
+    }
     _accounts = [];
     _categories = [];
     _txns = [];

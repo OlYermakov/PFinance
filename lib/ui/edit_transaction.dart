@@ -11,6 +11,8 @@ import 'more_page.dart' show CategoriesPage, accountsSettingsPage, currencyNames
 import 'theme.dart';
 import 'widgets.dart';
 import '../l10n/l10n.dart';
+import '../data/photos.dart' show photosPerRecord;
+import 'photos.dart';
 import 'pwa.dart';
 
 /// Opens the full-screen record editor (Money Manager layout: labelled rows on
@@ -77,6 +79,14 @@ class _TxnEditorState extends State<TxnEditor> {
   bool _showFee = false;
   final _note = TextEditingController();
   final _memo = TextEditingController();
+
+  /// Photo ids of this record; [_newPhotos] were added here and [_cutPhotos]
+  /// taken off — their files go only when that is settled (saved or not).
+  List<String> _photos = [];
+  final _newPhotos = <String>{};
+  final _cutPhotos = <String>{};
+  bool _photoCrosses = false; // after a long press on a saved photo
+  late final AppStore _store = StoreScope.read(context);
   final _noteFocus = FocusNode();
   final _memoFocus = FocusNode();
   _Field? _panel;
@@ -117,6 +127,8 @@ class _TxnEditorState extends State<TxnEditor> {
     }
     _note.text = e?.note ?? '';
     _memo.text = e?.memo ?? '';
+    _photos = [...?widget.existing?.photos];
+    _store; // kept for dispose
     final split = widget.existing?.splitId == null ? const <Txn>[] : store.splitParts(widget.existing!.splitId!);
     if (split.length > 1) {
       _splitId = widget.existing!.splitId;
@@ -185,6 +197,11 @@ class _TxnEditorState extends State<TxnEditor> {
 
   @override
   void dispose() {
+    // Photos added to a record that was not saved are not kept.
+    for (final id in _newPhotos) {
+      forgetPhoto(id);
+      _store.dropPhoto(id);
+    }
     _note.dispose();
     _memo.dispose();
     for (final p in _parts ?? const <_Part>[]) {
@@ -502,6 +519,7 @@ class _TxnEditorState extends State<TxnEditor> {
       date: copy && store.prefs.copyToToday ? DateTime.now() : _date,
       note: _note.text.trim(),
       memo: _memo.text.trim(),
+      photos: copy ? const [] : _photos,
       enteredAmount: _amountCur != null && _amountCur != acc.currency ? _minor(_Field.amount, _amountCur!) : null,
       enteredCur: _amountCur != null && _amountCur != acc.currency ? _amountCur : null,
     );
@@ -529,6 +547,7 @@ class _TxnEditorState extends State<TxnEditor> {
       return;
     }
     await store.saveTxn(txn);
+    if (!copy) await _settlePhotos(store);
     if (fee != null && fee > 0) {
       // A transfer fee is an expense on the sending account.
       await store.saveTxn(
@@ -555,6 +574,7 @@ class _TxnEditorState extends State<TxnEditor> {
         _showFee = false;
         _note.clear();
         _memo.clear();
+        _photos = [];
         _subId = null;
         _categoryId = null;
         _expanded = null;
@@ -592,6 +612,7 @@ class _TxnEditorState extends State<TxnEditor> {
         date: date,
         note: _note.text.trim(),
         memo: _memo.text.trim(),
+        photos: copy ? const [] : _photos,
         partNote: p.note.text.trim(),
         splitId: splitId,
         enteredAmount: foreign ? typed : null,
@@ -602,11 +623,50 @@ class _TxnEditorState extends State<TxnEditor> {
     }
     final messenger = ScaffoldMessenger.of(context);
     await store.saveSplit(txns, oldSplitId: copy ? null : _splitId);
+    if (!copy) await _settlePhotos(store);
     doneFeedback();
     if (!mounted) return;
     Navigator.pop(context);
     if (copy) messenger.showSnackBar(SnackBar(content: Text(tr('Скопійовано на {0}', [shortDate(date)]))));
   }
+
+  /// After a save: the photos taken off lose their files, the added ones stay.
+  Future<void> _settlePhotos(AppStore store) async {
+    for (final id in _cutPhotos) {
+      forgetPhoto(id);
+      await store.dropPhoto(id);
+    }
+    _cutPhotos.clear();
+    _newPhotos.clear();
+  }
+
+  Future<void> _addPhoto() async {
+    final store = StoreScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _panel = null);
+    if (_photos.where(store.hasPhoto).length >= photosPerRecord) {
+      messenger.showSnackBar(SnackBar(content: Text(tr('До запису можна додати не більше {0} фото', [photosPerRecord]))));
+      return;
+    }
+    try {
+      final bytes = await pickPhoto(context);
+      if (bytes == null || !mounted) return;
+      final id = await store.addPhoto(bytes);
+      if (!mounted) return await store.dropPhoto(id);
+      setState(() {
+        _photos = [..._photos, id];
+        _newPhotos.add(id);
+      });
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(tr('Не вдалося додати фото: {0}', [e]))));
+    }
+  }
+
+  void _removePhoto(String id) => setState(() {
+    _photos = [..._photos]..remove(id);
+    _cutPhotos.add(id);
+  });
 
   Category? _feeCategory(AppStore store) {
     final cats = store.categoriesOf(TxType.expense);
@@ -1200,6 +1260,14 @@ class _TxnEditorState extends State<TxnEditor> {
           label: tr('Опис'),
           accent: accent,
           active: _memoFocus.hasFocus,
+          // MM: the camera adds a photo (a receipt, the thing bought).
+          trailing: locked || _isRule
+              ? null
+              : IconButton(
+                  tooltip: tr('Додати фото'),
+                  icon: Icon(Icons.photo_camera_outlined, size: 22, color: scheme.onSurfaceVariant),
+                  onPressed: _addPhoto,
+                ),
           child: TextField(
             controller: _memo,
             focusNode: _memoFocus,
@@ -1217,6 +1285,22 @@ class _TxnEditorState extends State<TxnEditor> {
             ),
           ),
         ),
+        // MM: a photo just added has its cross at once; on a saved one it
+        // comes after a long press, so a tap only opens the picture.
+        for (final id in _photos)
+          if (store.hasPhoto(id))
+            PhotoThumb(
+              key: ValueKey(id),
+              id: id,
+              all: _photos.where(store.hasPhoto).toList(),
+              onRemove: locked || !(_photoCrosses || _newPhotos.contains(id)) ? null : () => _removePhoto(id),
+              onLongPress: locked || _photoCrosses
+                  ? null
+                  : () {
+                      doneFeedback();
+                      setState(() => _photoCrosses = true);
+                    },
+            ),
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
           child: _error == null

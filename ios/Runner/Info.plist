@@ -51,8 +51,10 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>PFinance uses Face ID to unlock the app instead of typing your PIN.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>PFinance uses the camera only when you take a photo to attach to a record.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>PFinance opens your photo library only when you choose a backup or import file from it.</string>
+	<string>PFinance opens your photo library only when you choose a photo for a record, or a backup or import file.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
