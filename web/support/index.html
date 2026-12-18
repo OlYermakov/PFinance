@@ -15,10 +15,10 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; }
     main { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
-    header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 8px; }
     header h1 { font-size: 26px; margin: 0; flex: 1; }
-    .langs { display: flex; gap: 6px; }
-    .langs button { font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+    .langs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .langs button { font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
     .langs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
     .date { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
     section { background: var(--panel); border-radius: 18px; padding: 4px 20px 8px; margin: 0 0 14px; }
@@ -34,7 +34,7 @@
 <main>
   <header>
     <h1>PFinance</h1>
-    <div class="langs"><button data-pick="uk">UA</button><button data-pick="en">EN</button></div>
+    <div class="langs"><button data-pick="uk">UA</button><button data-pick="en">EN</button><button data-pick="de">DE</button><button data-pick="pl">PL</button><button data-pick="es">ES</button><button data-pick="fr">FR</button><button data-pick="it">IT</button></div>
   </header>
 
   <div data-lang="uk">
@@ -68,6 +68,86 @@
       <p>How PFinance handles your data is described in the <a href="../privacy/?lang=en">privacy policy</a>. You can delete your account and all data on the server in "More → Sync → Delete account".</p>
     </section>
   </div>
+
+  <div data-lang="de">
+    <p class="date">Support</p>
+    <section>
+      <h2>Hilfe in der App</h2>
+      <p>Die meisten Antworten findest du in der App selbst: „Mehr → Hilfe“. Dort werden Einträge, Konten, Budgets, Ziele, Statistik, Synchronisierung, Sicherungen, Widgets und der Umstieg von Money Manager beschrieben.</p>
+    </section>
+    <section>
+      <h2>Schreib uns</h2>
+      <p>Einen Fehler gefunden, eine Idee oder eine Frage? Eröffne ein Ticket auf der <a href="https://github.com/northbeam-apps/PFinance/issues">PFinance-Ticketseite</a> auf GitHub. Bitte gib keine Beträge, Kontonamen oder andere persönliche Daten an: Tickets sind öffentlich.</p>
+    </section>
+    <section>
+      <h2>Daten und Datenschutz</h2>
+      <p>Wie PFinance mit deinen Daten umgeht, steht in der <a href="../privacy/?lang=de">Datenschutzerklärung</a>. Dein Konto und alle Daten auf dem Server löschst du unter „Mehr → Synchronisierung → Konto löschen“.</p>
+    </section>
+  </div>
+
+  <div data-lang="pl">
+    <p class="date">Wsparcie</p>
+    <section>
+      <h2>Pomoc w aplikacji</h2>
+      <p>Odpowiedzi na większość pytań są w samej aplikacji: „Więcej → Pomoc”. Opisano tam zapisy, konta, budżety, cele, statystyki, synchronizację, kopie zapasowe, widżety i przejście z Money Manager.</p>
+    </section>
+    <section>
+      <h2>Napisz do nas</h2>
+      <p>Znalazłeś błąd, masz pomysł lub pytanie? Otwórz zgłoszenie na <a href="https://github.com/northbeam-apps/PFinance/issues">stronie zgłoszeń PFinance</a> w GitHub. Nie podawaj w zgłoszeniu kwot, nazw kont ani innych danych osobowych: zgłoszenia są publiczne.</p>
+    </section>
+    <section>
+      <h2>Dane i prywatność</h2>
+      <p>Jak PFinance obchodzi się z Twoimi danymi, opisuje <a href="../privacy/?lang=pl">polityka prywatności</a>. Konto i wszystkie dane na serwerze usuniesz w „Więcej → Synchronizacja → Usuń konto”.</p>
+    </section>
+  </div>
+
+  <div data-lang="es">
+    <p class="date">Soporte</p>
+    <section>
+      <h2>Ayuda en la app</h2>
+      <p>La mayoría de las respuestas están en la propia app: «Más → Ayuda». Allí se explican los registros, las cuentas, los presupuestos, los objetivos, las estadísticas, la sincronización, las copias de seguridad, los widgets y cómo pasarse desde Money Manager.</p>
+    </section>
+    <section>
+      <h2>Escríbenos</h2>
+      <p>¿Has encontrado un error o tienes una idea o una pregunta? Abre una incidencia en la <a href="https://github.com/northbeam-apps/PFinance/issues">página de incidencias de PFinance</a> en GitHub. No incluyas importes, nombres de cuentas ni otros datos personales: las incidencias son públicas.</p>
+    </section>
+    <section>
+      <h2>Datos y privacidad</h2>
+      <p>Cómo trata PFinance tus datos se explica en la <a href="../privacy/?lang=es">política de privacidad</a>. Puedes eliminar tu cuenta y todos los datos del servidor en «Más → Sincronización → Eliminar cuenta».</p>
+    </section>
+  </div>
+
+  <div data-lang="fr">
+    <p class="date">Assistance</p>
+    <section>
+      <h2>Aide dans l’app</h2>
+      <p>La plupart des réponses se trouvent dans l’app elle-même : « Plus → Aide ». On y décrit les opérations, les comptes, les budgets, les objectifs, les statistiques, la synchronisation, les sauvegardes, les widgets et le passage depuis Money Manager.</p>
+    </section>
+    <section>
+      <h2>Nous écrire</h2>
+      <p>Tu as trouvé un bug, tu as une idée ou une question ? Ouvre un ticket sur la <a href="https://github.com/northbeam-apps/PFinance/issues">page des tickets PFinance</a> sur GitHub. N’y mets pas de montants, de noms de comptes ni d’autres données personnelles : les tickets sont publics.</p>
+    </section>
+    <section>
+      <h2>Données et confidentialité</h2>
+      <p>La façon dont PFinance traite tes données est décrite dans la <a href="../privacy/?lang=fr">politique de confidentialité</a>. Tu peux supprimer ton compte et toutes les données du serveur dans « Plus → Synchronisation → Supprimer le compte ».</p>
+    </section>
+  </div>
+
+  <div data-lang="it">
+    <p class="date">Assistenza</p>
+    <section>
+      <h2>Aiuto nell’app</h2>
+      <p>La maggior parte delle risposte si trova nell’app stessa: «Altro → Guida». Lì sono descritti movimenti, conti, budget, obiettivi, statistiche, sincronizzazione, backup, widget e il passaggio da Money Manager.</p>
+    </section>
+    <section>
+      <h2>Scrivici</h2>
+      <p>Hai trovato un errore o hai un’idea o una domanda? Apri una segnalazione nella <a href="https://github.com/northbeam-apps/PFinance/issues">pagina delle segnalazioni di PFinance</a> su GitHub. Non inserire importi, nomi dei conti o altri dati personali: le segnalazioni sono pubbliche.</p>
+    </section>
+    <section>
+      <h2>Dati e privacy</h2>
+      <p>Come PFinance tratta i tuoi dati è descritto nell’<a href="../privacy/?lang=it">informativa sulla privacy</a>. Puoi eliminare l’account e tutti i dati sul server in «Altro → Sincronizzazione → Elimina account».</p>
+    </section>
+  </div>
 </main>
 <script>
   // The language: ?lang=…, else the browser's, else English.
@@ -79,7 +159,8 @@
     for (const b of document.querySelectorAll('[data-pick]')) b.classList.toggle('on', b.dataset.pick === lang);
   }
   for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => show(b.dataset.pick);
-  show(wanted === 'uk' || wanted === 'ru' ? 'uk' : 'en');
+  const known = ['uk','en','de','pl','es','fr','it'];
+  show(known.includes(wanted) ? wanted : wanted === 'ru' ? 'uk' : 'en');
 </script>
 </body>
 </html>

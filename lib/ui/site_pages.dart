@@ -6,11 +6,12 @@ import '../l10n/l10n.dart' as l10n;
 import 'pwa.dart' show siteAddress;
 
 /// The address of [page] on the PFinance website, in the app's language
-/// where the page has it ("privacy/" → https://…/PFinance/privacy/?lang=uk).
+/// ("privacy/" → https://…/PFinance/privacy/?lang=uk). The pages have all
+/// the app's languages.
 String sitePage(String page) {
   final base = siteAddress.replaceFirst(RegExp(r'dashboard/$'), '');
   final local = base.startsWith('localhost') || base.startsWith('127.0.0.1');
-  return '${local ? 'http' : 'https'}://$base$page?lang=${l10n.lang == 'uk' ? 'uk' : 'en'}';
+  return '${local ? 'http' : 'https'}://$base$page?lang=${l10n.lang}';
 }
 
 /// Opens [page] of the website in the browser (Safari on iPhone).

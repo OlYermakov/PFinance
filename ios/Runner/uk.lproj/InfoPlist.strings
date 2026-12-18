@@ -1,0 +1,4 @@
+/* System permission prompts */
+"NSFaceIDUsageDescription" = "PFinance використовує Face ID, щоб розблокувати застосунок без введення PIN-коду.";
+"NSCameraUsageDescription" = "PFinance вмикає камеру лише тоді, коли ти фотографуєш щось для запису.";
+"NSPhotoLibraryUsageDescription" = "PFinance відкриває фото лише тоді, коли ти обираєш фото для запису або файл копії чи імпорту.";

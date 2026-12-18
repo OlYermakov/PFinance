@@ -1,0 +1,4 @@
+/* System permission prompts */
+"NSFaceIDUsageDescription" = "PFinance uses Face ID to unlock the app instead of typing your PIN.";
+"NSCameraUsageDescription" = "PFinance uses the camera only when you take a photo to attach to a record.";
+"NSPhotoLibraryUsageDescription" = "PFinance opens your photo library only when you choose a photo for a record, or a backup or import file.";

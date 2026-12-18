@@ -15,10 +15,10 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; }
     main { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
-    header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 8px; }
     header h1 { font-size: 26px; margin: 0; flex: 1; }
-    .langs { display: flex; gap: 6px; }
-    .langs button { font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+    .langs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .langs button { font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
     .langs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
     .date { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
     section { background: var(--panel); border-radius: 18px; padding: 4px 20px 8px; margin: 0 0 14px; }
@@ -34,7 +34,7 @@
 <main>
   <header>
     <h1>PFinance</h1>
-    <div class="langs"><button data-pick="uk">UA</button><button data-pick="en">EN</button></div>
+    <div class="langs"><button data-pick="uk">UA</button><button data-pick="en">EN</button><button data-pick="de">DE</button><button data-pick="pl">PL</button><button data-pick="es">ES</button><button data-pick="fr">FR</button><button data-pick="it">IT</button></div>
   </header>
 
   <div data-lang="uk">
@@ -84,7 +84,7 @@
     </section>
     <section>
       <h2>Зміни й контакт</h2>
-      <p>Якщо ця політика зміниться, нова версія з'явиться на цій сторінці з новою датою. Запитання щодо конфіденційності можна поставити на сторінці <a href="../support/">підтримки</a>.</p>
+      <p>Якщо ця політика зміниться, нова версія з'явиться на цій сторінці з новою датою. Запитання щодо конфіденційності можна поставити на сторінці <a href="../support/?lang=uk">підтримки</a>.</p>
     </section>
   </div>
 
@@ -135,7 +135,262 @@
     </section>
     <section>
       <h2>Changes and contact</h2>
-      <p>If this policy changes, the new version will appear on this page with a new date. Questions about privacy can be asked on the <a href="../support/">support</a> page.</p>
+      <p>If this policy changes, the new version will appear on this page with a new date. Questions about privacy can be asked on the <a href="../support/?lang=en">support</a> page.</p>
+    </section>
+  </div>
+
+  <div data-lang="de">
+    <p class="date">Datenschutzerklärung · gültig ab 18. Dezember 2026</p>
+    <section>
+      <h2>Kurz gesagt</h2>
+      <ul>
+        <li>Deine Finanzdaten werden auf deinem Gerät gespeichert. Auf einen Server gelangen sie nur, wenn du die Synchronisierung selbst einschaltest.</li>
+        <li>PFinance hat keine Werbung, keine Analyse und kein Tracking. Wir verkaufen deine Daten nicht und geben sie an niemanden weiter.</li>
+        <li>Du kannst dein Konto samt allen Daten auf dem Server jederzeit direkt in der App löschen.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Was auf deinem Gerät gespeichert wird</h2>
+      <p>Konten, Einträge, Kategorien, Budgets, Ziele, Tags, Einstellungen, Fotos zu Einträgen und Sicherungen werden in der App auf deinem iPhone gespeichert (auf der Website im Speicher des Browsers). Widgets auf dem Home-Bildschirm lesen eine kleine Momentaufnahme dieser Daten, die ebenfalls auf dem Gerät bleibt.</p>
+      <p>Wenn du einen iCloud-Drive-Ordner für Sicherungen wählst, landen die Sicherungsdateien in deinem iCloud-Speicher; dafür gilt die Datenschutzerklärung von Apple.</p>
+    </section>
+    <section>
+      <h2>Synchronisierung (optional)</h2>
+      <p>Die Synchronisierung beginnt erst, wenn du unter „Mehr → Synchronisierung“ ein Konto erstellst. Dann werden deine E-Mail-Adresse, dein Passwort (der Server speichert nur einen sicheren Hash davon), eine interne Kontonummer, die der Server selbst erzeugt, und deine Buchhaltungsdaten an den Server gesendet: Konten, Einträge, Kategorien, Budgets, wiederkehrende Einträge, Ziele, Vorlagen und Einstellungen. Fotos zu Einträgen, die PIN und Sicherungen werden nie an den Server gesendet.</p>
+      <p>Der Server ist Supabase mit Standort in der EU (Frankfurt, Deutschland). Daten werden nur über eine verschlüsselte Verbindung (HTTPS) übertragen, und Zugriff haben nur du und die Personen, die du mit den von dir vergebenen Rechten zur gemeinsamen Buchhaltung einlädst. Ein Computer, der mit einem Einmalcode mit dem Dashboard verbunden wird, erhält Zugriff als separates anonymes Gerät; du kannst ihn jederzeit trennen.</p>
+      <p>Einziger Zweck ist die Synchronisierung deiner Geräte und die gemeinsame Buchhaltung. Rechtsgrundlage ist die Erbringung des von dir gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO).</p>
+    </section>
+    <section>
+      <h2>Weitere Internetanfragen</h2>
+      <p>Für Wechselkurse lädt die App öffentliche Kurse von open.er-api.com, cdn.jsdelivr.net und currency-api.pages.dev. Diese Anfragen enthalten nur Währungscodes und ein Datum, keine deiner Daten; wie jede Website sehen diese Dienste aber die IP-Adresse der Anfrage. Die PFinance-Website wird auf GitHub Pages (GitHub, Inc.) bereitgestellt, das ebenfalls die IP-Adressen der Besucher verarbeitet.</p>
+    </section>
+    <section>
+      <h2>Berechtigungen auf dem iPhone</h2>
+      <ul>
+        <li><b>Kamera und Fotos</b> — nur um einem Eintrag ein Foto hinzuzufügen oder eine von dir gewählte Datei zu öffnen. Fotos bleiben auf dem Gerät.</li>
+        <li><b>Face ID / Touch ID</b> — Entsperren statt PIN; die Prüfung macht iOS, die App erhält nur ein Ja oder Nein.</li>
+        <li><b>Mitteilungen</b> — die tägliche Erinnerung, die du selbst einrichtest; sie wird auf dem Gerät geplant, ohne Server.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Wie lange Daten gespeichert werden und wie du sie löschst</h2>
+      <p>Daten auf dem Gerät bleiben, bis du sie löschst („Mehr → Sicherung → Alles zurücksetzen“) oder die App löschst. Daten auf dem Server bleiben, solange dein Konto besteht. „Mehr → Synchronisierung → Konto löschen“ löscht das Konto und alle seine Daten auf dem Server sofort. Gelöschte Einträge bleiben 30 Tage im „Papierkorb“ und werden dann endgültig entfernt.</p>
+    </section>
+    <section>
+      <h2>Deine Rechte</h2>
+      <p>Du kannst eine Kopie deiner Daten erhalten (Sicherung oder Export nach Excel, CSV oder PDF), sie berichtigen, löschen, ihre Verarbeitung einschränken oder ihr widersprechen und dich bei der Datenschutzbehörde deines Landes beschweren.</p>
+    </section>
+    <section>
+      <h2>Kinder</h2>
+      <p>PFinance ist nicht für Kinder unter 13 Jahren bestimmt und erhebt wissentlich keine Daten von ihnen.</p>
+    </section>
+    <section>
+      <h2>Änderungen und Kontakt</h2>
+      <p>Ändert sich diese Erklärung, erscheint die neue Fassung mit neuem Datum auf dieser Seite. Fragen zum Datenschutz kannst du auf der Seite <a href="../support/?lang=de">Support</a> stellen.</p>
+    </section>
+  </div>
+
+  <div data-lang="pl">
+    <p class="date">Polityka prywatności · obowiązuje od 18 grudnia 2026</p>
+    <section>
+      <h2>W skrócie</h2>
+      <ul>
+        <li>Twoje dane finansowe są przechowywane na Twoim urządzeniu. Trafiają na serwer tylko wtedy, gdy sam włączysz synchronizację.</li>
+        <li>PFinance nie ma reklam, analityki ani śledzenia. Nie sprzedajemy i nikomu nie przekazujemy Twoich danych.</li>
+        <li>W każdej chwili możesz usunąć konto razem ze wszystkimi danymi na serwerze, bezpośrednio w aplikacji.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Co jest przechowywane na urządzeniu</h2>
+      <p>Konta, zapisy, kategorie, budżety, cele, tagi, ustawienia, zdjęcia do zapisów i kopie zapasowe są przechowywane w aplikacji na Twoim iPhonie (na stronie internetowej — w pamięci przeglądarki). Widżety na ekranie głównym odczytują niewielki wycinek tych danych, który również zostaje na urządzeniu.</p>
+      <p>Jeśli wybierzesz folder iCloud Drive na kopie zapasowe, pliki kopii trafiają do Twojego iCloud i obowiązuje dla nich polityka prywatności Apple.</p>
+    </section>
+    <section>
+      <h2>Synchronizacja (opcjonalna)</h2>
+      <p>Synchronizacja zaczyna działać dopiero wtedy, gdy utworzysz konto w „Więcej → Synchronizacja”. Wtedy na serwer wysyłane są: Twój adres e-mail, hasło (serwer przechowuje tylko jego bezpieczny skrót), wewnętrzny numer konta tworzony przez serwer oraz dane finansowe: konta, zapisy, kategorie, budżety, zapisy cykliczne, cele, szablony i ustawienia. Zdjęcia do zapisów, PIN i kopie zapasowe nigdy nie są wysyłane na serwer.</p>
+      <p>Serwerem jest Supabase w UE (Frankfurt, Niemcy). Dane są przesyłane wyłącznie szyfrowanym połączeniem (HTTPS), a dostęp do nich masz tylko Ty i osoby zaproszone do wspólnego budżetu, z prawami, które im nadasz. Komputer połączony z pulpitem jednorazowym kodem otrzymuje dostęp jako osobne anonimowe urządzenie; możesz go odłączyć w każdej chwili.</p>
+      <p>Jedynym celem jest synchronizacja Twoich urządzeń i wspólny budżet. Podstawą prawną jest świadczenie usługi, o którą prosisz (art. 6 ust. 1 lit. b RODO).</p>
+    </section>
+    <section>
+      <h2>Inne zapytania do internetu</h2>
+      <p>Aby pokazać kursy walut, aplikacja pobiera publiczne kursy z open.er-api.com, cdn.jsdelivr.net i currency-api.pages.dev. Te zapytania zawierają tylko kody walut i datę, żadnych Twoich danych, ale jak każda strona usługi te widzą adres IP zapytania. Strona PFinance jest hostowana w GitHub Pages (GitHub, Inc.), który również przetwarza adresy IP odwiedzających.</p>
+    </section>
+    <section>
+      <h2>Uprawnienia na iPhonie</h2>
+      <ul>
+        <li><b>Aparat i zdjęcia</b> — tylko aby dodać zdjęcie do zapisu lub wybrać plik, który wskażesz. Zdjęcia zostają na urządzeniu.</li>
+        <li><b>Face ID / Touch ID</b> — odblokowanie zamiast PIN-u; sprawdzenie wykonuje iOS, a aplikacja dostaje tylko odpowiedź tak lub nie.</li>
+        <li><b>Powiadomienia</b> — codzienne przypomnienie, które sam ustawiasz; jest planowane na urządzeniu, bez serwera.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Jak długo przechowywane są dane i jak je usunąć</h2>
+      <p>Dane na urządzeniu zostają, dopóki ich nie usuniesz („Więcej → Kopia zapasowa → Pełny reset”) lub nie usuniesz aplikacji. Dane na serwerze są przechowywane, dopóki istnieje Twoje konto. „Więcej → Synchronizacja → Usuń konto” od razu usuwa konto i wszystkie jego dane z serwera. Usunięte zapisy pozostają w „Koszu” przez 30 dni, a potem są usuwane na zawsze.</p>
+    </section>
+    <section>
+      <h2>Twoje prawa</h2>
+      <p>Możesz otrzymać kopię swoich danych (kopia zapasowa lub eksport do Excela, CSV lub PDF), poprawić je, usunąć, ograniczyć ich przetwarzanie lub się mu sprzeciwić oraz złożyć skargę do organu ochrony danych w swoim kraju.</p>
+    </section>
+    <section>
+      <h2>Dzieci</h2>
+      <p>PFinance nie jest przeznaczony dla dzieci poniżej 13 lat i świadomie nie zbiera ich danych.</p>
+    </section>
+    <section>
+      <h2>Zmiany i kontakt</h2>
+      <p>Jeśli ta polityka się zmieni, nowa wersja pojawi się na tej stronie z nową datą. Pytania o prywatność możesz zadać na stronie <a href="../support/?lang=pl">wsparcia</a>.</p>
+    </section>
+  </div>
+
+  <div data-lang="es">
+    <p class="date">Política de privacidad · en vigor desde el 18 de diciembre de 2026</p>
+    <section>
+      <h2>En resumen</h2>
+      <ul>
+        <li>Tus datos financieros se guardan en tu dispositivo. Solo llegan a un servidor si activas tú mismo la sincronización.</li>
+        <li>PFinance no tiene anuncios, ni analítica, ni seguimiento. No vendemos ni compartimos tus datos con nadie.</li>
+        <li>Puedes eliminar tu cuenta junto con todos los datos del servidor en cualquier momento, desde la propia app.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Qué se guarda en tu dispositivo</h2>
+      <p>Cuentas, registros, categorías, presupuestos, objetivos, etiquetas, ajustes, fotos de registros y copias de seguridad se guardan dentro de la app en tu iPhone (en el sitio web, en el almacenamiento del navegador). Los widgets de la pantalla de inicio leen un pequeño resumen de estos datos que también se queda en el dispositivo.</p>
+      <p>Si eliges una carpeta de iCloud Drive para las copias, los archivos de copia van a tu almacenamiento de iCloud y se rigen por la política de privacidad de Apple.</p>
+    </section>
+    <section>
+      <h2>Sincronización (opcional)</h2>
+      <p>La sincronización solo empieza cuando creas una cuenta en «Más → Sincronización». Entonces se envían al servidor tu dirección de correo, tu contraseña (el servidor guarda solo un hash seguro de ella), un número de cuenta interno que crea el propio servidor y tus datos contables: cuentas, registros, categorías, presupuestos, registros periódicos, objetivos, plantillas y ajustes. Las fotos de los registros, el PIN y las copias de seguridad nunca se envían al servidor.</p>
+      <p>El servidor es Supabase, ubicado en la UE (Fráncfort, Alemania). Los datos se envían solo por una conexión cifrada (HTTPS) y solo pueden acceder a ellos tú y las personas que invites a la contabilidad compartida, con los permisos que les des. Un ordenador conectado al panel con un código de un solo uso accede como un dispositivo anónimo aparte, y puedes desconectarlo en cualquier momento.</p>
+      <p>La única finalidad es sincronizar tus dispositivos y la contabilidad compartida. La base jurídica es la prestación del servicio que has pedido (art. 6.1.b del RGPD).</p>
+    </section>
+    <section>
+      <h2>Otras solicitudes a internet</h2>
+      <p>Para mostrar los tipos de cambio, la app descarga tipos públicos de open.er-api.com, cdn.jsdelivr.net y currency-api.pages.dev. Estas solicitudes solo contienen códigos de moneda y una fecha, ninguno de tus datos, pero, como cualquier sitio web, estos servicios ven la dirección IP de la solicitud. El sitio web de PFinance está alojado en GitHub Pages (GitHub, Inc.), que también procesa las direcciones IP de los visitantes.</p>
+    </section>
+    <section>
+      <h2>Permisos en el iPhone</h2>
+      <ul>
+        <li><b>Cámara y fotos</b> — solo para añadir una foto a un registro o elegir un archivo que tú selecciones. Las fotos se quedan en el dispositivo.</li>
+        <li><b>Face ID / Touch ID</b> — desbloqueo en lugar del PIN; la comprobación la hace iOS y la app solo recibe un sí o un no.</li>
+        <li><b>Notificaciones</b> — el recordatorio diario que configuras tú; se programa en el dispositivo, sin servidor.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Cuánto tiempo se guardan los datos y cómo eliminarlos</h2>
+      <p>Los datos del dispositivo se mantienen hasta que los borres («Más → Copia de seguridad → Restablecer todo») o elimines la app. Los datos del servidor se guardan mientras exista tu cuenta. «Más → Sincronización → Eliminar cuenta» borra al instante la cuenta y todos sus datos del servidor. Los registros eliminados permanecen 30 días en la «Papelera» y después se eliminan para siempre.</p>
+    </section>
+    <section>
+      <h2>Tus derechos</h2>
+      <p>Puedes obtener una copia de tus datos (una copia de seguridad o una exportación a Excel, CSV o PDF), corregirlos, eliminarlos, limitar su tratamiento u oponerte a él, y presentar una reclamación ante la autoridad de protección de datos de tu país.</p>
+    </section>
+    <section>
+      <h2>Menores</h2>
+      <p>PFinance no está dirigida a menores de 13 años y no recoge sus datos a sabiendas.</p>
+    </section>
+    <section>
+      <h2>Cambios y contacto</h2>
+      <p>Si esta política cambia, la nueva versión aparecerá en esta página con una nueva fecha. Puedes hacer preguntas sobre privacidad en la página de <a href="../support/?lang=es">soporte</a>.</p>
+    </section>
+  </div>
+
+  <div data-lang="fr">
+    <p class="date">Politique de confidentialité · en vigueur depuis le 18 décembre 2026</p>
+    <section>
+      <h2>En bref</h2>
+      <ul>
+        <li>Tes données financières sont stockées sur ton appareil. Elles n’arrivent sur un serveur que si tu actives toi-même la synchronisation.</li>
+        <li>PFinance n’a ni publicité, ni outil d’analyse, ni pistage. Nous ne vendons ni ne partageons tes données avec personne.</li>
+        <li>Tu peux supprimer ton compte avec toutes les données du serveur à tout moment, directement dans l’app.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Ce qui est stocké sur ton appareil</h2>
+      <p>Comptes, opérations, catégories, budgets, objectifs, tags, réglages, photos des opérations et sauvegardes sont stockés dans l’app sur ton iPhone (sur le site web, dans le stockage du navigateur). Les widgets de l’écran d’accueil lisent un petit aperçu de ces données, qui reste lui aussi sur l’appareil.</p>
+      <p>Si tu choisis un dossier iCloud Drive pour les sauvegardes, les fichiers de sauvegarde vont dans ton stockage iCloud et relèvent de la politique de confidentialité d’Apple.</p>
+    </section>
+    <section>
+      <h2>Synchronisation (facultative)</h2>
+      <p>La synchronisation ne démarre que lorsque tu crées un compte dans « Plus → Synchronisation ». Sont alors envoyés au serveur : ton adresse e-mail, ton mot de passe (le serveur n’en garde qu’une empreinte sécurisée), un numéro de compte interne créé par le serveur lui-même et tes données comptables : comptes, opérations, catégories, budgets, opérations récurrentes, objectifs, modèles et réglages. Les photos des opérations, le code PIN et les sauvegardes ne sont jamais envoyés au serveur.</p>
+      <p>Le serveur est Supabase, situé dans l’UE (Francfort, Allemagne). Les données ne circulent que par une connexion chiffrée (HTTPS), et seuls toi et les personnes que tu invites à la comptabilité partagée, avec les droits que tu leur donnes, peuvent y accéder. Un ordinateur relié au tableau de bord par un code à usage unique y accède comme un appareil anonyme distinct, et tu peux le déconnecter à tout moment.</p>
+      <p>Le seul but est de synchroniser tes appareils et la comptabilité partagée. La base légale est la fourniture du service que tu as demandé (art. 6, par. 1, point b du RGPD).</p>
+    </section>
+    <section>
+      <h2>Autres requêtes Internet</h2>
+      <p>Pour afficher les taux de change, l’app télécharge des taux publics depuis open.er-api.com, cdn.jsdelivr.net et currency-api.pages.dev. Ces requêtes ne contiennent que des codes de devise et une date, aucune de tes données, mais comme tout site web, ces services voient l’adresse IP de la requête. Le site de PFinance est hébergé sur GitHub Pages (GitHub, Inc.), qui traite lui aussi les adresses IP des visiteurs.</p>
+    </section>
+    <section>
+      <h2>Autorisations sur l’iPhone</h2>
+      <ul>
+        <li><b>Appareil photo et photos</b> — uniquement pour ajouter une photo à une opération ou choisir un fichier que tu sélectionnes. Les photos restent sur l’appareil.</li>
+        <li><b>Face ID / Touch ID</b> — déverrouillage à la place du code PIN ; c’est iOS qui vérifie, l’app ne reçoit qu’un oui ou un non.</li>
+        <li><b>Notifications</b> — le rappel quotidien que tu configures toi-même ; il est programmé sur l’appareil, sans serveur.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Durée de conservation et suppression</h2>
+      <p>Les données de l’appareil restent jusqu’à ce que tu les effaces (« Plus → Sauvegarde → Réinitialisation complète ») ou que tu supprimes l’app. Les données du serveur sont conservées tant que ton compte existe. « Plus → Synchronisation → Supprimer le compte » efface immédiatement le compte et toutes ses données sur le serveur. Les opérations supprimées restent 30 jours dans la « Corbeille », puis sont effacées définitivement.</p>
+    </section>
+    <section>
+      <h2>Tes droits</h2>
+      <p>Tu peux obtenir une copie de tes données (une sauvegarde ou un export Excel, CSV ou PDF), les rectifier, les supprimer, limiter leur traitement ou t’y opposer, et déposer une réclamation auprès de l’autorité de protection des données de ton pays.</p>
+    </section>
+    <section>
+      <h2>Enfants</h2>
+      <p>PFinance n’est pas destinée aux enfants de moins de 13 ans et ne collecte pas sciemment leurs données.</p>
+    </section>
+    <section>
+      <h2>Modifications et contact</h2>
+      <p>Si cette politique change, la nouvelle version apparaîtra sur cette page avec une nouvelle date. Tu peux poser tes questions sur la confidentialité sur la page <a href="../support/?lang=fr">Assistance</a>.</p>
+    </section>
+  </div>
+
+  <div data-lang="it">
+    <p class="date">Informativa sulla privacy · in vigore dal 18 dicembre 2026</p>
+    <section>
+      <h2>In breve</h2>
+      <ul>
+        <li>I tuoi dati finanziari sono salvati sul tuo dispositivo. Arrivano su un server solo se attivi tu la sincronizzazione.</li>
+        <li>PFinance non ha pubblicità, analisi o tracciamento. Non vendiamo né condividiamo i tuoi dati con nessuno.</li>
+        <li>Puoi eliminare il tuo account insieme a tutti i dati sul server in qualsiasi momento, direttamente nell’app.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Cosa viene salvato sul dispositivo</h2>
+      <p>Conti, movimenti, categorie, budget, obiettivi, tag, impostazioni, foto dei movimenti e backup sono salvati nell’app sul tuo iPhone (sul sito web, nella memoria del browser). I widget della schermata Home leggono un piccolo riepilogo di questi dati, che resta anch’esso sul dispositivo.</p>
+      <p>Se scegli una cartella di iCloud Drive per i backup, i file di backup finiscono nel tuo spazio iCloud e sono soggetti all’informativa sulla privacy di Apple.</p>
+    </section>
+    <section>
+      <h2>Sincronizzazione (facoltativa)</h2>
+      <p>La sincronizzazione parte solo quando crei un account in «Altro → Sincronizzazione». A quel punto vengono inviati al server il tuo indirizzo e-mail, la password (il server ne conserva solo un hash sicuro), un numero di account interno creato dal server stesso e i tuoi dati contabili: conti, movimenti, categorie, budget, movimenti ricorrenti, obiettivi, modelli e impostazioni. Le foto dei movimenti, il PIN e i backup non vengono mai inviati al server.</p>
+      <p>Il server è Supabase, situato nell’UE (Francoforte, Germania). I dati viaggiano solo su una connessione cifrata (HTTPS) e possono accedervi solo tu e le persone che inviti alla contabilità condivisa, con i permessi che concedi loro. Un computer collegato alla dashboard con un codice monouso vi accede come dispositivo anonimo separato, e puoi scollegarlo in qualsiasi momento.</p>
+      <p>L’unico scopo è sincronizzare i tuoi dispositivi e la contabilità condivisa. La base giuridica è la fornitura del servizio che hai richiesto (art. 6, par. 1, lett. b del GDPR).</p>
+    </section>
+    <section>
+      <h2>Altre richieste a Internet</h2>
+      <p>Per mostrare i tassi di cambio, l’app scarica tassi pubblici da open.er-api.com, cdn.jsdelivr.net e currency-api.pages.dev. Queste richieste contengono solo codici valuta e una data, nessuno dei tuoi dati, ma come qualsiasi sito web questi servizi vedono l’indirizzo IP della richiesta. Il sito di PFinance è ospitato su GitHub Pages (GitHub, Inc.), che tratta anch’esso gli indirizzi IP dei visitatori.</p>
+    </section>
+    <section>
+      <h2>Permessi sull’iPhone</h2>
+      <ul>
+        <li><b>Fotocamera e foto</b> — solo per aggiungere una foto a un movimento o scegliere un file che selezioni tu. Le foto restano sul dispositivo.</li>
+        <li><b>Face ID / Touch ID</b> — sblocco al posto del PIN; il controllo lo fa iOS e l’app riceve solo un sì o un no.</li>
+        <li><b>Notifiche</b> — il promemoria giornaliero che imposti tu; è programmato sul dispositivo, senza server.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Per quanto tempo si conservano i dati e come eliminarli</h2>
+      <p>I dati sul dispositivo restano finché non li cancelli («Altro → Backup → Ripristino completo») o non elimini l’app. I dati sul server sono conservati finché esiste il tuo account. «Altro → Sincronizzazione → Elimina account» cancella subito l’account e tutti i suoi dati sul server. I movimenti eliminati restano 30 giorni nel «Cestino» e poi vengono rimossi definitivamente.</p>
+    </section>
+    <section>
+      <h2>I tuoi diritti</h2>
+      <p>Puoi ottenere una copia dei tuoi dati (un backup o un’esportazione in Excel, CSV o PDF), correggerli, cancellarli, limitarne il trattamento od opporti ad esso, e presentare un reclamo all’autorità per la protezione dei dati del tuo Paese.</p>
+    </section>
+    <section>
+      <h2>Minori</h2>
+      <p>PFinance non è destinata ai minori di 13 anni e non raccoglie consapevolmente i loro dati.</p>
+    </section>
+    <section>
+      <h2>Modifiche e contatti</h2>
+      <p>Se questa informativa cambia, la nuova versione comparirà su questa pagina con una nuova data. Puoi porre domande sulla privacy nella pagina di <a href="../support/?lang=it">assistenza</a>.</p>
     </section>
   </div>
 </main>
@@ -149,7 +404,8 @@
     for (const b of document.querySelectorAll('[data-pick]')) b.classList.toggle('on', b.dataset.pick === lang);
   }
   for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => show(b.dataset.pick);
-  show(wanted === 'uk' || wanted === 'ru' ? 'uk' : 'en');
+  const known = ['uk','en','de','pl','es','fr','it'];
+  show(known.includes(wanted) ? wanted : wanted === 'ru' ? 'uk' : 'en');
 </script>
 </body>
 </html>
