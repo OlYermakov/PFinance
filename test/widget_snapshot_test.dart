@@ -52,6 +52,49 @@ void main() {
     expect(g['pct'], 43);
     expect(n(g['line']), contains('12 900'));
     expect(g['kind'], 'pace');
+
+    // Budget: 1 000,00 for «Комуналка», 900,00 of it spent; 14 days left.
+    await store.saveBudget(Budget(categoryId: home.id, amount: 100000, currency: store.baseCurrency));
+    final s2 = widgetSnapshot(store, now: now);
+    final budget = s2['budget'] as Map;
+    expect(budget['has'], true);
+    expect(n(budget['left']), contains('100'));
+    expect(budget['leftNeg'], false);
+    expect(budget['pct'], '90%');
+    expect(n(budget['perDay']), startsWith('7')); // 100 / 14 days
+    final row = (budget['rows'] as List).single as Map;
+    expect(row['name'], 'Комуналка');
+    expect(row['over'], false);
+    expect(n(row['line']), contains('900'));
+
+    // Accounts: the totals of the Accounts tab and the accounts themselves.
+    final accounts = s2['accounts'] as Map;
+    final items = accounts['items'] as List;
+    expect(items.length, store.accounts.where((a) => !a.archived).length);
+    expect((items.first as Map)['name'], isNotEmpty);
+    expect(accounts['totalNeg'], store.netWorthBase().total < 0);
+
+    // Month in short and the calendar of expenses.
+    final month = s2['month'] as Map;
+    expect(n(month['income']), contains('2 000'));
+    expect(n(month['expense']), contains('1 200'));
+    expect(month['totalNeg'], false);
+    expect((month['line'] as List).length, 18); // one point a day up to today
+    expect((month['prevLine'] as List).length, 30);
+    expect((month['prevLine'] as List).last, 1.0); // November's 3 000 is the taller line
+    expect((month['line'] as List).last, closeTo(0.4, 0.001));
+    expect(month['todayIso'], '2026-12-18');
+    final cal = s2['calendar'] as Map;
+    final days = cal['days'] as List;
+    expect(days.length, 31);
+    expect(cal['lead'], 1); // 1 December 2026 is a Tuesday, the week starts on Monday
+    expect((cal['weekdays'] as List).length, 7);
+    expect((days[1] as Map)['level'], 1.0); // 2 December, the dearest day
+    expect((days[4] as Map)['level'], closeTo(0.2 + 0.8 / 3, 0.001));
+    expect((days[0] as Map)['level'], 0.0);
+    expect((days[17] as Map)['iso'], '2026-12-18');
+    expect(cal['quiet'], '16'); // 18 days so far, two of them with expenses
+    expect(n(cal['topAmount']), contains('900'));
   });
 
   test('an empty book gives empty widgets, not an error', () async {
@@ -61,5 +104,10 @@ void main() {
     final s = widgetSnapshot(store, now: DateTime(2026, 12, 18));
     expect((s['spend'] as Map)['cats'], isEmpty);
     expect((s['goals'] as Map)['items'], isEmpty);
+    expect((s['budget'] as Map)['has'], false);
+    expect((s['budget'] as Map)['rows'], isEmpty);
+    expect(((s['month'] as Map)['line'] as List).every((v) => v == 0), true);
+    expect(((s['calendar'] as Map)['days'] as List).length, 31);
+    expect((s['calendar'] as Map)['topDay'], '—');
   });
 }
