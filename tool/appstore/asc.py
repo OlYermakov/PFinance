@@ -152,22 +152,33 @@ def meta():
     call('PATCH', f'/v1/apps/{app_id}', {'data': {'type': 'apps', 'id': app_id, 'attributes': {
         'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}}, ok_errors=True)
 
-    # Age rating: nothing objectionable anywhere → 4+.
+    # Age rating: nothing objectionable anywhere → 4+. Apple keeps adding
+    # questions, so the type of an unknown one is learnt from its error.
     age = call('GET', f'/v1/appInfos/{info["id"]}/ageRatingDeclaration', ok_errors=True)
     if age:
         d = age['data']
-        attrs = {}
-        for k, v in d['attributes'].items():
-            if isinstance(v, bool) or k in ('gambling', 'unrestrictedWebAccess', 'lootBox', 'advertising',
-                                             'ageAssurance', 'healthOrWellnessTopics', 'messagingAndChat',
-                                             'parentalControls', 'userGeneratedContent'):
-                attrs[k] = False
-            elif isinstance(v, str) or v is None:
-                if k in ('kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'):
-                    continue
-                attrs[k] = 'NONE'
-        print('age rating fields', sorted(attrs))
-        call('PATCH', f'/v1/ageRatingDeclarations/{d["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': attrs}}, ok_errors=True)
+        skip = ('kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride',
+                'developerAgeRatingInfoUrl', 'gracRatingClassificationNumber')
+        attrs = {k: (False if isinstance(v, bool) else 'NONE') for k, v in d['attributes'].items() if k not in skip}
+        for _ in range(4):
+            r = requests.patch(f'{API}/v1/ageRatingDeclarations/{d["id"]}', timeout=60,
+                               headers={'Authorization': 'Bearer ' + token()},
+                               json={'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': attrs}})
+            if r.status_code < 400:
+                print('age rating: 4+ answers saved')
+                break
+            changed = False
+            for e in r.json().get('errors', []):
+                k = e.get('source', {}).get('pointer', '').rsplit('/', 1)[-1]
+                if k in attrs and 'BOOLEAN' in e.get('detail', ''):
+                    attrs[k] = False; changed = True
+                elif k in attrs and 'STRING' in e.get('detail', ''):
+                    attrs[k] = 'NONE'; changed = True
+                elif k in attrs:
+                    attrs.pop(k); changed = True
+            if not changed:
+                print('  ! age rating:', r.text[:1500])
+                break
 
     # Version texts (the version number itself is left as it is).
     v = version(app_id)
@@ -195,10 +206,13 @@ def meta():
 
 
 def price(app_id):
-    if call('GET', f'/v1/apps/{app_id}/appPriceSchedule', ok_errors=True):
-        sched = call('GET', f'/v1/apps/{app_id}/appPriceSchedule/manualPrices', ok_errors=True)
-        if sched and sched.get('data'):
-            print('price already set:', json.dumps(sched['data'][0].get('attributes'), ensure_ascii=False))
+    sched = call('GET', f'/v1/apps/{app_id}/appPriceSchedule', ok_errors=True)
+    if sched:
+        man = call('GET', f'/v1/appPriceSchedules/{sched["data"]["id"]}/manualPrices',
+                   params={'include': 'appPricePoint'}, ok_errors=True)
+        if man and man.get('data'):
+            pp = [i for i in man.get('included', []) if i['type'] == 'appPricePoints']
+            print('price set:', [p['attributes'].get('customerPrice') for p in pp])
             return
     pts = call('GET', f'/v1/apps/{app_id}/appPricePoints', params={'filter[territory]': 'USA', 'limit': 200})['data']
     free = [p for p in pts if float(p['attributes']['customerPrice']) == 0][0]
@@ -214,7 +228,7 @@ def price(app_id):
 
 
 def availability(app_id):
-    if call('GET', f'/v1/apps/{app_id}/appAvailabilityV2', ok_errors=True):
+    if call('GET', f'/v1/apps/{app_id}/appAvailabilityV2', ok_errors=True) and not os.environ.get('FORCE_AVAIL'):
         print('availability already set')
         return
     terr = get_all('/v1/territories', params={'limit': 200})
