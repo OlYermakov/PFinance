@@ -487,7 +487,7 @@ class _RepeatsPageState extends State<RepeatsPage> {
                 Expanded(
                   child: Text(label, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15)),
                 ),
-                if (type != TxType.transfer) Text(money(total, store.baseCurrency), style: TextStyle(color: color, fontSize: 16)),
+                if (type != TxType.transfer) Text(money(total, store.baseCurrency), style: TextStyle(color: color, fontSize: 15)),
               ],
             ),
           ),
@@ -596,13 +596,13 @@ class _RepeatsPageState extends State<RepeatsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(t.note.isNotEmpty ? t.note : txnTitle(store, t), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16)),
+                  Text(t.note.isNotEmpty ? t.note : txnTitle(store, t), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)),
                   Text([catText, acc].where((s) => s.isNotEmpty).join('   '), maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            Text(money(store.shownAmount(t), cur), style: TextStyle(color: color, fontSize: 16)),
+            Text(money(store.shownAmount(t), cur), style: TextStyle(color: color, fontSize: 15)),
           ],
         ),
       ),
@@ -800,7 +800,7 @@ class _AccountFlagsPage extends StatelessWidget {
                             child: checked(a) ? Icon(Icons.check_rounded, size: 18, color: scheme.onPrimary) : null,
                           ),
                           const SizedBox(width: 14),
-                          Expanded(child: Text(a.name, style: const TextStyle(fontSize: 16))),
+                          Expanded(child: Text(a.name, style: const TextStyle(fontSize: 15))),
                           if (!transfer)
                             (() {
                               final v = store.balanceOf(a);
@@ -839,7 +839,7 @@ Widget _balanceHeader(BuildContext context, AppStore store) {
           fit: BoxFit.scaleDown,
           child: Text(
             formatPlainMoney(v, cur),
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: color),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: color),
           ),
         ),
       ],
@@ -972,7 +972,7 @@ class _BudgetPageState extends State<_BudgetPage> {
             ),
           ),
           alignment: Alignment.center,
-          child: Text(label, style: TextStyle(fontSize: 16, color: _type == t ? scheme.onSurface : muted)),
+          child: Text(label, style: TextStyle(fontSize: 14, color: _type == t ? scheme.onSurface : muted)),
         ),
       ),
     );
@@ -994,18 +994,18 @@ class _BudgetPageState extends State<_BudgetPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 16)),
+                    Text(title, style: const TextStyle(fontSize: 15)),
                     if (subtitle != null && subtitle.isNotEmpty)
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, color: muted),
+                        style: TextStyle(fontSize: 12, color: muted),
                       ),
                   ],
                 ),
               ),
-              if (amount != 0) Text(money(amount, cur), style: const TextStyle(fontSize: 16)),
+              if (amount != 0) Text(money(amount, cur), style: const TextStyle(fontSize: 15)),
             ],
           ),
         ),
@@ -1035,7 +1035,7 @@ class _BudgetPageState extends State<_BudgetPage> {
                   child: Text(
                     monthTitle(_month),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
                 IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1))),
@@ -1127,7 +1127,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
           child: Row(
             children: [
               Expanded(child: lead),
-              Text(money(amount, cur), style: const TextStyle(fontSize: 16)),
+              Text(money(amount, cur), style: const TextStyle(fontSize: 15)),
             ],
           ),
         ),
@@ -1164,7 +1164,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
                   child: Text(
                     '$_year',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
                 IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _year++)),
@@ -1176,7 +1176,7 @@ class _BudgetCategoryPageState extends State<_BudgetCategoryPage> {
             tr('Бюджет можна налаштувати на кожен місяць. Зміна бюджету за замовчуванням діє з поточного місяця далі. ') +
                 tr('Якщо бюджет основної категорії нульовий, показується сума бюджетів підкатегорій.'),
           ),
-          row(Text(tr('Бюджет за замовчуванням'), style: TextStyle(fontSize: 16)), b?.amountAt(now) ?? 0, () async {
+          row(Text(tr('Бюджет за замовчуванням'), style: TextStyle(fontSize: 15)), b?.amountAt(now) ?? 0, () async {
             final v = await pickAmount(context, title: tr('Бюджет за замовчуванням'), back: widget.name, initial: b?.amountAt(now) ?? 0, currency: cur);
             if (v != null) await store.saveBudget(base().withDefault(v, now));
           }),
@@ -1588,7 +1588,7 @@ class _LocalBackupsPageState extends State<_LocalBackupsPage> {
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const StadiumBorder()),
               onPressed: !_ready || _saving ? null : (noFolder ? _pickFolder : _save),
-              child: Text(noFolder ? tr('Обрати теку') : tr('Зберегти'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+              child: Text(noFolder ? tr('Обрати теку') : tr('Зберегти'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
             ),
           ),
           if (noFolder)

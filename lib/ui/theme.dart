@@ -126,6 +126,16 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
     base: dark ? [_hsl(228, 40, 7), _hsl(256, 36, 9), _hsl(220, 42, 7)] : [_hsl(210, 60, 96), _hsl(270, 50, 96), _hsl(195, 60, 95)],
   );
   final glassSheet = dark ? const Color(0xFF1B1E25) : Colors.white;
+  // Text sizes follow Money Manager on iPhone (measured on Alex's MM
+  // screenshots): page titles ≈ 17 pt there = 16 here (Manrope letters are
+  // a little taller than SF), list rows and fields 15, panel titles 16, secondary text 13.
+  final baseText = Typography.material2021(platform: TargetPlatform.android).englishLike
+      .merge(dark ? Typography.whiteMountainView : Typography.blackMountainView)
+      .apply(bodyColor: text, displayColor: text, fontFamily: 'Outfit');
+  final textTheme = baseText.copyWith(
+    titleLarge: baseText.titleLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
+    bodyLarge: baseText.bodyLarge?.copyWith(fontSize: 15),
+  );
   return ThemeData(
     useMaterial3: true,
     brightness: b,
@@ -134,9 +144,7 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
     colorScheme: scheme,
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: Colors.transparent,
-    textTheme: Typography.material2021(platform: TargetPlatform.android).englishLike
-        .merge(dark ? Typography.whiteMountainView : Typography.blackMountainView)
-        .apply(bodyColor: text, displayColor: text, fontFamily: 'Outfit'),
+    textTheme: textTheme,
     cardTheme: CardThemeData(
       elevation: 0,
       color: scheme.surfaceContainerLow,
@@ -146,11 +154,15 @@ ThemeData buildTheme(AppTheme t, Brightness b) {
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       foregroundColor: text,
+      titleTextStyle: TextStyle(fontFamily: 'Outfit', fontFamilyFallback: const ['Manrope'], fontSize: 16, fontWeight: FontWeight.w600, color: text),
       elevation: 0,
       scrolledUnderElevation: 0,
       // The bar is transparent, so Flutter would guess white status-bar icons
       // even on the light theme (iPhone app). In the browser the bar belongs to Safari.
       systemOverlayStyle: kIsWeb ? null : statusBarStyle(b),
+    ),
+    listTileTheme: ListTileThemeData(
+      subtitleTextStyle: TextStyle(fontFamily: 'Outfit', fontFamilyFallback: const ['Manrope'], fontSize: 13, color: soft),
     ),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: glassSheet, modalBackgroundColor: glassSheet),
     dialogTheme: DialogThemeData(backgroundColor: glassSheet),

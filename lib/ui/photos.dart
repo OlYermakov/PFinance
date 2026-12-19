@@ -157,7 +157,7 @@ class _PhotoPageState extends State<PhotoPage> {
       surfaceTintColor: Colors.transparent,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       centerTitle: true,
-      title: Text(tr('{0} з {1}', [_index + 1, widget.ids.length]), style: const TextStyle(color: Colors.white, fontSize: 17)),
+      title: Text(tr('{0} з {1}', [_index + 1, widget.ids.length]), style: const TextStyle(color: Colors.white, fontSize: 16)),
       actions: [IconButton(tooltip: tr('Зберегти фото'), icon: const Icon(Icons.file_download_outlined), onPressed: _save)],
     ),
     body: SafeArea(

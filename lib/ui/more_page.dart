@@ -553,9 +553,9 @@ class _MainCurrencyPageState extends State<_MainCurrencyPage> {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Column(
               children: [
-                Text('$c — ${currencyNames[c] ?? c} ($sym)', style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 16)),
+                Text('$c — ${currencyNames[c] ?? c} ($sym)', style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15)),
                 const SizedBox(height: 6),
-                Text(_front ? '$sym $sample' : '$sample $sym', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w500)),
+                Text(_front ? '$sym $sample' : '$sample $sym', style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w500)),
               ],
             ),
           ),
@@ -812,7 +812,7 @@ class CategoriesPage extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(subs.isEmpty ? c.name : '${c.name} (${subs.length})', style: const TextStyle(fontSize: 16)),
+                                  Text(subs.isEmpty ? c.name : '${c.name} (${subs.length})', style: const TextStyle(fontSize: 15)),
                                   if (subs.isNotEmpty && store.prefs.subcategories)
                                     Text(
                                       subs.map((s) => s.name).join(', '),
@@ -933,7 +933,7 @@ class _CategoryFormState extends State<_CategoryForm> {
     final parent = _parent(store);
     final isSub = parent != null;
     final isNew = widget.existing == null;
-    const valueStyle = TextStyle(fontSize: 16);
+    const valueStyle = TextStyle(fontSize: 15);
     InputDecoration plain([String? hint]) => InputDecoration(
       hintText: hint,
       filled: false,
@@ -1004,7 +1004,7 @@ class _CategoryFormState extends State<_CategoryForm> {
               shape: const StadiumBorder(),
             ),
             onPressed: _save,
-            child: Text(tr('Зберегти'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+            child: Text(tr('Зберегти'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
           ),
           if (!isSub) ...[
             const SizedBox(height: 28),

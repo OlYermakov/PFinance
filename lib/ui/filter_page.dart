@@ -460,7 +460,7 @@ class _FilterPageState extends State<FilterPage> {
                         FittedBox(
                           child: Text(
                             money((f.isEmpty ? tot.income - tot.expense : sel.income - sel.expense), base, sign: true),
-                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                           ),
                         ),
                         if (transfer != 0) ...[

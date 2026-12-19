@@ -165,7 +165,7 @@ class _DashboardLinkPageState extends State<DashboardLinkPage> {
                             children: [
                               Text(tr('Адреса'), style: TextStyle(fontSize: 13, color: muted)),
                               const SizedBox(height: 4),
-                              Text(siteAddress, style: TextStyle(fontSize: 16, color: scheme.primary, fontWeight: FontWeight.w600)),
+                              Text(siteAddress, style: TextStyle(fontSize: 15, color: scheme.primary, fontWeight: FontWeight.w600)),
                             ],
                           ),
                         ),
@@ -214,11 +214,11 @@ class _DashboardLinkPageState extends State<DashboardLinkPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
               child: _code == null
-                  ? FilledButton(style: pill, onPressed: _working ? null : () => _start(store), child: Text(tr('Старт'), style: const TextStyle(fontSize: 16)))
+                  ? FilledButton(style: pill, onPressed: _working ? null : () => _start(store), child: Text(tr('Старт'), style: const TextStyle(fontSize: 15)))
                   : FilledButton(
                       style: pill.copyWith(backgroundColor: WidgetStatePropertyAll(scheme.error), foregroundColor: WidgetStatePropertyAll(scheme.onError)),
                       onPressed: _working ? null : () => _stop(store),
-                      child: Text(tr('Стоп'), style: const TextStyle(fontSize: 16)),
+                      child: Text(tr('Стоп'), style: const TextStyle(fontSize: 15)),
                     ),
             ),
             // Safety, short: the network is safe, a stranger's computer is the risk.
