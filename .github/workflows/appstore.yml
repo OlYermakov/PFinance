@@ -1,0 +1,37 @@
+# Fills the App Store page through the App Store Connect API (tool/appstore/asc.py).
+# Runs by hand (Actions → App Store page → Run workflow) or when
+# tool/appstore/steps.txt changes on a branch. Never submits for review.
+name: App Store page
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 'Steps: probe meta shots build'
+        default: 'probe'
+  push:
+    paths: ['tool/appstore/steps.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appstore-page
+  cancel-in-progress: false
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Run
+        env:
+          STEPS: ${{ inputs.steps }}
+        run: |
+          [ -n "$STEPS" ] || STEPS=$(cat tool/appstore/steps.txt)
+          python3 tool/appstore/asc.py $STEPS
