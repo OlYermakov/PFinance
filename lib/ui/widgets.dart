@@ -647,7 +647,32 @@ class SwipePeriods extends StatelessWidget {
 /// back) but quicker than the default 300 ms, so pages feel close to the
 /// instant main tabs (Alex, v0.9.104).
 class AppRoute<T> extends MaterialPageRoute<T> {
-  AppRoute({required super.builder, super.settings, super.fullscreenDialog});
+  AppRoute({required super.builder, super.settings, super.fullscreenDialog, this.fullWidth = false});
+
+  /// Pages keep phone width on a big screen (iPad), centred like the tabs;
+  /// [fullWidth] opts out (photo viewer).
+  final bool fullWidth;
+
+  /// Same width as the tabs' content column in the wide layout.
+  static const double maxWidth = 760;
+
+  @override
+  Widget buildContent(BuildContext context) {
+    final page = super.buildContent(context);
+    final mq = MediaQuery.of(context);
+    if (fullWidth || mq.size.width <= maxWidth + 60) return page;
+    return AuroraBackground(
+      child: Center(
+        child: SizedBox(
+          width: maxWidth,
+          child: MediaQuery(
+            data: mq.copyWith(size: Size(maxWidth, mq.size.height), padding: mq.padding.copyWith(left: 0, right: 0), viewPadding: mq.viewPadding.copyWith(left: 0, right: 0)),
+            child: page,
+          ),
+        ),
+      ),
+    );
+  }
 
   /// Quick fade in the browser; the iPhone app slides pages at the pace iOS does.
   static Duration get speed => Duration(milliseconds: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS ? 350 : 150);

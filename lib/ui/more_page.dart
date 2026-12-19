@@ -36,7 +36,7 @@ part 'more_extra.dart';
 part 'sync_page.dart';
 part 'dashboard_link_page.dart';
 
-const appVersion = 'v0.9.181';
+const appVersion = 'v0.9.182';
 
 /// Full names of the supported currencies (Settings → currencies).
 Map<String, String> get currencyNames => {

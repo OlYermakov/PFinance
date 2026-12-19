@@ -78,6 +78,7 @@ class PhotoThumb extends StatelessWidget {
                     : GestureDetector(
                         onLongPress: onLongPress,
                         onTap: () => Navigator.push(context, AppRoute<void>(
+                            fullWidth: true,
                             builder: (_) => AuroraBackground(
                               child: PhotoPage(ids: all.contains(id) ? all : [id], index: all.contains(id) ? all.indexOf(id) : 0),
                             ),
