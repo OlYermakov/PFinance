@@ -361,7 +361,6 @@ class _PinPadState extends State<PinPad> {
     final p = AppPalette.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final grad = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.gradient);
-    final muted = scheme.onSurface.withValues(alpha: 0.45);
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF111318) : const Color(0xFFF2F3F7),
       appBar: AppBar(
@@ -402,10 +401,12 @@ class _PinPadState extends State<PinPad> {
               builder: (context, c) {
                 // Landscape iPhone: the message and dots on the left, the keys on the right.
                 final wide = c.maxWidth > c.maxHeight && c.maxHeight < 560;
-                final keySize = wide ? ((c.maxHeight - kToolbarHeight - 16) / 4 - 8).clamp(40.0, 74.0) : 74.0;
-                final lockSize = wide ? 60.0 : 84.0;
+                final keyH = wide ? ((c.maxHeight - kToolbarHeight - 16) / 4 - 8).clamp(36.0, 58.0) : 58.0;
+                final keyW = keyH * 92 / 58;
+                final ringSize = wide ? 96.0 : 124.0;
                 Widget key({String? digit, IconData? icon, VoidCallback? onTap}) => _PinKey(
-                  size: keySize,
+                  width: keyW,
+                  height: keyH,
                   filled: digit != null,
                   gradient: grad,
                   fill: dark ? const Color(0xFF1B1E25) : Colors.white,
@@ -419,25 +420,35 @@ class _PinPadState extends State<PinPad> {
                     }
                   },
                   child: icon != null
-                      ? Icon(icon, size: keySize * 0.38, color: scheme.onSurface)
-                      : Text(digit ?? '', style: TextStyle(fontSize: keySize * 0.4, fontWeight: FontWeight.w400, color: scheme.onSurface)),
+                      ? Icon(icon, size: keyH * 0.48, color: scheme.onSurface)
+                      : Text(digit ?? '', style: TextStyle(fontSize: keyH * 0.5, fontWeight: FontWeight.w400, color: scheme.onSurface)),
                 );
                 final info = Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: lockSize,
-                      height: lockSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: grad,
-                        boxShadow: [BoxShadow(color: p.gradient.last.withValues(alpha: 0.35), blurRadius: 24)],
+                    // The lock in a ring that fills with each digit, as a goal ring.
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: _code.length / 4),
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      builder: (context, v, child) => CustomPaint(
+                        painter: _PinRingPainter(v, p.gradient, dark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08), ringSize * 0.07),
+                        child: child,
                       ),
-                      child: Icon(Icons.lock_rounded, size: lockSize * 0.45, color: Colors.white),
+                      child: SizedBox(
+                        width: ringSize,
+                        height: ringSize,
+                        child: Center(
+                          child: ShaderMask(
+                            shaderCallback: grad.createShader,
+                            child: Icon(Icons.lock_rounded, size: ringSize * 0.42, color: Colors.white),
+                          ),
+                        ),
+                      ),
                     ),
                     SizedBox(height: wide ? 14 : 22),
                     Text(widget.message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w500)),
-                    const SizedBox(height: 22),
+                    SizedBox(height: wide ? 18 : 26),
                     _Shake(
                       shakes: _wrongCount,
                       child: Row(
@@ -446,14 +457,17 @@ class _PinPadState extends State<PinPad> {
                           for (var i = 0; i < 4; i++)
                             AnimatedContainer(
                               duration: const Duration(milliseconds: 150),
-                              margin: const EdgeInsets.symmetric(horizontal: 9),
-                              width: 14,
-                              height: 14,
+                              margin: const EdgeInsets.symmetric(horizontal: 5),
+                              width: 44,
+                              height: 6,
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(3),
                                 gradient: i < _code.length ? grad : null,
-                                border: i < _code.length ? null : Border.all(color: _wrong ? scheme.error : muted, width: 1.5),
-                                boxShadow: i < _code.length ? [BoxShadow(color: p.gradient.first.withValues(alpha: 0.6), blurRadius: 10)] : null,
+                                color: i < _code.length
+                                    ? null
+                                    : _wrong
+                                    ? scheme.error.withValues(alpha: 0.6)
+                                    : (dark ? const Color(0xFF2A2E38) : Colors.black.withValues(alpha: 0.10)),
                               ),
                             ),
                         ],
@@ -466,7 +480,7 @@ class _PinPadState extends State<PinPad> {
                     ),
                   ],
                 );
-                final gap = wide ? 8.0 : 16.0;
+                final gap = wide ? 8.0 : 14.0;
                 final keys = Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -475,19 +489,19 @@ class _PinPadState extends State<PinPad> {
                       ['4', '5', '6'],
                       ['7', '8', '9'],
                     ]) ...[
-                      Row(mainAxisSize: MainAxisSize.min, children: [for (final d in row) Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: key(digit: d))]),
+                      Row(mainAxisSize: MainAxisSize.min, children: [for (final d in row) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: key(digit: d))]),
                       SizedBox(height: gap),
                     ],
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 13),
-                          child: widget.biometricIcon != null ? key(icon: widget.biometricIcon, onTap: widget.onBiometric) : SizedBox(width: keySize),
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: widget.biometricIcon != null ? key(icon: widget.biometricIcon, onTap: widget.onBiometric) : SizedBox(width: keyW),
                         ),
-                        Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: key(digit: '0')),
+                        Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: key(digit: '0')),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 13),
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
                           child: key(
                             icon: Icons.backspace_outlined,
                             onTap: () {
@@ -532,11 +546,12 @@ class _PinPadState extends State<PinPad> {
   }
 }
 
-/// A round PIN key: a flat panel circle that lights up with the accent
-/// gradient while pressed. Icon keys (Face ID, delete) have no circle.
+/// A PIN key: a flat panel pill (as the app's buttons) that lights up with the accent
+/// gradient while pressed. Icon keys (Face ID, delete) have no pill.
 class _PinKey extends StatefulWidget {
-  const _PinKey({required this.size, required this.filled, required this.gradient, required this.fill, required this.border, required this.onTap, required this.child});
-  final double size;
+  const _PinKey({required this.width, required this.height, required this.filled, required this.gradient, required this.fill, required this.border, required this.onTap, required this.child});
+  final double width;
+  final double height;
   final bool filled;
   final Gradient gradient;
   final Color fill;
@@ -560,12 +575,12 @@ class _PinKeyState extends State<_PinKey> {
     onTap: widget.onTap,
     child: AnimatedContainer(
       duration: Duration(milliseconds: _down ? 40 : 220),
-      width: widget.size,
-      height: widget.size,
+      width: widget.width,
+      height: widget.height,
       alignment: Alignment.center,
       decoration: widget.filled
           ? BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(999),
               color: _down ? null : widget.fill,
               gradient: _down ? widget.gradient : null,
               border: Border.all(color: widget.border),
@@ -590,6 +605,46 @@ class _Shake extends StatelessWidget {
     builder: (context, t, child) => Transform.translate(offset: Offset(math.sin(t * math.pi * 6) * 10 * (1 - t), 0), child: child),
     child: child,
   );
+}
+
+/// The PIN ring: a faint track and a gradient arc for [share] (0…1) from the top.
+class _PinRingPainter extends CustomPainter {
+  _PinRingPainter(this.share, this.colors, this.track, this.width);
+  final double share;
+  final List<Color> colors;
+  final Color track;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final r = rect.deflate(width / 2);
+    canvas.drawArc(r, 0, math.pi * 2, false, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = track);
+    if (share <= 0) return;
+    final sweep = math.pi * 2 * share.clamp(0.0, 1.0);
+    final cap = width / 2 / (r.width / 2);
+    canvas.drawArc(
+      r,
+      -math.pi / 2,
+      share >= 1 ? math.pi * 2 : math.min(sweep, math.pi * 2 - 2 * cap - 0.08),
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..strokeCap = share >= 1 ? StrokeCap.butt : StrokeCap.round
+        ..shader = SweepGradient(
+          endAngle: share >= 1 ? math.pi * 2 : sweep + 2 * cap,
+          colors: [colors.last, colors.first],
+          transform: GradientRotation(-math.pi / 2 - (share >= 1 ? 0 : cap)),
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PinRingPainter o) => o.share != share || o.colors != colors || o.track != track;
 }
 
 /// The app's segmented switch (as «День · Календар · Місяць · Підсумок»): a
