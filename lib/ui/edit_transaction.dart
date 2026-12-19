@@ -784,6 +784,7 @@ class _TxnEditorState extends State<TxnEditor> {
 
   var _hourWheel = FixedExtentScrollController();
   var _minuteWheel = FixedExtentScrollController();
+  var _wheelsJumping = false;
 
   void _setTime({int? hour, int? minute}) => setState(() => _date = DateTime(_date.year, _date.month, _date.day, hour ?? _date.hour, minute ?? _date.minute));
 
@@ -796,7 +797,11 @@ class _TxnEditorState extends State<TxnEditor> {
         diameterRatio: 1.6,
         perspective: 0.004,
         physics: const FixedExtentScrollPhysics(),
-        onSelectedItemChanged: onPick,
+        // iOS ticks under the finger at every hour or minute it passes.
+        onSelectedItemChanged: (i) {
+          if (!_wheelsJumping) tapFeedback();
+          onPick(i);
+        },
         childDelegate: ListWheelChildBuilderDelegate(
           childCount: count,
           builder: (context, i) => Center(
@@ -1689,10 +1694,15 @@ class _TxnEditorState extends State<TxnEditor> {
                   ),
                 if (f == _Field.time)
                   TextButton(
-                    onPressed: () {
+                    onPressed: () async {
                       final n = DateTime.now();
-                      _hourWheel.animateToItem(n.hour, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
-                      _minuteWheel.animateToItem(n.minute, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+                      tapFeedback();
+                      _wheelsJumping = true; // one tick for the button, not one per hour passed
+                      await Future.wait([
+                        _hourWheel.animateToItem(n.hour, duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
+                        _minuteWheel.animateToItem(n.minute, duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
+                      ]);
+                      _wheelsJumping = false;
                     },
                     style: TextButton.styleFrom(foregroundColor: scheme.onSurfaceVariant),
                     child: Text(tr('Зараз'), style: TextStyle(fontSize: 16)),
