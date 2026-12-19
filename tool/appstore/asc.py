@@ -169,8 +169,8 @@ def meta():
         print('age rating fields', sorted(attrs))
         call('PATCH', f'/v1/ageRatingDeclarations/{d["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': attrs}}, ok_errors=True)
 
-    # Version texts.
-    v = version(app_id, app_version_string())
+    # Version texts (the version number itself is left as it is).
+    v = version(app_id)
     call('PATCH', f'/v1/appStoreVersions/{v["id"]}', {'data': {'type': 'appStoreVersions', 'id': v['id'],
                                                                 'attributes': {'copyright': m['copyright']}}}, ok_errors=True)
     ex = {l['attributes']['locale']: l['id'] for l in get_all(f'/v1/appStoreVersions/{v["id"]}/appStoreVersionLocalizations')}
@@ -198,7 +198,7 @@ def price(app_id):
     if call('GET', f'/v1/apps/{app_id}/appPriceSchedule', ok_errors=True):
         sched = call('GET', f'/v1/apps/{app_id}/appPriceSchedule/manualPrices', ok_errors=True)
         if sched and sched.get('data'):
-            print('price already set')
+            print('price already set:', json.dumps(sched['data'][0].get('attributes'), ensure_ascii=False))
             return
     pts = call('GET', f'/v1/apps/{app_id}/appPricePoints', params={'filter[territory]': 'USA', 'limit': 200})['data']
     free = [p for p in pts if float(p['attributes']['customerPrice']) == 0][0]
@@ -254,7 +254,7 @@ def upload_shot(set_id, path):
 
 def shots():
     a = app()
-    v = version(a['id'], app_version_string())
+    v = version(a['id'])
     locs = {l['attributes']['locale']: l['id'] for l in get_all(f'/v1/appStoreVersions/{v["id"]}/appStoreVersionLocalizations')}
     only = os.environ.get('LANGS', '').split()
     for lang, loc in LOCALES.items():
@@ -285,7 +285,7 @@ def shots():
 
 def build():
     a = app()
-    want = app_version_string()
+    want = os.environ.get('VERSION') or app_version_string()
     v = version(a['id'], want)
     bs = call('GET', '/v1/builds', params={'filter[app]': a['id'], 'filter[preReleaseVersion.version]': want,
                                             'filter[processingState]': 'VALID', 'sort': '-uploadedDate', 'limit': 1})['data']
