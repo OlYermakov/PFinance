@@ -112,7 +112,14 @@ def probe():
     for v in get_all(f'/v1/apps/{a["id"]}/appStoreVersions'):
         print('version', v['id'], v['attributes']['platform'], v['attributes']['versionString'], v['attributes']['appStoreState'])
         for l in get_all(f'/v1/appStoreVersions/{v["id"]}/appStoreVersionLocalizations'):
-            print('  version loc', l['attributes']['locale'])
+            line = []
+            for st in get_all(f'/v1/appStoreVersionLocalizations/{l["id"]}/appScreenshotSets'):
+                shots_ = get_all(f'/v1/appScreenshotSets/{st["id"]}/appScreenshots')
+                states = sorted({(x['attributes'].get('assetDeliveryState') or {}).get('state', '?') for x in shots_})
+                line.append(f"{st['attributes']['screenshotDisplayType']}={len(shots_)} {states}")
+            print('  version loc', l['attributes']['locale'], '; '.join(line))
+        b = call('GET', f'/v1/appStoreVersions/{v["id"]}/build', ok_errors=True)
+        print('  build:', (b or {}).get('data') and b['data']['attributes']['version'])
     for b in call('GET', '/v1/builds', params={'filter[app]': a['id'], 'sort': '-uploadedDate', 'limit': 5,
                                                 'include': 'preReleaseVersion'}).get('data', []):
         print('build', b['attributes']['version'], b['attributes']['processingState'], b['attributes']['uploadedDate'])
