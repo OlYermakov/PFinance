@@ -5,13 +5,17 @@ import '../state/app_store.dart';
 import 'glass.dart' show AuroraBackground;
 import 'home.dart' show LockScreen;
 
+/// The time the lock goes by; tests move it.
+DateTime Function() lockClock = DateTime.now;
+
 /// The PIN lock over the whole app, pages opened on top of the tabs
 /// included. The pages stay as they were underneath (an open record keeps
 /// what was typed) and come back after the PIN.
 ///
 /// In the iPhone/iPad app, which iOS keeps alive in the background for days,
-/// the lock comes back each time the app leaves the screen, and while it is
-/// leaving the screen is covered, so the app switcher shows no amounts. In the
+/// the lock comes back when the app returns after being away at least
+/// `prefs.lockAfter` seconds (0 = every time), and while it is away the
+/// screen is covered, so the app switcher shows no amounts. In the
 /// browser a PIN is asked when the page opens, as before.
 class AppLockGuard extends StatefulWidget {
   const AppLockGuard({super.key, required this.store, required this.child, this.native = !kIsWeb});
@@ -28,6 +32,7 @@ class AppLockGuard extends StatefulWidget {
 class _AppLockGuardState extends State<AppLockGuard> {
   AppLifecycleListener? _life;
   bool _cover = false;
+  DateTime? _hiddenAt;
 
   bool get _hasPin => widget.store.prefs.pin != null;
 
@@ -42,8 +47,21 @@ class _AppLockGuardState extends State<AppLockGuard> {
       },
       // Really left the screen: the PIN is needed to come back.
       onHide: () {
-        if (_hasPin) FocusManager.instance.primaryFocus?.unfocus();
-        widget.store.lock();
+        if (widget.store.prefs.lockAfter <= 0) {
+          if (_hasPin) FocusManager.instance.primaryFocus?.unfocus();
+          widget.store.lock();
+        } else {
+          _hiddenAt = lockClock();
+        }
+      },
+      // Back on screen: away longer than the chosen time asks for the PIN.
+      onShow: () {
+        final at = _hiddenAt;
+        _hiddenAt = null;
+        if (at != null && lockClock().difference(at).inSeconds >= widget.store.prefs.lockAfter) {
+          if (_hasPin) FocusManager.instance.primaryFocus?.unfocus();
+          widget.store.lock();
+        }
       },
       onResume: () {
         widget.store.syncReminder(); // a new day may have begun

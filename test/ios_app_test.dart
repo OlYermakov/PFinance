@@ -9,6 +9,7 @@ import 'package:money_app/data/models.dart';
 import 'package:money_app/data/repository.dart';
 import 'package:money_app/main.dart';
 import 'package:money_app/state/app_store.dart';
+import 'package:money_app/ui/lock.dart' show lockClock;
 
 Future<AppStore> _store(WidgetTester t, {ThemeMode mode = ThemeMode.light, String? pin}) async {
   late AppStore store;
@@ -87,6 +88,36 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Введи PIN-код'), findsNothing);
     expect(find.text('Налаштування записів'), findsOneWidget, reason: 'the page that was open comes back');
+  });
+
+  testWidgets('«Питати PIN після згортання»: a short absence asks no PIN, a longer one does', (t) async {
+    final store = await _store(t, pin: '1234');
+    await t.runAsync(() => store.updatePrefs((p) => p.lockAfter = 300));
+    var now = DateTime(2026, 12, 19, 20);
+    lockClock = () => now;
+    addTearDown(() => lockClock = DateTime.now);
+    await _open(t, store);
+    await _openSettingsPage(t);
+
+    Future<void> away(Duration d) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump();
+      expect(find.text('Налаштування записів'), findsNothing, reason: 'covered while away');
+      now = now.add(d);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+    }
+
+    await away(const Duration(minutes: 4));
+    expect(find.text('Введи PIN-код'), findsNothing);
+    expect(find.text('Налаштування записів'), findsOneWidget);
+
+    await away(const Duration(minutes: 5));
+    expect(find.text('Введи PIN-код'), findsOneWidget);
   });
 
   testWidgets('without a PIN nothing locks or covers', (t) async {
