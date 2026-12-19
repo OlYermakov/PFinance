@@ -1160,8 +1160,9 @@ class _LinePainter extends CustomPainter {
       final y = top + (size.height - top - bottom) * i / 4;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
-    if (target != null) {
-      final y = top + (size.height - top - bottom) * (1 - (target! - minV) / span);
+    final targetY = target == null ? null : top + (size.height - top - bottom) * (1 - (target! - minV) / span);
+    if (targetY != null) {
+      final y = targetY;
       final dash = Paint()
         ..color = strongColor.withValues(alpha: 0.55)
         ..strokeWidth = 1.2;
@@ -1216,8 +1217,54 @@ class _LinePainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: w + 20);
       final ly = bars == null ? o.dy : math.min(o.dy, top + (size.height - top - bottom) * (1 - (bars![i] - minV) / span * progress));
-      tp.paint(canvas, Offset(o.dx - tp.width / 2, ly - tp.height - 8));
+      tp.paint(canvas, _labelSpot(i, o, ly, tp.size, size, pt, targetY));
     }
+  }
+
+  /// Where a point's value goes: above it, unless the line (or the dashed
+  /// goal level) would cross the text there; then below it or nudged aside,
+  /// whichever crosses the least (Alex: the line ran through the labels).
+  Offset _labelSpot(int i, Offset o, double ly, Size text, Size size, Offset Function(int) pt, double? targetY) {
+    final segments = <(Offset, Offset)>[
+      if (i > 0) (pt(i - 1), o),
+      if (i < values.length - 1) (o, pt(i + 1)),
+      if (targetY != null) (Offset(0, targetY), Offset(size.width, targetY)),
+    ];
+    int hits(Rect r) {
+      final box = r.inflate(2);
+      var n = 0;
+      for (final (a, b) in segments) {
+        for (var k = 0; k <= 24; k++) {
+          if (box.contains(Offset.lerp(a, b, k / 24)!)) {
+            n++;
+            break;
+          }
+        }
+      }
+      return n;
+    }
+
+    final x = o.dx - text.width / 2;
+    final above = Offset(x, ly - text.height - 8);
+    final spots = [
+      above,
+      if (bars == null && o.dy + 8 + text.height <= size.height) Offset(x, o.dy + 8),
+      Offset(x - text.width / 2 - 6, ly - text.height - 4),
+      Offset(x + text.width / 2 + 6, ly - text.height - 4),
+    ];
+    var best = above;
+    var least = 1 << 30;
+    for (final s in spots) {
+      final r = s & text;
+      if (r.left < 0 || r.right > size.width || r.top < 0) continue;
+      final h = hits(r);
+      if (h < least) {
+        least = h;
+        best = s;
+      }
+      if (h == 0) break;
+    }
+    return best;
   }
 
   @override

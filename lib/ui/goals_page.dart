@@ -39,17 +39,23 @@ class _GoalsPageState extends State<GoalsPage> {
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurfaceVariant;
     final base = store.baseCurrency;
-    // A goal that has reached its amount moves to «Досягнуті».
-    final reached = store.goals.where((g) => g.achieved == null && store.goalSaved(g) >= g.amount && g.amount > 0).toList();
-    if (reached.isNotEmpty) {
+    // A goal that has reached its amount moves to «Досягнуті»; one whose
+    // accounts fell below the amount again comes back (Alex: «Досягнуто» at
+    // 97 % is wrong).
+    final reached = store.goals.where((g) => g.achieved == null && store.goalReached(g)).toList();
+    final dropped = store.goals.where((g) => g.achieved != null && !store.goalReached(g)).toList();
+    if (reached.isNotEmpty || dropped.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         for (final g in reached) {
           await store.saveGoal(g.copyWith(achieved: () => DateTime.now()));
         }
+        for (final g in dropped) {
+          await store.saveGoal(g.copyWith(achieved: () => null));
+        }
       });
     }
-    final active = store.goals.where((g) => g.achieved == null && !reached.contains(g)).toList();
-    final done = store.goals.where((g) => g.achieved != null || reached.contains(g)).toList();
+    final active = store.goals.where((g) => !store.goalReached(g)).toList();
+    final done = store.goals.where(store.goalReached).toList();
     var saved = 0, target = 0, monthly = 0;
     for (final g in active) {
       final pace = store.goalPace(g);
@@ -144,7 +150,7 @@ class GoalCard extends StatelessWidget {
     final g = goal;
     final pace = store.goalPace(g);
     final share = g.amount <= 0 ? 0.0 : (pace.saved / g.amount).clamp(0.0, 1.0);
-    final done = g.achieved != null || pace.left == 0;
+    final done = store.goalReached(g);
     final String right;
     Color? rightColor;
     if (done) {
@@ -345,14 +351,14 @@ class _GoalPageState extends State<GoalPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            g.achieved != null || pace.left == 0
+            store.goalReached(g)
                 ? tr('Досягнуто ✓')
                 : [
                     tr('Залишилось {0}', [money(pace.left, g.currency)]),
                     if (g.deadline != null) tr('{0} міс. до {1}', [pace.monthsLeft, _untilMonth(g.deadline!)]),
                   ].join(' · '),
             textAlign: TextAlign.center,
-            style: TextStyle(color: g.achieved != null || pace.left == 0 ? incomeColor(context, store) : muted, fontSize: 13.5),
+            style: TextStyle(color: store.goalReached(g) ? incomeColor(context, store) : muted, fontSize: 13.5),
           ),
           if (accounts.isNotEmpty)
             Padding(
