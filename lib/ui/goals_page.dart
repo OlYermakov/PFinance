@@ -39,17 +39,23 @@ class _GoalsPageState extends State<GoalsPage> {
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurfaceVariant;
     final base = store.baseCurrency;
-    // A goal that has reached its amount moves to «Досягнуті».
-    final reached = store.goals.where((g) => g.achieved == null && store.goalSaved(g) >= g.amount && g.amount > 0).toList();
-    if (reached.isNotEmpty) {
+    // A goal that has reached its amount moves to «Досягнуті»; one whose
+    // accounts fell below the amount again comes back (Alex: «Досягнуто» at
+    // 97 % is wrong).
+    final reached = store.goals.where((g) => g.achieved == null && store.goalReached(g)).toList();
+    final dropped = store.goals.where((g) => g.achieved != null && !store.goalReached(g)).toList();
+    if (reached.isNotEmpty || dropped.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         for (final g in reached) {
           await store.saveGoal(g.copyWith(achieved: () => DateTime.now()));
         }
+        for (final g in dropped) {
+          await store.saveGoal(g.copyWith(achieved: () => null));
+        }
       });
     }
-    final active = store.goals.where((g) => g.achieved == null && !reached.contains(g)).toList();
-    final done = store.goals.where((g) => g.achieved != null || reached.contains(g)).toList();
+    final active = store.goals.where((g) => !store.goalReached(g)).toList();
+    final done = store.goals.where(store.goalReached).toList();
     var saved = 0, target = 0, monthly = 0;
     for (final g in active) {
       final pace = store.goalPace(g);
@@ -144,7 +150,7 @@ class GoalCard extends StatelessWidget {
     final g = goal;
     final pace = store.goalPace(g);
     final share = g.amount <= 0 ? 0.0 : (pace.saved / g.amount).clamp(0.0, 1.0);
-    final done = g.achieved != null || pace.left == 0;
+    final done = store.goalReached(g);
     final String right;
     Color? rightColor;
     if (done) {
@@ -328,7 +334,7 @@ class _GoalPageState extends State<GoalPage> {
                 duration: const Duration(milliseconds: 700),
                 curve: Curves.easeOutCubic,
                 builder: (context, v, _) => CustomPaint(
-                  painter: _RingPainter(share: v, colors: [p.gradient.first, p.gradient.last], track: hairline(context, 0.10)),
+                  painter: _RingPainter(share: v, colors: [p.gradient.last, p.gradient.first], track: hairline(context, 0.10)),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -345,14 +351,14 @@ class _GoalPageState extends State<GoalPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            g.achieved != null || pace.left == 0
+            store.goalReached(g)
                 ? tr('Досягнуто ✓')
                 : [
                     tr('Залишилось {0}', [money(pace.left, g.currency)]),
                     if (g.deadline != null) tr('{0} міс. до {1}', [pace.monthsLeft, _untilMonth(g.deadline!)]),
                   ].join(' · '),
             textAlign: TextAlign.center,
-            style: TextStyle(color: g.achieved != null || pace.left == 0 ? incomeColor(context, store) : muted, fontSize: 13.5),
+            style: TextStyle(color: store.goalReached(g) ? incomeColor(context, store) : muted, fontSize: 13.5),
           ),
           if (accounts.isNotEmpty)
             Padding(
@@ -406,19 +412,34 @@ class _RingPainter extends CustomPainter {
         ..strokeWidth = w,
     );
     if (share <= 0) return;
+    if (share >= 1) {
+      canvas.drawCircle(
+        rect.center,
+        rect.width / 2,
+        Paint()
+          ..shader = SweepGradient(colors: colors, transform: const GradientRotation(-math.pi / 2)).createShader(rect)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w,
+      );
+      return;
+    }
+    // A round cap reaches this far beyond the arc's end. Near 100 % the end
+    // cap would run onto the start cap and leave a lump at the top (Alex), so
+    // the arc stops a small gap short of its start until the goal is reached.
+    final cap = (w / 2) / (rect.width / 2);
+    final sweep = math.min(math.pi * 2 * share, math.pi * 2 - 2 * cap - 0.08);
     canvas.drawArc(
       rect,
       -math.pi / 2,
-      math.pi * 2 * share,
+      sweep,
       false,
       Paint()
-        // The gradient starts a little before the arc, so the round cap at
-        // the start keeps the first colour instead of wrapping to the last.
+        // The gradient runs from the start cap to the end cap, so neither
+        // cap wraps round to the other end's colour.
         ..shader = SweepGradient(
-          startAngle: 0.3,
-          endAngle: math.min(math.pi * 2, 0.3 + math.pi * 2 * share),
+          endAngle: sweep + 2 * cap,
           colors: colors,
-          transform: const GradientRotation(-math.pi / 2 - 0.3),
+          transform: GradientRotation(-math.pi / 2 - cap),
         ).createShader(rect)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round

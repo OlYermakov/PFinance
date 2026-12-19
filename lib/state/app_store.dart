@@ -1120,8 +1120,13 @@ class AppStore extends ChangeNotifier {
     return (saved: saved, left: left, monthsLeft: months, perMonth: perMonth, behind: behind, avg3: avg3);
   }
 
+  /// True while the goal's accounts and manual amount hold its whole amount.
+  /// It follows the balance: a goal that fell below its amount again is not
+  /// reached any more, even if it was once (its `achieved` date is only a note).
+  bool goalReached(Goal g) => g.amount > 0 && goalSaved(g) >= g.amount;
+
   /// Goals that are behind their pace (the Accounts-tab badge).
-  int get goalsBehind => _goals.where((g) => g.achieved == null && goalPace(g).behind > 0).length;
+  int get goalsBehind => _goals.where((g) => !goalReached(g) && goalPace(g).behind > 0).length;
 
   Future<void> _saveRepeats() => repo.setSetting('repeats', [for (final r in _repeats) r.toJson()]);
 

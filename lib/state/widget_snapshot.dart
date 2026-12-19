@@ -268,15 +268,15 @@ Map<String, Object?> _calendar(AppStore store, DateTime now) {
 Map<String, Object?> _goals(AppStore store, DateTime now) {
   final base = store.baseCurrency;
   final hidden = store.access.limited; // a member with chosen accounts sees no goals
-  final active = hidden ? <Goal>[] : store.goals.where((g) => g.achieved == null).toList();
-  final done = hidden ? <Goal>[] : store.goals.where((g) => g.achieved != null).toList();
+  final active = hidden ? <Goal>[] : store.goals.where((g) => !store.goalReached(g)).toList();
+  final done = hidden ? <Goal>[] : store.goals.where(store.goalReached).toList();
   var saved = 0, target = 0, monthly = 0, behind = 0;
   final items = <Map<String, Object?>>[];
   for (final g in [...active, ...done]) {
     final pace = store.goalPace(g, now: now);
-    final reached = g.achieved != null || pace.left == 0;
+    final reached = store.goalReached(g);
     final share = g.amount <= 0 ? 0.0 : (pace.saved / g.amount).clamp(0.0, 1.0);
-    if (g.achieved == null) {
+    if (!reached) {
       saved += store.convertNow(pace.saved, g.currency, base) ?? 0;
       target += store.convertNow(g.amount, g.currency, base) ?? 0;
       monthly += store.convertNow(pace.perMonth ?? 0, g.currency, base) ?? 0;
