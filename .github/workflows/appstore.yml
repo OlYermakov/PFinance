@@ -1,6 +1,6 @@
 # Fills the App Store page through the App Store Connect API (tool/appstore/asc.py).
 # Runs by hand (Actions → App Store page → Run workflow) or when
-# tool/appstore/steps.txt changes on a branch. Never submits for review.
+# anything in tool/appstore changes on a branch (steps from steps.txt). Never submits for review.
 name: App Store page
 
 on:
@@ -10,7 +10,7 @@ on:
         description: 'Steps: probe meta shots build'
         default: 'probe'
   push:
-    paths: ['tool/appstore/steps.txt']
+    paths: ['tool/appstore/**']
 
 permissions:
   contents: read
