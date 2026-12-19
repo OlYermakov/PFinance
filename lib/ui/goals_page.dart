@@ -334,7 +334,7 @@ class _GoalPageState extends State<GoalPage> {
                 duration: const Duration(milliseconds: 700),
                 curve: Curves.easeOutCubic,
                 builder: (context, v, _) => CustomPaint(
-                  painter: _RingPainter(share: v, colors: [p.gradient.first, p.gradient.last], track: hairline(context, 0.10)),
+                  painter: _RingPainter(share: v, colors: [p.gradient.last, p.gradient.first], track: hairline(context, 0.10)),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -412,19 +412,34 @@ class _RingPainter extends CustomPainter {
         ..strokeWidth = w,
     );
     if (share <= 0) return;
+    if (share >= 1) {
+      canvas.drawCircle(
+        rect.center,
+        rect.width / 2,
+        Paint()
+          ..shader = SweepGradient(colors: colors, transform: const GradientRotation(-math.pi / 2)).createShader(rect)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w,
+      );
+      return;
+    }
+    // A round cap reaches this far beyond the arc's end. Near 100 % the end
+    // cap would run onto the start cap and leave a lump at the top (Alex), so
+    // the arc stops a small gap short of its start until the goal is reached.
+    final cap = (w / 2) / (rect.width / 2);
+    final sweep = math.min(math.pi * 2 * share, math.pi * 2 - 2 * cap - 0.08);
     canvas.drawArc(
       rect,
       -math.pi / 2,
-      math.pi * 2 * share,
+      sweep,
       false,
       Paint()
-        // The gradient starts a little before the arc, so the round cap at
-        // the start keeps the first colour instead of wrapping to the last.
+        // The gradient runs from the start cap to the end cap, so neither
+        // cap wraps round to the other end's colour.
         ..shader = SweepGradient(
-          startAngle: 0.3,
-          endAngle: math.min(math.pi * 2, 0.3 + math.pi * 2 * share),
+          endAngle: sweep + 2 * cap,
           colors: colors,
-          transform: const GradientRotation(-math.pi / 2 - 0.3),
+          transform: GradientRotation(-math.pi / 2 - cap),
         ).createShader(rect)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
