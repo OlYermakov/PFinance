@@ -389,8 +389,21 @@ Future<void> _pinSettings(BuildContext context) async {
     final v = await _choose<String>(context, tr('PIN-код'), {
       'change': tr('Змінити PIN-код'),
       if (kind != null) 'bio': store.prefs.biometrics ? tr('Вимкнути {0}', [name]) : tr('Увімкнути {0}', [name]),
+      if (isApp) 'after': tr('Питати PIN після згортання: {0}', [_lockAfterLabel(store.prefs.lockAfter)]),
       'off': tr('Вимкнути PIN-код'),
     }, '');
+    if (v == 'after') {
+      if (!context.mounted) return;
+      final s = await _choose<int>(
+        context,
+        tr('Питати PIN після згортання'),
+        {for (final s in _lockAfterChoices) s: _lockAfterLabel(s)},
+        store.prefs.lockAfter,
+        note: tr('Якщо повернутися в PFinance раніше, PIN не питається. Застосунок, який iPhone закрив сам, завжди питає PIN.'),
+      );
+      if (s != null) await store.updatePrefs((p) => p.lockAfter = s);
+      return;
+    }
     if (v == 'off') {
       store.updatePrefs((p) {
         p.pin = null;
@@ -408,8 +421,35 @@ Future<void> _pinSettings(BuildContext context) async {
   }
   if (!context.mounted) return;
   final pin = await Navigator.of(context).push<String>(AppRoute(fullscreenDialog: true, builder: (_) => const AuroraBackground(child: _PinSetup())));
-  if (pin != null) store.updatePrefs((p) => p.pin = pin);
+  if (pin == null) return;
+  final firstPin = store.prefs.pin == null;
+  await store.updatePrefs((p) => p.pin = pin);
+  // A new PIN: offer Face ID / Touch ID right away.
+  if (!firstPin || store.prefs.biometrics) return;
+  final kind = await biometricKind();
+  if (kind == null || !context.mounted) return;
+  final name = biometricName(kind);
+  final yes = await _choose<bool>(
+    context,
+    tr('Увімкнути {0}?', [name]),
+    {true: tr('Увімкнути {0}', [name]), false: tr('Не зараз')},
+    true,
+    note: tr('PFinance відкриватиметься за {0}, а PIN-код знадобиться, лише якщо {0} не спрацює.', [name]),
+  );
+  if (yes != true) return;
+  final on = await biometricAuth(tr('Розблокувати PFinance'));
+  await store.updatePrefs((p) => p.biometrics = on);
 }
+
+const _lockAfterChoices = [0, 60, 300, 900, 3600];
+
+String _lockAfterLabel(int s) => switch (s) {
+  0 => tr('Одразу'),
+  60 => tr('Через 1 хв'),
+  300 => tr('Через 5 хв'),
+  900 => tr('Через 15 хв'),
+  _ => tr('Через 1 год'),
+};
 
 class _PinSetup extends StatefulWidget {
   const _PinSetup();
