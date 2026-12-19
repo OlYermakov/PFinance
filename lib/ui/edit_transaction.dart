@@ -707,7 +707,7 @@ class _TxnEditorState extends State<TxnEditor> {
             children: [
               IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _calMonth = DateTime(first.year, first.month - 1))),
               Expanded(
-                child: Text(monthTitle(first), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17)),
+                child: Text(monthTitle(first), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
               ),
               IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => setState(() => _calMonth = DateTime(first.year, first.month + 1))),
             ],
@@ -754,7 +754,7 @@ class _TxnEditorState extends State<TxnEditor> {
                           child: Text(
                             '${d.day}',
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 17,
                               color: sel
                                   ? scheme.surface
                                   : !inMonth
@@ -1022,13 +1022,13 @@ class _TxnEditorState extends State<TxnEditor> {
                 Expanded(
                   child: Text(
                     _withCur(e, currency),
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: accent),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: accent),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (hasOp) Text('= ${CalcPad.fmt(v!)}  ', style: muted),
-                Text(money(inBase, base), style: muted.copyWith(fontSize: 16)),
+                Text(money(inBase, base), style: muted.copyWith(fontSize: 14)),
               ],
             ),
             Padding(
@@ -1047,7 +1047,7 @@ class _TxnEditorState extends State<TxnEditor> {
           Expanded(
             child: Text(
               _withCur(e, currency),
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: accent),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: accent),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1244,7 +1244,7 @@ class _TxnEditorState extends State<TxnEditor> {
             for (final t in tags) InputChip(label: Text('#$t'), onDeleted: () => _removeTag(t), visualDensity: VisualDensity.compact),
             ActionChip(
               avatar: const Icon(Icons.add_rounded, size: 18),
-              label: Text(tr('Тег'), style: TextStyle(fontSize: 14)),
+              label: Text(tr('Тег'), style: TextStyle(fontSize: 13)),
               shape: const StadiumBorder(),
               side: BorderSide.none,
               backgroundColor: Colors.black.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.06),
@@ -1357,7 +1357,7 @@ class _TxnEditorState extends State<TxnEditor> {
                   shape: const StadiumBorder(),
                 ),
                 onPressed: _parts != null && _remainder(store) != 0 ? null : () => _save(),
-                child: Text(tr('Зберегти'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+                child: Text(tr('Зберегти'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
               ),
             ),
             if (_isNew) ...[
@@ -1372,7 +1372,7 @@ class _TxnEditorState extends State<TxnEditor> {
                     shape: const StadiumBorder(),
                   ),
                   onPressed: _next,
-                  child: Text(tr('Далі'), style: TextStyle(fontSize: 16)),
+                  child: Text(tr('Далі'), style: TextStyle(fontSize: 15)),
                 ),
               ),
             ],
@@ -1423,7 +1423,7 @@ class _TxnEditorState extends State<TxnEditor> {
     );
   }
 
-  static const _valueStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w400);
+  static const _valueStyle = TextStyle(fontSize: 15, fontWeight: FontWeight.w400);
 
   /// «Розділити»: one receipt over several categories.
   Widget _splitPill(ColorScheme scheme) {
@@ -1527,7 +1527,7 @@ class _TxnEditorState extends State<TxnEditor> {
                               : RegExp(r'[+−×÷]').hasMatch(part.expr)
                               ? part.expr
                               : formatPlainMoney(_minorOf(part.expr, cur) ?? 0, cur),
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: part.expr.isEmpty ? scheme.onSurfaceVariant : accent),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: part.expr.isEmpty ? scheme.onSurfaceVariant : accent),
                         ),
                       ),
                     ),
@@ -1597,7 +1597,7 @@ class _TxnEditorState extends State<TxnEditor> {
           Icon(Icons.repeat_rounded, color: _repeat == null ? scheme.onSurfaceVariant : scheme.primary),
           Text(
             _repeat == null ? tr('Повтор') : repeatShort(_repeat!),
-            style: TextStyle(fontSize: 11, color: _repeat == null ? scheme.onSurfaceVariant : scheme.primary, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 10, color: _repeat == null ? scheme.onSurfaceVariant : scheme.primary, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -1911,7 +1911,7 @@ class _FormRow extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 6),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(label, maxLines: 1, style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)),
+                    child: Text(label, maxLines: 1, style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant)),
                   ),
                 ),
               ),
@@ -2005,7 +2005,7 @@ class _Grid extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 14,
                                       fontWeight: c.selected ? FontWeight.w500 : FontWeight.w400,
                                       color: c.selected ? accent : (c.muted ? scheme.onSurfaceVariant : null),
                                     ),
@@ -2096,7 +2096,7 @@ class CalcPad extends StatelessWidget {
                 ? const Icon(Icons.backspace_outlined, size: 22)
                 : Text(
                     k,
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w400, color: fg),
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w400, color: fg),
                   ),
           ),
         ),
@@ -2190,7 +2190,7 @@ class _AmountPageState extends State<_AmountPage> {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               children: [
-                Text(hasOp ? '$sym $_e' : money(_minor(), widget.currency), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+                Text(hasOp ? '$sym $_e' : money(_minor(), widget.currency), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
                 if (hasOp) Text('= ${money(_minor(), widget.currency)}', style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant)),
                 const SizedBox(height: 12),
                 Divider(height: 1, color: hairline(context, 0.12)),
@@ -2208,7 +2208,7 @@ class _AmountPageState extends State<_AmountPage> {
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(context, _minor()),
-              child: Text(tr('Зберегти'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+              child: Text(tr('Зберегти'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
             ),
           ),
           const Spacer(),
@@ -2216,7 +2216,7 @@ class _AmountPageState extends State<_AmountPage> {
             width: double.infinity,
             color: panelColor(context),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Text(tr('Сума'), style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)),
+            child: Text(tr('Сума'), style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant)),
           ),
           SafeArea(
             top: false,
@@ -2496,7 +2496,7 @@ class _NoteSuggestFieldState extends State<NoteSuggestField> {
 /// [text] with the first match of [query] in [color] (MM autocomplete).
 Widget _highlight(String text, String query, Color color) {
   final i = text.toLowerCase().indexOf(query.toLowerCase());
-  const base = TextStyle(fontSize: 16);
+  const base = TextStyle(fontSize: 15);
   if (i < 0 || query.isEmpty) return Text(text, style: base, maxLines: 1, overflow: TextOverflow.ellipsis);
   return Text.rich(
     TextSpan(

@@ -368,7 +368,7 @@ class _AccountPageState extends State<AccountPage> {
     Widget cell(String label, String v, Color? c) => Expanded(
       child: Column(
         children: [
-          Text(label, style: TextStyle(fontSize: 12, color: muted)),
+          Text(label, style: TextStyle(fontSize: 13, color: muted)),
           const SizedBox(height: 2),
           FittedBox(
             child: Text(
@@ -569,12 +569,12 @@ class _AccountPageState extends State<AccountPage> {
                       const Spacer(),
                       Text(
                         money(e.value.map((t) => accountDelta(t, a.id)).where((d) => d > 0).fold(0, (s, d) => s + d), cur),
-                        style: TextStyle(color: scheme.primary, fontSize: 13, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: scheme.primary, fontSize: 14.5, fontWeight: FontWeight.w500),
                       ),
                       const SizedBox(width: 12),
                       Text(
                         money(-e.value.map((t) => accountDelta(t, a.id)).where((d) => d < 0).fold(0, (s, d) => s + d), cur),
-                        style: TextStyle(color: p.expense, fontSize: 13, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.expense, fontSize: 14.5, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
@@ -598,7 +598,7 @@ class _AccountPageState extends State<AccountPage> {
                                       store.topCategory(t.categoryId)?.name ?? tr('Без категорії'),
                                       if (store.category(t.categoryId)?.parentId != null) store.category(t.categoryId)!.name,
                                     ].join('\n'),
-                              style: TextStyle(color: muted, fontSize: 13),
+                              style: TextStyle(color: muted, fontSize: 11.5),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -610,10 +610,10 @@ class _AccountPageState extends State<AccountPage> {
                                   t.type == TxType.transfer
                                       ? '${store.account(t.accountId)?.name ?? '?'} → ${store.account(t.toAccountId)?.name ?? '?'}'
                                       : t.note,
-                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
                                 ),
-                                if (t.type == TxType.transfer && t.note.isNotEmpty) Text(t.note, style: TextStyle(color: muted, fontSize: 13)),
-                                if (t.type != TxType.transfer) Text(a.name, style: TextStyle(color: muted, fontSize: 13)),
+                                if (t.type == TxType.transfer && t.note.isNotEmpty) Text(t.note, style: TextStyle(color: muted, fontSize: 11.5)),
+                                if (t.type != TxType.transfer) Text(a.name, style: TextStyle(color: muted, fontSize: 11.5)),
                               ],
                             ),
                           ),
@@ -622,9 +622,9 @@ class _AccountPageState extends State<AccountPage> {
                             children: [
                               Text(
                                 money(accountDelta(t, a.id).abs(), cur),
-                                style: TextStyle(fontWeight: FontWeight.w700, color: accountDelta(t, a.id) >= 0 ? incomeColor(context, store) : p.expense),
+                                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: accountDelta(t, a.id) >= 0 ? incomeColor(context, store) : p.expense),
                               ),
-                              Text(tr('Баланс {0}', [money(after[t.id] ?? 0, cur)]), style: TextStyle(color: muted, fontSize: 12)),
+                              Text(tr('Баланс {0}', [money(after[t.id] ?? 0, cur)]), style: TextStyle(color: muted, fontSize: 11.5)),
                             ],
                           ),
                         ],
@@ -680,7 +680,7 @@ class _PeriodRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                   Text(subtitle, style: TextStyle(color: muted, fontSize: 12)),
                 ],
               ),
@@ -1274,7 +1274,7 @@ class _EditAccountsPageState extends State<EditAccountsPage> {
         a.name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 16, color: a.archived ? scheme.onSurfaceVariant : scheme.onSurface),
+        style: TextStyle(fontSize: 15, color: a.archived ? scheme.onSurfaceVariant : scheme.onSurface),
       );
       return Material(
         key: ValueKey(a.id),
@@ -1452,7 +1452,7 @@ class _AccountFormState extends State<_AccountForm> {
           hintText: hint,
           hintStyle: TextStyle(color: muted.withValues(alpha: 0.6)),
         );
-    const valueStyle = TextStyle(fontSize: 16);
+    const valueStyle = TextStyle(fontSize: 15);
 
     return Scaffold(
       appBar: AppBar(title: Text(ex == null ? tr('Додати') : tr('Редаг.')), centerTitle: true),
@@ -1503,7 +1503,7 @@ class _AccountFormState extends State<_AccountForm> {
               shape: const StadiumBorder(),
             ),
             onPressed: _save,
-            child: Text(tr('Зберегти'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+            child: Text(tr('Зберегти'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
           ),
           const SizedBox(height: 28),
           Text(tr('Додатково'), style: TextStyle(fontSize: 14, color: muted)),

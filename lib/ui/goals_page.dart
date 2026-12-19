@@ -591,7 +591,7 @@ class _GoalSheetState extends State<_GoalSheet> {
                     child: TextField(
                       controller: _emoji,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18),
+                      style: const TextStyle(fontSize: 17),
                       decoration: plain.copyWith(hintText: '🎯'),
                     ),
                   ),
@@ -600,7 +600,7 @@ class _GoalSheetState extends State<_GoalSheet> {
                     child: TextField(
                       controller: _name,
                       textCapitalization: TextCapitalization.sentences,
-                      style: const TextStyle(fontSize: 16),
+                      style: const TextStyle(fontSize: 15),
                       decoration: plain.copyWith(hintText: tr('відпустка, авто…')),
                     ),
                   ),
@@ -609,7 +609,7 @@ class _GoalSheetState extends State<_GoalSheet> {
             ),
             row(
               tr('Сума'),
-              Text(_amount == 0 ? '' : money(_amount, _currency), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+              Text(_amount == 0 ? '' : money(_amount, _currency), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
               onTap: () async {
                 final v = await pickAmount(context, title: tr('Сума'), back: title, initial: _amount, currency: _currency);
                 if (v != null && mounted) setState(() => _amount = v);
@@ -618,7 +618,7 @@ class _GoalSheetState extends State<_GoalSheet> {
             if (currencies.length > 1)
               row(
                 tr('Валюта'),
-                Text(_currency, style: const TextStyle(fontSize: 16)),
+                Text(_currency, style: const TextStyle(fontSize: 15)),
                 onTap: () async {
                   final v = await chooseOption<String>(context, tr('Валюта'), {for (final c in currencies) c: c}, _currency);
                   if (v != null && mounted) setState(() => _currency = v);
@@ -626,7 +626,7 @@ class _GoalSheetState extends State<_GoalSheet> {
               ),
             row(
               tr('Термін'),
-              Text(_deadline == null ? tr('без терміну') : _month(_deadline!), style: TextStyle(fontSize: 16, color: _deadline == null ? muted : null)),
+              Text(_deadline == null ? tr('без терміну') : _month(_deadline!), style: TextStyle(fontSize: 15, color: _deadline == null ? muted : null)),
               onTap: () async {
                 final now = DateTime.now();
                 final options = <int, String>{-1: tr('Без терміну')};
@@ -689,7 +689,7 @@ class _GoalSheetState extends State<_GoalSheet> {
                   shape: const StadiumBorder(),
                 ),
                 onPressed: _save,
-                child: Text(tr('Зберегти'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+                child: Text(tr('Зберегти'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
               ),
             ),
           ],

@@ -365,7 +365,7 @@ class _PinPadState extends State<PinPad> {
         child: SizedBox(
           height: 76,
           child: Center(
-            child: icon != null ? Icon(icon, size: 30) : Text(label, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w300)),
+            child: icon != null ? Icon(icon, size: 30) : Text(label, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w300)),
           ),
         ),
       ),

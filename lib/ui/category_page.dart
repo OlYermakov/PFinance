@@ -115,7 +115,7 @@ class _CategoryStatsPageState extends State<CategoryStatsPage> {
                     child: Text(
                       _p.label(store),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ),
                   _p.steps ? IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: () => _go(1)) : const SizedBox(width: 48),
