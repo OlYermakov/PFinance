@@ -14,15 +14,12 @@ Future<bool> biometricAuth(String reason) => impl.auth(reason);
 /// The name iOS uses for [kind].
 String biometricName(String kind) => kind == 'touch' ? 'Touch ID' : 'Face ID';
 
-/// «Стиль → Вібровідгук»; set from the saved settings when the app starts.
-bool hapticsOn = true;
-
 /// A light tick under the finger for a key or a switch.
 void tapFeedback() {
-  if (!kIsWeb && hapticsOn) HapticFeedback.selectionClick();
+  if (!kIsWeb) HapticFeedback.selectionClick();
 }
 
 /// A slightly stronger one: a record was saved.
 void doneFeedback() {
-  if (!kIsWeb && hapticsOn) HapticFeedback.lightImpact();
+  if (!kIsWeb) HapticFeedback.lightImpact();
 }
