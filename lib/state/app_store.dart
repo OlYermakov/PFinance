@@ -66,7 +66,6 @@ class Prefs {
   int lastAutoBackupDay = 0; // yyyymmdd of the last automatic copy
   bool installHintHidden = false; // «Додати на головний екран» dismissed
   bool biometrics = false; // Face ID / Touch ID instead of typing the PIN
-  bool haptics = true; // tap feedback of keys and switches (iPhone app)
   bool reminder = false; // the daily «enter your records» notification (iPhone app)
   int reminderMinutes = 21 * 60; // its time, minutes past midnight
   bool reminderOnlyEmpty = true; // not on a day that already has records
@@ -100,7 +99,6 @@ class Prefs {
     'lastAutoBackupDay': lastAutoBackupDay,
     'installHintHidden': installHintHidden,
     'biometrics': biometrics,
-    'haptics': haptics,
     'reminder': reminder,
     'reminderMinutes': reminderMinutes,
     'reminderOnlyEmpty': reminderOnlyEmpty,
@@ -163,7 +161,6 @@ class Prefs {
     lastAutoBackupDay = (j['lastAutoBackupDay'] as num?)?.toInt() ?? lastAutoBackupDay;
     installHintHidden = j['installHintHidden'] as bool? ?? installHintHidden;
     biometrics = j['biometrics'] as bool? ?? biometrics;
-    haptics = j['haptics'] as bool? ?? haptics;
     reminder = j['reminder'] as bool? ?? reminder;
     reminderMinutes = (j['reminderMinutes'] as num?)?.toInt() ?? reminderMinutes;
     reminderOnlyEmpty = j['reminderOnlyEmpty'] as bool? ?? reminderOnlyEmpty;

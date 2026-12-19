@@ -344,7 +344,7 @@ class _PinPadState extends State<PinPad> {
       final ok = await widget.onComplete(_code);
       if (!mounted) return;
       if (!ok) {
-        if (!kIsWeb && hapticsOn) HapticFeedback.heavyImpact();
+        if (!kIsWeb) HapticFeedback.heavyImpact();
         setState(() {
           _wrong = true;
           _code = '';

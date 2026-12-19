@@ -10,7 +10,6 @@ import 'l10n/l10n.dart';
 import 'state/app_store.dart';
 import 'state/widget_snapshot.dart';
 import 'state/sync.dart' show authLinkFragment;
-import 'ui/biometrics.dart';
 import 'ui/app_icon.dart';
 import 'ui/home.dart';
 import 'ui/lock.dart';
@@ -42,7 +41,6 @@ Future<void> main() async {
   // An e-mail link opened while the iPhone app was already running.
   if (!kIsWeb) WidgetsBinding.instance.addObserver(_LinkObserver(store));
   applyAppIcon(store.prefs.appIcon);
-  hapticsOn = store.prefs.haptics;
   // One automatic backup copy a day, as soon as there is something new.
   store.addListener(store.autoBackup);
   store.autoBackup();
