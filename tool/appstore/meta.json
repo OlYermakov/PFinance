@@ -72,5 +72,36 @@
   }
  },
  "reviewNotes": "PFinance is a personal finance tracker. No login is required: all features work offline and data is stored on the device. Sync between devices is optional (More → Sync, e-mail and password). To try it quickly: tap + to add an expense, then open Statistics and Accounts. Widgets: long-press the Home Screen → + → PFinance.",
- "copyright": "© 2026 PFinance"
+ "copyright": "© 2026 PFinance",
+ "beta": {
+  "uk": {
+   "description": "PFinance — облік особистих фінансів: витрати, доходи, бюджет, цілі заощаджень і віджети. Дякуємо, що допомагаєш тестувати!",
+   "whatsNew": "Перевір, будь ласка: додавання записів, статистику й графіки, рахунки й цілі, віджети, Face ID, резервні копії. Знайшов помилку чи маєш ідею? Зроби знімок екрана — TestFlight запропонує надіслати відгук — або напиши на northbeam.apps@gmail.com."
+  },
+  "en": {
+   "description": "PFinance is a personal finance tracker: expenses, income, budgets, savings goals and widgets. Thanks for helping us test it!",
+   "whatsNew": "Please try: adding records, statistics and charts, accounts and goals, widgets, Face ID, backups. Found a bug or have an idea? Take a screenshot (TestFlight will offer to send feedback) or write to northbeam.apps@gmail.com."
+  },
+  "de": {
+   "description": "PFinance ist eine App für deine persönlichen Finanzen: Ausgaben, Einnahmen, Budgets, Sparziele und Widgets. Danke, dass du beim Testen hilfst!",
+   "whatsNew": "Bitte teste: Einträge anlegen, Statistik und Diagramme, Konten und Ziele, Widgets, Face ID, Sicherungen. Einen Fehler gefunden oder eine Idee? Mach einen Screenshot (TestFlight bietet dann Feedback an) oder schreib an northbeam.apps@gmail.com."
+  },
+  "pl": {
+   "description": "PFinance to aplikacja do finansów osobistych: wydatki, przychody, budżety, cele oszczędnościowe i widżety. Dziękujemy za pomoc w testach!",
+   "whatsNew": "Sprawdź proszę: dodawanie zapisów, statystyki i wykresy, konta i cele, widżety, Face ID, kopie zapasowe. Znalazłeś błąd lub masz pomysł? Zrób zrzut ekranu (TestFlight zaproponuje wysłanie opinii) albo napisz na northbeam.apps@gmail.com."
+  },
+  "es": {
+   "description": "PFinance es una app para tus finanzas personales: gastos, ingresos, presupuestos, metas de ahorro y widgets. ¡Gracias por ayudarnos a probarla!",
+   "whatsNew": "Prueba, por favor: añadir registros, estadísticas y gráficos, cuentas y metas, widgets, Face ID, copias de seguridad. ¿Has encontrado un error o tienes una idea? Haz una captura de pantalla (TestFlight te ofrecerá enviar comentarios) o escribe a northbeam.apps@gmail.com."
+  },
+  "fr": {
+   "description": "PFinance est une app pour tes finances personnelles : dépenses, revenus, budgets, objectifs d’épargne et widgets. Merci de nous aider à la tester !",
+   "whatsNew": "Merci de tester : l’ajout d’opérations, les statistiques et graphiques, les comptes et objectifs, les widgets, Face ID, les sauvegardes. Un bug ou une idée ? Fais une capture d’écran (TestFlight proposera d’envoyer un avis) ou écris à northbeam.apps@gmail.com."
+  },
+  "it": {
+   "description": "PFinance è un’app per le tue finanze personali: spese, entrate, budget, obiettivi di risparmio e widget. Grazie per aiutarci a testarla!",
+   "whatsNew": "Prova per favore: l’aggiunta di movimenti, statistiche e grafici, conti e obiettivi, widget, Face ID, backup. Hai trovato un errore o hai un’idea? Fai uno screenshot (TestFlight ti proporrà di inviare un feedback) oppure scrivi a northbeam.apps@gmail.com."
+  }
+ },
+ "betaGroup": "Тестувальники"
 }

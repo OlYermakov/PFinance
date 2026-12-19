@@ -5,6 +5,8 @@ Run by .github/workflows/appstore.yml with the ASC_* secrets. Steps:
   meta   – languages, texts, links, category, age rating, price, review notes
   shots  – replace iPhone 6.9" and iPad 13" screenshots from tool/appstore/shots
   build  – attach the newest processed build that matches the version
+  testflight  – external tester group with a public link, texts in 7 languages
+  beta_submit – send the newest build to Beta App Review (only on the owner's word)
 Never submits the version for review: that stays a person's decision.
 """
 import hashlib
@@ -316,7 +318,75 @@ def build():
     print('build attached:', want, bs[0]['attributes']['version'])
 
 
+# ---------------------------------------------------------------- TestFlight
+
+def latest_build(app_id):
+    bs = call('GET', '/v1/builds', params={'filter[app]': app_id, 'filter[processingState]': 'VALID',
+                                            'sort': '-uploadedDate', 'limit': 1})['data']
+    return bs[0] if bs else None
+
+
+def testflight():
+    """External tester group with a public link; texts in 7 languages.
+    Sending a build to Beta App Review is a separate step (beta_submit)."""
+    m = json.load(open(os.path.join(HERE, 'meta.json'), encoding='utf-8'))
+    a = app()
+    app_id = a['id']
+    ex = {l['attributes']['locale']: l['id'] for l in get_all(f'/v1/apps/{app_id}/betaAppLocalizations')}
+    for lang, loc in LOCALES.items():
+        t, s = m['beta'][lang], m['locales'][lang]
+        attrs = {'description': t['description'], 'feedbackEmail': 'northbeam.apps@gmail.com',
+                 'marketingUrl': s['marketing'], 'privacyPolicyUrl': s['privacy']}
+        if loc in ex:
+            call('PATCH', f'/v1/betaAppLocalizations/{ex[loc]}', {'data': {'type': 'betaAppLocalizations', 'id': ex[loc], 'attributes': attrs}}, ok_errors=True)
+        else:
+            call('POST', '/v1/betaAppLocalizations', {'data': {'type': 'betaAppLocalizations', 'attributes': dict(attrs, locale=loc),
+                  'relationships': {'app': {'data': {'type': 'apps', 'id': app_id}}}}}, ok_errors=True)
+        print('beta info', loc)
+
+    groups = get_all(f'/v1/apps/{app_id}/betaGroups')
+    g = next((x for x in groups if x['attributes']['name'] == m['betaGroup']), None)
+    if not g:
+        g = call('POST', '/v1/betaGroups', {'data': {'type': 'betaGroups', 'attributes': {
+            'name': m['betaGroup'], 'publicLinkEnabled': True, 'publicLinkLimitEnabled': False, 'feedbackEnabled': True},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': app_id}}}}})['data']
+        print('group created')
+    elif not g['attributes'].get('publicLinkEnabled'):
+        call('PATCH', f'/v1/betaGroups/{g["id"]}', {'data': {'type': 'betaGroups', 'id': g['id'], 'attributes': {
+            'publicLinkEnabled': True, 'publicLinkLimitEnabled': False}}}, ok_errors=True)
+
+    b = latest_build(app_id)
+    if b:
+        ex = {l['attributes']['locale']: l['id'] for l in get_all(f'/v1/builds/{b["id"]}/betaBuildLocalizations')}
+        for lang, loc in LOCALES.items():
+            attrs = {'whatsNew': m['beta'][lang]['whatsNew']}
+            if loc in ex:
+                call('PATCH', f'/v1/betaBuildLocalizations/{ex[loc]}', {'data': {'type': 'betaBuildLocalizations', 'id': ex[loc], 'attributes': attrs}}, ok_errors=True)
+            else:
+                call('POST', '/v1/betaBuildLocalizations', {'data': {'type': 'betaBuildLocalizations', 'attributes': dict(attrs, locale=loc),
+                      'relationships': {'build': {'data': {'type': 'builds', 'id': b['id']}}}}}, ok_errors=True)
+        call('POST', f'/v1/betaGroups/{g["id"]}/relationships/builds', {'data': [{'type': 'builds', 'id': b['id']}]}, ok_errors=True)
+        print('build in group:', b['attributes']['version'])
+    g = call('GET', f'/v1/betaGroups/{g["id"]}')['data']
+    print('group:', g['attributes']['name'], '| public link:', g['attributes'].get('publicLink'))
+    rd = call('GET', f'/v1/apps/{app_id}/betaAppReviewDetail', ok_errors=True)
+    if rd:
+        at = rd['data']['attributes']
+        print('beta review contact set:', bool(at.get('contactEmail') and at.get('contactPhone')), '| demo account required:', at.get('demoAccountRequired'))
+    if b:
+        sub = call('GET', f'/v1/builds/{b["id"]}/betaAppReviewSubmission', ok_errors=True)
+        print('beta review:', (sub or {}).get('data') and sub['data']['attributes'].get('betaReviewState'))
+
+
+def beta_submit():
+    a = app()
+    b = latest_build(a['id'])
+    call('POST', '/v1/betaAppReviewSubmissions', {'data': {'type': 'betaAppReviewSubmissions',
+         'relationships': {'build': {'data': {'type': 'builds', 'id': b['id']}}}}})
+    print('build', b['attributes']['version'], 'sent to Beta App Review')
+
+
 if __name__ == '__main__':
     for step in sys.argv[1:]:
         print(f'== {step}')
-        {'probe': probe, 'meta': meta, 'shots': shots, 'build': build}[step]()
+        {'probe': probe, 'meta': meta, 'shots': shots, 'build': build, 'testflight': testflight, 'beta_submit': beta_submit}[step]()
