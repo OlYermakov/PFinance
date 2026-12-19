@@ -327,6 +327,7 @@ class PinPad extends StatefulWidget {
 class _PinPadState extends State<PinPad> {
   String _code = '';
   bool _wrong = false;
+  int _wrongCount = 0;
 
   @override
   void didUpdateWidget(PinPad old) {
@@ -347,6 +348,7 @@ class _PinPadState extends State<PinPad> {
         if (!kIsWeb) HapticFeedback.heavyImpact();
         setState(() {
           _wrong = true;
+          _wrongCount++;
           _code = '';
         });
       }
@@ -356,90 +358,238 @@ class _PinPadState extends State<PinPad> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget key(String label, {VoidCallback? onTap, IconData? icon}) => Expanded(
-      child: InkWell(
-        onTap: () {
-          tapFeedback();
-          (onTap ?? () => _tap(label))();
-        },
-        child: SizedBox(
-          height: 76,
-          child: Center(
-            child: icon != null ? Icon(icon, size: 30) : Text(label, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w300)),
-          ),
-        ),
-      ),
-    );
+    final p = AppPalette.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final grad = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.gradient);
+    final muted = scheme.onSurface.withValues(alpha: 0.45);
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF111318) : const Color(0xFFF2F3F7),
+      backgroundColor: dark ? const Color(0xFF111318) : const Color(0xFFF2F3F7),
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        backgroundColor: Colors.transparent,
         leading: widget.onClose == null ? null : IconButton(icon: const Icon(Icons.close_rounded), onPressed: widget.onClose),
         title: Text(widget.title ?? tr('PIN-код')),
         centerTitle: true,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(flex: 2),
-            Icon(Icons.lock_rounded, size: 40, color: scheme.onSurface),
-            const SizedBox(height: 20),
-            Text(widget.message, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 4; i++)
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i < _code.length ? scheme.onSurface : Colors.transparent,
-                      border: Border.all(color: scheme.onSurface, width: 1.4),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 20,
-              child: _wrong && widget.errorText != null ? Text(widget.errorText!, style: TextStyle(color: scheme.error)) : null,
-            ),
-            const Spacer(flex: 3),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                children: [
-                  for (final row in const [
-                    ['1', '2', '3'],
-                    ['4', '5', '6'],
-                    ['7', '8', '9'],
-                  ])
-                    Row(children: [for (final d in row) key(d)]),
-                  Row(
-                    children: [
-                      if (widget.biometricIcon != null) key('', icon: widget.biometricIcon, onTap: widget.onBiometric) else const Expanded(child: SizedBox()),
-                      key('0'),
-                      key(
-                        '',
-                        icon: Icons.backspace_outlined,
-                        onTap: () {
-                          if (_code.isNotEmpty) setState(() => _code = _code.substring(0, _code.length - 1));
-                        },
-                      ),
-                    ],
-                  ),
-                ],
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Soft accent light, as the «+» button: one colour at the top left, the other at the right.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-0.7, -1.1),
+                  radius: 1.1,
+                  colors: [p.gradient.first.withValues(alpha: dark ? 0.20 : 0.14), Colors.transparent],
+                ),
               ),
             ),
-            const SizedBox(height: 16),
-          ],
-        ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(1.0, -0.5),
+                  radius: 1.0,
+                  colors: [p.gradient.last.withValues(alpha: dark ? 0.20 : 0.12), Colors.transparent],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                // Landscape iPhone: the message and dots on the left, the keys on the right.
+                final wide = c.maxWidth > c.maxHeight && c.maxHeight < 560;
+                final keySize = wide ? ((c.maxHeight - kToolbarHeight - 16) / 4 - 8).clamp(40.0, 74.0) : 74.0;
+                final lockSize = wide ? 60.0 : 84.0;
+                Widget key({String? digit, IconData? icon, VoidCallback? onTap}) => _PinKey(
+                  size: keySize,
+                  filled: digit != null,
+                  gradient: grad,
+                  fill: dark ? const Color(0xFF1B1E25) : Colors.white,
+                  border: hairline(context, dark ? 0.06 : 0.10),
+                  onTap: () {
+                    tapFeedback();
+                    if (onTap != null) {
+                      onTap();
+                    } else if (digit != null) {
+                      _tap(digit);
+                    }
+                  },
+                  child: icon != null
+                      ? Icon(icon, size: keySize * 0.38, color: scheme.onSurface)
+                      : Text(digit ?? '', style: TextStyle(fontSize: keySize * 0.4, fontWeight: FontWeight.w400, color: scheme.onSurface)),
+                );
+                final info = Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: lockSize,
+                      height: lockSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: grad,
+                        boxShadow: [BoxShadow(color: p.gradient.last.withValues(alpha: 0.35), blurRadius: 24)],
+                      ),
+                      child: Icon(Icons.lock_rounded, size: lockSize * 0.45, color: Colors.white),
+                    ),
+                    SizedBox(height: wide ? 14 : 22),
+                    Text(widget.message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 22),
+                    _Shake(
+                      shakes: _wrongCount,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < 4; i++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              margin: const EdgeInsets.symmetric(horizontal: 9),
+                              width: 14,
+                              height: 14,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: i < _code.length ? grad : null,
+                                border: i < _code.length ? null : Border.all(color: _wrong ? scheme.error : muted, width: 1.5),
+                                boxShadow: i < _code.length ? [BoxShadow(color: p.gradient.first.withValues(alpha: 0.6), blurRadius: 10)] : null,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 20,
+                      child: _wrong && widget.errorText != null ? Text(widget.errorText!, style: TextStyle(color: scheme.error, fontSize: 13)) : null,
+                    ),
+                  ],
+                );
+                final gap = wide ? 8.0 : 16.0;
+                final keys = Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final row in const [
+                      ['1', '2', '3'],
+                      ['4', '5', '6'],
+                      ['7', '8', '9'],
+                    ]) ...[
+                      Row(mainAxisSize: MainAxisSize.min, children: [for (final d in row) Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: key(digit: d))]),
+                      SizedBox(height: gap),
+                    ],
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 13),
+                          child: widget.biometricIcon != null ? key(icon: widget.biometricIcon, onTap: widget.onBiometric) : SizedBox(width: keySize),
+                        ),
+                        Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: key(digit: '0')),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 13),
+                          child: key(
+                            icon: Icons.backspace_outlined,
+                            onTap: () {
+                              if (_code.isNotEmpty) setState(() => _code = _code.substring(0, _code.length - 1));
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+                if (wide) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: kToolbarHeight),
+                    child: Row(
+                      children: [
+                        Expanded(child: Center(child: info)),
+                        Expanded(child: Center(child: keys)),
+                      ],
+                    ),
+                  );
+                }
+                return SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: kToolbarHeight),
+                      const Spacer(flex: 2),
+                      info,
+                      const Spacer(flex: 3),
+                      keys,
+                      const SizedBox(height: 28),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// A round PIN key: a flat panel circle that lights up with the accent
+/// gradient while pressed. Icon keys (Face ID, delete) have no circle.
+class _PinKey extends StatefulWidget {
+  const _PinKey({required this.size, required this.filled, required this.gradient, required this.fill, required this.border, required this.onTap, required this.child});
+  final double size;
+  final bool filled;
+  final Gradient gradient;
+  final Color fill;
+  final Color border;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_PinKey> createState() => _PinKeyState();
+}
+
+class _PinKeyState extends State<_PinKey> {
+  var _down = false;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (_) => setState(() => _down = true),
+    onTapUp: (_) => setState(() => _down = false),
+    onTapCancel: () => setState(() => _down = false),
+    onTap: widget.onTap,
+    child: AnimatedContainer(
+      duration: Duration(milliseconds: _down ? 40 : 220),
+      width: widget.size,
+      height: widget.size,
+      alignment: Alignment.center,
+      decoration: widget.filled
+          ? BoxDecoration(
+              shape: BoxShape.circle,
+              color: _down ? null : widget.fill,
+              gradient: _down ? widget.gradient : null,
+              border: Border.all(color: widget.border),
+            )
+          : null,
+      child: _down && widget.filled ? DefaultTextStyle.merge(style: const TextStyle(color: Colors.white), child: widget.child) : widget.child,
+    ),
+  );
+}
+
+/// Shakes [child] sideways each time [shakes] grows (a wrong PIN).
+class _Shake extends StatelessWidget {
+  const _Shake({required this.shakes, required this.child});
+  final int shakes;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    key: ValueKey(shakes),
+    tween: Tween(begin: shakes == 0 ? 1 : 0, end: 1),
+    duration: const Duration(milliseconds: 420),
+    builder: (context, t, child) => Transform.translate(offset: Offset(math.sin(t * math.pi * 6) * 10 * (1 - t), 0), child: child),
+    child: child,
+  );
 }
 
 /// The app's segmented switch (as «День · Календар · Місяць · Підсумок»): a
